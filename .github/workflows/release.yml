@@ -102,5 +102,5 @@ jobs:
             test "$draft" = true
             gh release upload "$TAG" dist/* --clobber
           else
-            gh release create "$TAG" dist/* --verify-tag --draft --prerelease --title "DaiOuJou $TAG" --notes-file "$RUNNER_TEMP/launch.txt"
+            gh release create "$TAG" dist/* --verify-tag --draft --prerelease --title "DaiOuJou PC $TAG" --notes-file "$RUNNER_TEMP/launch.txt"
           fi
