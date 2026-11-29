@@ -6,7 +6,7 @@ SDL_Renderer *pc_create_renderer(SDL_Window *window)
     int interval = 1;
 #ifdef _WIN32
     if (!driver) {
-        driver = "gpu";
+        driver = "direct3d11";
     }
     SDL_SetHint(SDL_HINT_GPU_DRIVER, "direct3d12");
     interval = 0;
