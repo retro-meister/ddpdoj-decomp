@@ -1,5 +1,6 @@
 #include "black_label.h"
 #include "common.h"
+#include "item_pool.h"
 #include "pickups.h"
 #include "simulation.h"
 #include "enemy.h"
@@ -259,7 +260,6 @@ extern s16 g_bullet_limit_raised_2[];
 extern u16 g_bullet_limit_raised_3[];
 extern u16 g_bullets_clear_request[];
 extern u16 g_bomb_entities[];
-extern u16 g_items_from_y[];
 extern u8 g_pickups[3080];
 #ifdef DEATH_LABEL
 extern u16 g_attract_demo;
@@ -292,14 +292,14 @@ void player_collisions(void) {
             reg_d3.h[0] += reg_d7.h[0];
             if (reg_d6.h[0] != 0) {
                 reg_d6.h[0] -= 1;
-                reg_a6 = (u8 *)g_items_from_y;
-                goto loop_5;
-skip_5:
-                reg_a6 += 0x3E;
-loop_5:
+                reg_a6 = (u8 *)g_item_slots + sizeof(Field16);
+                goto check_pickup_collision;
+skip_pickup_at_zero_y:
+                reg_a6 += sizeof(ItemPoolSlot) - sizeof(Field16);
+check_pickup_collision:
                 reg_d4.h[0] = FROM_Y(reg_a6)->y.h;
                 reg_a6 += 2;
-                if (reg_d4.h[0] == 0) goto skip_5;
+                if (reg_d4.h[0] == 0) goto skip_pickup_at_zero_y;
                 reg_d4.h[0] += reg_d7.h[0];
                 reg_d5.h[0] = reg_d4.h[0];
                 reg_d5.h[0] -= FROM_X(reg_a6)->hit_y_plus.h;
@@ -323,9 +323,9 @@ loop_5:
                         }
                     }
                 }
-                reg_a6 += 0x3E;
+                reg_a6 += sizeof(ItemPoolSlot) - sizeof(Field16);
                 tmp_dec = reg_d6.h[0] - 1; reg_d6.h[0] = tmp_dec;
-                if (((s64) ((s64) (tmp_dec & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_5;
+                if (((s64) ((s64) (tmp_dec & 0xFFFF) << 0x30) >> 0x30) >= 0) goto check_pickup_collision;
             }
             reg_d6.h[0] = g_bullet_count;
             if (reg_d6.h[0] != 0) {

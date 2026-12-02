@@ -1,4 +1,5 @@
 #include "common.h"
+#include "item_pool.h"
 #include "score_cell.h"
 #include "pickups.h"
 #include "simulation.h"
@@ -116,7 +117,6 @@ extern u32 g_deferred_text[];
 extern u16 g_p1_score_cells[];
 extern u16 g_p2_score_cells[];
 extern u8 D_002BB470[64];
-extern u8 g_items[512];
 extern u8 D_002BF3EA[];
 extern u16 D_002BF400[];
 extern u8 g_pickups[3080];
@@ -199,7 +199,7 @@ void startup_pointers_store_a(void) {
     STORE_POINTER(debug_list_views[14].entries, g_p2_weapon_level_data_as_u16_a);
     STORE_POINTER(debug_list_views[15].entries, ((u16 *)g_enemy_entities));
     STORE_POINTER(debug_list_views[16].entries, ((u16 *)g_enemy_entities_second));
-    STORE_POINTER(debug_list_views[17].entries, ((u16 *)g_items));
+    STORE_POINTER(debug_list_views[17].entries, g_item_slots);
     STORE_POINTER(debug_list_views[18].entries, &(*(u32 *)&g_p1_laser_stop_y));
     STORE_POINTER(debug_list_views[19].entries, &(*(u32 *)&g_p2_laser_stop_y));
     STORE_POINTER(debug_list_views[20].entries, ((u16 *)ACTIVE_PICKUPS));

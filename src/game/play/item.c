@@ -2,7 +2,7 @@
 #include "arcade_gameplay.h"
 #include "entity.h"
 
-#include "pickup_effect.h"
+#include "item_pool.h"
 
 extern void (*item_kind_routines[8])();
 
@@ -22,41 +22,35 @@ void item_taken_begin(void);
 void item_taken_begin_with_sound(void);
 void item_taken_drift_set(void);
 
-extern u8 g_items[];
-extern u8 g_items_max_powerup[];
-extern u8 g_items_bomb[];
-extern u8 g_items_hyper_p1[];
-extern u8 g_items_hyper_p2[];
-extern u8 g_item_extend[];
 
 void item_pool_for_kind(void) {
     if (reg_d0.h[0] == 0) {
-        reg_a0 = (u8 *)g_items;
-        reg_d2.h[0] = 7;
+        reg_a0 = (u8 *)&g_item_slots[ITEM_POWERUP_FIRST];
+        reg_d2.h[0] = ITEM_POWERUP_COUNT - 1;
         return;
     }
     if (reg_d0.h[0] == 4) {
-        reg_a0 = (u8 *)g_items_max_powerup;
-        reg_d2.h[0] = 1;
+        reg_a0 = (u8 *)&g_item_slots[ITEM_MAX_POWERUP_FIRST];
+        reg_d2.h[0] = ITEM_MAX_POWERUP_COUNT - 1;
         return;
     }
     if (reg_d0.h[0] == 8) {
-        reg_a0 = (u8 *)g_items_bomb;
-        reg_d2.h[0] = 1;
+        reg_a0 = (u8 *)&g_item_slots[ITEM_BOMB_FIRST];
+        reg_d2.h[0] = ITEM_BOMB_COUNT - 1;
         return;
     }
     if (reg_d0.h[0] == 12) {
-        reg_a0 = (u8 *)g_items_hyper_p1;
-        reg_d2.h[0] = 5;
+        reg_a0 = (u8 *)&g_item_slots[ITEM_P1_HYPER_FIRST];
+        reg_d2.h[0] = ITEM_P1_HYPER_COUNT - 1;
         return;
     }
     if (reg_d0.h[0] == 20) {
-        reg_a0 = (u8 *)g_items_hyper_p2;
-        reg_d2.h[0] = 5;
+        reg_a0 = (u8 *)&g_item_slots[ITEM_P2_HYPER_FIRST];
+        reg_d2.h[0] = ITEM_P2_HYPER_COUNT - 1;
         return;
     }
     reg_d2.h[0] = 0;
-    reg_a0 = (u8 *)g_item_extend;
+    reg_a0 = (u8 *)&g_item_slots[ITEM_EXTEND_SLOT];
 }
 
 
@@ -70,7 +64,7 @@ void item_spawn(void)
             item_init();
             return;
         }
-        reg_a0 += 0x40;
+        reg_a0 += sizeof(ItemPoolSlot);
     } while ((s16)(--reg_d2.h[0]) >= 0);
 
     reg_d2.w = 0;
@@ -88,7 +82,7 @@ void item_spawn_at_y(void) {
             cond_flag = 0;
             return;
         }
-        reg_a0 += 0x40;
+        reg_a0 += sizeof(ItemPoolSlot);
     } while ((s16)(--reg_d2.h[0]) >= 0);
     reg_d2.w = 0;
     cond_flag = 1;
@@ -114,7 +108,7 @@ void items_clear(void) {
 
     n0 = 0;
     do {
-        p1 = (g_items + n0);
+        p1 = (u8 *)g_item_slots + n0;
         p1[0] = 0;
         n0 += 8;
         p1[1] = 0;
@@ -124,10 +118,10 @@ void items_clear(void) {
         p1[5] = 0;
         p1[6] = 0;
         p1[7] = 0;
-    } while (n0 < 0x200);
+    } while (n0 < (s32)sizeof(ItemPoolSlot) * ITEM_POWERUP_COUNT);
     n1 = 0;
     do {
-        p0 = (g_items + 0x200 + n1);
+        p0 = (u8 *)g_item_slots + ITEM_MAX_POWERUP_FIRST * sizeof(ItemPoolSlot) + n1;
         p0[0] = 0;
         n1 += 8;
         p0[1] = 0;
@@ -137,10 +131,10 @@ void items_clear(void) {
         p0[5] = 0;
         p0[6] = 0;
         p0[7] = 0;
-    } while (n1 < 0x80);
+    } while (n1 < (s32)sizeof(ItemPoolSlot) * ITEM_MAX_POWERUP_COUNT);
     n2 = 0;
     do {
-        p2 = (g_items + 0x280 + n2);
+        p2 = (u8 *)g_item_slots + ITEM_BOMB_FIRST * sizeof(ItemPoolSlot) + n2;
         p2[0] = 0;
         n2 += 8;
         p2[1] = 0;
@@ -150,10 +144,10 @@ void items_clear(void) {
         p2[5] = 0;
         p2[6] = 0;
         p2[7] = 0;
-    } while (n2 < 0x80);
+    } while (n2 < (s32)sizeof(ItemPoolSlot) * ITEM_BOMB_COUNT);
     n3 = 0;
     do {
-        p3 = (g_items + 0x300 + n3);
+        p3 = (u8 *)g_item_slots + ITEM_P1_HYPER_FIRST * sizeof(ItemPoolSlot) + n3;
         p3[0] = 0;
         n3 += 8;
         p3[1] = 0;
@@ -163,10 +157,10 @@ void items_clear(void) {
         p3[5] = 0;
         p3[6] = 0;
         p3[7] = 0;
-    } while (n3 < 0x180);
+    } while (n3 < (s32)sizeof(ItemPoolSlot) * ITEM_P1_HYPER_COUNT);
     n4 = 0;
     do {
-        p4 = (g_items + 0x480 + n4);
+        p4 = (u8 *)g_item_slots + ITEM_P2_HYPER_FIRST * sizeof(ItemPoolSlot) + n4;
         p4[0] = 0;
         n4 += 8;
         p4[1] = 0;
@@ -176,10 +170,10 @@ void items_clear(void) {
         p4[5] = 0;
         p4[6] = 0;
         p4[7] = 0;
-    } while (n4 < 0x180);
+    } while (n4 < (s32)sizeof(ItemPoolSlot) * ITEM_P2_HYPER_COUNT);
     n5 = 0;
     do {
-        p5 = (g_items + 0x600 + n5);
+        p5 = (u8 *)g_item_slots + ITEM_EXTEND_SLOT * sizeof(ItemPoolSlot) + n5;
         p5[0] = 0;
         n5 += 8;
         p5[1] = 0;
@@ -189,7 +183,7 @@ void items_clear(void) {
         p5[5] = 0;
         p5[6] = 0;
         p5[7] = 0;
-    } while (n5 < 0x40);
+    } while (n5 < (s32)sizeof(ItemPoolSlot) * ITEM_EXTEND_COUNT);
     g_item_count = 0;
     g_item_test_cursor = 0;
 }
@@ -209,31 +203,31 @@ void items_update(void) {
         return;
     }
     reg_d7.h[0] -= 1;
-    reg_a6 = (u8 *)g_items;
-    goto loop_1;
-next_1:
-    reg_a6 += 0x40;
-loop_1:
+    reg_a6 = (u8 *)g_item_slots;
+    goto check_item_slot;
+skip_empty_slot:
+    reg_a6 += sizeof(ItemPoolSlot);
+check_item_slot:
     reg_d1.h[0] = ENTITY(reg_a6)->flags.h;
     if (reg_d1.h[0] == 0) {
-        goto next_1;
+        goto skip_empty_slot;
     }
     reg_d0.h[0] = g_side_scroll_step[0];
     ENTITY(reg_a6)->x.h -= reg_d0.h[0];
     flags = ENTITY(reg_a6)->flags.b[0];
     if ((flags & 0x80) || (flags & 1)) {
         item_update_one();
-        goto next_2;
+        goto advance_active_slot;
     }
     reg_d0.w = 0x3C;
     reg_d0.h[0] &= reg_d1.h[0];
     ARCADE_POINTER_TABLE_AT(Fn, item_kind_routines, reg_d0.h[0] & ~3)();
-next_2:
-    reg_a6 += 0x40;
+advance_active_slot:
+    reg_a6 += sizeof(ItemPoolSlot);
     cnt = reg_d7.h[0] - 1;
     reg_d7.h[0] = cnt;
     if (((s64) ((s64) (cnt & 0xFFFF) << 0x30) >> 0x30) >= 0) {
-        goto loop_1;
+        goto check_item_slot;
     }
 }
 
@@ -1178,31 +1172,13 @@ u16 g_item_test_cursor;
 u8 released_pickup_source[4];
 u8 idle_pickup_source[4];
 
-/* .bss (the compiler lays these out in reverse) */
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-_Alignas(16) u8 g_items[0x640];
-PC_DATA_ALIAS(g_items_from_y, g_items, 0x2);
-PC_DATA_ALIAS(g_items_max_powerup, g_items, 0x200);
-PC_DATA_ALIAS(g_items_bomb, g_items, 0x280);
-PC_DATA_ALIAS(g_items_hyper_p1, g_items, 0x300);
-PC_DATA_ALIAS(g_items_hyper_p2, g_items, 0x480);
-PC_DATA_ALIAS(g_item_extend, g_items, 0x600);
-#else
-u8 g_item_extend[64];
-u8 g_items_hyper_p2[384];
-u8 g_items_hyper_p1[384];
-u8 g_items_bomb[128];
-u8 g_items_max_powerup[128];
-u8 g_items[512];
-#endif
+ItemPoolSlot g_item_slots[ITEM_SLOT_COUNT] __attribute__((aligned(16)));
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
 const PcFrameRegion pc_items_regions[] = {
-    PC_FRAME_REGION(g_items),
+    PC_FRAME_REGION(g_item_slots),
     PC_FRAME_REGION(g_item_count),
     PC_FRAME_REGION(g_item_test_cursor),
     PC_FRAME_REGION(released_pickup_source),
