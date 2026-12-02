@@ -1,3 +1,4 @@
+#include "text_layer.h"
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
@@ -163,7 +164,6 @@ void layers_reset(void);
 void bg_scroll_reset(void);
 void bg_layer_clear(void);
 extern u32 D_00268FB0[];
-extern u8 g_bg_layer[16384];
 
 void settings_notice_layers_setup(void) {
     u32 t1;
@@ -175,7 +175,7 @@ void settings_notice_layers_setup(void) {
     reg_a1 = (u8 *)D_00268FB0;
     reg_d6.w = 0xD;
     do {
-        reg_a2 = (u8 *)((u32 *)g_bg_layer);
+        reg_a2 = (u8 *)((u32 *)g_bg_layer.rows);
         reg_a2 += reg_tmp.w;
         reg_d7.w = 6;
     loop_1:

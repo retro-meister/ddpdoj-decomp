@@ -60,10 +60,9 @@ void text_layer_clear(void) {
     } while ((s16)(--reg_d0.h[0]) >= 0);
 }
 
-extern u8 g_bg_layer[16384];
 
 void bg_layer_clear(void) {
-    (*(s32 **)&reg_a0) = ((s32 *)g_bg_layer);
+    (*(s32 **)&reg_a0) = ((s32 *)g_bg_layer.rows);
     reg_d0.h[0] = 0xFFF;
     do {
         *(*(s32 **)&reg_a0) = 0;
@@ -141,7 +140,7 @@ void layers_clear_all(void) {
 }
 
 /* .bss (the compiler lays these out in reverse) */
-u8 g_bg_layer[16384];
+BackgroundTileMap g_bg_layer;
 TextLayer g_text_layer;
 #ifdef DEATH_LABEL
 u8 g_arcade_sprites[12000];
@@ -155,8 +154,6 @@ s32 g_text_palette[128];
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"
 
-PC_DATA_ALIAS(D_002B6DF4, g_bg_layer, 0xa4);
-PC_DATA_ALIAS(D_002B6E0C, g_bg_layer, 0xbc);
 
 PC_DATA_ALIAS(g_arcade_sprites_as_s32_a, g_arcade_sprites, 0x0);
 #endif

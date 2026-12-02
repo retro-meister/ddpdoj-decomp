@@ -14,6 +14,12 @@ typedef union {
     u8 bytes[32 * 64 * sizeof(TextLayerCell)];
 } TextLayer;
 
+typedef union {
+    u32 rows[64][64];
+    u8 bytes[64 * 64 * sizeof(u32)];
+} BackgroundTileMap;
+
+extern BackgroundTileMap g_bg_layer;
 extern TextLayer g_text_layer;
 
 #endif

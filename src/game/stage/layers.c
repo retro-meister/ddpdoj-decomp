@@ -180,7 +180,6 @@ next_cell:
     reg_a0 = a0;
 }
 
-extern u8 g_bg_layer[];
 
 void bg_layer_put(void) {
     u8 *a0 = reg_a0;
@@ -191,7 +190,7 @@ void bg_layer_put(void) {
     u32 d4 = reg_d4.w;
 
     reg_d0.h[0] <<= 6;
-    reg_a0 = g_bg_layer;
+    reg_a0 = g_bg_layer.bytes;
     reg_d0.h[0] += reg_d1.h[0];
     reg_d0.h[0] <<= 2;
     reg_a0 += reg_d0.h[0];
@@ -208,7 +207,7 @@ void bg_layer_cell_address(void) {
     u32 d0 = reg_d0.w;
 
     reg_d0.h[0] <<= 6;
-    reg_a0 = g_bg_layer;
+    reg_a0 = g_bg_layer.bytes;
     reg_d0.h[0] += reg_d1.h[0];
     reg_d0.h[0] <<= 2;
     reg_a0 += reg_d0.h[0];

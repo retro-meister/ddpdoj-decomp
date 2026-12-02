@@ -1,3 +1,4 @@
+#include "text_layer.h"
 #include "black_label.h"
 #include "common.h"
 #include "entity.h"
@@ -962,9 +963,6 @@ extern u32 stage1_midboss_wreck_table[];
 extern u16 g_attract_demo;
 extern u8 g_replay_mode;
 extern u8 g_simulation_active;
-extern u8 g_bg_layer[16384];
-extern u32 D_002B6DF4[];
-extern u32 D_002B6E0C[];
 
 void stage1_midboss_wreck(void) {
     s32 flag;
@@ -978,21 +976,21 @@ void stage1_midboss_wreck(void) {
         return;
     }
     src = stage1_midboss_wreck_table;
-    reg_a0 = (u8 *)(D_002B6E0C);
+    reg_a0 = (u8 *)&g_bg_layer.rows[0][47];
     reg_tmp.w = 0xBC;
     flag = g_simulation_active == 1;
     if (flag == 0) {
         flag = g_replay_mode == 2;
     }
     if ((flag != 0) || (g_attract_demo != 0)) {
-        reg_a0 = (u8 *)(D_002B6DF4);
+        reg_a0 = (u8 *)&g_bg_layer.rows[0][41];
         reg_tmp.w = 0xA4;
     }
     reg_d6.w = 0x16;
-loop_1:
+next_wreck_column:
     dst = (u32 *)(reg_a0);
     reg_d7.w = 8;
-loop_2:
+place_wreck_tile:
     reg_d4.w = *src;
     src += 1;
     reg_d4.h[1] += 0x800;
@@ -1001,21 +999,17 @@ loop_2:
     reg_d7.h[0] = cnt;
     dst += 64;
     if (((s64) ((s64) (u16) cnt << 0x30) >> 0x30) >= 0) {
-        goto loop_2;
+        goto place_wreck_tile;
     }
     reg_tmp.w += 4;
     reg_tmp.w = (u32) reg_tmp.b[0];
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)g_bg_layer + reg_tmp.w;
-#else
-    (*(u8 **)&reg_tmp1) = (u8 *)((u32 *)g_bg_layer);
-    (*(u8 **)&reg_tmp1) += reg_tmp.w;
-    reg_a0 = (u8 *)((*(u8 **)&reg_tmp1));
-#endif
+    reg_tmp1.w = ARCADE_ADDRESS_ENCODE(g_bg_layer.bytes);
+    reg_tmp1.w += reg_tmp.w;
+    reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp1.w);
     cnt2 = reg_d6.h[0] - 1;
     reg_d6.h[0] = cnt2;
     if (((s64) ((s64) (u16) cnt2 << 0x30) >> 0x30) >= 0) {
-        goto loop_1;
+        goto next_wreck_column;
     }
 }
 

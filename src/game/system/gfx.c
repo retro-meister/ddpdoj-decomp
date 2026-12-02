@@ -822,7 +822,6 @@ void text_layer_queue_tile(s32 arg0, s32 arg1) {
 #pragma pop
 
 extern s16 g_bg_scroll_x;
-extern u8 g_bg_layer[];
 void bg_layer_draw(void) {
     s32 var_s0;
     s32 var_s1;
@@ -830,7 +829,7 @@ void bg_layer_draw(void) {
     s32 var_s3;
     u8 *var_s4;
 
-    var_s4 = (u8 *)(g_bg_layer);
+    var_s4 = g_bg_layer.bytes;
     var_s1 = 0;
     g_quad_count = 0;
     temp_s2 = g_bg_scroll_x & 0x7FF;
