@@ -1,3 +1,4 @@
+#include "score_addition.h"
 #include "entity.h"
 #include "score_hud.h"
 #include "player_bomb.h"
@@ -312,9 +313,6 @@ extern u16 g_p1_hit10_color_timer;
 extern s16 g_p1_hit10_display_timer;
 extern u16 g_p1_combo_timer;
 extern s32 g_p1_chain_first_score;
-extern s32 g_maximum_text_anim_sprite;
-extern s32 g_hyper_text_anim_sprite;
-extern u8 g_p1_score_panel_flags;
 void hud_p1_panel(void) {
     if ((*(s16 *)&g_p1_lives) < 0) {
         hud_p2_panel();
@@ -323,16 +321,16 @@ void hud_p1_panel(void) {
     hud_p1_hyper_gauge_draw();
     if (!(g_boss_presence_flags.b[0] & 1) || ((s8)g_boss_bar_transition.b.leaving < 0)) {
         if (g_p1_hyper_active != 0) {
-            if (!(g_p1_score_panel_flags & 1)) {
-                g_p1_score_panel_flags |= 1;
+            if (!(g_score_addition.p1_panel_flags & 1)) {
+                g_score_addition.p1_panel_flags |= 1;
                 hud_p1_multiplier_frame_restore();
                 hud_p1_item_count_frame_restore();
             }
             reg_d1.w = 0x64C00400;
-            reg_d2.w = (*(u32 *)&g_hyper_text_anim_sprite);
+            reg_d2.w = (*(u32 *)&g_score_addition.hyper_text_anim_sprite);
             hud_text_sprite_draw();
         } else {
-            g_p1_score_panel_flags &= 0xFE;
+            g_score_addition.p1_panel_flags &= 0xFE;
             if (g_game_frame & 0x40) {
                 if (!(g_player1.record.ship.flags.b[1] & 0x40) && (reg_d6.h[0] = g_player_afterimages.p1_maximum.count_digits, (g_player_afterimages.p1_maximum.count_digits != 0))) {
                     reg_d0.w = 0x3F;
@@ -340,7 +338,7 @@ void hud_p1_panel(void) {
                     if ((s32) reg_d0.h[0] < 0x14) {
                         hud_p1_multiplier_frame_restore();
                         reg_d1.w = 0x64C00400;
-                        reg_d2.w = (*(u32 *)&g_maximum_text_anim_sprite);
+                        reg_d2.w = (*(u32 *)&g_score_addition.maximum_text_anim_sprite);
                         hud_text_sprite_draw();
                     } else {
                         reg_d0.h[0] = 0xD4;
@@ -415,7 +413,6 @@ extern u16 g_p2_hit10_color_timer;
 extern s16 g_p2_hit10_display_timer;
 extern u16 g_p2_combo_timer;
 extern s32 g_p2_chain_first_score;
-extern u8 g_p2_score_panel_flags;
 void hud_p2_panel(void) {
     if ((*(s16 *)&g_p2_lives) < 0) {
         hud_boss_hits_update();
@@ -424,16 +421,16 @@ void hud_p2_panel(void) {
     hud_p2_hyper_gauge_draw();
     if (!(g_boss_presence_flags.b[0] & 1) || ((s8)g_boss_bar_transition.b.leaving < 0)) {
         if (g_p2_hyper_active != 0) {
-            if (!(g_p2_score_panel_flags & 1)) {
-                g_p2_score_panel_flags |= 1;
+            if (!(g_score_addition.p2_panel_flags & 1)) {
+                g_score_addition.p2_panel_flags |= 1;
                 hud_p2_multiplier_frame_restore();
                 hud_p2_item_count_frame_restore();
             }
             reg_d1.w = 0x64C02800;
-            reg_d2.w = (*(u32 *)&g_hyper_text_anim_sprite);
+            reg_d2.w = (*(u32 *)&g_score_addition.hyper_text_anim_sprite);
             hud_text_sprite_draw();
         } else {
-            g_p2_score_panel_flags &= 0xFE;
+            g_score_addition.p2_panel_flags &= 0xFE;
             if (g_game_frame & 0x40) {
                 if (!(g_player2.record.ship.flags.b[1] & 0x40) && (reg_d6.h[0] = g_player_afterimages.p2_maximum.count_digits, (g_player_afterimages.p2_maximum.count_digits != 0))) {
                     reg_d0.w = 0x3F;
@@ -441,7 +438,7 @@ void hud_p2_panel(void) {
                     if ((s32) reg_d0.h[0] < 0x2C) {
                         hud_p2_multiplier_frame_restore();
                         reg_d1.w = 0x64C02800;
-                        reg_d2.w = (*(u32 *)&g_maximum_text_anim_sprite);
+                        reg_d2.w = (*(u32 *)&g_score_addition.maximum_text_anim_sprite);
                         hud_text_sprite_draw();
                     } else {
                         reg_d0.h[0] = 0xD4;
@@ -1948,28 +1945,25 @@ next_5:
     sprite_draw_with_score_entry_2();
 }
 
-extern s32 g_hyper_text_anim_sprite;
-extern u16 g_hyper_text_anim_frame;
 
 void hyper_text_animate(void)
 {
     s32 tableEntry;
 
-    g_hyper_text_anim_delay.b.countdown -= 1;
-    if ((s8)g_hyper_text_anim_delay.b.countdown < 0) {
+    g_score_addition.hyper_text_anim_delay.b.countdown -= 1;
+    if ((s8)g_score_addition.hyper_text_anim_delay.b.countdown < 0) {
         reg_a0 = (u8 *)hyper_text_frames;
-        g_hyper_text_anim_delay.b.countdown = g_hyper_text_anim_delay.b.interval;
-        reg_d0.h[0] = g_hyper_text_anim_frame;
+        g_score_addition.hyper_text_anim_delay.b.countdown = g_score_addition.hyper_text_anim_delay.b.interval;
+        reg_d0.h[0] = g_score_addition.hyper_text_anim_frame;
         tableEntry = *(s32 *)(reg_a0 + reg_d0.h[0]);
-        g_hyper_text_anim_frame -= 4;
-        g_hyper_text_anim_sprite = tableEntry;
-        if ((s16)g_hyper_text_anim_frame < 0) {
-            g_hyper_text_anim_frame = 0x38;
+        g_score_addition.hyper_text_anim_frame -= 4;
+        g_score_addition.hyper_text_anim_sprite = tableEntry;
+        if ((s16)g_score_addition.hyper_text_anim_frame < 0) {
+            g_score_addition.hyper_text_anim_frame = 0x38;
         }
     }
 }
 
-extern s32 g_maximum_text_anim_sprite;
 
 void maximum_text_animate(void) {
     reg_d0.w = 0x3F;
@@ -1977,7 +1971,7 @@ void maximum_text_animate(void) {
     reg_d0.h[0] &= g_game_frame;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
-    g_maximum_text_anim_sprite = *(u32 *)(reg_a0 + reg_d0.h[0]);
+    g_score_addition.maximum_text_anim_sprite = *(u32 *)(reg_a0 + reg_d0.h[0]);
 }
 
 

@@ -1,3 +1,4 @@
+#include "score_addition.h"
 #include "score_hud.h"
 #include "ranking_board.h"
 #include "player.h"
@@ -714,19 +715,6 @@ extern u16 g_boss_hit_carry;
 extern u16 g_max_combo_time;
 extern u16 g_p2_combo_at_bomb;
 extern u16 g_p1_combo_at_bomb;
-extern s32 g_score_scratch;
-extern u16 g_max_level_display_timer;
-extern s32 g_maximum_text_anim_sprite;
-extern u16 g_maximum_text_anim_frame;
-extern u16 g_maximum_text_anim_delay;
-extern s32 g_hyper_text_anim_sprite;
-extern u16 g_hyper_text_anim_frame;
-extern u8 g_p2_score_panel_flags;
-extern u8 g_p1_score_panel_flags;
-extern u16 g_score_check_billions;
-extern s32 g_score_check_scratch;
-extern s32 g_p2_score_pending;
-extern s32 g_p1_score_pending;
 extern s32 g_p2_extend_table;
 extern s32 g_p1_extend_table;
 extern u16 g_p2_extend_setting;
@@ -748,8 +736,8 @@ void scores_reset(void) {
     for (i = 0; i < 0x24; i++) {
         ((u16 *)scores_reset_buffer)[i] = 0;
     }
-    g_p2_score_pending = 0;
-    g_p1_score_pending = 0;
+    g_score_addition.p2_pending = 0;
+    g_score_addition.p1_pending = 0;
     g_p2_extend_table = 0;
     g_p1_extend_table = 0;
     g_p2_extend_setting = 0;
@@ -771,18 +759,18 @@ void scores_reset(void) {
     for (i = 0; i < 0xA; i++) {
         g_extra_score_cells.pair.bytes.p2[i] = 0;
     }
-    g_p2_score_panel_flags = 0;
-    g_score_check_scratch = g_score_check_billions = (g_p1_score_panel_flags = 0);
-    g_maximum_text_anim_sprite = 0;
-    g_maximum_text_anim_frame = 0;
-    g_hyper_text_anim_sprite = (g_maximum_text_anim_delay = 0);
-    g_hyper_text_anim_frame = 0;
-    g_hyper_text_anim_delay.both = 0;
+    g_score_addition.p2_panel_flags = 0;
+    g_score_addition.check_total = g_score_addition.check_billions = (g_score_addition.p1_panel_flags = 0);
+    g_score_addition.maximum_text_anim_sprite = 0;
+    g_score_addition.maximum_text_anim_frame = 0;
+    g_score_addition.hyper_text_anim_sprite = (g_score_addition.maximum_text_anim_delay = 0);
+    g_score_addition.hyper_text_anim_frame = 0;
+    g_score_addition.hyper_text_anim_delay.both = 0;
     g_boss_hit_carry = 0;
     g_max_combo_time = 0;
     g_p2_combo_at_bomb = 0;
-    g_score_scratch = (g_p1_combo_at_bomb = 0);
-    g_max_level_display_timer = 0;
+    g_score_addition.addend = (g_p1_combo_at_bomb = 0);
+    g_score_addition.max_level_display_timer = 0;
     g_p1_hit_display_timer = 0;
     g_p1_chain_points_display_timer = 0;
     g_p1_chain_first_score = g_p1_chain_first_score_shown = (g_p1_combo_timer = 0);
@@ -853,10 +841,10 @@ void scores_reset(void) {
     for (i = 0; i < 0x10; i++) {
         ((s32 *)((u8 *)g_p2_position_trail))[i] = 0;
     }
-    g_hyper_text_anim_delay.both = 1;
-    g_hyper_text_anim_frame = 0x38;
+    g_score_addition.hyper_text_anim_delay.both = 1;
+    g_score_addition.hyper_text_anim_frame = 0x38;
     g_p1_hyper_effect_sprite = g_p2_hyper_effect_sprite = (u16)(reg_d0.w = 0);
-    g_maximum_text_anim_frame = 0x54;
+    g_score_addition.maximum_text_anim_frame = 0x54;
     g_boss_double_speed = 0;
     g_hyper_level_hit_scratch = 0;
     g_hyper_hit_scratch = 0;
@@ -872,7 +860,7 @@ void scores_reset(void) {
     g_p1_hyper_effect_flag = 0;
     g_p2_hyper_effect_frame = 0;
     g_p1_hyper_effect_frame = 0;
-    g_maximum_text_anim_delay = 0;
+    g_score_addition.maximum_text_anim_delay = 0;
     g_p1_score = reg_d0.w;
     g_p2_score = reg_d0.w;
     g_p1_score_saved = reg_d0.w;
@@ -883,8 +871,8 @@ void scores_reset(void) {
     g_p2_score_billions_saved = reg_d0.h[0];
     g_p1_score_digits = reg_d0.h[0];
     g_p2_score_digits = reg_d0.h[0];
-    g_p1_score_panel_flags = reg_d0.b[0];
-    g_p2_score_panel_flags = reg_d0.b[0];
+    g_score_addition.p1_panel_flags = reg_d0.b[0];
+    g_score_addition.p2_panel_flags = reg_d0.b[0];
 }
 
 s32 bcd_add_registers(u32 *arg0, u32 *arg1) {
@@ -929,7 +917,7 @@ extern u16 g_p1_lives;
 
 void score_pending_apply(void) {
     reg_a0 = (u8 *)(&g_p1_score + 1);
-    reg_a1 = (u8 *)(&g_p1_score_pending);
+    reg_a1 = (u8 *)(&g_score_addition.p1_pending);
     reg_a2 = (u8 *)(&g_p1_extend_score);
     reg_a3 = (u8 *)(&(*(s32 *)&g_p1_lives));
     reg_a4 = (u8 *)(&(*(s32 *)&g_p1_extend_setting));
@@ -937,7 +925,7 @@ void score_pending_apply(void) {
     reg_d7.w = 0;
     score_pending_apply_side();
     reg_a0 = (u8 *)(&g_p2_score + 1);
-    reg_a1 = (u8 *)(&g_p2_score_pending);
+    reg_a1 = (u8 *)(&g_score_addition.p2_pending);
     reg_a2 = (u8 *)(&g_p2_extend_score);
     reg_a3 = (u8 *)(&(*(s32 *)&g_p2_lives));
     reg_a4 = (u8 *)(&(*(s32 *)&g_p2_extend_setting));
@@ -987,8 +975,8 @@ void score_pending_apply_side(void) {
             g_p2_score = (u32)g_replay_start_p2_score;
             g_p2_score_billions = g_replay_start_p2_score_billions;
         }
-        g_score_check_billions = 0;
-        g_score_check_scratch = 0;
+        g_score_addition.check_billions = 0;
+        g_score_addition.check_total = 0;
 #ifdef DDPDOJ_PC
         /* Restore skips the score predecrement and compares the following word. */
         reg_a0 = reg_d7.h[0] ? (u8 *)&g_p1_score : (u8 *)&g_ranking_screen.entry.word;
@@ -1007,8 +995,8 @@ void score_pending_apply_side(void) {
             *(u32 *)(reg_a1 - 4) = (u32) reg_d6.w;
             return;
         }
-        g_score_check_scratch = *(s32 *)(reg_a0 - 4);
-        g_score_check_billions = ENTITY(reg_a6)->flags.h;
+        g_score_addition.check_total = *(s32 *)(reg_a0 - 4);
+        g_score_addition.check_billions = ENTITY(reg_a6)->flags.h;
         reg_a0 -= 4;
         reg_a1 -= 4;
         cond_flag = 0;
@@ -1093,7 +1081,7 @@ void score_cells_refresh(void) {
     reg_d7.h[1] = reg_d7.h[0];
     reg_d7.h[0] = 0;
     reg_d1.h[0] = ENTITY(reg_a6)->flags.h;
-    if (g_score_check_billions != reg_d1.h[0]) {
+    if (g_score_addition.check_billions != reg_d1.h[0]) {
         reg_d7.h[0] = 1;
         ((ScoreCell *)reg_a0)->dirty = 1;
         reg_d1.h[0] += 0xC030;
@@ -1102,7 +1090,7 @@ void score_cells_refresh(void) {
     if (reg_d1.h[0] != 0) {
         reg_d7.h[0] = 1;
     }
-    reg_d1.w = (u32)g_score_check_scratch;
+    reg_d1.w = (u32)g_score_addition.check_total;
     goto advance_digit;
 compare_digit:
     reg_d2.w = 0xF;

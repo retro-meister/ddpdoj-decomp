@@ -1,3 +1,4 @@
+#include "score_addition.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "score_hud.h"
@@ -1539,14 +1540,6 @@ s32 sprite_draw_with_player_shadows();
 extern u8 g_game_frame_ran;
 extern u16 g_select_screen_active;
 extern u16 g_frame_mod2;
-extern u8 g_p2_score_pending_as_u8;
-extern u8 g_p1_score_pending_as_u8;
-#ifdef DDPDOJ_PC
-extern s32 g_score_scratch;
-#define MAXIMUM_SCORE_SCRATCH(pending, offset) (&g_score_scratch)
-#else
-#define MAXIMUM_SCORE_SCRATCH(pending, offset) ((s32 *)((pending) - (offset)))
-#endif
 extern u16 g_true_last_boss;
 extern u8 g_replay_save_prompt_active;
 
@@ -1613,8 +1606,8 @@ void player_sprite_update(void) {
     if ((g_game_frame_ran != 0) && (g_replay_save_prompt_active == 0) && (g_select_screen_active == 0) && !(g_boss_presence_flags.b[1] & 1) && (g_true_last_boss == 0) && !(PLAYER(reg_a6)->flags.b[1] & 0x40)) {
         if (*(u8 *)(reg_a5 + 6) == 0) {
             if (g_p1_maximum_anim_delay == 0) {
-                p0 = &g_p1_score_pending_as_u8;
-                p1 = MAXIMUM_SCORE_SCRATCH(p0, 0x34);
+                p0 = (u8 *)&g_score_addition.p1_pending;
+                p1 = (s32 *)g_score_addition.addend_bytes;
                 *p1 = g_player_afterimages.p1_maximum.value_digits;
                 bcd_add((void *)p0, (void *)p1);
                 if (g_loop != 0) {
@@ -1623,8 +1616,8 @@ void player_sprite_update(void) {
                 return;
             }
         } else if (g_p2_maximum_anim_delay == 0) {
-            p0 = &g_p2_score_pending_as_u8;
-            p1 = MAXIMUM_SCORE_SCRATCH(p0, 0x30);
+            p0 = (u8 *)&g_score_addition.p2_pending;
+            p1 = (s32 *)g_score_addition.addend_bytes;
             *p1 = g_player_afterimages.p2_maximum.value_digits;
             bcd_add((void *)p0, (void *)p1);
             if (g_loop != 0) {
@@ -2404,8 +2397,8 @@ block_244:
     if ((g_game_frame_ran != 0) && (g_replay_save_prompt_active == 0) && (g_select_screen_active == 0) && !(g_boss_presence_flags.b[1] & 1) && (g_true_last_boss == 0) && !(PLAYER(reg_a6)->flags.b[1] & 0x40)) {
         if (*(u8 *)(reg_a5 + 6) == 0) {
             if (g_p1_maximum_anim_delay == 0) {
-                p0 = &g_p1_score_pending_as_u8;
-                p1 = MAXIMUM_SCORE_SCRATCH(p0, 0x34);
+                p0 = (u8 *)&g_score_addition.p1_pending;
+                p1 = (s32 *)g_score_addition.addend_bytes;
                 *p1 = g_player_afterimages.p1_maximum.value_digits;
                 bcd_add((void *)p0, (void *)p1);
                 if (g_loop != 0) {
@@ -2414,8 +2407,8 @@ block_244:
                 return;
             }
         } else if (g_p2_maximum_anim_delay == 0) {
-            p0 = &g_p2_score_pending_as_u8;
-            p1 = MAXIMUM_SCORE_SCRATCH(p0, 0x30);
+            p0 = (u8 *)&g_score_addition.p2_pending;
+            p1 = (s32 *)g_score_addition.addend_bytes;
             *p1 = g_player_afterimages.p2_maximum.value_digits;
             bcd_add((void *)p0, (void *)p1);
             if (g_loop != 0) {

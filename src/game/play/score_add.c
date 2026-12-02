@@ -1,3 +1,4 @@
+#include "score_addition.h"
 #include "bullet_pool.h"
 #include "score_hud.h"
 #include "player_bomb.h"
@@ -55,8 +56,6 @@ void bcd_word_increment(void) {
 
 extern u16 g_p2_hyper_active;
 extern u16 g_p1_hyper_active;
-extern s32 g_p1_score_pending;
-extern s32 g_p2_score_pending;
 extern s32 g_p2_extend_table;
 
 void score_add_no_chain(void) {
@@ -75,7 +74,7 @@ block_7:
                 if (reg_d1.w & 4) {
                     p1_boss_hit();
                 } else {
-                    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
+                    reg_a0 = (u8 *)(&g_score_addition.p1_pending + 1);
                     score_value_add();
                 }
             }
@@ -87,21 +86,20 @@ block_7:
                 p2_boss_hit();
                 return;
             }
-            reg_a0 = (u8 *)(&g_p2_score_pending + 1);
+            reg_a0 = (u8 *)(&g_score_addition.p2_pending + 1);
             score_value_add();
         }
     }
 }
 
-extern s32 g_p1_score_pending;
 
 void score_add_masked(void) {
     if (reg_d1.w & 0x10) {
-        reg_a0 = (u8 *)(&g_p1_score_pending + 1);
+        reg_a0 = (u8 *)(&g_score_addition.p1_pending + 1);
         score_value_add();
     }
     if (reg_d1.w & 8) {
-        reg_a0 = (u8 *)(&g_p2_score_pending + 1);
+        reg_a0 = (u8 *)(&g_score_addition.p2_pending + 1);
         score_value_add();
     }
 }
@@ -109,12 +107,12 @@ void score_add_masked(void) {
 
 
 void score_add_p1(void) {
-    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
+    reg_a0 = (u8 *)(&g_score_addition.p1_pending + 1);
     score_value_add();
 }
 
 void score_add_p2(void) {
-    reg_a0 = (u8 *)(&g_p2_score_pending + 1);
+    reg_a0 = (u8 *)(&g_score_addition.p2_pending + 1);
     score_value_add();
 }
 
@@ -284,7 +282,7 @@ block_11:
     g_p1_hits = 0;
 block_12:
     reg_d0.w = reg_d3.w;
-    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
+    reg_a0 = (u8 *)(&g_score_addition.p1_pending + 1);
     score_value_add();
     g_p1_chain_first_score = reg_d3.w;
     g_p1_chain_first_score_shown = reg_d3.w;
@@ -319,7 +317,7 @@ next_2:
     score_value_add();
     p1_combo_timer_add();
     reg_d0.w = (u32)g_p1_chain_points;
-    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
+    reg_a0 = (u8 *)(&g_score_addition.p1_pending + 1);
     score_value_add();
     if ((s32) g_p1_hits < 0x10) {
         if ((s32) g_p1_hits > 1) {
@@ -392,7 +390,7 @@ block_11:
     g_p2_hits = 0;
 block_12:
     reg_d0.w = reg_d3.w;
-    reg_a0 = (u8 *)(&g_p2_score_pending + 1);
+    reg_a0 = (u8 *)(&g_score_addition.p2_pending + 1);
     score_value_add();
     g_p2_chain_first_score = reg_d3.w;
     g_p2_chain_first_score_shown = reg_d3.w;
@@ -427,7 +425,7 @@ next_2:
     score_value_add();
     p2_combo_timer_add();
     reg_d0.w = (u32)g_p2_chain_points;
-    reg_a0 = (u8 *)(&g_p2_score_pending + 1);
+    reg_a0 = (u8 *)(&g_score_addition.p2_pending + 1);
     score_value_add();
     if ((s32) g_p2_hits < 0x10) {
         if ((s32) g_p2_hits > 1) {
@@ -452,12 +450,11 @@ block_end:
     reg_d0.w = reg_d3.w;
 }
 
-extern s32 g_score_scratch;
 
 
 void score_value_add(void) {
     reg_a0 -= sizeof(u32);
-    reg_a1 = (u8 *)&g_score_scratch;
+    reg_a1 = (u8 *)&g_score_addition.addend;
     *(u32 *)reg_a1 = reg_d0.w;
     reg_d2.sh[0] = 0;
     bcd_add_registers((u32 *)reg_a1, (u32 *)reg_a0);
@@ -743,7 +740,7 @@ void p1_boss_hit(void) {
         reg_a0 = (u8 *)(&g_p1_chain_points_shown + 1);
         score_value_add();
         reg_d0.w = (u32)g_p1_chain_points;
-        reg_a0 = (u8 *)(&g_p1_score_pending + 1);
+        reg_a0 = (u8 *)(&g_score_addition.p1_pending + 1);
         score_value_add();
     }
     if (g_p1_hyper_active == 0) {
@@ -889,7 +886,7 @@ void p1_boss_hits_score()
     }
 
     reg_d0.w = reg_d3.w;
-    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
+    reg_a0 = (u8 *)(&g_score_addition.p1_pending + 1);
     score_value_add();
     g_boss_hit_decay_timer = 10;
     g_boss_hit_palette = 7;
@@ -978,7 +975,7 @@ void p2_boss_hit(void) {
         reg_a0 = (u8 *)(&g_p2_chain_points_shown + 1);
         score_value_add();
         reg_d0.w = (u32)g_p2_chain_points;
-        reg_a0 = (u8 *)(&g_p2_score_pending + 1);
+        reg_a0 = (u8 *)(&g_score_addition.p2_pending + 1);
         score_value_add();
     }
     if (g_p2_hyper_active == 0) {
@@ -1092,7 +1089,7 @@ void p2_boss_hits_score()
     }
 
     reg_d0.w = reg_d3.w;
-    reg_a0 = (u8 *)(&g_p2_score_pending + 1);
+    reg_a0 = (u8 *)(&g_score_addition.p2_pending + 1);
     score_value_add();
     g_boss_hit_decay_timer = 10;
     g_boss_hit_palette = 7;
@@ -1296,7 +1293,6 @@ loop_2:
     reg_a0 += 2;
 }
 
-extern u8 g_p1_score_panel_flags;
 extern u16 g_p1_score_billions_saved;
 extern u32 g_p1_score_saved;
 extern u16 g_p1_score_digits;
@@ -1339,12 +1335,11 @@ void p1_score_cells_reset(void) {
     g_p1_score_saved = reg_d0.w;
     reg_a0 += 2;
     g_p1_score_billions = reg_d0.h[0];
-    g_p1_score_panel_flags = reg_d0.b[0];
+    g_score_addition.p1_panel_flags = reg_d0.b[0];
     g_p1_score_billions_saved = reg_d0.h[0];
     g_p1_score_digits = reg_d0.h[0];
 }
 
-extern u8 g_p2_score_panel_flags;
 extern u16 g_p2_score_billions_saved;
 extern u32 g_p2_score_saved;
 extern u16 g_p2_score_digits;
@@ -1387,7 +1382,7 @@ void p2_score_cells_reset(void) {
     g_p2_score_saved = reg_d0.w;
     reg_a0 += 2;
     g_p2_score_billions = reg_d0.h[0];
-    g_p2_score_panel_flags = reg_d0.b[0];
+    g_score_addition.p2_panel_flags = reg_d0.b[0];
     g_p2_score_billions_saved = reg_d0.h[0];
     g_p2_score_digits = reg_d0.h[0];
 }
@@ -1419,7 +1414,7 @@ void p1_score_cells_reset_short(void) {
     g_p1_score_saved = reg_d0.w;
     reg_a0 += 2;
     g_p1_score_billions = reg_d0.h[0];
-    g_p1_score_panel_flags = reg_d0.b[0];
+    g_score_addition.p1_panel_flags = reg_d0.b[0];
     g_p1_score_billions_saved = reg_d0.h[0];
 }
 
@@ -1450,7 +1445,7 @@ void p2_score_cells_reset_short(void) {
     g_p2_score_saved = reg_d0.w;
     reg_a0 += 2;
     g_p2_score_billions = reg_d0.h[0];
-    g_p2_score_panel_flags = reg_d0.b[0];
+    g_score_addition.p2_panel_flags = reg_d0.b[0];
     g_p2_score_billions_saved = reg_d0.h[0];
 }
 

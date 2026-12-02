@@ -1,3 +1,4 @@
+#include "score_addition.h"
 #include "score_hud.h"
 /* Global variables of the scoring unit. They lie in a block apart from the unit's own, and one object file can
    place only one block of a section in our link, so they are defined here. */
@@ -25,20 +26,7 @@ u16 g_p1_extend_setting __attribute__((aligned(4)));
 u16 g_p2_extend_setting;
 s32 g_p1_extend_table;
 s32 g_p2_extend_table;
-s32 g_p1_score_pending;
-s32 g_p2_score_pending;
-s32 g_score_check_scratch;
-u16 g_score_check_billions __attribute__((aligned(4)));
-u8 g_p1_score_panel_flags __attribute__((aligned(4)));
-u8 g_p2_score_panel_flags __attribute__((aligned(4)));
-FrameTimer g_hyper_text_anim_delay __attribute__((aligned(4)));
-u16 g_hyper_text_anim_frame;
-s32 g_hyper_text_anim_sprite;
-u16 g_maximum_text_anim_delay __attribute__((aligned(4)));
-u16 g_maximum_text_anim_frame;
-s32 g_maximum_text_anim_sprite;
-u16 g_max_level_display_timer;
-s32 g_score_scratch;
+ScoreAdditionState g_score_addition PS2_SMALL_BSS;
 u16 g_p1_combo_at_bomb __attribute__((aligned(4)));
 u16 g_p2_combo_at_bomb __attribute__((aligned(4)));
 u16 g_max_combo_time __attribute__((aligned(4)));
@@ -170,12 +158,6 @@ ExtraScoreCells g_extra_score_cells;
 s32 g_p1_position_trail[16];
 s32 g_p2_position_trail[16];
 
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(g_p1_score_pending_as_u8, g_p1_score_pending, 0x0);
-PC_DATA_ALIAS(g_p2_score_pending_as_u8, g_p2_score_pending, 0x0);
-#endif
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"

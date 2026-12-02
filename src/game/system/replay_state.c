@@ -1,3 +1,4 @@
+#include "score_addition.h"
 #include "player_slot.h"
 #include "spare_entities.h"
 #include "entity.h"
@@ -1232,19 +1233,6 @@ extern u16 g_boss_hit_carry;
 extern u16 g_max_combo_time;
 extern u16 g_p2_combo_at_bomb;
 extern u16 g_p1_combo_at_bomb;
-extern s32 g_score_scratch;
-extern u16 g_max_level_display_timer;
-extern s32 g_maximum_text_anim_sprite;
-extern u16 g_maximum_text_anim_frame;
-extern u16 g_maximum_text_anim_delay;
-extern s32 g_hyper_text_anim_sprite;
-extern u16 g_hyper_text_anim_frame;
-extern u8 g_p2_score_panel_flags;
-extern u8 g_p1_score_panel_flags;
-extern u16 g_score_check_billions;
-extern s32 g_score_check_scratch;
-extern s32 g_p2_score_pending;
-extern s32 g_p1_score_pending;
 extern u16 g_p2_extend_setting;
 extern u16 g_p1_extend_setting;
 extern s32 g_p2_extend_score;
@@ -1534,8 +1522,8 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     buf->p2_extend_score = g_p2_extend_score;
     buf->p1_extend_setting = g_p1_extend_setting;
     buf->p2_extend_setting = g_p2_extend_setting;
-    buf->p1_score_pending = g_p1_score_pending;
-    buf->p2_score_pending = g_p2_score_pending;
+    buf->p1_score_pending = g_score_addition.p1_pending;
+    buf->p2_score_pending = g_score_addition.p2_pending;
     for (i = 0; i < 90; i++) {
         buf->score_rows[0].bytes[i] = g_score_display.rows.bytes.p1[i];
     }
@@ -1548,18 +1536,18 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     for (i = 0; i < 10; i++) {
         buf->p2_extra_score[i] = g_extra_score_cells.pair.bytes.p2[i];
     }
-    *(s32 *)(p + 0x337C) = g_score_check_scratch;
-    *(u16 *)(p + 0x3380) = g_score_check_billions;
-    p[0x3382] = g_p1_score_panel_flags;
-    p[0x3383] = g_p2_score_panel_flags;
-    *(u16 *)(p + 0x3384) = g_hyper_text_anim_delay.both;
-    *(u16 *)(p + 0x3386) = g_hyper_text_anim_frame;
-    *(s32 *)(p + 0x3388) = g_hyper_text_anim_sprite;
-    *(u16 *)(p + 0x338C) = g_maximum_text_anim_delay;
-    *(u16 *)(p + 0x338E) = g_maximum_text_anim_frame;
-    *(s32 *)(p + 0x3390) = g_maximum_text_anim_sprite;
-    *(u16 *)(p + 0x3394) = g_max_level_display_timer;
-    *(s32 *)(p + 0x3398) = g_score_scratch;
+    *(s32 *)(p + 0x337C) = g_score_addition.check_total;
+    *(u16 *)(p + 0x3380) = g_score_addition.check_billions;
+    p[0x3382] = g_score_addition.p1_panel_flags;
+    p[0x3383] = g_score_addition.p2_panel_flags;
+    *(u16 *)(p + 0x3384) = g_score_addition.hyper_text_anim_delay.both;
+    *(u16 *)(p + 0x3386) = g_score_addition.hyper_text_anim_frame;
+    *(s32 *)(p + 0x3388) = g_score_addition.hyper_text_anim_sprite;
+    *(u16 *)(p + 0x338C) = g_score_addition.maximum_text_anim_delay;
+    *(u16 *)(p + 0x338E) = g_score_addition.maximum_text_anim_frame;
+    *(s32 *)(p + 0x3390) = g_score_addition.maximum_text_anim_sprite;
+    *(u16 *)(p + 0x3394) = g_score_addition.max_level_display_timer;
+    *(s32 *)(p + 0x3398) = g_score_addition.addend;
     *(u16 *)(p + 0x339C) = g_p1_combo_at_bomb;
     *(u16 *)(p + 0x339E) = g_p2_combo_at_bomb;
     *(u16 *)(p + 0x33A0) = g_max_combo_time;
@@ -2023,8 +2011,8 @@ void replay_snapshot_load(u8 *p) {
     g_p2_extend_score = ((ReplaySnapshot *)p)->p2_extend_score;
     g_p1_extend_setting = ((ReplaySnapshot *)p)->p1_extend_setting;
     g_p2_extend_setting = ((ReplaySnapshot *)p)->p2_extend_setting;
-    g_p1_score_pending = ((ReplaySnapshot *)p)->p1_score_pending;
-    g_p2_score_pending = ((ReplaySnapshot *)p)->p2_score_pending;
+    g_score_addition.p1_pending = ((ReplaySnapshot *)p)->p1_score_pending;
+    g_score_addition.p2_pending = ((ReplaySnapshot *)p)->p2_score_pending;
     for (i = 0; i < 90; i++) {
         g_score_display.rows.bytes.p1[i] = ((ReplaySnapshot *)p)->score_rows[0].bytes[i];
     }
@@ -2037,18 +2025,18 @@ void replay_snapshot_load(u8 *p) {
     for (i = 0; i < 10; i++) {
         g_extra_score_cells.pair.bytes.p2[i] = ((ReplaySnapshot *)p)->p2_extra_score[i];
     }
-    g_score_check_scratch = *(s32 *)(p + 0x337C);
-    g_score_check_billions = *(u16 *)(p + 0x3380);
-    g_p1_score_panel_flags = p[0x3382];
-    g_p2_score_panel_flags = p[0x3383];
-    g_hyper_text_anim_delay.both = *(u16 *)(p + 0x3384);
-    g_hyper_text_anim_frame = *(u16 *)(p + 0x3386);
-    g_hyper_text_anim_sprite = *(s32 *)(p + 0x3388);
-    g_maximum_text_anim_delay = *(u16 *)(p + 0x338C);
-    g_maximum_text_anim_frame = *(u16 *)(p + 0x338E);
-    g_maximum_text_anim_sprite = *(s32 *)(p + 0x3390);
-    g_max_level_display_timer = *(u16 *)(p + 0x3394);
-    g_score_scratch = *(s32 *)(p + 0x3398);
+    g_score_addition.check_total = *(s32 *)(p + 0x337C);
+    g_score_addition.check_billions = *(u16 *)(p + 0x3380);
+    g_score_addition.p1_panel_flags = p[0x3382];
+    g_score_addition.p2_panel_flags = p[0x3383];
+    g_score_addition.hyper_text_anim_delay.both = *(u16 *)(p + 0x3384);
+    g_score_addition.hyper_text_anim_frame = *(u16 *)(p + 0x3386);
+    g_score_addition.hyper_text_anim_sprite = *(s32 *)(p + 0x3388);
+    g_score_addition.maximum_text_anim_delay = *(u16 *)(p + 0x338C);
+    g_score_addition.maximum_text_anim_frame = *(u16 *)(p + 0x338E);
+    g_score_addition.maximum_text_anim_sprite = *(s32 *)(p + 0x3390);
+    g_score_addition.max_level_display_timer = *(u16 *)(p + 0x3394);
+    g_score_addition.addend = *(s32 *)(p + 0x3398);
     g_p1_combo_at_bomb = *(u16 *)(p + 0x339C);
     g_p2_combo_at_bomb = *(u16 *)(p + 0x339E);
     g_max_combo_time = *(u16 *)(p + 0x33A0);
@@ -2370,8 +2358,8 @@ void replay_start_state_load(const ReplayStageStart *buf) {
     g_p2_extend_score = buf->p2_extend_score;
     g_p1_extend_setting = buf->p1_extend_setting;
     g_p2_extend_setting = buf->p2_extend_setting;
-    g_p1_score_pending = buf->p1_score_pending;
-    g_p2_score_pending = buf->p2_score_pending;
+    g_score_addition.p1_pending = buf->p1_score_pending;
+    g_score_addition.p2_pending = buf->p2_score_pending;
     for (i = 0; i < 90; i++) {
         g_score_display.rows.bytes.p1[i] = buf->score_rows[0].bytes[i];
     }
@@ -2384,18 +2372,18 @@ void replay_start_state_load(const ReplayStageStart *buf) {
     for (i = 0; i < 10; i++) {
         g_extra_score_cells.pair.bytes.p2[i] = buf->extra_score.bytes[1][i];
     }
-    g_score_check_scratch = buf->score_check_scratch;
-    g_score_check_billions = buf->score_check_billions;
-    g_p1_score_panel_flags = buf->p1_score_panel_flags;
-    g_p2_score_panel_flags = buf->p2_score_panel_flags;
-    g_hyper_text_anim_delay.both = buf->hyper_text_anim_delay;
-    g_hyper_text_anim_frame = buf->hyper_text_anim_frame;
-    g_hyper_text_anim_sprite = buf->hyper_text_anim_sprite;
-    g_maximum_text_anim_delay = buf->maximum_text_anim_delay;
-    g_maximum_text_anim_frame = buf->maximum_text_anim_frame;
-    g_maximum_text_anim_sprite = buf->maximum_text_anim_sprite;
-    g_max_level_display_timer = buf->max_level_display_timer;
-    g_score_scratch = buf->score_scratch;
+    g_score_addition.check_total = buf->score_check_scratch;
+    g_score_addition.check_billions = buf->score_check_billions;
+    g_score_addition.p1_panel_flags = buf->p1_score_panel_flags;
+    g_score_addition.p2_panel_flags = buf->p2_score_panel_flags;
+    g_score_addition.hyper_text_anim_delay.both = buf->hyper_text_anim_delay;
+    g_score_addition.hyper_text_anim_frame = buf->hyper_text_anim_frame;
+    g_score_addition.hyper_text_anim_sprite = buf->hyper_text_anim_sprite;
+    g_score_addition.maximum_text_anim_delay = buf->maximum_text_anim_delay;
+    g_score_addition.maximum_text_anim_frame = buf->maximum_text_anim_frame;
+    g_score_addition.maximum_text_anim_sprite = buf->maximum_text_anim_sprite;
+    g_score_addition.max_level_display_timer = buf->max_level_display_timer;
+    g_score_addition.addend = buf->score_scratch;
     g_p1_combo_at_bomb = buf->p1_combo_at_bomb;
     g_p2_combo_at_bomb = buf->p2_combo_at_bomb;
     g_max_combo_time = buf->max_combo_time;
@@ -2612,8 +2600,8 @@ void replay_start_state_save(ReplayStageStart *buf) {
     buf->p2_extend_score = g_p2_extend_score;
     buf->p1_extend_setting = g_p1_extend_setting;
     buf->p2_extend_setting = g_p2_extend_setting;
-    buf->p1_score_pending = g_p1_score_pending;
-    buf->p2_score_pending = g_p2_score_pending;
+    buf->p1_score_pending = g_score_addition.p1_pending;
+    buf->p2_score_pending = g_score_addition.p2_pending;
     for (i = 0; i < 90; i++) {
         buf->score_rows[0].bytes[i] = g_score_display.rows.bytes.p1[i];
     }
@@ -2626,18 +2614,18 @@ void replay_start_state_save(ReplayStageStart *buf) {
     for (i = 0; i < 10; i++) {
         buf->extra_score.bytes[1][i] = g_extra_score_cells.pair.bytes.p2[i];
     }
-    buf->score_check_scratch = g_score_check_scratch;
-    buf->score_check_billions = g_score_check_billions;
-    buf->p1_score_panel_flags = g_p1_score_panel_flags;
-    buf->p2_score_panel_flags = g_p2_score_panel_flags;
-    buf->hyper_text_anim_delay = g_hyper_text_anim_delay.both;
-    buf->hyper_text_anim_frame = g_hyper_text_anim_frame;
-    buf->hyper_text_anim_sprite = g_hyper_text_anim_sprite;
-    buf->maximum_text_anim_delay = g_maximum_text_anim_delay;
-    buf->maximum_text_anim_frame = g_maximum_text_anim_frame;
-    buf->maximum_text_anim_sprite = g_maximum_text_anim_sprite;
-    buf->max_level_display_timer = g_max_level_display_timer;
-    buf->score_scratch = g_score_scratch;
+    buf->score_check_scratch = g_score_addition.check_total;
+    buf->score_check_billions = g_score_addition.check_billions;
+    buf->p1_score_panel_flags = g_score_addition.p1_panel_flags;
+    buf->p2_score_panel_flags = g_score_addition.p2_panel_flags;
+    buf->hyper_text_anim_delay = g_score_addition.hyper_text_anim_delay.both;
+    buf->hyper_text_anim_frame = g_score_addition.hyper_text_anim_frame;
+    buf->hyper_text_anim_sprite = g_score_addition.hyper_text_anim_sprite;
+    buf->maximum_text_anim_delay = g_score_addition.maximum_text_anim_delay;
+    buf->maximum_text_anim_frame = g_score_addition.maximum_text_anim_frame;
+    buf->maximum_text_anim_sprite = g_score_addition.maximum_text_anim_sprite;
+    buf->max_level_display_timer = g_score_addition.max_level_display_timer;
+    buf->score_scratch = g_score_addition.addend;
     buf->p1_combo_at_bomb = g_p1_combo_at_bomb;
     buf->p2_combo_at_bomb = g_p2_combo_at_bomb;
     buf->max_combo_time = g_max_combo_time;
