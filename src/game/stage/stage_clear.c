@@ -534,31 +534,27 @@ void tally_digit_draw(void)
     sprite_draw_layer1();
 }
 
-extern u16 tally_bonus_sprite_draw_table[];
-extern u8 D_00269ADE[];
-extern u16 tally_bonus_sprite_draw_table_2[];
-extern u16 tally_bonus_sprite_draw_table_3[];
-extern u16 tally_bonus_sprite_draw_table_4[];
+extern s16 tally_bonus_y_steps[4][24];
 
 void tally_bonus_sprite_draw(void) {
     if (STAGE_TALLY(reg_a6)->bonus_motion_offset.sh >= 0) {
         reg_d1.w = 0;
-        reg_a0 = (u8 *)(tally_bonus_sprite_draw_table);
+        reg_a0 = (u8 *)tally_bonus_y_steps[0];
         reg_d1.h[0] = STAGE_TALLY(reg_a6)->bonus_motion_offset.h;
         reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
         STAGE_TALLY(reg_a6)->bonus_offset_y[0].h += reg_d0.h[0];
-        reg_a1 = (u8 *)(tally_bonus_sprite_draw_table_2);
+        reg_a1 = (u8 *)tally_bonus_y_steps[1];
         reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a1;
         STAGE_TALLY(reg_a6)->bonus_offset_y[1].h += reg_d0.h[0];
-        reg_a1 = (u8 *)(tally_bonus_sprite_draw_table_3);
+        reg_a1 = (u8 *)tally_bonus_y_steps[2];
         reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a1;
         STAGE_TALLY(reg_a6)->bonus_offset_y[2].h += reg_d0.h[0];
-        reg_a1 = (u8 *)(tally_bonus_sprite_draw_table_4);
+        reg_a1 = (u8 *)tally_bonus_y_steps[3];
         reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a1;
         STAGE_TALLY(reg_a6)->bonus_offset_y[3].h += reg_d0.h[0];
         STAGE_TALLY(reg_a6)->bonus_motion_offset.h += 2;
         reg_a0 += reg_d1.w;
-        if (D_00269ADE == reg_a0) {
+        if ((u8 *)&tally_bonus_y_steps[0][23] == reg_a0) {
             STAGE_TALLY(reg_a6)->bonus_motion_offset.h = 0xFFFF;
         }
     }
@@ -583,8 +579,7 @@ extern u16 stage_clear_screen_update_table_3[];
 extern u16 stage_clear_screen_update_table_4[];
 extern u16 stage_clear_screen_update_table_5[];
 extern u16 stage_clear_screen_update_table_6[];
-extern u16 stage_clear_screen_update_table_7[];
-extern u8 D_00269AAE[];
+extern s16 tally_panel_x_steps[40];
 extern u8 g_replay_save_asked;
 extern u8 g_stage_clear_wait_timer;
 extern s16 g_loaded_stage;
@@ -740,7 +735,7 @@ finish_tally_setup:
         return;
     } else {
         if (STAGE_TALLY(reg_a6)->panel_motion_offset.sh >= 0) {
-            reg_a0 = (u8 *)(stage_clear_screen_update_table_7);
+            reg_a0 = (u8 *)tally_panel_x_steps;
             reg_d1.w = 0;
             reg_d1.h[0] = STAGE_TALLY(reg_a6)->panel_motion_offset.h;
             reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
@@ -765,7 +760,7 @@ move_inner_edges:
                 v4 = (u8 *)(reg_a6);
                 v3 = (u8 *)((void *) STAGE_TALLY(v4)->panel_edge_x[1][1].h);
                 STAGE_TALLY(v4)->panel_edge_x[1][1].h = (u16) (v3 + reg_d0.h[0]);
-                if (D_00269AAE == reg_a0) {
+                if ((u8 *)&tally_panel_x_steps[39] == reg_a0) {
                     STAGE_TALLY(reg_a6)->panel_motion_offset.h = 0xFFFF;
                 }
             }
@@ -1135,36 +1130,35 @@ u16 tally_players_draw_table[24] = {
     0x1533, 0x0000, 0x1534, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-u16 stage_clear_screen_update_table_7[40] = {
+s16 tally_panel_x_steps[40] = {
     0x0080, 0x0080, 0x0080, 0x0080, 0x0080, 0x0080, 0x0080, 0x0080,
     0x0080, 0x0080, 0x0080, 0x0080, 0x0100, 0x0100, 0x0100, 0x0100,
     0x0100, 0x0100, 0x0100, 0x0100, 0x0100, 0x0100, 0x0200, 0x0200,
     0x0200, 0x0200, 0x0200, 0x0200, 0x0200, 0x0200, 0x0200, 0x0200,
-    0x0080, 0x0040, 0x0040, 0x0000, 0xFFC0, 0x0000, 0x0000, 0x0040,
+    0x0080, 0x0040, 0x0040, 0x0000, -0x40, 0x0000, 0x0000, 0x0040,
 };
 
-u16 tally_bonus_sprite_draw_table[24] = {
-    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0000, 0x0040, 0x0040, 0x0040, 0x0040, 0x0080, 0x0080,
-    0x0080, 0x0100, 0x0100, 0x0000, 0xFFC0, 0x0000, 0x0000, 0x0040,
-};
-
-u16 tally_bonus_sprite_draw_table_2[24] = {
-    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0000, 0x0040, 0x0040, 0x0040, 0x0080, 0x0080, 0x0080,
-    0x00C0, 0x0100, 0x0100, 0x0000, 0xFFC0, 0x0000, 0x0000, 0x0080,
-};
-
-u16 tally_bonus_sprite_draw_table_3[24] = {
-    0x0040, 0x0040, 0x0040, 0x0040, 0x0080, 0x0080, 0x0080, 0x0100,
-    0x0100, 0x0000, 0xFFC0, 0x0000, 0x0000, 0x0040, 0x0000, 0x0000,
-    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-};
-
-u16 tally_bonus_sprite_draw_table_4[24] = {
-    0x0040, 0x0040, 0x0040, 0x0040, 0x0080, 0x0080, 0x0080, 0x0100,
-    0x0100, 0x0000, 0xFFC0, 0x0000, 0x0000, 0x0040, 0x0000, 0x0000,
-    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+s16 tally_bonus_y_steps[4][24] = {
+    {
+        0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+        0x0000, 0x0000, 0x0040, 0x0040, 0x0040, 0x0040, 0x0080, 0x0080,
+        0x0080, 0x0100, 0x0100, 0x0000, -0x40, 0x0000, 0x0000, 0x0040,
+    },
+    {
+        0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+        0x0000, 0x0000, 0x0040, 0x0040, 0x0040, 0x0080, 0x0080, 0x0080,
+        0x00C0, 0x0100, 0x0100, 0x0000, -0x40, 0x0000, 0x0000, 0x0080,
+    },
+    {
+        0x0040, 0x0040, 0x0040, 0x0040, 0x0080, 0x0080, 0x0080, 0x0100,
+        0x0100, 0x0000, -0x40, 0x0000, 0x0000, 0x0040, 0x0000, 0x0000,
+        0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+    },
+    {
+        0x0040, 0x0040, 0x0040, 0x0040, 0x0080, 0x0080, 0x0080, 0x0100,
+        0x0100, 0x0000, -0x40, 0x0000, 0x0000, 0x0040, 0x0000, 0x0000,
+        0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+    },
 };
 
 /* .sbss (the compiler lays these out in reverse) */
@@ -1174,12 +1168,7 @@ u16 g_stage_clear_saved_p1_lives __attribute__((aligned(4)));
 #endif
 
 #ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
 _Static_assert(sizeof(TallyColorFade) == 112, "tally palette fade size");
 _Static_assert(sizeof(TallyWhiteFade) == 112, "tally white fade size");
 _Static_assert(sizeof(TallyBlackFade) == 240, "tally black fade size");
-
-PC_DATA_ALIAS(D_00269AAE, stage_clear_screen_update_table_7, 0x4e);
-PC_DATA_ALIAS(D_00269ADE, tally_bonus_sprite_draw_table, 0x2e);
 #endif
