@@ -295,16 +295,14 @@ void pointer_tables_init(void) {
 }
 
 
+void task_table_init(void) {
 #ifndef DDPDOJ_PC
 #define TASK_CALLBACK(index, function) void function();
 #define TASK_RESERVED(index)
 #include "task_callbacks.h"
 #undef TASK_RESERVED
 #undef TASK_CALLBACK
-#endif
 
-void task_table_init(void) {
-#ifndef DDPDOJ_PC
 #define TASK_CALLBACK(index, function) STORE_POINTER(g_task_table[index].callback, function);
 #define TASK_RESERVED(index) TASK_CALLBACK(index, 0)
 #include "task_callbacks.h"

@@ -1,26 +1,6 @@
 #include "common.h"
 #include "task_table.h"
 
-#ifdef DDPDOJ_PC
-#include "pc_task_state.h"
-#include <stdlib.h>
-#include <string.h>
-
-#define TASK_CALLBACK(index, function) extern void function(void);
-#define TASK_RESERVED(index)
-#include "task_callbacks.h"
-#undef TASK_RESERVED
-#undef TASK_CALLBACK
-
-static void (*const task_callbacks[TASK_TABLE_COUNT])(void) = {
-#define TASK_CALLBACK(index, function) [index] = function,
-#define TASK_RESERVED(index)
-#include "task_callbacks.h"
-#undef TASK_RESERVED
-#undef TASK_CALLBACK
-};
-#endif
-
 void task_serve_start_requests(void);
 void task_serve_stop_requests(void);
 void task_remove(void);
@@ -39,6 +19,24 @@ extern Task g_task_start_requests[TASK_COUNT];
 extern Task g_task_dummy; /* Receives writes after a failed task start or search. */
 
 #ifdef DDPDOJ_PC
+#include "pc_task_state.h"
+#include <stdlib.h>
+#include <string.h>
+
+#define TASK_CALLBACK(index, function) extern void function(void);
+#define TASK_RESERVED(index)
+#include "task_callbacks.h"
+#undef TASK_RESERVED
+#undef TASK_CALLBACK
+
+static void (*const task_callbacks[TASK_TABLE_COUNT])(void) = {
+#define TASK_CALLBACK(index, function) [index] = function,
+#define TASK_RESERVED(index)
+#include "task_callbacks.h"
+#undef TASK_RESERVED
+#undef TASK_CALLBACK
+};
+
 _Static_assert(sizeof(Task) == 0x50, "Task layout differs from the game");
 void pc_tasks_capture(PcTaskState *state)
 {
@@ -54,6 +52,23 @@ void pc_tasks_capture(PcTaskState *state)
 static bool task_has_callback(unsigned index)
 {
     return index < TASK_TABLE_COUNT && task_callbacks[index];
+}
+
+static inline void task_require_callback(unsigned index)
+{
+    if (!task_has_callback(index)) abort();
+}
+
+static inline void task_shift_for_insert(void)
+{
+    reg_d3.w = (u32)((u8 *)(g_tasks + TASK_COUNT) - reg_a2);
+    memmove(reg_a2, reg_a3, reg_d3.w);
+}
+
+static inline void task_shift_for_remove(void)
+{
+    reg_d3.w = (u32)((u8 *)(g_tasks + TASK_COUNT) - reg_a3);
+    memmove(reg_a2, reg_a3, reg_d3.w);
 }
 
 static bool valid_task(const Task *task)
@@ -81,9 +96,42 @@ bool pc_tasks_restore(const PcTaskState *state)
     return true;
 }
 
+static inline void task_call_current(void)
+{
+    unsigned int index = reg_d1.h[0] / sizeof(TaskTableEntry);
+    task_require_callback(index);
+    task_callbacks[index]();
+}
+
 #define TASK_COUNTER_ACTIVE(counter) ((s16)(counter) >= 0)
 #define TASK_MASKED_COUNTER_ACTIVE(counter) TASK_COUNTER_ACTIVE(counter)
 #else
+static inline void task_shift_for_insert(void)
+{
+    reg_d4.w = (u32) reg_a2;
+    reg_d3.w = (u32)(g_tasks + TASK_COUNT);
+    reg_d3.w -= reg_d4.w;
+    task_blocks_copy_backward();
+}
+
+static inline void task_shift_for_remove(void)
+{
+    reg_d4.w = (u32) reg_a3;
+    reg_d3.w = (u32)(g_tasks + TASK_COUNT);
+    reg_d3.w -= reg_d4.w;
+    task_blocks_copy_forward();
+}
+
+#define task_require_callback(index) ((void)0)
+
+static inline void task_call_current(void)
+{
+    reg_tmp.h[1] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+    reg_tmp.h[0] = (((reg_d1.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((reg_d1.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
+    reg_call_target = ARCADE_ADDRESS_DECODE(void (*)(void), reg_tmp.w);
+    reg_call_target();
+}
+
 #define TASK_COUNTER_ACTIVE(counter) (((s64)((s64)(u16)(counter) << 0x30) >> 0x30) >= 0)
 #define TASK_MASKED_COUNTER_ACTIVE(counter) (((s64)((s64)((counter) & 0xFFFF) << 0x30) >> 0x30) >= 0)
 #endif
@@ -121,18 +169,7 @@ void task_run_all(void) {
             reg_d1.h[0] *= sizeof(TaskTableEntry);
             remaining = reg_d0.w;
             reg_a0 = (u8 *)(g_task_table);
-#ifdef DDPDOJ_PC
-            unsigned int index = reg_d1.h[0] / sizeof(TaskTableEntry);
-            if (!task_has_callback(index)) {
-                abort();
-            }
-            task_callbacks[index]();
-#else
-            reg_tmp.h[1] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-            reg_tmp.h[0] = (((reg_d1.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((reg_d1.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
-            reg_call_target = ARCADE_ADDRESS_DECODE(void (*)(void), reg_tmp.w);
-            reg_call_target();
-#endif
+            task_call_current();
             reg_d0.w = remaining;
             reg_a5 = (u8 *)(task);
         }
@@ -207,15 +244,7 @@ find_place:
     if ((s16) TASK(reg_a1)->priority > (s16) reg_d5.h[0]) goto try_next_task;
     reg_a2 = reg_a1 + sizeof(Task);
     reg_a3 = reg_a1;
-#ifdef DDPDOJ_PC
-    reg_d3.w = (u32)((u8 *)(g_tasks + TASK_COUNT) - reg_a2);
-    memmove(reg_a2, reg_a3, reg_d3.w);
-#else
-    reg_d4.w = (u32) reg_a2;
-    reg_d3.w = (u32)(g_tasks + TASK_COUNT);
-    reg_d3.w -= reg_d4.w;
-    task_blocks_copy_backward();
-#endif
+    task_shift_for_insert();
     reg_a2 = reg_a0;
     reg_d2.h[0] = 0x27;
 copy_word:
@@ -250,11 +279,7 @@ void task_start(void) {
     save_d1 = reg_d1.w;
     if ((s16) reg_d2.h[0] < (s32) TASK_BLOCKS_SIZE) {
         reg_d1.h[0] = reg_d0.h[0];
-#ifdef DDPDOJ_PC
-        if (!task_has_callback(reg_d1.h[0])) {
-            abort();
-        }
-#endif
+        task_require_callback(reg_d1.h[0]);
         reg_a0 = (u8 *)g_task_table;
         reg_d1.h[0] *= sizeof(TaskTableEntry);
         t1 = reg_d1.h[0] + LAYOUT_OFFSET(TaskTableEntry, priority);
@@ -316,15 +341,7 @@ compare_task:
     if (save_d0 != reg_d1.w) goto try_next_task;
     reg_a2 = reg_a0;
     reg_a3 = reg_a0 + sizeof(Task);
-#ifdef DDPDOJ_PC
-    reg_d3.w = (u32)((u8 *)(g_tasks + TASK_COUNT) - reg_a3);
-    memmove(reg_a2, reg_a3, reg_d3.w);
-#else
-    reg_d4.w = (u32) reg_a3;
-    reg_d3.w = (u32)(g_tasks + TASK_COUNT);
-    reg_d3.w -= reg_d4.w;
-    task_blocks_copy_forward();
-#endif
+    task_shift_for_remove();
     reg_a2 += reg_d3.h[0];
     TASK(reg_a2)->state = 0;
     TASK(reg_a2)->priority = 0;
