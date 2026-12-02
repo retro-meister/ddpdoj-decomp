@@ -1,3 +1,4 @@
+#include "effect_tables.h"
 #include "common.h"
 #include "direction_vector.h"
 #include "entity.h"
@@ -6,30 +7,22 @@
 void debris_update_loop(void);
 void debris_init(void);
 
-extern u16 g_debris_count[];
 
 void debris_release(void) {
     *(*(s16 **)&reg_a6) = 0;
-    g_debris_count[0] -= 1;
+    g_debris_pool.counts.active_count -= 1;
 }
 
-extern u16 g_debris[];
 
 
 void debris_clear(void) {
-#ifdef DDPDOJ_PC
-    memset(g_debris, 0, 0x500);
-    g_debris_count[0] = 0;
-#else
-    memset(((s32 *)g_debris), 0, 0x502);
-#endif
+    memset(&g_debris_pool, 0, sizeof(g_debris_pool.slots) + sizeof(g_debris_pool.counts.active_count));
 }
 
 
 extern Reg32 debris_spawn_state;
 extern u16 g_loop;
 extern u16 g_two_player_game;
-extern u16 g_debris[];
 
 void debris_spawn(void) {
     u32 tmp;
@@ -44,14 +37,14 @@ void debris_spawn(void) {
         reg_d3.w -= 0x10000;
     }
 loop_1:
-    reg_a0 = (u8 *)g_debris;
+    reg_a0 = (u8 *)g_debris_pool.slots;
     reg_d1.h[0] = 0x13;
     if ((g_loop != 0) || (g_two_player_game == 0)) {
         reg_d1.h[0] = 9;
     }
 loop_2:
     if (*(u16 *)reg_a0 != 0) {
-        reg_a0 += 0x40;
+        reg_a0 += sizeof(DebrisSlot);
         tmp2 = reg_d1.h[0] - 1;
         reg_d1.h[0] = tmp2;
         if (((s64) ((s64) (u16) tmp2 << 0x30) >> 0x30) >= 0) {
@@ -64,7 +57,7 @@ loop_2:
     }
     debris_spawn_state.w = reg_d0.w;
     debris_init();
-    g_debris_count[0] += 1;
+    g_debris_pool.counts.active_count += 1;
     reg_d0.w = debris_spawn_state.w;
     tmp = reg_d3.h[0] - 1;
     reg_d3.h[0] = tmp;
@@ -84,7 +77,6 @@ void debris_update(void) {
 typedef void (*Fn)();
 
 s32 entity_advance256();
-#include "effect_tables.h"
 extern u16 g_frame_mod8;
 extern u16 g_frame_mod2;
 extern u16 g_game_frame;
@@ -100,11 +92,11 @@ void debris_update_loop(void) {
     DirectionVector *vector;
     s32 idx;
 
-    reg_d7.h[0] = g_debris_count[0];
+    reg_d7.h[0] = g_debris_pool.counts.active_count;
     if (reg_d7.h[0] == 0) goto block_rts;
     reg_d7.h[0] -= 1;
     if (g_loop != 0) {
-        reg_a6 = (u8 *)((u8 *)g_debris);
+        reg_a6 = (u8 *)g_debris_pool.slots;
         goto next_clr;
     }
     reg_d5.w = 0;
@@ -119,10 +111,10 @@ next_1:
     reg_tmp.w = reg_d5.w;
     reg_d5.h[1] = reg_tmp.h[0];
     reg_d5.h[0] = g_game_frame;
-    reg_a6 = (u8 *)((u8 *)g_debris);
+    reg_a6 = (u8 *)g_debris_pool.slots;
     goto loop_2;
 next_2:
-    reg_a6 += 0x40;
+    reg_a6 += sizeof(DebrisSlot);
 loop_2:
     reg_d0.b[0] = ENTITY(reg_a6)->flags.b[1];
     if (reg_d0.b[0] == 0) goto next_2;
@@ -189,15 +181,15 @@ next_7:
     if (reg_tmp.h[1] != 0) goto next_clr;
     goto next_anim;
 next_set:
-    if (*(u16 *)(reg_a6 + 0x22) == 0) goto next_8;
-    *(u16 *)(reg_a6 + 0x22) -= 1;
+    if (((DebrisSlot *)reg_a6)->draw_delay == 0) goto next_8;
+    ((DebrisSlot *)reg_a6)->draw_delay -= 1;
     reg_a0 = (u8 *)debris_draw_layers;
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ((DebrisSlot *)reg_a6)->layer_offset;
     reg_a0 += reg_d0.h[0] * (sizeof(EffectRoutine) / 4);
     reg_a0 = *(u8 **)reg_a0;
     reg_call_target_as_u8_p = reg_a0;
     ((Fn) reg_call_target_as_u8_p)();
-    reg_a6 += 0x40;
+    reg_a6 += sizeof(DebrisSlot);
     cnt = reg_d7.h[0] - 1;
     reg_d7.h[0] = cnt;
     if (((s64) ((s64) (cnt & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_2;
@@ -207,20 +199,20 @@ next_8:
     if (ENTITY(reg_a6)->hp.b[0] == 0) goto next_clr;
     if (reg_d6.h[0] == 0) goto next_9;
     reg_a0 = (u8 *)debris_draw_layers;
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ((DebrisSlot *)reg_a6)->layer_offset;
     reg_a0 += reg_d0.h[0] * (sizeof(EffectRoutine) / 4);
     reg_a0 = *(u8 **)reg_a0;
     reg_call_target_as_u8_p = reg_a0;
     ((Fn) reg_call_target_as_u8_p)();
 next_9:
-    reg_a6 += 0x40;
+    reg_a6 += sizeof(DebrisSlot);
     cnt = reg_d7.h[0] - 1;
     reg_d7.h[0] = cnt;
     if (((s64) ((s64) (cnt & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_2;
     goto block_rts;
 next_clr:
     debris_release();
-    reg_a6 += 0x40;
+    reg_a6 += sizeof(DebrisSlot);
     cnt = reg_d7.h[0] - 1;
     reg_d7.h[0] = cnt;
     if (((s64) ((s64) (cnt & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_2;
@@ -278,7 +270,7 @@ next_boss:
     goto next_anim;
 next_13:
     debris_release();
-    reg_a6 += 0x40;
+    reg_a6 += sizeof(DebrisSlot);
     cnt = reg_d7.h[0] - 1;
     reg_d7.h[0] = cnt;
     if (((s64) ((s64) (cnt & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_2;
@@ -385,7 +377,7 @@ void debris_init(void) {
     }
     reg_d4.h[0] <<= 8;
     reg_d4.h[0] = (u16) reg_d4.b[0];
-    *(u16 *)(reg_a0 + 0x24) = (u16) reg_d4.h[0];
+    ((DebrisSlot *)reg_a0)->layer_offset = (u16) reg_d4.h[0];
     *(u8 *)(reg_a0 + 0x1D) = 0U;
     *(s8 *)(reg_a0 + 0x1C) = 0x1E;
     reg_d0.h[0] = *(u16 *)reg_a2;
@@ -396,7 +388,7 @@ void debris_init(void) {
     reg_a2 += 2;
     *(u16 *)(reg_a0 + 0x16) = (u16) *(u16 *)reg_a2;
     reg_a2 += 2;
-    *(u16 *)(reg_a0 + 0x20) = (u16) *(u16 *)reg_a2;
+    ((DebrisSlot *)reg_a0)->direction.h = (u16) *(u16 *)reg_a2;
     reg_a2 += 2;
     *(u16 *)(reg_a0 + 0x18) = (u16) *(u16 *)reg_a2;
     reg_a2 += 2;
@@ -410,16 +402,16 @@ void debris_init(void) {
     rng_next_wide();
     reg_d0.h[0] = (s16) reg_d0.h[0] * 4;
     reg_d0.h[0] += 0x30;
-    *(u16 *)(reg_a0 + 0x22) = (u16) reg_d0.h[0];
+    ((DebrisSlot *)reg_a0)->draw_delay = (u16) reg_d0.h[0];
     reg_a1 = (u8 *)debris_motion_initializers;
     reg_a1 += reg_d2.h[0] * (sizeof(EffectRoutine) / 4);
     reg_a1 = *(u8 **)reg_a1;
     reg_call_target = (Fn)(reg_a1);
     reg_call_target();
     if (0 > (s16) reg_d1.h[0]) {
-        reg_d0.h[0] = *(u16 *)(reg_a0 + 0x20);
+        reg_d0.h[0] = ((DebrisSlot *)reg_a0)->direction.h;
         reg_d0.b[0] += 0x10;
-        *(u8 *)(reg_a0 + 0x21) = (u8) reg_d0.b[0];
+        ((DebrisSlot *)reg_a0)->direction.b[1] = (u8) reg_d0.b[0];
         rng_next_unsigned();
         reg_d0.h[0] &= 0xF;
         if (*(u8 *)(reg_a0 + 1) & 4) {
@@ -429,7 +421,7 @@ void debris_init(void) {
         *(u8 *)(reg_a0 + 0x1B) += reg_d0.b[0];
         reg_d0.b[0] = *(u8 *)(reg_a0 + 0x1B);
         reg_d0.b[0] += 0x20;
-        *(u8 *)(reg_a0 + 0x27) = (u8) reg_d0.b[0];
+        ((DebrisSlot *)reg_a0)->initial_speed.b[1] = (u8) reg_d0.b[0];
         rng_next();
         reg_d0.b[0] = (u8) ((s8) reg_d0.b[0] >> 2);
         reg_d0.b[0] += debris_spawn_state.b[3];
@@ -496,5 +488,4 @@ void debris_delay_random(void) {
 Reg32 debris_spawn_state;
 
 /* .bss (the compiler lays these out in reverse) */
-u16 g_debris_count[8];
-u16 g_debris[640];
+DebrisPool g_debris_pool;

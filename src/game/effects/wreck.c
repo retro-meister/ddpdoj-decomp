@@ -1,3 +1,5 @@
+#include "effect_tables.h"
+#include "explosion.h"
 #include "bullet_pool.h"
 #include "wreck.h"
 #include "spark.h"
@@ -69,8 +71,6 @@ extern u16 g_p2_laser_stop_y;
 extern u16 g_p1_laser_stop_y;
 extern u16 g_p2_lives;
 extern u16 g_p1_lives;
-extern u16 g_debris[];
-extern u8 g_explosions[4480];
 extern u32 g_deferred_text[];
 extern u8 g_pickups[3080];
 extern void p1_continue_discount_reset(void);
@@ -163,9 +163,9 @@ void startup_pointers_store_a(void) {
     STORE_POINTER(debug_list_views[27].entries, &g_extra_score_cells.pair.players[1]);
     STORE_POINTER(debug_list_views[28].entries, g_enemy_bullets.saved.slots);
     STORE_POINTER(debug_list_views[29].entries, g_stage_door_panels);
-    STORE_POINTER(debug_list_views[30].entries, g_debris);
+    STORE_POINTER(debug_list_views[30].entries, g_debris_pool.slots);
     STORE_POINTER(debug_list_views[31].entries, &g_enemy_bullets.saved.control.cancel_frames);
-    STORE_POINTER(debug_list_views[32].entries, ((u16 *)g_explosions));
+    STORE_POINTER(debug_list_views[32].entries, g_explosion_pool.slots);
     STORE_POINTER(debug_list_views[33].entries, g_wreck_pool.slots);
     STORE_ARCADE_ADDRESS(scripted_demos[0].runs, stage_one_demo_runs);
     STORE_ARCADE_ADDRESS(scripted_demos[1].runs, stage_two_demo_runs);

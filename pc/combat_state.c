@@ -6,23 +6,17 @@
 #include "pc_arcade_address.h"
 #include <string.h>
 
-extern u8 g_explosions[4480];
-extern u8 explosion_spawn_buffer[64];
-extern u16 g_debris[640];
-extern u16 g_debris_count[8];
 extern Reg32 debris_spawn_state;
 extern u8 g_stage_enemy_cursor[32];
 extern u16 g_spawn_request_end, g_enemy_count, g_enemy_count_second;
 
 void pc_combat_capture(PcCombatPools *state)
 {
-    memcpy(state->explosions, g_explosions, sizeof(g_explosions));
-    memcpy(state->pending_explosion, explosion_spawn_buffer, sizeof(explosion_spawn_buffer));
-    memcpy(state->sparks, &g_sparks, sizeof(g_sparks));
+    state->explosions = g_explosion_pool;
+    state->sparks = g_sparks;
     memcpy(state->wrecks, g_wreck_pool.slots, sizeof(g_wreck_pool.slots));
     memcpy(state->wreck_counts, &g_wreck_pool.counts, sizeof(state->wreck_counts));
-    memcpy(state->debris, g_debris, sizeof(g_debris));
-    memcpy(state->debris_counts, g_debris_count, sizeof(g_debris_count));
+    state->debris = g_debris_pool;
     state->debris_spawn = debris_spawn_state.w;
     state->scroll_events = g_scroll_events;
     memcpy(state->pieces, g_scenery.pieces, sizeof(g_scenery.pieces));
@@ -48,13 +42,11 @@ bool pc_combat_restore(const PcCombatPools *state)
     if (state->scenery_setups > pc_arcade_image_size ||
         state->request_end > sizeof(g_spawn_requests) ||
         state->request_end % sizeof(EnemyState)) return false;
-    memcpy(g_explosions, state->explosions, sizeof(g_explosions));
-    memcpy(explosion_spawn_buffer, state->pending_explosion, sizeof(explosion_spawn_buffer));
-    memcpy(&g_sparks, state->sparks, sizeof(g_sparks));
+    g_explosion_pool = state->explosions;
+    g_sparks = state->sparks;
     memcpy(g_wreck_pool.slots, state->wrecks, sizeof(g_wreck_pool.slots));
     memcpy(&g_wreck_pool.counts, state->wreck_counts, sizeof(state->wreck_counts));
-    memcpy(g_debris, state->debris, sizeof(g_debris));
-    memcpy(g_debris_count, state->debris_counts, sizeof(g_debris_count));
+    g_debris_pool = state->debris;
     debris_spawn_state.w = state->debris_spawn;
     g_scroll_events = state->scroll_events;
     memcpy(g_scenery.pieces, state->pieces, sizeof(g_scenery.pieces));

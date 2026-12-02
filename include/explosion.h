@@ -44,6 +44,24 @@ typedef struct {
     /* 0x36 */ u16 speed_x;
 } Explosion;
 
+typedef struct {
+    Explosion rejected_spawn;
+    u16 active_count;
+    /* 0x3A */ u16 unused_3A[3];
+} ExplosionOverflow;
+
+typedef struct {
+    Explosion slots[80];
+    ExplosionOverflow overflow;
+} ExplosionPool;
+
+extern ExplosionPool g_explosion_pool;
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(Explosion) == 0x38, "explosion slot stride");
+_Static_assert(sizeof(ExplosionPool) == 0x11C0, "explosion pool savestate size");
+#endif
+
 #define EXPLOSION(pointer) ((Explosion *)(pointer))
 
 /* A row of a list of explosions: six words. The list ends with BLAST_END in place of a row. */

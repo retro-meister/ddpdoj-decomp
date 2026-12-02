@@ -169,18 +169,11 @@ next_1:
     }
 }
 
-extern u8 g_explosions[];
 
 
-extern u8 explosion_spawn_buffer[64];
 
 void explosions_clear(void) {
-#ifdef DDPDOJ_PC
-    memset(g_explosions, 0, 4480);
-    memset(explosion_spawn_buffer, 0, 0x3A);
-#else
-    memset(((s32 *)g_explosions), 0, 0x11BA);
-#endif
+    memset(&g_explosion_pool, 0, sizeof(g_explosion_pool) - sizeof(g_explosion_pool.overflow.unused_3A));
 }
 
 
@@ -226,24 +219,22 @@ s32 debris_spawn();
 s32 entity_follow_scroll();
 s32 velocity_from_dir256();
 extern u16 g_game_frame;
-extern u8 g_explosions[];
-extern u16 g_explosion_count[];
 extern u16 g_side_scroll_step[];
 
 void explosions_update(void) {
     u16 x_save;
     u16 hi_save;
 
-    g_explosion_count[0] = 0;
+    g_explosion_pool.overflow.active_count = 0;
     reg_d7.h[0] = 0x4F;
-    reg_a6 = (u8 *)g_explosions;
+    reg_a6 = (u8 *)g_explosion_pool.slots;
 loop_1:
     if (EXPLOSION(reg_a6)->kind.h == 0) goto next_1;
     if (EXPLOSION(reg_a6)->delay == 0) goto block_main;
     EXPLOSION(reg_a6)->delay -= 1;
     goto next_1;
 block_main:
-    g_explosion_count[0] += 1;
+    g_explosion_pool.overflow.active_count += 1;
     if (!(EXPLOSION(reg_a6)->kind.b[1] & 0x40)) goto block_first;
     EXPLOSION(reg_a6)->kind.b[1] |= 0x40;
     goto block_fire;
@@ -400,11 +391,10 @@ block_draw:
     reg_d0.h[0] >>= 2;
     explosion_draw_layers[reg_d0.h[0]]();
 next_1:
-    reg_a6 += 0x38;
+    reg_a6 += sizeof(Explosion);
     if ((s16)(--reg_d7.h[0]) >= 0) goto loop_1;
 }
 
-extern u8 explosion_spawn_buffer[];
 
 void explosion_spawn(void) {
     u8 *sa1;
@@ -430,7 +420,7 @@ void explosion_spawn(void) {
     if (0 > (s16) reg_d1.h[0]) goto block_2;
     if ((s16) reg_d1.h[0] > 0x21) goto block_2;
     reg_d1.h[0] = 0x4F;
-    reg_a0 = (u8 *)g_explosions;
+    reg_a0 = (u8 *)g_explosion_pool.slots;
 loop_1:
     if (EXPLOSION(reg_a0)->kind.h != 0) goto next_1;
     reg_d0.h[0] |= 0x8000;
@@ -460,7 +450,7 @@ loop_1:
     reg_a6 = sa6;
     return;
 next_1:
-    reg_a0 += 0x38;
+    reg_a0 += sizeof(Explosion);
     t1 = reg_d1.h[0] - 1;
     reg_d1.h[0] = t1;
     if (((s64) ((s64) (u16) t1 << 0x30) >> 0x30) >= 0) goto loop_1;
@@ -468,7 +458,7 @@ block_2:
     reg_d0.w = s0;
     reg_d1.w = s1;
     reg_a1 = sa1;
-    reg_a0 = (u8 *)explosion_spawn_buffer;
+    reg_a0 = (u8 *)&g_explosion_pool.overflow.rejected_spawn;
     reg_a2 = sa2;
     reg_a3 = sa3;
     reg_a4 = sa4;
@@ -477,14 +467,7 @@ block_2:
 }
 
 /* .bss (the compiler lays these out in reverse) */
-u8 explosion_spawn_buffer[64];
-u8 g_explosions[4480];
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(g_explosion_count, explosion_spawn_buffer, 0x38);
-#endif
+ExplosionPool g_explosion_pool;
 
 #ifdef DDPDOJ_BONUS_FEATURES
 void black_label_boss_burst(u16 y, u16 x) {

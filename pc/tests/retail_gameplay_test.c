@@ -214,9 +214,8 @@ static void check_attract_demos(SDL_Renderer *renderer)
 
 static void check_boss_death_effect(void)
 {
-    extern u8 g_explosions[];
     extern u16 g_stage;
-    Explosion *blasts = EXPLOSION(g_explosions);
+    Explosion *blasts = g_explosion_pool.slots;
     for (g_stage = 0; g_stage < 5; ++g_stage) {
         black_label_boss_burst(0x6000, 0x7000);
         for (unsigned i = 0; i < 39; ++i) {

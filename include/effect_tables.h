@@ -2,6 +2,32 @@
 #define DDPDOJ_EFFECT_TABLES_H
 
 #include "game_address.h"
+#include "entity.h"
+
+typedef struct {
+    Entity entity;
+    Field16 direction;
+    u16 draw_delay, layer_offset;
+    Field16 initial_speed;
+    /* 0x28 */ u16 other_28[12];
+} DebrisSlot;
+
+typedef struct {
+    u16 active_count;
+    /* 0x02 */ u16 unused_02[7];
+} DebrisCounts;
+
+typedef struct {
+    DebrisSlot slots[20];
+    DebrisCounts counts;
+} DebrisPool;
+
+extern DebrisPool g_debris_pool;
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(DebrisSlot) == 0x40, "debris slot stride");
+_Static_assert(sizeof(DebrisPool) == 0x510, "debris pool savestate size");
+#endif
 
 typedef void (*EffectRoutine)(void);
 

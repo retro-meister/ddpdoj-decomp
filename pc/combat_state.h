@@ -2,6 +2,9 @@
 #define DDPDOJ_PC_COMBAT_STATE_H
 
 #include "enemy.h"
+#include "effect_tables.h"
+#include "explosion.h"
+#include "spark.h"
 #include "scenery.h"
 #include "scroll_events.h"
 #include <stdbool.h>
@@ -15,13 +18,11 @@ typedef struct {
     EnemySlots enemies;
     Entity entities[150], spare_entities[50];
     EnemyState requests[40], spare_request;
-    u8 explosions[4480];
-    u8 pending_explosion[64];
-    u8 sparks[2048];
+    ExplosionPool explosions;
+    SparkPool sparks;
     u16 wrecks[720];
     u16 wreck_counts[8];
-    u16 debris[640];
-    u16 debris_counts[8];
+    DebrisPool debris;
     u32 debris_spawn;
     u8 placement[32];
     SavedEnemyBullets bullets;
