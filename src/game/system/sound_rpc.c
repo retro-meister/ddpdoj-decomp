@@ -1225,29 +1225,28 @@ void data_files_locate(void) {
     }
 }
 
+enum { REPLAY_HEADER_SECTOR_BYTES = 0x800 };
+
 void replay_files_locate(void) {
     s32 i;
+    ReplayHeader *header;
 #ifdef DDPDOJ_PC
-    _Alignas(64) u8 buf[0x800];
+    _Alignas(64) u8 sector[REPLAY_HEADER_SECTOR_BYTES];
 #else
-    void *buf;
+    void *sector = memalign(0x40, REPLAY_HEADER_SECTOR_BYTES);
 #endif
-    ReplayHeader *dst;
 
-#ifndef DDPDOJ_PC
-    buf = memalign(0x40, 0x800);
-#endif
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < (s32)(sizeof(g_replay_files) / sizeof(g_replay_files[0])); i++) {
         cd_search_file(g_replay_file_paths[i]);
         g_replay_files[i].size = g_cd_file.size;
         g_replay_files[i].lba = g_cd_file.lsn;
-        cd_read_sync(buf, 0x800, g_cd_file.lsn);
-        dst = &g_replay_file_headers[i];
-        memcpy(dst, buf, 0x42);
-        dst->status = 1;
+        cd_read_sync(sector, REPLAY_HEADER_SECTOR_BYTES, g_cd_file.lsn);
+        header = &g_replay_file_headers[i];
+        memcpy(header, sector, sizeof(*header));
+        header->status = 1;
     }
 #ifndef DDPDOJ_PC
-    free(buf);
+    free(sector);
 #endif
 }
 
