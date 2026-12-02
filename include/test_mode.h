@@ -3,6 +3,18 @@
 
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ s8 unused_00;
+    s8 allow_continue, demo_sound, chute_type;
+} CabinetDefaults;
+
+typedef struct {
+    s8 difficulty, extend, ship_stock, rapid_fire;
+} GameDefaults;
+
+extern CabinetDefaults g_cabinet_defaults[];
+extern GameDefaults g_game_defaults[];
+
 /* The screens of the test mode; index into test_screen_routines. */
 enum {
     TEST_SCREEN_MENU,

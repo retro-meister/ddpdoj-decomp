@@ -55,7 +55,9 @@ block_rts:
 }
 
 s32 sprite_draw_layer1_zoom_keep();
-extern u8 D_00251EF0[];
+typedef struct { u16 high, low; } PanelZoom;
+
+extern PanelZoom select_panel_growing_zoom[];
 
 void select_panel_piece_1_draw(void) {
     reg_d1.w = 0x48010000;
@@ -85,10 +87,10 @@ void select_panel_piece_1_draw(void) {
     reg_d1.w = 0x12800;
     reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->panel_spread.h);
     reg_d2.w = 0xAD3;
-    reg_a4 = (u8 *)D_00251EF0;
+    reg_a4 = (u8 *)select_panel_growing_zoom;
     reg_a4 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
-    reg_d6.h[1] = *(u16 *)(reg_a4 + 0);
-    reg_d6.h[0] = *(u16 *)(reg_a4 + 2);
+    reg_d6.h[1] = ((PanelZoom *)reg_a4)->high;
+    reg_d6.h[0] = ((PanelZoom *)reg_a4)->low;
     reg_d1.w = 0x48010000;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
@@ -284,7 +286,7 @@ block_rts:
     return;
 }
 
-extern u8 select_panel_piece_3_draw_table[];
+extern PanelZoom select_panel_shrinking_zoom[];
 extern u8 select_panel_piece_3_draw_table_2[];
 
 void select_panel_piece_3_draw(void) {
@@ -319,10 +321,10 @@ void select_panel_piece_3_draw(void) {
     reg_d2.h[0] = (((u16) reg_d5.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((u16) reg_d5.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     reg_d3.h[0] = 0x620;
     reg_d4.h[0] = 0;
-    reg_a0 = (u8 *)select_panel_piece_3_draw_table;
+    reg_a0 = (u8 *)select_panel_shrinking_zoom;
     reg_a0 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
-    reg_d6.h[1] = *(u16 *)(reg_a0 + 0);
-    reg_d6.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_d6.h[1] = ((PanelZoom *)reg_a0)->high;
+    reg_d6.h[0] = ((PanelZoom *)reg_a0)->low;
     sprite_draw_layer1_zoom_keep();
     select_panel_piece_2_draw();
     reg_d1.w = 0x21810040;
@@ -333,10 +335,10 @@ void select_panel_piece_3_draw(void) {
     reg_d2.w = 0xACD;
     reg_d3.h[0] = 0x1668;
     reg_d4.h[0] = 0x11;
-    reg_a0 = (u8 *)D_00251EF0;
+    reg_a0 = (u8 *)select_panel_growing_zoom;
     reg_a0 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
-    reg_d6.h[1] = *(u16 *)(reg_a0 + 0);
-    reg_d6.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_d6.h[1] = ((PanelZoom *)reg_a0)->high;
+    reg_d6.h[0] = ((PanelZoom *)reg_a0)->low;
     sprite_draw_layer1_zoom_keep();
     return;
 block_2p:
@@ -370,10 +372,10 @@ block_2p:
     reg_d2.h[0] = (((u16) reg_d5.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((u16) reg_d5.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     reg_d3.h[0] = 0x620;
     reg_d4.h[0] = 1;
-    reg_a0 = (u8 *)select_panel_piece_3_draw_table;
+    reg_a0 = (u8 *)select_panel_shrinking_zoom;
     reg_a0 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
-    reg_d6.h[1] = *(u16 *)(reg_a0 + 0);
-    reg_d6.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_d6.h[1] = ((PanelZoom *)reg_a0)->high;
+    reg_d6.h[0] = ((PanelZoom *)reg_a0)->low;
     sprite_draw_layer1_zoom_keep();
     select_panel_piece_2_draw();
     reg_d1.w = 0x21811D80;
@@ -385,10 +387,10 @@ block_2p:
     reg_d3.h[0] = 0x1668;
     reg_d4.h[0] = 0x11;
     reg_d4.h[0] |= 0x40;
-    reg_a0 = (u8 *)D_00251EF0;
+    reg_a0 = (u8 *)select_panel_growing_zoom;
     reg_a0 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
-    reg_d6.h[1] = *(u16 *)(reg_a0 + 0);
-    reg_d6.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_d6.h[1] = ((PanelZoom *)reg_a0)->high;
+    reg_d6.h[0] = ((PanelZoom *)reg_a0)->low;
     sprite_draw_layer1_zoom_keep();
 }
 
@@ -1181,8 +1183,8 @@ void select_side_palette_step_entry(void) {
 
 s32 text_layer_print();
 extern u8 join_blank_prompt[][16];
-extern u8 D_0028C158[];
-extern u8 D_0028C15C[];
+typedef struct { u16 column, row; } JoinPromptCell;
+extern JoinPromptCell join_prompt_cells[];
 
 void select_side_palette_load(void) {
     u8 *save_a0;
@@ -1217,15 +1219,15 @@ void select_side_palette_load(void) {
     save_a3 = reg_a3;
     save_a4 = reg_a4;
     save_a6 = reg_a6;
-    reg_a4 = (u8 *)D_0028C158;
+    reg_a4 = (u8 *)&join_prompt_cells[0];
     save_a5 = reg_a5;
     if (temp_a0 != 0) {
-        reg_a4 = (u8 *)D_0028C15C;
+        reg_a4 = (u8 *)&join_prompt_cells[1];
     }
     reg_d4.h[0] = temp_a0;
     reg_a0 = (u8 *)join_blank_prompt;
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
-    reg_d1.h[0] = *(u16 *)reg_a4;
+    reg_d0.h[0] = ((JoinPromptCell *)reg_a4)->row;
+    reg_d1.h[0] = ((JoinPromptCell *)reg_a4)->column;
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_a0 += 0x10;
@@ -1260,9 +1262,9 @@ extern u8 g_setting_coin_mode;
 
 void select_side_palette_step(void) {
     cond_flag = 0;
-    reg_a4 = (u8 *)D_0028C158;
+    reg_a4 = (u8 *)&join_prompt_cells[0];
     if (reg_d7.h[0] != 0) goto next_1;
-    reg_a4 = (u8 *)D_0028C15C;
+    reg_a4 = (u8 *)&join_prompt_cells[1];
 next_1:
     p1_credits_get();
     if (reg_d7.h[0] != 0) goto next_2;
@@ -1298,15 +1300,15 @@ next_10:
     if (reg_d1.h[0] != 0) goto next_11;
     reg_d4.h[0] = reg_d0.h[0];
     reg_a0 = (u8 *)join_insert_coins_prompt;
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
-    reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
+    reg_d0.h[0] = ((JoinPromptCell *)reg_a4)->row;
+    reg_d1.h[0] = ((JoinPromptCell *)reg_a4)->column;
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_a0 += 0x10;
     reg_d1.h[0] -= 1;
     text_layer_print();
     reg_d0.h[0] = 1;
-    reg_d0.h[0] += *(u16 *)(reg_a4 + 2);
+    reg_d0.h[0] += ((JoinPromptCell *)reg_a4)->row;
     text_layer_put_hex_digit();
     cond_flag = 1;
     return;
@@ -1316,22 +1318,22 @@ next_11:
     if ((reg_d0.h[0] & 0xFFFF) == 1) goto next_12;
     reg_d4.h[0] = reg_d0.h[0];
     reg_a0 = (u8 *)join_insert_more_coin_prompt;
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
-    reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
+    reg_d0.h[0] = ((JoinPromptCell *)reg_a4)->row;
+    reg_d1.h[0] = ((JoinPromptCell *)reg_a4)->column;
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_a0 += 0x10;
     reg_d1.h[0] -= 1;
     text_layer_print();
     reg_d0.h[0] = 1;
-    reg_d0.h[0] += *(u16 *)(reg_a4 + 2);
+    reg_d0.h[0] += ((JoinPromptCell *)reg_a4)->row;
     text_layer_put_hex_digit();
     cond_flag = 1;
     return;
 next_12:
     reg_a0 = (u8 *)join_insert_one_more_coin_prompt;
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
-    reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
+    reg_d0.h[0] = ((JoinPromptCell *)reg_a4)->row;
+    reg_d1.h[0] = ((JoinPromptCell *)reg_a4)->column;
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_a0 += 0x10;
@@ -1340,18 +1342,18 @@ next_12:
     cond_flag = 1;
 }
 
-u8 D_00251EF0[64] = {
-    0x00, 0x80, 0x00, 0x80, 0x00, 0x88, 0x00, 0x88, 0x00, 0x90, 0x00, 0x90, 0x00, 0x98, 0x00, 0x98,
-    0x00, 0xA0, 0x00, 0xA0, 0x00, 0xA8, 0x00, 0xA8, 0x00, 0xB0, 0x00, 0xB0, 0x00, 0xB8, 0x00, 0xB8,
-    0x00, 0xC0, 0x00, 0xC0, 0x00, 0xC8, 0x00, 0xC8, 0x00, 0xD0, 0x00, 0xD0, 0x00, 0xD8, 0x00, 0xD8,
-    0x00, 0xE0, 0x00, 0xE0, 0x00, 0xE8, 0x00, 0xE8, 0x00, 0xF0, 0x00, 0xF0, 0x00, 0xF8, 0x00, 0xF8,
+PanelZoom select_panel_growing_zoom[16] = {
+    {0x8000, 0x8000}, {0x8800, 0x8800}, {0x9000, 0x9000}, {0x9800, 0x9800},
+    {0xA000, 0xA000}, {0xA800, 0xA800}, {0xB000, 0xB000}, {0xB800, 0xB800},
+    {0xC000, 0xC000}, {0xC800, 0xC800}, {0xD000, 0xD000}, {0xD800, 0xD800},
+    {0xE000, 0xE000}, {0xE800, 0xE800}, {0xF000, 0xF000}, {0xF800, 0xF800},
 };
 
-u8 select_panel_piece_3_draw_table[64] = {
-    0x00, 0xF8, 0x00, 0xF8, 0x00, 0xF0, 0x00, 0xF0, 0x00, 0xE8, 0x00, 0xE8, 0x00, 0xE0, 0x00, 0xE0,
-    0x00, 0xD8, 0x00, 0xD8, 0x00, 0xD0, 0x00, 0xD0, 0x00, 0xC8, 0x00, 0xC8, 0x00, 0xC0, 0x00, 0xC0,
-    0x00, 0xB8, 0x00, 0xB8, 0x00, 0xB0, 0x00, 0xB0, 0x00, 0xA8, 0x00, 0xA8, 0x00, 0xA0, 0x00, 0xA0,
-    0x00, 0x98, 0x00, 0x98, 0x00, 0x90, 0x00, 0x90, 0x00, 0x88, 0x00, 0x88, 0x00, 0x80, 0x00, 0x80,
+PanelZoom select_panel_shrinking_zoom[16] = {
+    {0xF800, 0xF800}, {0xF000, 0xF000}, {0xE800, 0xE800}, {0xE000, 0xE000},
+    {0xD800, 0xD800}, {0xD000, 0xD000}, {0xC800, 0xC800}, {0xC000, 0xC000},
+    {0xB800, 0xB800}, {0xB000, 0xB000}, {0xA800, 0xA800}, {0xA000, 0xA000},
+    {0x9800, 0x9800}, {0x9000, 0x9000}, {0x8800, 0x8800}, {0x8000, 0x8000},
 };
 
 u8 select_side_begin_table[16] = {
@@ -1548,10 +1550,6 @@ u16 select_panel_piece_6_draw_table_4[2] = {
     0x1E00, 0x1E00,
 };
 
-u8 D_0028C158[4] = {
-    0x28, 0x00, 0x05, 0x00,
-};
-
-u8 D_0028C15C[4] = {
-    0x0E, 0x00, 0x09, 0x00,
+JoinPromptCell join_prompt_cells[2] = {
+    {40, 5}, {14, 9},
 };

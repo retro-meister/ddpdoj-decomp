@@ -10,13 +10,6 @@ s32 menu_game_option_defaults();
 s32 menu_system_option_defaults();
 s32 save_snapshot_take();
 
-extern s8 g_default_setting_continue[];
-extern s8 g_default_setting_demo_sound[];
-extern s8 g_default_setting_chute_type[];
-extern s8 g_default_setting_difficulty[];
-extern s8 g_default_setting_extend[];
-extern s8 g_default_setting_ship_stock[];
-extern s8 g_default_setting_rapid_fire[];
 extern s8 g_display_offset_y;
 extern s8 g_display_offset_x;
 extern u8 g_stage_select_unlocked;
@@ -174,14 +167,14 @@ void settings_reset(void) {
 #endif
     g_screen_wide = 0;
     g_setting_screen_variant = 0;
-    g_setting_continue = g_default_setting_continue[0];
-    g_setting_demo_sound = g_default_setting_demo_sound[0];
-    g_setting_chute_type = g_default_setting_chute_type[0];
-    g_setting_difficulty = g_default_setting_difficulty[0];
-    g_setting_extend = g_default_setting_extend[0];
-    g_setting_ship_stock = g_default_setting_ship_stock[0];
-    g_setting_rapid_fire = g_default_setting_rapid_fire[0];
-    menu_game_option_defaults(g_default_setting_difficulty[0], g_default_setting_chute_type[0], g_default_setting_demo_sound[0], g_default_setting_continue[0]);
+    g_setting_continue = g_cabinet_defaults[0].allow_continue;
+    g_setting_demo_sound = g_cabinet_defaults[0].demo_sound;
+    g_setting_chute_type = g_cabinet_defaults[0].chute_type;
+    g_setting_difficulty = g_game_defaults[0].difficulty;
+    g_setting_extend = g_game_defaults[0].extend;
+    g_setting_ship_stock = g_game_defaults[0].ship_stock;
+    g_setting_rapid_fire = g_game_defaults[0].rapid_fire;
+    menu_game_option_defaults(g_game_defaults[0].difficulty, g_cabinet_defaults[0].chute_type, g_cabinet_defaults[0].demo_sound, g_cabinet_defaults[0].allow_continue);
     menu_system_option_defaults();
     screen_setting_apply();
     g_start_rule_rank = 2;
