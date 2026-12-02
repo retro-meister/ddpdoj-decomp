@@ -1,3 +1,4 @@
+#include "fade.h"
 #include "bullet_preset.h"
 #include "common.h"
 #include "direction_vector.h"
@@ -2721,10 +2722,9 @@ void bullet_type_24_setup(void) {
 
 s32 fade_in();
 s32 settings_notice_layers_setup();
-extern u8 D_00269800[];
-extern u32 D_0028E964;
-extern u16 D_0028E968;
-extern u16 D_0028E96C;
+extern u32 g_logo_fade_handle;
+extern u16 g_logo_hold_frames;
+extern u16 g_logo_display_phase;
 
 void logo_screen_begin(void) {
     u32 save_d0;
@@ -2743,7 +2743,7 @@ void logo_screen_begin(void) {
     u8 *save_a5;
     u8 *save_a6;
 
-    D_0028E968 = 0xF0;
+    g_logo_hold_frames = 0xF0;
     save_d0 = reg_d0.w;
     save_d6 = reg_d6.w;
     save_d7 = reg_d7.w;
@@ -2754,16 +2754,16 @@ void logo_screen_begin(void) {
     save_a4 = reg_a4;
     save_a5 = reg_a5;
     save_a6 = reg_a6;
-    reg_a0 = (u8 *)D_00269800;
+    reg_a0 = (u8 *)&g_logo_palette_fade;
     save_d1 = reg_d1.w;
-    D_0028E964 = 0;
-    D_0028E96C = 0;
+    g_logo_fade_handle = 0;
+    g_logo_display_phase = 0;
     save_d2 = reg_d2.w;
     save_d3 = reg_d3.w;
     save_d4 = reg_d4.w;
     save_d5 = reg_d5.w;
     fade_in();
-    D_0028E964 = reg_d0.w;
+    g_logo_fade_handle = reg_d0.w;
     settings_notice_layers_setup();
     reg_d0.w = save_d0;
     reg_d1.w = save_d1;
@@ -2787,9 +2787,13 @@ void fade_to_black(void);
 void fade_release(void);
 void fade_is_running(void);
 void voice_logo(void);
-extern u8 logo_screen_update_table[];
-extern u16 D_0028E968;
-extern u16 D_0028E96C;
+typedef struct {
+    u16 count;
+    FadeToBlackRun runs[2];
+    /* 0x12 */ u16 unused_12[7];
+} LogoFadeToBlack;
+
+extern LogoFadeToBlack g_logo_fade_to_black;
 
 void logo_screen_update(void) {
     u32 sd0, sd1, sd2, sd3, sd4, sd5, sd6, sd7;
@@ -2810,30 +2814,30 @@ void logo_screen_update(void) {
     sa4 = reg_a4;
     sa5 = reg_a5;
     sa6 = reg_a6;
-    if (D_0028E96C == 0) {
-        reg_d0.w = D_0028E964;
+    if (g_logo_display_phase == 0) {
+        reg_d0.w = g_logo_fade_handle;
         fade_is_running();
         if (cond_flag == 0) {
             fade_release();
-            D_0028E96C = 1;
+            g_logo_display_phase = 1;
             voice_logo();
         }
     }
-    if (D_0028E96C == 1) {
-        D_0028E968 -= 1;
-        if (D_0028E968 == 0) {
-            reg_a0 = (u8 *)logo_screen_update_table;
+    if (g_logo_display_phase == 1) {
+        g_logo_hold_frames -= 1;
+        if (g_logo_hold_frames == 0) {
+            reg_a0 = (u8 *)&g_logo_fade_to_black;
             fade_to_black();
-            D_0028E964 = reg_d0.w;
-            D_0028E96C = 2;
+            g_logo_fade_handle = reg_d0.w;
+            g_logo_display_phase = 2;
         }
     }
-    if (D_0028E96C == 2) {
-        reg_d0.w = D_0028E964;
+    if (g_logo_display_phase == 2) {
+        reg_d0.w = g_logo_fade_handle;
         fade_is_running();
         if (cond_flag == 0) {
             fade_release();
-            goto block_1;
+            goto logo_finished;
         }
     }
     logo_sprite_draw();
@@ -2854,7 +2858,7 @@ void logo_screen_update(void) {
     reg_a6 = sa6;
     cond_flag = 1;
     return;
-block_1:
+logo_finished:
     reg_d0.w = sd0;
     reg_d1.w = sd1;
     reg_d2.w = sd2;
@@ -2873,15 +2877,24 @@ block_1:
     cond_flag = 0;
 }
 
-u8 D_00269800[32] = {
-    0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x05, 0x00, 0x1F, 0x00, 0x03, 0x00,
-    0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x0B, 0x00, 0x0C, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00,
+TwoPaletteFade g_logo_palette_fade = {
+    2,
+    {
+        { 0, 0, 0, { 4, 5 }, 31, 3 },
+        { 0, 8, 0, { 11, 12 }, 31, 3 },
+    },
+    0,
 };
 
-u8 logo_screen_update_table[32] = {
-    0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x08, 0x00, 0x00, 0x00, 0x1F, 0x00,
-    0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+LogoFadeToBlack g_logo_fade_to_black = {
+    2,
+    { { 0, 0, 31, 3 }, { 8, 0, 31, 3 } },
+    { 0 },
 };
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(LogoFadeToBlack) == 32, "logo fade to black size");
+#endif
 
 /* .bss (the compiler lays these out in reverse) */
 u8 *D_00299770[4];
@@ -2892,9 +2905,9 @@ u8 g_bullets[13456];
 #endif
 
 /* .sbss (the compiler lays these out in reverse) */
-u16 D_0028E96C __attribute__((aligned(4)));
-u16 D_0028E968;
-u32 D_0028E964;
+u16 g_logo_display_phase __attribute__((aligned(4)));
+u16 g_logo_hold_frames;
+u32 g_logo_fade_handle;
 
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"

@@ -23,7 +23,6 @@ extern u8 D_00269920[];
 #ifndef DDPDOJ_PC
 extern u16 D_00269708[];
 #endif
-extern u16 D_00269800[];
 extern u16 D_00269840[];
 extern u16 D_002698B0[];
 extern u16 D_0026A3F0[];
@@ -80,7 +79,7 @@ extern u16 D_00262330[];
 extern u16 D_00262370[];
 extern u8 settings_notice_fade_palettes_at_11[];
 extern u8 settings_notice_fade_palettes_at_4[];
-extern u16 D_00262470[];
+extern u16 logo_fade_colors[];
 extern u16 startup_fade_colors[];
 extern struct D002687b0Record D_002687B0;
 extern u16 D_00269750[];
@@ -135,8 +134,8 @@ void startup_pointers_store_a(void) {
     STORE_POINTER(D_00269708 + 16, D_00269780);
     STORE_POINTER(D_00269708 + 24, D_002697B0);
 #endif
-    STORE_ARCADE_ADDRESS(D_00269800 + 4, D_00262470);
-    STORE_ARCADE_ADDRESS(D_00269800 + 11, palette_white);
+    STORE_ARCADE_ADDRESS(g_logo_palette_fade.runs[0].palette, logo_fade_colors);
+    STORE_ARCADE_ADDRESS(g_logo_palette_fade.runs[1].palette, palette_white);
     STORE_ARCADE_ADDRESS(D_00269840 + 4, D_00261F30);
     STORE_ARCADE_ADDRESS(D_00269840 + 11, stage_clear_screen_update_table);
     STORE_ARCADE_ADDRESS(D_00269840 + 18, stage_clear_screen_update_table_2);

@@ -23,6 +23,14 @@ typedef struct {
     /* 0x1E */ u16 unused_1E;
 } TwoPaletteFade;
 
+typedef struct {
+    u16 area_offset;
+    u16 color_offset;
+    u16 last_color;
+    u16 speed;
+} FadeToBlackRun;
+
+extern TwoPaletteFade g_logo_palette_fade;
 extern TwoPaletteFade g_startup_palette_fade;
 
 extern u16 palette_black[32];
