@@ -1,3 +1,4 @@
+#include "wreck.h"
 #include "spark.h"
 #include "sprite_palette_data.h"
 #include "player_bomb.h"
@@ -71,7 +72,6 @@ extern u16 g_p2_lives;
 extern u16 g_p1_lives;
 extern u8 g_bullets[];
 extern u16 g_bullet_cancel[];
-extern u16 g_wrecks[];
 extern u16 g_debris[];
 extern u8 g_explosions[4480];
 extern u32 g_deferred_text[];
@@ -169,7 +169,7 @@ void startup_pointers_store_a(void) {
     STORE_POINTER(debug_list_views[30].entries, g_debris);
     STORE_POINTER(debug_list_views[31].entries, g_bullet_cancel);
     STORE_POINTER(debug_list_views[32].entries, ((u16 *)g_explosions));
-    STORE_POINTER(debug_list_views[33].entries, g_wrecks);
+    STORE_POINTER(debug_list_views[33].entries, g_wreck_pool.slots);
     STORE_ARCADE_ADDRESS(scripted_demos[0].runs, stage_one_demo_runs);
     STORE_ARCADE_ADDRESS(scripted_demos[1].runs, stage_two_demo_runs);
     STORE_ARCADE_ADDRESS(scripted_demos[2].runs, stage_three_demo_runs);
@@ -651,25 +651,19 @@ void wreck_limit_get(void) {
     reg_d3.sw = 0x1D;
     if (g_loop == 0) {
         if (g_two_player_game == 0) {
-            goto block_3;
+            goto limited_wreck_slots;
         }
     } else {
-block_3:
+limited_wreck_slots:
         reg_d3.sw = 0xE;
     }
 }
 
 
 
-extern u16 g_wreck_count[8];
 
 void wrecks_clear(void) {
-#ifdef DDPDOJ_PC
-    memset(g_wrecks, 0, 0x5A0);
-    memset(g_wreck_count, 0, 6);
-#else
-    memset(((s32 *)g_wrecks), 0, 0x5A6);
-#endif
+    memset(&g_wreck_pool, 0, sizeof(g_wreck_pool.slots) + 3 * sizeof(u16));
 }
 
 
@@ -677,17 +671,17 @@ void wreck_spawn(void) {
     u32 tmp;
 
     wreck_limit_get();
-    reg_a0 = (u8 *) g_wrecks;
-loop_1:
-    if (*(u16 *) reg_a0 != 0) goto next_1;
+    reg_a0 = (u8 *) g_wreck_pool.slots;
+find_free_wreck:
+    if (*(u16 *) reg_a0 != 0) goto try_next_wreck;
     wreck_spawn_setup();
     cond_flag = 0;
     return;
-next_1:
-    reg_a0 += 0x30;
+try_next_wreck:
+    reg_a0 += sizeof(WreckSlot);
     tmp = reg_d3.h[0] - 1;
     reg_d3.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_free_wreck;
     reg_d3.w = 0;
     cond_flag = 1;
     reg_d3.h[0] -= 1;
@@ -698,17 +692,17 @@ void wreck_spawn_a(void) {
     u32 tmp;
 
     wreck_limit_get();
-    reg_a0 = (u8 *) g_wrecks;
-loop_1:
-    if (*(u16 *) reg_a0 != 0) goto next_1;
+    reg_a0 = (u8 *) g_wreck_pool.slots;
+find_free_wreck:
+    if (*(u16 *) reg_a0 != 0) goto try_next_wreck;
     wreck_spawn_a_init();
     cond_flag = 0;
     return;
-next_1:
-    reg_a0 += 0x30;
+try_next_wreck:
+    reg_a0 += sizeof(WreckSlot);
     tmp = reg_d3.h[0] - 1;
     reg_d3.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_free_wreck;
     reg_d3.w = 0;
     cond_flag = 1;
     reg_d3.h[0] -= 1;
@@ -719,17 +713,17 @@ void wreck_spawn_b(void) {
     u32 tmp;
 
     wreck_limit_get();
-    reg_a0 = (u8 *) g_wrecks;
-loop_1:
-    if (*(u16 *) reg_a0 != 0) goto next_1;
+    reg_a0 = (u8 *) g_wreck_pool.slots;
+find_free_wreck:
+    if (*(u16 *) reg_a0 != 0) goto try_next_wreck;
     wreck_spawn_b_init();
     cond_flag = 0;
     return;
-next_1:
-    reg_a0 += 0x30;
+try_next_wreck:
+    reg_a0 += sizeof(WreckSlot);
     tmp = reg_d3.h[0] - 1;
     reg_d3.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_free_wreck;
     reg_d3.w = 0;
     cond_flag = 1;
     reg_d3.h[0] -= 1;
@@ -738,12 +732,11 @@ next_1:
 extern void (*wreck_draw_routines[8])(void);
 extern u16 g_frame_mod8;
 extern u16 g_frame_mod2;
-extern u16 g_wreck_count[];
 
 void wrecks_update(void) {
     u32 temp_a0;
 
-    reg_d7.h[0] = g_wreck_count[0];
+    reg_d7.h[0] = g_wreck_pool.counts.active;
     if (reg_d7.h[0] != 0) {
         reg_d5.w = 0;
         reg_d7.h[0] -= 1;
@@ -770,61 +763,57 @@ extern u8 *reg_call_target_as_u8_p;
 void wrecks_update_loop(void) {
     u32 t1;
 
-    reg_a6 = (u8 *)((u8 *)g_wrecks);
-    goto loop_1;
-skip_1:
-    reg_a6 += 0x30;
-loop_1:
+    reg_a6 = (u8 *)((u8 *)g_wreck_pool.slots);
+    goto check_wreck;
+skip_empty_wreck:
+    reg_a6 += sizeof(WreckSlot);
+check_wreck:
     if (!(0 > (s64)ENTITY(reg_a6)->flags.sh)) {
-        goto skip_1;
+        goto skip_empty_wreck;
     }
     if (0 > (s64)(s32)reg_d6.w) {
-        goto block_1;
+        goto follow_scroll;
     }
-    reg_tmp.h[1] = ENTITY(reg_a6)->hit_x_plus.h;
-    reg_tmp.h[0] = ENTITY(reg_a6)->hit_x_minus.h;
+    reg_tmp.h[1] = WRECK(reg_a6)->animation.frames[0];
+    reg_tmp.h[0] = WRECK(reg_a6)->animation.frames[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d0.h[0] = ENTITY(reg_a6)->hit_y_plus.h;
+    reg_d0.h[0] = WRECK(reg_a6)->animation.frame_offset.h;
     ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->sprite.h = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    ENTITY(reg_a6)->hit_y_plus.h -= 4;
-    if (0 > (s64)ENTITY(reg_a6)->hit_y_plus.sh) {
-        ENTITY(reg_a6)->hit_y_plus.h = ENTITY(reg_a6)->hit_y_minus.h;
+    WRECK(reg_a6)->animation.frame_offset.h -= 4;
+    if (0 > (s64)WRECK(reg_a6)->animation.frame_offset.sh) {
+        WRECK(reg_a6)->animation.frame_offset.h = WRECK(reg_a6)->animation.last_frame_offset;
     }
-block_1:
+follow_scroll:
     wreck_follow_scroll();
     if (reg_d6.h[0] != 0) {
-        goto block_2;
+        goto draw_wreck;
     }
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_d0.h[0] = WRECK(reg_a6)->minimum_y.h;
     if (ENTITY(reg_a6)->y.sh < reg_d0.sh[0]) {
-        goto block_3;
+        goto remove_wreck;
     }
-block_2:
+draw_wreck:
     reg_d0.w = 0;
-    reg_d0.b[0] = ENTITY(reg_a6)->misc.b.user;
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)wreck_draw_routines[reg_d0.h[0] / 4];
-#else
-    reg_a0 = *(u8 **)(reg_a4 + reg_d0.h[0]);
-#endif
+    reg_d0.b[0] = WRECK(reg_a6)->animation.draw_layer;
+    reg_a0 = *(u8 **)(reg_a4 + reg_d0.h[0] * (sizeof(void *) / 4));
     reg_call_target_as_u8_p = reg_a0;
     ((Fn)reg_call_target_as_u8_p)();
-    reg_a6 += 0x30;
+    reg_a6 += sizeof(WreckSlot);
     t1 = reg_d7.h[0] - 1;
     reg_d7.h[0] = t1;
     if (((s64)((s64)(t1 & 0xFFFF) << 0x30) >> 0x30) >= 0) {
-        goto loop_1;
+        goto check_wreck;
     }
     return;
-block_3:
+remove_wreck:
     ENTITY(reg_a6)->flags.sh = 0;
-    g_wreck_count[0] -= 1;
-    reg_a6 += 0x30;
+    g_wreck_pool.counts.active -= 1;
+    reg_a6 += sizeof(WreckSlot);
     t1 = reg_d7.h[0] - 1;
     reg_d7.h[0] = t1;
     if (((s64)((s64)(t1 & 0xFFFF) << 0x30) >> 0x30) >= 0) {
-        goto loop_1;
+        goto check_wreck;
     }
 }
 
@@ -849,11 +838,7 @@ s32 rng_next_0_to_2();
 s32 rng_next_0_to_3();
 s32 entity_distance_to();
 extern u8 g_boss_present_b1;
-extern u16 D_00299D22[];
-extern u16 D_00299D24[];
 
-#define W0(o) (*(u16 *)(reg_a0 + (o)))
-#define W6(o) (*(u16 *)(reg_a6 + (o)))
 #define NEXT_W() (*(u16 *)reg_a2)
 
 void wreck_init(void) {
@@ -867,9 +852,9 @@ void wreck_init(void) {
     u32 save_d6;
     u32 save_d7;
 
-    if (g_stage != 4) goto next_1;
-    if (g_boss_present_b1 & 0x40) goto block_set;
-next_1:
+    if (g_stage != 4) goto check_spacing;
+    if (g_boss_present_b1 & 0x40) goto initialize_wreck;
+check_spacing:
     save_d0 = reg_d0.w;
     save_d1 = reg_d1.w;
     save_d2 = reg_d2.w;
@@ -879,40 +864,40 @@ next_1:
     save_d6 = reg_d6.w;
     save_d7 = reg_d7.w;
     save_a6 = reg_a6;
-    reg_d5.h[0] = W0(2);
-    reg_d7.h[0] = W0(4);
-    W0(2) += 0x4400;
+    reg_d5.h[0] = WRECK(reg_a0)->entity.y.h;
+    reg_d7.h[0] = WRECK(reg_a0)->entity.x.h;
+    WRECK(reg_a0)->entity.y.h += 0x4400;
     wreck_limit_get();
     reg_d6.h[0] = reg_d3.h[0];
-    D_00299D22[0] = 2;
-    D_00299D24[0] = 0xA;
-    reg_a6 = (u8 *)((u8 *)g_wrecks);
-loop_2:
-    if (W6(0) == 0) goto next_6;
-    if (W6(4) != reg_d7.h[0]) goto next_3;
-    if (D_00299D22[0] == 0) goto block_kill;
-    D_00299D22[0] -= 1;
-next_3:
-    if (g_loop == 0) goto next_4;
-    reg_d0.h[0] = W6(0);
+    g_wreck_pool.counts.same_column_remaining = 2;
+    g_wreck_pool.counts.loop_wrecks_remaining = 0xA;
+    reg_a6 = (u8 *)((u8 *)g_wreck_pool.slots);
+check_neighbor:
+    if (WRECK(reg_a6)->entity.flags.h == 0) goto next_neighbor;
+    if (WRECK(reg_a6)->entity.x.h != reg_d7.h[0]) goto check_loop_limit;
+    if (g_wreck_pool.counts.same_column_remaining == 0) goto reject_wreck;
+    g_wreck_pool.counts.same_column_remaining -= 1;
+check_loop_limit:
+    if (g_loop == 0) goto check_distance;
+    reg_d0.h[0] = WRECK(reg_a6)->entity.flags.h;
     reg_d0.h[0] &= 0x3C;
     reg_d0.h[0] -= 4;
-    if (reg_d0.h[0] != 0) goto next_4;
-    reg_tmp.h[0] = D_00299D24[0];
-    D_00299D24[0] -= 1;
-    if (reg_tmp.h[0] == 0) goto block_kill;
+    if (reg_d0.h[0] != 0) goto check_distance;
+    reg_tmp.h[0] = g_wreck_pool.counts.loop_wrecks_remaining;
+    g_wreck_pool.counts.loop_wrecks_remaining -= 1;
+    if (reg_tmp.h[0] == 0) goto reject_wreck;
     reg_d3.h[0] = reg_d7.h[0];
     reg_d2.h[0] = reg_d5.h[0];
     entity_distance_to();
-    if (reg_d0.h[0] >= 0xA00) goto next_6;
-    goto block_kill;
-next_4:
+    if (reg_d0.h[0] >= 0xA00) goto next_neighbor;
+    goto reject_wreck;
+check_distance:
     reg_d3.h[0] = reg_d7.h[0];
     reg_d2.h[0] = reg_d5.h[0];
     entity_distance_to();
-    if (reg_d0.h[0] >= 0x800) goto next_6;
-block_kill:
-    W0(0) = 0;
+    if (reg_d0.h[0] >= 0x800) goto next_neighbor;
+reject_wreck:
+    WRECK(reg_a0)->entity.flags.h = 0;
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;
     reg_d3.w = save_d3;
@@ -923,11 +908,11 @@ block_kill:
     reg_a6 = save_a6;
     reg_d0.w = g_saved_wreck_spawn_d0;
     return;
-next_6:
-    reg_a6 += 0x30;
-    if ((s16)(--reg_d6.h[0]) >= 0) goto loop_2;
-    W0(2) = reg_d5.h[0];
-    W0(4) = reg_d7.h[0];
+next_neighbor:
+    reg_a6 += sizeof(WreckSlot);
+    if ((s16)(--reg_d6.h[0]) >= 0) goto check_neighbor;
+    WRECK(reg_a0)->entity.y.h = reg_d5.h[0];
+    WRECK(reg_a0)->entity.x.h = reg_d7.h[0];
     reg_d0.w = save_d0;
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;
@@ -937,30 +922,30 @@ next_6:
     reg_d6.w = save_d6;
     reg_d7.w = save_d7;
     reg_a6 = save_a6;
-block_set:
-    W0(6) = NEXT_W();
+initialize_wreck:
+    WRECK(reg_a0)->entity.offset_y.h = NEXT_W();
     reg_a2 += 2;
-    W0(8) = NEXT_W();
+    WRECK(reg_a0)->entity.offset_x.h = NEXT_W();
     reg_a2 += 2;
     reg_d3.w = 0;
     rng_next_bit();
-    if (reg_d0.b[0] != 0) goto next_7;
+    if (reg_d0.b[0] != 0) goto set_appearance;
     reg_d3.b[0] |= 0x20;
-next_7:
-    reg_a0[0x1D] = reg_d3.b[0];
-    W0(0xE) = NEXT_W();
+set_appearance:
+    WRECK(reg_a0)->entity.attr.b.flip = reg_d3.b[0];
+    WRECK(reg_a0)->entity.look.h = NEXT_W();
     reg_a2 += 2;
-    W0(0x18) = NEXT_W();
+    WRECK(reg_a0)->animation.other_18.h = NEXT_W();
     reg_a2 += 2;
-    reg_a0[0x1C] = 0x1E;
+    WRECK(reg_a0)->entity.attr.b.palette = 0x1E;
     rng_next_0_to_2();
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
-    W0(0x10) = reg_d0.h[0];
-    W0(0x12) = NEXT_W();
+    WRECK(reg_a0)->animation.frame_offset.h = reg_d0.h[0];
+    WRECK(reg_a0)->animation.last_frame_offset = NEXT_W();
     reg_a2 += 2;
-    reg_a0[0x1F] = reg_d1.b[0];
-    W0(0x20) = NEXT_W();
+    WRECK(reg_a0)->animation.draw_layer = reg_d1.b[0];
+    WRECK(reg_a0)->minimum_y.h = NEXT_W();
     reg_a2 += 2;
     reg_tmp.h[0] = NEXT_W();
     reg_a2 += 2;
@@ -974,24 +959,24 @@ next_7:
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
     reg_a2 += reg_d0.h[0];
-    W0(0x14) = *(u16 *)(reg_a2 + 0);
-    W0(0x16) = *(u16 *)(reg_a2 + 2);
-    reg_tmp.h[1] = W0(0x14);
-    reg_tmp.h[0] = W0(0x16);
+    WRECK(reg_a0)->animation.frames[0] = *(u16 *)(reg_a2 + 0);
+    WRECK(reg_a0)->animation.frames[1] = *(u16 *)(reg_a2 + 2);
+    reg_tmp.h[1] = WRECK(reg_a0)->animation.frames[0];
+    reg_tmp.h[0] = WRECK(reg_a0)->animation.frames[1];
     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d0.h[0] = W0(0x10);
-    W0(0xA) = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a2 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *)reg_a2;
-    W0(0xC) = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a2 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a2;
+    reg_d0.h[0] = WRECK(reg_a0)->animation.frame_offset.h;
+    WRECK(reg_a0)->entity.draw.h = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a2 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *)reg_a2;
+    WRECK(reg_a0)->entity.sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a2 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a2;
     reg_d0.w = 0;
-    reg_a0[0x1E] = reg_d0.b[0];
+    WRECK(reg_a0)->entity.misc.b.draw_layer = reg_d0.b[0];
     cond_flag = 0;
     reg_d0.w = g_saved_wreck_spawn_d0;
-    g_wreck_count[0] += 1;
+    g_wreck_pool.counts.active += 1;
 }
 
 void wreck_spawn_a_init(void) {
     g_saved_wreck_spawn_d0 = reg_d0.w;
-    *(s8 *)(reg_a0 + 0x1E) = 0x1F;
+    WRECK(reg_a0)->entity.misc.b.draw_layer = 0x1F;
     reg_d3.h[0] = reg_d0.h[0];
     reg_d3.h[0] &= 0x3C;
     reg_a2 = WRECK_SETUP(reg_d3.h[0]);
@@ -1007,7 +992,7 @@ void wreck_spawn_a_init(void) {
 
 void wreck_spawn_b_init(void) {
     g_saved_wreck_spawn_d0 = reg_d0.w;
-    *(s8 *)(reg_a0 + 0x1E) = 0x1F;
+    WRECK(reg_a0)->entity.misc.b.draw_layer = 0x1F;
     reg_d3.h[0] = reg_d0.h[0];
     reg_d3.h[0] &= 0x3C;
     reg_a2 = WRECK_SETUP(reg_d3.h[0]);
@@ -1023,13 +1008,4 @@ void wreck_spawn_b_init(void) {
 u8 g_clear_bonus_exit_requested __attribute__((aligned(4)));
 #endif
 
-/* .bss (the compiler lays these out in reverse) */
-u16 g_wreck_count[8];
-u16 g_wrecks[720];
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_00299D22, g_wreck_count, 0x2);
-PC_DATA_ALIAS(D_00299D24, g_wreck_count, 0x4);
-#endif
+WreckPool g_wreck_pool;

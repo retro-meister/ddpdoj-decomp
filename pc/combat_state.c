@@ -1,3 +1,4 @@
+#include "wreck.h"
 #include "spare_entities.h"
 #include "common.h"
 #include "spark.h"
@@ -7,8 +8,6 @@
 
 extern u8 g_explosions[4480];
 extern u8 explosion_spawn_buffer[64];
-extern u16 g_wrecks[720];
-extern u16 g_wreck_count[8];
 extern u16 g_debris[640];
 extern u16 g_debris_count[8];
 extern Reg32 debris_spawn_state;
@@ -21,8 +20,8 @@ void pc_combat_capture(PcCombatPools *state)
     memcpy(state->explosions, g_explosions, sizeof(g_explosions));
     memcpy(state->pending_explosion, explosion_spawn_buffer, sizeof(explosion_spawn_buffer));
     memcpy(state->sparks, &g_sparks, sizeof(g_sparks));
-    memcpy(state->wrecks, g_wrecks, sizeof(g_wrecks));
-    memcpy(state->wreck_counts, g_wreck_count, sizeof(g_wreck_count));
+    memcpy(state->wrecks, g_wreck_pool.slots, sizeof(g_wreck_pool.slots));
+    memcpy(state->wreck_counts, &g_wreck_pool.counts, sizeof(state->wreck_counts));
     memcpy(state->debris, g_debris, sizeof(g_debris));
     memcpy(state->debris_counts, g_debris_count, sizeof(g_debris_count));
     state->debris_spawn = debris_spawn_state.w;
@@ -53,8 +52,8 @@ bool pc_combat_restore(const PcCombatPools *state)
     memcpy(g_explosions, state->explosions, sizeof(g_explosions));
     memcpy(explosion_spawn_buffer, state->pending_explosion, sizeof(explosion_spawn_buffer));
     memcpy(&g_sparks, state->sparks, sizeof(g_sparks));
-    memcpy(g_wrecks, state->wrecks, sizeof(g_wrecks));
-    memcpy(g_wreck_count, state->wreck_counts, sizeof(g_wreck_count));
+    memcpy(g_wreck_pool.slots, state->wrecks, sizeof(g_wreck_pool.slots));
+    memcpy(&g_wreck_pool.counts, state->wreck_counts, sizeof(state->wreck_counts));
     memcpy(g_debris, state->debris, sizeof(g_debris));
     memcpy(g_debris_count, state->debris_counts, sizeof(g_debris_count));
     debris_spawn_state.w = state->debris_spawn;
