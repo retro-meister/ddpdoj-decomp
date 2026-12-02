@@ -1,3 +1,4 @@
+#include "entity.h"
 #include "game_address.h"
 #include "sprite_palette_data.h"
 #include "text_layer.h"
@@ -197,7 +198,7 @@ extern u32 g_settings_notice_fade;
 extern s16 g_settings_notice_time;
 extern u16 g_settings_notice_loaded;
 extern u16 g_settings_notice_shown;
-extern s16 settings_notice_begin_state;
+extern Field16 settings_notice_begin_state;
 
 void settings_notice_begin(void) {
     u32 save_d0;
@@ -231,7 +232,7 @@ void settings_notice_begin(void) {
     save_d1 = reg_d1.w;
     g_settings_notice_loaded = 0;
     g_settings_notice_shown = 0;
-    settings_notice_begin_state = 0;
+    settings_notice_begin_state.sh = 0;
     save_d2 = reg_d2.w;
     save_d3 = reg_d3.w;
     save_d4 = reg_d4.w;
@@ -292,7 +293,6 @@ typedef struct {
 extern NoticeSavedRegisters settings_notice_registers PS2_SMALL_BSS;
 extern u32 g_settings_notice_fade;
 extern u16 g_settings_notice_shown;
-extern u8 g_settings_notice_fade_flags;
 
 static inline void settings_notice_save_registers(void) {
     settings_notice_registers.d0 = reg_d0.w;
@@ -332,13 +332,13 @@ static inline void settings_notice_restore_registers(void) {
 
 void settings_notice_update_with_fade_in(void) {
     settings_notice_save_registers();
-    if (!(g_settings_notice_fade_flags & 1)) {
-        g_settings_notice_fade_flags |= 1;
+    if (!(settings_notice_begin_state.b[1] & 1)) {
+        settings_notice_begin_state.b[1] |= 1;
         reg_a0 = (u8 *)settings_notice_fade_palettes;
         fade_in();
         g_settings_notice_fade = reg_d0.w;
     }
-    if (!(g_settings_notice_fade_flags & 2)) {
+    if (!(settings_notice_begin_state.b[1] & 2)) {
         reg_d0.w = g_settings_notice_fade;
         fade_is_running();
         if (cond_flag == 0) {
@@ -346,7 +346,7 @@ void settings_notice_update_with_fade_in(void) {
             reg_d0.w = 0;
             g_settings_notice_shown = 1;
             g_settings_notice_fade = reg_d0.w;
-            g_settings_notice_fade_flags |= 2;
+            settings_notice_begin_state.b[1] |= 2;
         }
     }
     if (g_settings_notice_shown == 0) {

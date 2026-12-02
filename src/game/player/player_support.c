@@ -423,8 +423,8 @@ void hyper_ready_mark_draw() {
 
 extern u16 g_p2_hyper_ready_anim_delay;
 extern u16 g_p1_hyper_ready_anim_delay;
-extern s32 g_p2_hyper_ready_sprite;
-extern s32 g_p1_hyper_ready_sprite;
+extern Reg32 g_p2_hyper_ready_sprite;
+extern Reg32 g_p1_hyper_ready_sprite;
 extern u16 g_frame_mod4;
 
 void hyper_ready_marks_draw(void) {

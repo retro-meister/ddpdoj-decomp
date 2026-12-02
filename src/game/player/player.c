@@ -337,8 +337,8 @@ extern s16 g_p2_choosing_power_style;
 extern s16 g_p1_choosing_power_style;
 extern u16 g_p2_hyper_ready_anim_delay;
 extern u16 g_p1_hyper_ready_anim_delay;
-extern s32 g_p2_hyper_ready_sprite;
-extern s32 g_p1_hyper_ready_sprite;
+extern Reg32 g_p2_hyper_ready_sprite;
+extern Reg32 g_p1_hyper_ready_sprite;
 extern u16 g_p2_maximum_anim_delay_reset;
 extern u16 g_p2_maximum_anim_delay;
 extern u16 g_p1_maximum_anim_delay_reset;
@@ -559,9 +559,9 @@ void players_clear(void) {
     g_player_afterimages.p1_maximum.count_digits = 0;
     g_p2_maximum_anim_delay_reset = 0;
     g_player_afterimages.p2_maximum.value = 0;
-    g_p1_hyper_ready_sprite = 0;
+    g_p1_hyper_ready_sprite.sw = 0;
     g_player_afterimages.p2_maximum.value_digits = 0;
-    g_p2_hyper_ready_sprite = 0;
+    g_p2_hyper_ready_sprite.sw = 0;
     g_player_afterimages.p2_maximum.half_digits = 0;
     g_p1_hyper_ready_anim_delay = 0;
     g_player_afterimages.p2_maximum.count = 0;
@@ -643,7 +643,6 @@ void bcd_add(s32 *arg0, u32 *arg1) {
 
 extern u16 g_p1_past_first_ship;
 extern u16 g_p1_missed;
-extern u16 g_p1_hyper_ready_sprite_lo;
 extern u16 g_p1_hyper_effect_flag;
 extern u16 g_two_player_seen;
 extern u16 g_p1_power_style;
@@ -690,14 +689,13 @@ void player1_task() {
     reg_tmp.w = 0xC30;
     g_p1_hyper_ready_anim_delay = 0x101;
     g_p1_maximum_level = 0;
-    (*(u16 *)&g_p1_hyper_ready_sprite) = reg_tmp.h[1];
-    g_p1_hyper_ready_sprite_lo = reg_tmp.h[0];
+    g_p1_hyper_ready_sprite.h[0] = reg_tmp.h[1];
+    g_p1_hyper_ready_sprite.h[1] = reg_tmp.h[0];
     player_spawn();
 }
 
 extern u16 g_p2_past_first_ship;
 extern u16 g_p2_missed;
-extern u16 g_p2_hyper_ready_sprite_lo;
 extern u16 g_p2_hyper_effect_flag;
 extern u16 g_p2_power_style;
 extern u16 g_p2_ship_type;
@@ -741,8 +739,8 @@ void player2_task() {
     reg_tmp.w = 0xC30;
     g_p2_hyper_ready_anim_delay = 0x101;
     g_p2_maximum_level = 0;
-    (*(u16 *)&g_p2_hyper_ready_sprite) = reg_tmp.h[1];
-    g_p2_hyper_ready_sprite_lo = reg_tmp.h[0];
+    g_p2_hyper_ready_sprite.h[0] = reg_tmp.h[1];
+    g_p2_hyper_ready_sprite.h[1] = reg_tmp.h[0];
     player_spawn();
 }
 
@@ -1292,8 +1290,8 @@ void hyper_ready_displays_reset(void) {
     a5 = reg_a5;
     a6 = reg_a6;
     reg_d0.w = 0xC30;
-    (*(u16 *)&g_p1_hyper_ready_sprite) = reg_d0.h[1];
-    g_p1_hyper_ready_sprite_lo = reg_d0.h[0];
+    g_p1_hyper_ready_sprite.h[0] = reg_d0.h[1];
+    g_p1_hyper_ready_sprite.h[1] = reg_d0.h[0];
     g_p1_hyper_items_pending = 0;
     g_p1_hyper_gauge = 0;
     g_p2_hyper_items_pending = 0;
@@ -1301,8 +1299,8 @@ void hyper_ready_displays_reset(void) {
     g_p1_hyper_total = 0;
     g_p2_hyper_total = 0;
     reg_d0.w = 0xC30;
-    (*(u16 *)&g_p2_hyper_ready_sprite) = reg_d0.h[1];
-    g_p2_hyper_ready_sprite_lo = reg_d0.h[0];
+    g_p2_hyper_ready_sprite.h[0] = reg_d0.h[1];
+    g_p2_hyper_ready_sprite.h[1] = reg_d0.h[0];
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
@@ -1423,8 +1421,8 @@ void player_displays_reset(void) {
         reg_d0.w = 0xC30;
         g_p1_hyper_ready_anim_delay = 0x101;
         g_p1_maximum_level = 0;
-        (*(u16 *)&g_p1_hyper_ready_sprite) = reg_d0.h[1];
-        g_p1_hyper_ready_sprite_lo = reg_d0.h[0];
+        g_p1_hyper_ready_sprite.h[0] = reg_d0.h[1];
+        g_p1_hyper_ready_sprite.h[1] = reg_d0.h[0];
         p1_hyper_end();
         p1_hyper_state_clear();
     } else {
@@ -1433,8 +1431,8 @@ void player_displays_reset(void) {
         reg_d0.w = 0xC30;
         g_p2_hyper_ready_anim_delay = 0x101;
         g_p2_maximum_level = 0;
-        (*(u16 *)&g_p2_hyper_ready_sprite) = reg_d0.h[1];
-        g_p2_hyper_ready_sprite_lo = reg_d0.h[0];
+        g_p2_hyper_ready_sprite.h[0] = reg_d0.h[1];
+        g_p2_hyper_ready_sprite.h[1] = reg_d0.h[0];
         p2_hyper_end();
         p2_hyper_state_clear();
     }
@@ -3171,8 +3169,8 @@ u16 g_p1_maximum_anim_delay __attribute__((aligned(4)));
 u16 g_p1_maximum_anim_delay_reset __attribute__((aligned(4)));
 u16 g_p2_maximum_anim_delay __attribute__((aligned(4)));
 u16 g_p2_maximum_anim_delay_reset;
-s32 g_p1_hyper_ready_sprite;
-s32 g_p2_hyper_ready_sprite;
+Reg32 g_p1_hyper_ready_sprite;
+Reg32 g_p2_hyper_ready_sprite;
 u16 g_p1_hyper_ready_anim_delay __attribute__((aligned(4)));
 u16 g_p2_hyper_ready_anim_delay __attribute__((aligned(4)));
 s16 g_p1_choosing_power_style __attribute__((aligned(4)));
@@ -3260,19 +3258,4 @@ _Static_assert(offsetof(PlayerAfterimageStorage, p1_sprites) == 0x60, "player on
 _Static_assert(offsetof(PlayerAfterimageStorage, p2_positions) == 0xa0, "player two positions offset");
 _Static_assert(offsetof(PlayerAfterimageStorage, p1_positions) == 0xe0, "player one positions offset");
 _Static_assert(sizeof(PlayerAfterimageStorage) == 0x120, "maximum bonus and afterimages size");
-#endif
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-
-
-
-
-
-
-
-
-PC_DATA_ALIAS(g_p1_hyper_ready_sprite_lo, g_p1_hyper_ready_sprite, 0x2);
-PC_DATA_ALIAS(g_p2_hyper_ready_sprite_lo, g_p2_hyper_ready_sprite, 0x2);
 #endif

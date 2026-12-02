@@ -256,8 +256,9 @@ void rng_next_word(void)
     reg_d0.h[0] = rng_word_values[reg_d0.h[0]];
 }
 
-extern s16 rng_pair_values_small[];
-extern s16 rng_pair_values_small_second[];
+typedef struct { s16 first, second; } RandomOffsetPair;
+
+extern RandomOffsetPair rng_pair_values_small[64];
 
 void rng_next_pair_small_d1(void)
 {
@@ -267,12 +268,11 @@ void rng_next_pair_small_d1(void)
     reg_d1.w = rng_cursor & 0x3F;
     reg_d1.h[0] *= 2;
     table_index = reg_d1.h[0];
-    reg_d1.sh[1] = rng_pair_values_small[table_index];
-    reg_d1.h[0] = (u16)rng_pair_values_small_second[table_index];
+    reg_d1.sh[1] = *((s16 *)((u8 *)&rng_pair_values_small[0].first + table_index * sizeof(s16)));
+    reg_d1.h[0] = (u16)*((s16 *)((u8 *)&rng_pair_values_small[0].second + table_index * sizeof(s16)));
 }
 
-extern s16 rng_pair_values_medium[];
-extern s16 rng_pair_values_medium_second[];
+extern RandomOffsetPair rng_pair_values_medium[64];
 
 void rng_next_pair_medium_d4(void)
 {
@@ -282,12 +282,11 @@ void rng_next_pair_medium_d4(void)
     reg_d4.w = rng_cursor & 0x3F;
     reg_d4.h[0] <<= 1;
     table_index = reg_d4.h[0];
-    reg_d4.sh[1] = rng_pair_values_medium[table_index];
-    reg_d4.h[0] = (u16)rng_pair_values_medium_second[table_index];
+    reg_d4.sh[1] = *((s16 *)((u8 *)&rng_pair_values_medium[0].first + table_index * sizeof(s16)));
+    reg_d4.h[0] = (u16)*((s16 *)((u8 *)&rng_pair_values_medium[0].second + table_index * sizeof(s16)));
 }
 
-extern s16 rng_pair_values_large[];
-extern s16 rng_pair_values_large_second[];
+extern RandomOffsetPair rng_pair_values_large[64];
 
 void rng_next_pair_large_d1(void)
 {
@@ -297,8 +296,8 @@ void rng_next_pair_large_d1(void)
     reg_d1.w = rng_cursor & 0x3F;
     reg_d1.h[0] *= 2;
     table_index = reg_d1.h[0];
-    reg_d1.sh[1] = rng_pair_values_large[table_index];
-    reg_d1.h[0] = (u16)rng_pair_values_large_second[table_index];
+    reg_d1.sh[1] = *((s16 *)((u8 *)&rng_pair_values_large[0].first + table_index * sizeof(s16)));
+    reg_d1.h[0] = (u16)*((s16 *)((u8 *)&rng_pair_values_large[0].second + table_index * sizeof(s16)));
 }
 
 
@@ -412,61 +411,61 @@ void bullet_cancel_on_boss_hit(void) {
     }
 }
 
-s16 rng_pair_values_large[128] = {
-    0x02AA, 0x0555, 0x0000, 0x0400, 0x06AA, 0xFC00, 0x0000, 0xFC00,
-    0x0800, 0xFEAB, 0xFAAB, 0x0155, 0x0400, 0xF800, 0x0555, 0xFD56,
-    0xF800, 0x02AA, 0xFAAB, 0x0555, 0xFD56, 0x0555, 0x02AA, 0x0000,
-    0x0000, 0xF956, 0xFEAB, 0xF956, 0xFD56, 0x0400, 0x0800, 0x02AA,
-    0x0000, 0xFEAB, 0xFC00, 0x06AA, 0x0000, 0xF800, 0x0555, 0xFAAB,
-    0x0155, 0x0555, 0x0000, 0x0400, 0xF956, 0xFD56, 0x0000, 0x0400,
-    0x0555, 0xF800, 0x0555, 0xFD56, 0xFAAB, 0x0400, 0xF800, 0x02AA,
-    0x0800, 0xF956, 0x0400, 0x0000, 0xFAAB, 0xF956, 0x02AA, 0x0555,
-    0x06AA, 0xFC00, 0x0000, 0x02AA, 0x0155, 0xFD56, 0xFAAB, 0x0155,
-    0xFC00, 0xF800, 0x0800, 0x06AA, 0xFD56, 0x0155, 0xFEAB, 0x0555,
-    0x0400, 0xFEAB, 0xFC00, 0xF956, 0xFD56, 0xF956, 0x0400, 0x0000,
-    0xFC00, 0xFC00, 0xFAAB, 0x0400, 0xFD56, 0x0800, 0x0000, 0x06AA,
-    0x02AA, 0xFC00, 0x0000, 0x0800, 0x0800, 0xF956, 0xFC00, 0x0155,
-    0x02AA, 0xFC00, 0xFEAB, 0xFC00, 0x0000, 0x0800, 0xFC00, 0x0555,
-    0x0800, 0x06AA, 0x02AA, 0xFEAB, 0x0400, 0x0155, 0xFEAB, 0x0800,
-    0xFEAB, 0xF800, 0x06AA, 0x02AA, 0x0155, 0xFD56, 0x0555, 0xF956,
+RandomOffsetPair rng_pair_values_large[64] = {
+    {682, 1365}, {0, 1024}, {1706, -1024}, {0, -1024},
+    {2048, -341}, {-1365, 341}, {1024, -2048}, {1365, -682},
+    {-2048, 682}, {-1365, 1365}, {-682, 1365}, {682, 0},
+    {0, -1706}, {-341, -1706}, {-682, 1024}, {2048, 682},
+    {0, -341}, {-1024, 1706}, {0, -2048}, {1365, -1365},
+    {341, 1365}, {0, 1024}, {-1706, -682}, {0, 1024},
+    {1365, -2048}, {1365, -682}, {-1365, 1024}, {-2048, 682},
+    {2048, -1706}, {1024, 0}, {-1365, -1706}, {682, 1365},
+    {1706, -1024}, {0, 682}, {341, -682}, {-1365, 341},
+    {-1024, -2048}, {2048, 1706}, {-682, 341}, {-341, 1365},
+    {1024, -341}, {-1024, -1706}, {-682, -1706}, {1024, 0},
+    {-1024, -1024}, {-1365, 1024}, {-682, 2048}, {0, 1706},
+    {682, -1024}, {0, 2048}, {2048, -1706}, {-1024, 341},
+    {682, -1024}, {-341, -1024}, {0, 2048}, {-1024, 1365},
+    {2048, 1706}, {682, -341}, {1024, 341}, {-341, 2048},
+    {-341, -2048}, {1706, 682}, {341, -682}, {1365, -1706},
 };
 
-s16 rng_pair_values_medium[128] = {
-    0x0200, 0x0400, 0x0000, 0x0300, 0x0500, 0xFD00, 0x0000, 0xFD00,
-    0x0600, 0xFF00, 0xFC00, 0x0100, 0x0300, 0xFA00, 0x0400, 0xFE00,
-    0xFA00, 0x0200, 0xFC00, 0x0400, 0xFE00, 0x0400, 0x0200, 0x0000,
-    0x0000, 0xFB00, 0xFF00, 0xFB00, 0xFE00, 0x0300, 0x0600, 0x0200,
-    0x0000, 0xFF00, 0xFD00, 0x0500, 0x0000, 0xFA00, 0x0400, 0xFC00,
-    0x0100, 0x0400, 0x0000, 0x0300, 0xFB00, 0xFE00, 0x0000, 0x0300,
-    0x0400, 0xFA00, 0x0400, 0xFE00, 0xFC00, 0x0300, 0xFA00, 0x0200,
-    0x0600, 0xFB00, 0x0300, 0x0000, 0xFC00, 0xFB00, 0x0200, 0x0400,
-    0x0500, 0xFD00, 0x0000, 0x0200, 0x0100, 0xFE00, 0xFC00, 0x0100,
-    0xFD00, 0xFA00, 0x0600, 0x0500, 0xFE00, 0x0100, 0xFF00, 0x0400,
-    0x0300, 0xFF00, 0xFD00, 0xFB00, 0xFE00, 0xFB00, 0x0300, 0x0000,
-    0xFD00, 0xFD00, 0xFC00, 0x0300, 0xFE00, 0x0600, 0x0000, 0x0500,
-    0x0200, 0xFD00, 0x0000, 0x0600, 0x0600, 0xFB00, 0xFD00, 0x0100,
-    0x0200, 0xFD00, 0xFF00, 0xFD00, 0x0000, 0x0600, 0xFD00, 0x0400,
-    0x0600, 0x0500, 0x0200, 0xFF00, 0x0300, 0x0100, 0xFF00, 0x0600,
-    0xFF00, 0xFA00, 0x0500, 0x0200, 0x0100, 0xFE00, 0x0400, 0xFB00,
+RandomOffsetPair rng_pair_values_medium[64] = {
+    {512, 1024}, {0, 768}, {1280, -768}, {0, -768},
+    {1536, -256}, {-1024, 256}, {768, -1536}, {1024, -512},
+    {-1536, 512}, {-1024, 1024}, {-512, 1024}, {512, 0},
+    {0, -1280}, {-256, -1280}, {-512, 768}, {1536, 512},
+    {0, -256}, {-768, 1280}, {0, -1536}, {1024, -1024},
+    {256, 1024}, {0, 768}, {-1280, -512}, {0, 768},
+    {1024, -1536}, {1024, -512}, {-1024, 768}, {-1536, 512},
+    {1536, -1280}, {768, 0}, {-1024, -1280}, {512, 1024},
+    {1280, -768}, {0, 512}, {256, -512}, {-1024, 256},
+    {-768, -1536}, {1536, 1280}, {-512, 256}, {-256, 1024},
+    {768, -256}, {-768, -1280}, {-512, -1280}, {768, 0},
+    {-768, -768}, {-1024, 768}, {-512, 1536}, {0, 1280},
+    {512, -768}, {0, 1536}, {1536, -1280}, {-768, 256},
+    {512, -768}, {-256, -768}, {0, 1536}, {-768, 1024},
+    {1536, 1280}, {512, -256}, {768, 256}, {-256, 1536},
+    {-256, -1536}, {1280, 512}, {256, -512}, {1024, -1280},
 };
 
-s16 rng_pair_values_small[128] = {
-    0x00CC, 0x0199, 0x0000, 0x0133, 0x0200, 0xFECD, 0x0000, 0xFECD,
-    0x0266, 0xFF9A, 0xFE67, 0x0066, 0x0133, 0xFD9A, 0x0199, 0xFF34,
-    0xFD9A, 0x00CC, 0xFE67, 0x0199, 0xFF34, 0x0199, 0x00CC, 0x0000,
-    0x0000, 0xFE00, 0xFF9A, 0xFE00, 0xFF34, 0x0133, 0x0266, 0x00CC,
-    0x0000, 0xFF9A, 0xFECD, 0x0200, 0x0000, 0xFD9A, 0x0199, 0xFE67,
-    0x0066, 0x0199, 0x0000, 0x0133, 0xFE00, 0xFF34, 0x0000, 0x0133,
-    0x0199, 0xFD9A, 0x0199, 0xFF34, 0xFE67, 0x0133, 0xFD9A, 0x00CC,
-    0x0266, 0xFE00, 0x0133, 0x0000, 0xFE67, 0xFE00, 0x00CC, 0x0199,
-    0x0200, 0xFECD, 0x0000, 0x00CC, 0x0066, 0xFF34, 0xFE67, 0x0066,
-    0xFECD, 0xFD9A, 0x0266, 0x0200, 0xFF34, 0x0066, 0xFF9A, 0x0199,
-    0x0133, 0xFF9A, 0xFECD, 0xFE00, 0xFF34, 0xFE00, 0x0133, 0x0000,
-    0xFECD, 0xFECD, 0xFE67, 0x0133, 0xFF34, 0x0266, 0x0000, 0x0200,
-    0x00CC, 0xFECD, 0x0000, 0x0266, 0x0266, 0xFE00, 0xFECD, 0x0066,
-    0x00CC, 0xFECD, 0xFF9A, 0xFECD, 0x0000, 0x0266, 0xFECD, 0x0199,
-    0x0266, 0x0200, 0x00CC, 0xFF9A, 0x0133, 0x0066, 0xFF9A, 0x0266,
-    0xFF9A, 0xFD9A, 0x0200, 0x00CC, 0x0066, 0xFF34, 0x0199, 0xFE00,
+RandomOffsetPair rng_pair_values_small[64] = {
+    {204, 409}, {0, 307}, {512, -307}, {0, -307},
+    {614, -102}, {-409, 102}, {307, -614}, {409, -204},
+    {-614, 204}, {-409, 409}, {-204, 409}, {204, 0},
+    {0, -512}, {-102, -512}, {-204, 307}, {614, 204},
+    {0, -102}, {-307, 512}, {0, -614}, {409, -409},
+    {102, 409}, {0, 307}, {-512, -204}, {0, 307},
+    {409, -614}, {409, -204}, {-409, 307}, {-614, 204},
+    {614, -512}, {307, 0}, {-409, -512}, {204, 409},
+    {512, -307}, {0, 204}, {102, -204}, {-409, 102},
+    {-307, -614}, {614, 512}, {-204, 102}, {-102, 409},
+    {307, -102}, {-307, -512}, {-204, -512}, {307, 0},
+    {-307, -307}, {-409, 307}, {-204, 614}, {0, 512},
+    {204, -307}, {0, 614}, {614, -512}, {-307, 102},
+    {204, -307}, {-102, -307}, {0, 614}, {-307, 409},
+    {614, 512}, {204, -102}, {307, 102}, {-102, 614},
+    {-102, -614}, {512, 204}, {102, -204}, {409, -512},
 };
 
 s16 rng_word_values[128] = {
@@ -617,13 +616,3 @@ u16 shot_limits_x_second_loop[16] = {
     0xCC00, 0x0200, 0xCC00, 0x0200, 0xCC00, 0x0200, 0xCC00, 0x0200,
     0xCC00, 0x0200, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 };
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(rng_pair_values_large_second, rng_pair_values_large, 0x2);
-
-PC_DATA_ALIAS(rng_pair_values_medium_second, rng_pair_values_medium, 0x2);
-
-PC_DATA_ALIAS(rng_pair_values_small_second, rng_pair_values_small, 0x2);
-#endif
