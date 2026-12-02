@@ -3,13 +3,7 @@
 #include "player_bomb.h"
 #include "common.h"
 #include "black_label.h"
-#ifdef DDPDOJ_PC
 #include "arcade_gameplay.h"
-#else
-s32 deferred_text_put();
-void p1_maximum_level_show();
-void p2_maximum_level_show();
-#endif
 #include "player.h"
 #include "player_tables.h"
 #include "layout_check.h"
@@ -688,8 +682,6 @@ void p2_power_max(void) {
 block_end:
     cond_flag = 0;
 }
-
-extern void binary_to_bcd(void);
 
 void p1_maximum_digits_update(void)
 {

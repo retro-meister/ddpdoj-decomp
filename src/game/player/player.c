@@ -1642,7 +1642,6 @@ s32 sfx_shot_hyper();
 s32 sfx_misc_2();
 s32 p1_hyper_items_update();
 s32 p2_hyper_items_update();
-s32 binary_to_bcd();
 s32 bullet_cancel_by_player1();
 s32 bullet_cancel_by_player2();
 s32 bullet_cancel_begin();

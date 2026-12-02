@@ -1,3 +1,4 @@
+#include "arcade_gameplay.h"
 #include "player.h"
 #include "common.h"
 #include "stage_tally.h"
@@ -18,7 +19,6 @@ s32 replay_save_wanted_check(void) {
     return 0;
 }
 
-s32 sprite_draw_layer1();
 s32 sprite_draw_layer3();
 
 void tally_frame_animate(void) {
@@ -206,7 +206,6 @@ finish_panel_draw:
 }
 
 s32 tally_digit_draw();
-s32 binary_to_bcd();
 extern u8 tally_players_draw_table[];
 
 void tally_players_draw(void) {

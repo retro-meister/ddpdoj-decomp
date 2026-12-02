@@ -1386,8 +1386,6 @@ next_2:
     sprite_draw_with_score_entry_2();
 }
 
-s32 binary_to_bcd();
-
 void hud_boss_hits_draw(void) {
     u32 save_d6;
 

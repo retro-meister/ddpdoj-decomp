@@ -1,3 +1,4 @@
+#include "arcade_gameplay.h"
 #include "palette.h"
 #include "layout_check.h"
 #include "replay_recording.h"
@@ -278,7 +279,6 @@ void attract_demo_begin(void) {
 #endif
 
 #ifndef DEATH_LABEL
-s32 deferred_text_put();
 extern u16 g_attract_picture_frame;
 
 void attract_picture_draw(void) {
@@ -588,7 +588,6 @@ extern u16 g_game_frame;
 
 void attract_demo_start(void) {
     void layers_reset(void);
-    void deferred_text_put(void);
     void bg_scroll_reset(void);
     void bg_layer_clear(void);
     u32 save_d0;

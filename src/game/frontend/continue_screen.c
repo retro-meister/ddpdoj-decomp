@@ -1,3 +1,4 @@
+#include "arcade_gameplay.h"
 #include "palette.h"
 #include "layout_check.h"
 #include "common.h"
@@ -294,7 +295,6 @@ void continue_panels_update(u16 *arg0) {
 }
 
 
-s32 deferred_text_clear();
 s32 text_layer_put_hex_digit();
 s32 sfx_countdown();
 #ifdef DEATH_LABEL
@@ -448,7 +448,6 @@ void continue_panel_step_done(void) {
     *(*(s16 **)&reg_a4) = 0;
 }
 
-s32 deferred_text_put();
 s32 deferred_text_put_sheet();
 #ifdef DEATH_LABEL
 s32 text_layer_put_hex_digit();

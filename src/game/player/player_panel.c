@@ -1,3 +1,4 @@
+#include "arcade_gameplay.h"
 #include "palette.h"
 #include "player_palette.h"
 #include "common.h"
@@ -170,7 +171,6 @@ void player_panel_state_get(void) {
     }
 }
 
-s32 deferred_text_clear();
 void player_panel_text_clear(void) {
     reg_d1.h[0] = 0;
     reg_d0.h[0] = 0xDC;
@@ -335,8 +335,6 @@ void player_panel_step_0() {
         player_panel_text_clear();
     }
 }
-
-s32 deferred_text_put();
 
 void player_panel_step_1(s32 arg3) {
     s32 var_a3;

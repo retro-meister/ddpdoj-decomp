@@ -74,8 +74,6 @@ void enemy_variant_get(void) {
 }
 
 s32 p1_hyper_gauge_check_full();
-s32 binary_to_bcd();
-s32 bcd_to_binary();
 extern u16 g_p1_stage_misses;
 extern u16 g_p1_hyper_gauge;
 extern u16 g_p1_hyper_active;

@@ -1,3 +1,4 @@
+#include "arcade_gameplay.h"
 #include "palette.h"
 #include "pad_vibration.h"
 #include "layout_check.h"
@@ -569,7 +570,6 @@ s32 input_get_p1_pressed();
 s32 input_get_p2_pressed();
 s32 music_fade_out();
 s32 score_add_masked();
-s32 binary_to_bcd();
 s32 stage_load_step();
 s32 replay_file_finalize();
 extern u16 stage_clear_screen_update_table[];

@@ -1,3 +1,4 @@
+#include "arcade_gameplay.h"
 #include "shot_limits.h"
 #include "palette.h"
 #include "entity.h"
