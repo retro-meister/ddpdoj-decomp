@@ -312,7 +312,6 @@ s32 executable_launch(s32 mode) {
 #else
 #ifdef DDPDOJ_BONUS_FEATURES
 void game_main(s32 argc, char **argv) {
-    s32 strcmp(const char *, const char *);
 #else
 void game_main(void) {
 #endif

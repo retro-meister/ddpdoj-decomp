@@ -1108,7 +1108,6 @@ void mc_task_save_ask(void) {
 extern u8 g_mc_wait;
 
 void mc_task_save_check_card(void) {
-    s32 strcmp(const char *a, const char *b);
     s32 result;
     s32 missing;
     s32 i;
@@ -3304,7 +3303,6 @@ found_next_stage:
 }
 
 void mc_replay_headers_read(void) {
-    s32 strcmp();
     s32 sp5C;
     s32 ok;
     s32 i;

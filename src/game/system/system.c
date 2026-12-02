@@ -60,15 +60,16 @@ void sys_reset_gs_path(void) {
     sceDmaReset(1);
 }
 
-extern void sceDmaPutEnv(void *);
-extern void sceDmaGetEnv(void *);
+#include "layout_check.h"
+LAYOUT_ASSERT(sizeof(sceDmaEnv) == 0x14, "PS2 DMA environment size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(sceDmaEnv, notify) == 6, "DMA notify channel mask offset");
 
 void sys_init_display(void) {
-    s16 env[16];
+    sceDmaEnv env;
 
-    sceDmaGetEnv(env);
-    env[3] = 2;
-    sceDmaPutEnv(env);
+    sceDmaGetEnv(&env);
+    env.notify = 1 << SCE_DMA_VIF1;
+    sceDmaPutEnv(&env);
     sceGsResetGraph(0, 1, 2, 0);
     sceGsSetDefDBuffDc(&g_gs_dbuff, 2, 0x200, 0x1C0, 1, 0x31, 0);
     g_gs_dbuff.clear0.rgbaq = 0;

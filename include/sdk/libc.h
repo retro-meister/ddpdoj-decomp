@@ -25,6 +25,7 @@ void *memcpy(void *dst, const void *src, u32 size);
 void *memset(void *dst, s32 val, u32 size);
 s32 printf(const char *fmt, ...);
 s32 sprintf(char *dst, const char *fmt, ...);
+int strcmp(const char *left, const char *right);
 char *strcpy(char *dst, const char *src);
 s32 strlen(const char *s);
 #endif

@@ -7,8 +7,18 @@
 #define SCE_DMA_VIF1 1
 #define SCE_DMA_GIF  2
 
+typedef struct {
+    u8 sts, std, mfd, rcycle;
+    u16 express, notify;
+    u16 sqwc, tqwc;
+    void *rbadr;
+    u32 rbmsk;
+} sceDmaEnv;
+
+sceDmaEnv *sceDmaGetEnv(sceDmaEnv *env);
+s32 sceDmaPutEnv(sceDmaEnv *env);
 void *sceDmaGetChan(s32 id);
-void sceDmaReset(s32 mode);
+s32 sceDmaReset(s32 mode);
 void sceDmaSend(void *chan, void *tag);
 void sceDmaSendN(void *chan, void *addr, s32 size);
 
