@@ -7772,7 +7772,6 @@ s32 sfx_menu_confirm();
 #endif
 s32 memcard_watch_update();
 extern u8 g_replay_slots_pad;
-extern u8 g_replay_slot_infos[];
 void replay_slots_card_select(void) {
     s32 temp_a0;
     s32 temp_a0_3;
@@ -7792,7 +7791,7 @@ void replay_slots_card_select(void) {
             g_replay_slots_state = 5;
             sfx_menu_confirm();
         } else {
-            temp_a0_2 = *(u16 *)(g_replay_slot_infos + (g_replay_slots_cursor << 0xA));
+            temp_a0_2 = g_card_replay_slots[g_replay_slots_cursor].header.status;
             if ((temp_a0_2 != 0) && (temp_a0_2 != 3)) {
                 g_replay_slots_state = 6;
                 sfx_menu_confirm();
@@ -7979,7 +7978,6 @@ void replay_slots_disc_ready(void) {
 
 extern u8 g_replay_slots_pad;
 extern s8 g_replay_slots_cursor;
-extern u8 g_replay_slot_infos[];
 void replay_slots_disc_select(void) {
 #ifndef DDPDOJ_PC
     s32 sfx_menu_confirm();
@@ -7993,7 +7991,7 @@ void replay_slots_disc_select(void) {
         sfx_menu_confirm();
         replay_slots_close();
     } else if (temp_a0 & 0x20) {
-        temp_a0_2 = *(u16 *)(g_replay_slot_infos + (g_replay_slots_cursor << 0xA));
+        temp_a0_2 = g_card_replay_slots[g_replay_slots_cursor].header.status;
         if ((temp_a0_2 != 0) && (temp_a0_2 != 3)) {
             g_replay_slots_state = 6;
             sfx_menu_confirm();
@@ -8191,7 +8189,7 @@ s32 replay_slots_draw(void) {
     if (0 < g_replay_slots_alpha) {
         y = 0x18A;
         for (i = 0; i < 10; i++) {
-            replay_slot_draw(i, y, 0, g_replay_slots_alpha, (i == g_replay_slots_cursor) ? 1 : 0, (ReplayHeader *)((u8 (*)[0x400])g_replay_slot_infos)[i]);
+            replay_slot_draw(i, y, 0, g_replay_slots_alpha, (i == g_replay_slots_cursor) ? 1 : 0, &g_card_replay_slots[i].header);
             y -= 0x22;
         }
     }
@@ -10535,7 +10533,7 @@ s32 replay_disc_headers_load(void) {
 
     replay_slot_infos_clear();
     for (i = 0; i < 10; i++) {
-        *(ReplayHeader *)((u8 (*)[0x400])g_replay_slot_infos)[i] = g_replay_file_headers[i];
+        g_card_replay_slots[i].header = g_replay_file_headers[i];
     }
     return 1;
 }

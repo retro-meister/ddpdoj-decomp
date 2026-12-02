@@ -21,15 +21,7 @@ typedef struct {
     s32 *formatted;
 } Request;
 
-typedef struct {
-    u8 dates[16];
-    u32 size;
-    u16 attributes;
-    u8 reserved[10];
-    char name[32];
-} DirectoryEntry;
-
-_Static_assert(sizeof(DirectoryEntry) == 64, "PS2 card directory entry");
+_Static_assert(sizeof(CardDirectoryEntry) == 64, "PS2 card directory entry");
 
 static struct {
     char *root;
@@ -117,7 +109,7 @@ static s32 open_file(const char *path, s32 flags)
     return MC_ERROR;
 }
 
-static bool record_entry(DirectoryEntry *entry, const char *path, const char *name)
+static bool record_entry(CardDirectoryEntry *entry, const char *path, const char *name)
 {
     SDL_PathInfo info;
     if (SDL_strlen(name) >= sizeof(entry->name) || !get_info(path, &info)) return false;
@@ -129,7 +121,7 @@ static bool record_entry(DirectoryEntry *entry, const char *path, const char *na
 }
 
 typedef struct {
-    DirectoryEntry *entries;
+    CardDirectoryEntry *entries;
     s32 limit;
     s32 count;
 } Listing;
@@ -149,7 +141,7 @@ static SDL_EnumerationResult SDLCALL list_entry(void *context, const char *direc
 
 static s32 read_directory(char *path, const Request *request)
 {
-    DirectoryEntry *entries = request->buffer;
+    CardDirectoryEntry *entries = request->buffer;
     SDL_memset(entries, 0, sizeof(*entries) * (size_t)request->value);
     char *name = SDL_strrchr(path, '/') + 1;
     if (SDL_strcmp(name, "*") == 0) {

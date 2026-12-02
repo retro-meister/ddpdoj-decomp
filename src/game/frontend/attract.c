@@ -738,7 +738,6 @@ s32 mc_startup_load_begin();
 s32 save_block_to_settings();
 extern u8 g_mc_startup_flags;
 extern s32 g_mc_operation_done;
-extern s32 D_006A0E40[];
 
 void attract_step_card_load(void) {
     u8 temp_a0;
@@ -768,7 +767,7 @@ void attract_step_card_load(void) {
         mc_autoload_update(temp_a0, temp_a1);
         if (g_mc_operation_done != 0) {
             *(u8 *)(reg_a5 + 2) = 3U;
-            if (D_006A0E40[0] != 0) {
+            if (g_card_file_read_ok[0] != 0) {
                 save_block_to_settings(3);
             }
             g_mc_operation_done = 0;

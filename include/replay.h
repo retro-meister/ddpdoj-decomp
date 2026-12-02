@@ -48,6 +48,14 @@ extern ReplayHeader g_replay_header_saved; /* copy taken when recording starts *
 
 extern ReplayHeader g_replay_file_headers[];
 
+typedef struct {
+    ReplayHeader header;
+    /* 0x42 */ u8 other_42[0x400 - sizeof(ReplayHeader)];
+} ReplayCardSlot;
+
+extern ReplayCardSlot g_card_replay_slots[];
+extern s32 g_card_file_read_ok[];
+
 void replay_header_print(ReplayHeader *header);
 void replay_header_clear(void);
 void replay_header_save(void);
