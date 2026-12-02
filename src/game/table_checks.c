@@ -8,6 +8,7 @@
 #include "cd.h"
 #include "replay.h"
 #include "doll_select.h"
+#include "doll_captions.h"
 
 extern u16 g_credits_script[];
 extern u16 ending_fade_in_table[];
@@ -183,33 +184,6 @@ extern u16 wreck_frames_08[];
 extern u16 wreck_frames_09[];
 extern u16 wreck_frames_10[];
 extern u16 wreck_frames_11[];
-extern u16 D_00252020[];
-extern u16 D_00252030[];
-extern u16 D_00252040[];
-extern u16 D_00252060[];
-extern u16 D_00252070[];
-extern u16 D_00252080[];
-extern u16 D_00252090[];
-extern u16 D_002520A0[];
-extern u16 D_002520B0[];
-extern u16 D_002520C0[];
-extern u16 D_002520D0[];
-extern u16 D_002520E0[];
-extern u16 D_002520F0[];
-extern u16 D_00252100[];
-extern u16 D_00252110[];
-extern u16 D_00252120[];
-extern u16 D_00252130[];
-extern u16 D_00252140[];
-extern u16 D_00252150[];
-extern u16 D_00252160[];
-extern u16 D_00252170[];
-extern u16 D_00252180[];
-extern u16 D_00252190[];
-extern u16 D_002521A0[];
-extern u16 D_002521B0[];
-extern u16 D_002521D0[];
-extern u16 D_002521F0[];
 extern u16 D_00252230[];
 extern u16 D_00252240[];
 extern u16 D_00252250[];
@@ -426,8 +400,6 @@ extern u16 D_00251AB0_as_u16_a[];
 extern u16 D_00251AB4[];
 extern u16 D_00251AC0_as_u16_a[];
 extern u16 D_00251AC4[];
-extern u16 D_00252010[];
-extern u16 D_00252050[];
 extern u16 D_00252210[];
 extern u16 D_00252220[];
 extern u16 D_002526D2[];
@@ -2426,126 +2398,126 @@ void checked_pointers_store(void) {
         printf("error! subsel_fig_barner[2]\n");
     }
     STORE_ARCADE_ADDRESS(D_0028C14A + 1, player_exhaust_sprites_01_at_0);
-    if (D_00252010[0] != 0x0) {
+    if (doll_caption_pages[0].pages.entries[0][0] != 0x0) {
         printf("error! subsel_txt_chr_1p[0]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252010, D_00252020);
-    if (D_00252010[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].pages.entries[0], &doll_caption_pages[0].dolls[0]);
+    if (doll_caption_pages[0].pages.entries[1][0] != 0x2) {
         printf("error! subsel_txt_chr_1p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252010 + 2, D_00252030);
-    if (D_00252010[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].pages.entries[1], &doll_caption_pages[0].dolls[1]);
+    if (doll_caption_pages[0].pages.entries[2][0] != 0x4) {
         printf("error! subsel_txt_chr_1p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252010 + 4, D_00252040);
-    if (D_00252020[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].pages.entries[2], &doll_caption_pages[0].dolls[2]);
+    if (doll_caption_pages[0].dolls[0].entries[0][0] != 0x0) {
         printf("error! subsel_kyok_txt_1p[0]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252020, D_00252090);
-    if (D_00252020[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].dolls[0].entries[0], &doll_captions[0][0][0]);
+    if (doll_caption_pages[0].dolls[0].entries[1][0] != 0x2) {
         printf("error! subsel_kyok_txt_1p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252020 + 2, D_002520A0);
-    if (D_00252020[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].dolls[0].entries[1], &doll_captions[0][0][1]);
+    if (doll_caption_pages[0].dolls[0].entries[2][0] != 0x4) {
         printf("error! subsel_kyok_txt_1p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252020 + 4, D_002520B0);
-    if (D_00252030[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].dolls[0].entries[2], &doll_captions[0][0][2]);
+    if (doll_caption_pages[0].dolls[1].entries[0][0] != 0x0) {
         printf("error! subsel_setu_txt_1p[0]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252030, D_002520C0);
-    if (D_00252030[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].dolls[1].entries[0], &doll_captions[0][1][0]);
+    if (doll_caption_pages[0].dolls[1].entries[1][0] != 0x2) {
         printf("error! subsel_setu_txt_1p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252030 + 2, D_002520D0);
-    if (D_00252030[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].dolls[1].entries[1], &doll_captions[0][1][1]);
+    if (doll_caption_pages[0].dolls[1].entries[2][0] != 0x4) {
         printf("error! subsel_setu_txt_1p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252030 + 4, D_002520E0);
-    if (D_00252040[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].dolls[1].entries[2], &doll_captions[0][1][2]);
+    if (doll_caption_pages[0].dolls[2].entries[0][0] != 0x0) {
         printf("error! subsel_bom_txt_1p[0]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252040, D_002520F0);
-    if (D_00252040[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].dolls[2].entries[0], &doll_captions[0][2][0]);
+    if (doll_caption_pages[0].dolls[2].entries[1][0] != 0x2) {
         printf("error! subsel_bom_txt_1p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252040 + 2, D_00252100);
-    if (D_00252040[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].dolls[2].entries[1], &doll_captions[0][2][1]);
+    if (doll_caption_pages[0].dolls[2].entries[2][0] != 0x4) {
         printf("error! subsel_bom_txt_1p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252040 + 4, D_00252110);
-    if (D_00252050[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[0].dolls[2].entries[2], &doll_captions[0][2][2]);
+    if (doll_caption_pages[1].pages.entries[0][0] != 0x0) {
         printf("error! subsel_txt_chr_2p[0]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252050, D_00252060);
-    if (D_00252050[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].pages.entries[0], &doll_caption_pages[1].dolls[0]);
+    if (doll_caption_pages[1].pages.entries[1][0] != 0x2) {
         printf("error! subsel_txt_chr_2p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252050 + 2, D_00252070);
-    if (D_00252050[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].pages.entries[1], &doll_caption_pages[1].dolls[1]);
+    if (doll_caption_pages[1].pages.entries[2][0] != 0x4) {
         printf("error! subsel_txt_chr_2p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252050 + 4, D_00252080);
-    if (D_00252060[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].pages.entries[2], &doll_caption_pages[1].dolls[2]);
+    if (doll_caption_pages[1].dolls[0].entries[0][0] != 0x0) {
         printf("error! subsel_kyok_txt_2p[0]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252060, D_00252120);
-    if (D_00252060[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].dolls[0].entries[0], &doll_captions[1][0][0]);
+    if (doll_caption_pages[1].dolls[0].entries[1][0] != 0x2) {
         printf("error! subsel_kyok_txt_2p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252060 + 2, D_00252130);
-    if (D_00252060[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].dolls[0].entries[1], &doll_captions[1][0][1]);
+    if (doll_caption_pages[1].dolls[0].entries[2][0] != 0x4) {
         printf("error! subsel_kyok_txt_2p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252060 + 4, D_00252140);
-    if (D_00252070[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].dolls[0].entries[2], &doll_captions[1][0][2]);
+    if (doll_caption_pages[1].dolls[1].entries[0][0] != 0x0) {
         printf("error! subsel_setu_txt_2p[0]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252070, D_00252150);
-    if (D_00252070[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].dolls[1].entries[0], &doll_captions[1][1][0]);
+    if (doll_caption_pages[1].dolls[1].entries[1][0] != 0x2) {
         printf("error! subsel_setu_txt_2p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252070 + 2, D_00252160);
-    if (D_00252070[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].dolls[1].entries[1], &doll_captions[1][1][1]);
+    if (doll_caption_pages[1].dolls[1].entries[2][0] != 0x4) {
         printf("error! subsel_setu_txt_2p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252070 + 4, D_00252170);
-    if (D_00252080[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].dolls[1].entries[2], &doll_captions[1][1][2]);
+    if (doll_caption_pages[1].dolls[2].entries[0][0] != 0x0) {
         printf("error! subsel_bom_txt_2p[0]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252080, D_00252180);
-    if (D_00252080[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].dolls[2].entries[0], &doll_captions[1][2][0]);
+    if (doll_caption_pages[1].dolls[2].entries[1][0] != 0x2) {
         printf("error! subsel_bom_txt_2p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252080 + 2, D_00252190);
-    if (D_00252080[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].dolls[2].entries[1], &doll_captions[1][2][1]);
+    if (doll_caption_pages[1].dolls[2].entries[2][0] != 0x4) {
         printf("error! subsel_bom_txt_2p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252080 + 4, D_002521A0);
-    if (D_002520C0[3] != 0x3) {
+    STORE_ARCADE_ADDRESS(doll_caption_pages[1].dolls[2].entries[2], &doll_captions[1][2][2]);
+    if (doll_captions[0][1][0].art.sequence[0] != 0x3) {
         printf("error! subsel_setu_txt_1p_a[3]\n");
     }
-    STORE_ARCADE_ADDRESS(D_002520C0 + 3, D_002521B0);
-    if (D_002520D0[3] != 0x3) {
+    STORE_ARCADE_ADDRESS(doll_captions[0][1][0].art.sequence, doll_caption_frames[0]);
+    if (doll_captions[0][1][1].art.sequence[0] != 0x3) {
         printf("error! subsel_setu_txt_1p_b[3]\n");
     }
-    STORE_ARCADE_ADDRESS(D_002520D0 + 3, D_002521D0);
-    if (D_002520E0[3] != 0x3) {
+    STORE_ARCADE_ADDRESS(doll_captions[0][1][1].art.sequence, doll_caption_frames[1]);
+    if (doll_captions[0][1][2].art.sequence[0] != 0x3) {
         printf("error! subsel_setu_txt_1p_c[3]\n");
     }
-    STORE_ARCADE_ADDRESS(D_002520E0 + 3, D_002521F0);
-    if (D_00252150[3] != 0x3) {
+    STORE_ARCADE_ADDRESS(doll_captions[0][1][2].art.sequence, doll_caption_frames[2]);
+    if (doll_captions[1][1][0].art.sequence[0] != 0x3) {
         printf("error! subsel_setu_txt_2p_a[3]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252150 + 3, D_002521B0);
-    if (D_00252160[3] != 0x3) {
+    STORE_ARCADE_ADDRESS(doll_captions[1][1][0].art.sequence, doll_caption_frames[0]);
+    if (doll_captions[1][1][1].art.sequence[0] != 0x3) {
         printf("error! subsel_setu_txt_2p_b[3]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252160 + 3, D_002521D0);
-    if (D_00252170[3] != 0x3) {
+    STORE_ARCADE_ADDRESS(doll_captions[1][1][1].art.sequence, doll_caption_frames[1]);
+    if (doll_captions[1][1][2].art.sequence[0] != 0x3) {
         printf("error! subsel_setu_txt_2p_c[3]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00252170 + 3, D_002521F0);
+    STORE_ARCADE_ADDRESS(doll_captions[1][1][2].art.sequence, doll_caption_frames[2]);
     if (D_00252210[0] != 0x0) {
         printf("error! subsel_att_chr_1p[0]\n");
     }
