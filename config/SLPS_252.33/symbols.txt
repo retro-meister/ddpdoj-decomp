@@ -4193,7 +4193,6 @@ stage3_midboss_attack_mode_routines = 0x2635c2;
 stage3_midboss_shot_routines = 0x263612;
 D_00263EB8 = 0x263eb8;
 D_0024D628 = 0x24d628;
-D_002649A8 = 0x2649a8;
 rng_pair_values_large_second = 0x2666d2;
 rng_pair_values_medium_second = 0x2667d2;
 rng_pair_values_small_second = 0x2668d2;

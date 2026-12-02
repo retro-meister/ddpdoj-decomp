@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "common.h"
 #include "arcade_gameplay.h"
 #include "entity.h"
@@ -48,7 +49,7 @@ void (*stage5_boss_draw_routines[])(void) = {
 };
 
 s32 velocity_from_dir256();
-extern u8 D_00264870[];
+extern GroundSpriteFrame stage5_belly_frames[];
 
 void stage5_boss_draw_belly(void) {
     u32 temp_a1;
@@ -74,7 +75,7 @@ void stage5_boss_draw_belly(void) {
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     temp_a2 = reg_d1.w;
-    reg_a0 = D_00264870;
+    reg_a0 = (u8 *)stage5_belly_frames;
     reg_d1.w = temp_a2 + 0xE6000000;
     temp_a1 = reg_d1.w;
     reg_d1.w = temp_a1 + 0xEA00F200;
@@ -130,7 +131,7 @@ void stage5_boss_draw_stinger(void) {
     sprite_draw_layer2_keep();
 }
 
-extern u16 D_00264890[];
+extern GroundSpriteFrame stage5_arm_direction_frames[];
 
 void stage5_boss_draw_left_arm_gun_low(void) {
     u32 temp_a0;
@@ -141,7 +142,7 @@ void stage5_boss_draw_left_arm_gun_low(void) {
     reg_d0.h[0] = 0x600;
     reg_d0.h[0] -= STAGE5_ADJUST_B(reg_a6)->arms_y_shift;
     ENTITY(reg_a6)[3].hit_y_minus.h = (u16) reg_d0.h[0];
-    reg_a0 = (u8 *)(D_00264890);
+    reg_a0 = (u8 *)(stage5_arm_direction_frames);
     reg_d2.h[0] = ENTITY(reg_a6)[3].move.h;
     reg_d2.h[0] += reg_d2.h[0];
     reg_d2.h[0] += reg_d2.h[0];
@@ -172,7 +173,7 @@ void stage5_boss_draw_left_arm_gun_mid(void) {
     reg_d0.h[0] = 0x600;
     reg_d0.h[0] -= STAGE5_ADJUST_B(reg_a6)->arms_y_shift;
     ENTITY(reg_a6)[2].hit_y_minus.h = (u16) reg_d0.h[0];
-    reg_a0 = (u8 *)(D_00264890);
+    reg_a0 = (u8 *)(stage5_arm_direction_frames);
     reg_d2.h[0] = ENTITY(reg_a6)[2].move.h;
     reg_d2.h[0] += reg_d2.h[0];
     reg_d2.h[0] += reg_d2.h[0];
@@ -203,7 +204,7 @@ void stage5_boss_draw_left_arm_gun_high(void) {
     reg_d0.h[0] = 0x600;
     reg_d0.h[0] -= STAGE5_ADJUST_B(reg_a6)->arms_y_shift;
     ENTITY(reg_a6)[1].hit_y_minus.h = (u16) reg_d0.h[0];
-    reg_a0 = (u8 *)(D_00264890);
+    reg_a0 = (u8 *)(stage5_arm_direction_frames);
     reg_d2.h[0] = ENTITY(reg_a6)[1].move.h;
     reg_d2.h[0] += reg_d2.h[0];
     reg_d2.h[0] += reg_d2.h[0];
@@ -234,7 +235,7 @@ void stage5_boss_draw_right_arm_gun_low(void) {
     reg_d0.h[0] = 0x600;
     reg_d0.h[0] -= STAGE5_ADJUST_B(reg_a6)->arms_y_shift;
     ENTITY(reg_a6)[6].hit_y_minus.h = (u16) reg_d0.h[0];
-    reg_a0 = (u8 *)(D_00264890);
+    reg_a0 = (u8 *)(stage5_arm_direction_frames);
     reg_d2.h[0] = ENTITY(reg_a6)[6].move.h;
     reg_d2.h[0] += reg_d2.h[0];
     reg_d2.h[0] += reg_d2.h[0];
@@ -265,7 +266,7 @@ void stage5_boss_draw_right_arm_gun_mid(void) {
     reg_d0.h[0] = 0x600;
     reg_d0.h[0] -= STAGE5_ADJUST_B(reg_a6)->arms_y_shift;
     ENTITY(reg_a6)[5].hit_y_minus.h = (u16) reg_d0.h[0];
-    reg_a0 = (u8 *)(D_00264890);
+    reg_a0 = (u8 *)(stage5_arm_direction_frames);
     reg_d2.h[0] = ENTITY(reg_a6)[5].move.h;
     reg_d2.h[0] += reg_d2.h[0];
     reg_d2.h[0] += reg_d2.h[0];
@@ -296,7 +297,7 @@ void stage5_boss_draw_right_arm_gun_high(void) {
     reg_d0.h[0] = 0x600;
     reg_d0.h[0] -= STAGE5_ADJUST_B(reg_a6)->arms_y_shift;
     ENTITY(reg_a6)[4].hit_y_minus.h = (u16) reg_d0.h[0];
-    reg_a0 = (u8 *)(D_00264890);
+    reg_a0 = (u8 *)(stage5_arm_direction_frames);
     reg_d2.h[0] = ENTITY(reg_a6)[4].move.h;
     reg_d2.h[0] += reg_d2.h[0];
     reg_d2.h[0] += reg_d2.h[0];
@@ -323,7 +324,7 @@ void stage5_boss_draw_head(void) {
     stage5_boss_draw_form2_head();
 }
 
-extern u8 stage5_boss_draw_form2_head_table[];
+extern GroundSpriteFrame stage5_second_head_frames[];
 
 void stage5_boss_draw_form2_head(void) {
     u32 temp_a1;
@@ -341,7 +342,7 @@ void stage5_boss_draw_form2_head(void) {
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     temp_a1 = reg_d1.w;
     reg_d1.w = temp_a1 + 0xEE00EC00;
-    reg_a0 = stage5_boss_draw_form2_head_table;
+    reg_a0 = (u8 *)stage5_second_head_frames;
     reg_a0 += STAGE5_EXTRA(reg_a6)->head_anim;
     reg_d2.h[1] = *(u16 *)reg_a0;
     reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -367,7 +368,7 @@ void stage5_boss_draw_form2_belly(void) {
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     temp_a2 = reg_d1.w;
-    reg_a0 = D_00264870;
+    reg_a0 = (u8 *)stage5_belly_frames;
     reg_d1.w = temp_a2 + 0xEE000000;
     temp_a1 = reg_d1.w;
     reg_d1.w = temp_a1 + 0xEA00F200;
@@ -417,12 +418,12 @@ void stage5_boss_draw_form2_stinger(void) {
     sprite_draw_layer2_keep();
 }
 
-extern u8 D_002649A8[];
+extern GroundSpriteFrame stage5_exhaust_frames[];
 
 void stage5_boss_draw_form2_exhaust(void) {
     u16 temp_a1;
 
-    reg_a0 = D_002649A8;
+    reg_a0 = (u8 *)stage5_exhaust_frames;
     reg_a0 += STAGE5_EXTRA(reg_a6)->exhaust_anim;
     reg_d2.h[1] = *(u16 *)(reg_a0 + 0);
     reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -462,7 +463,7 @@ void stage5_boss_draw_form2_wings(void) {
 }
 
 s32 sprite_draw_with_last_boss_keep();
-extern u8 stage5_boss_draw_form3_body_table[];
+extern GroundSpriteFrame stage5_final_body_frames[];
 extern u16 g_frame_mod3;
 
 void stage5_boss_draw_form3_body(void) {
@@ -474,7 +475,7 @@ void stage5_boss_draw_form3_body(void) {
     x = ENTITY(reg_a6)->y.h;
     y = ENTITY(reg_a6)->x.h;
     for (i = 0; i < 2; i++) {
-        reg_a0 = stage5_boss_draw_form3_body_table;
+        reg_a0 = (u8 *)stage5_final_body_frames;
         reg_a0 += STAGE5_EXTRA(reg_a6)->form3_body_anim;
         reg_d2.h[1] = *(u16 *)reg_a0;
         reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -495,7 +496,7 @@ void stage5_boss_draw_form3_body(void) {
 #else
     u16 temp_a0;
 
-    reg_a0 = stage5_boss_draw_form3_body_table;
+    reg_a0 = (u8 *)stage5_final_body_frames;
     reg_a0 += STAGE5_EXTRA(reg_a6)->form3_body_anim;
     reg_d2.h[1] = *(u16 *)reg_a0;
     reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -514,7 +515,7 @@ void stage5_boss_draw_form3_body(void) {
 #endif
 }
 
-extern u16 MAIN_OR_DEATH_LABEL(stage5_boss_draw_form3_tail_table, death_D_0026A2E0)[];
+extern GroundSpriteFrame stage5_tail_direction_frames[];
 
 #ifdef DEATH_LABEL
 #define BOSS_X x
@@ -534,7 +535,7 @@ void stage5_boss_draw_form3_tail(void) {
     y = ENTITY(reg_a6)->x.h;
     for (i = 0; i < 2; i++) {
 #endif
-    reg_a0 = (u8 *) MAIN_OR_DEATH_LABEL(stage5_boss_draw_form3_tail_table, death_D_0026A2E0);
+    reg_a0 = (u8 *) stage5_tail_direction_frames;
     reg_d2.h[0] = STAGE5_EXTRA(reg_a6)->tail_direction;
     reg_d2.h[0] -= 0x18;
     reg_d2.h[0] += reg_d2.h[0];
@@ -556,7 +557,7 @@ void stage5_boss_draw_form3_tail(void) {
 #endif
 }
 
-extern u8 stage5_boss_draw_form3_bomb_barrier_table[];
+extern GroundSpriteFrame stage5_bomb_barrier_frames[];
 extern u16 g_frame_mod2;
 
 void stage5_boss_draw_form3_bomb_barrier(void) {
@@ -571,7 +572,7 @@ void stage5_boss_draw_form3_bomb_barrier(void) {
     x = ENTITY(reg_a6)->y.h;
     y = ENTITY(reg_a6)->x.h;
     for (i = 0; i < 2; i++) {
-        reg_a0 = (u8 *)stage5_boss_draw_form3_bomb_barrier_table;
+        reg_a0 = (u8 *)stage5_bomb_barrier_frames;
         reg_a0 += STAGE5_EXTRA(reg_a6)->barrier_anim;
         reg_d2.h[1] = *(u16 *)reg_a0;
         reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -590,7 +591,7 @@ void stage5_boss_draw_form3_bomb_barrier(void) {
     u16 temp_a1;
 
     if (g_frame_mod2 != 0) {
-        reg_a0 = (u8 *)stage5_boss_draw_form3_bomb_barrier_table;
+        reg_a0 = (u8 *)stage5_bomb_barrier_frames;
         reg_a0 += STAGE5_EXTRA(reg_a6)->barrier_anim;
         reg_d2.h[1] = *(u16 *)reg_a0;
         reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -607,34 +608,38 @@ void stage5_boss_draw_form3_bomb_barrier(void) {
 #endif
 }
 
-u8 D_00264870[32] = {
-    0x00, 0x00, 0xEE, 0x1D, 0x00, 0x00, 0xEF, 0x1D, 0x00, 0x00, 0xF0, 0x1D, 0x00, 0x00, 0xF1, 0x1D,
-    0x00, 0x00, 0xF2, 0x1D, 0x00, 0x00, 0xF3, 0x1D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSpriteFrame stage5_belly_frames[8] = {
+    {0, 0x1DEE}, {0, 0x1DEF}, {0, 0x1DF0}, {0, 0x1DF1},
+    {0, 0x1DF2}, {0, 0x1DF3}, {0, 0}, {0, 0},
 };
 
-u16 D_00264890[128] = {
-    0x0000, 0x1E10, 0x0000, 0x1E11, 0x0000, 0x1E12, 0x0000, 0x1E13,
-    0x0000, 0x1E14, 0x0000, 0x1E15, 0x0000, 0x1E16, 0x0000, 0x1E17,
-    0x0000, 0x1E18, 0x0000, 0x1E19, 0x0000, 0x1E1A, 0x0000, 0x1E1B,
-    0x0000, 0x1E1C, 0x0000, 0x1E1D, 0x0000, 0x1E1E, 0x0000, 0x1E1F,
-    0x0000, 0x1E20, 0x0000, 0x1E21, 0x0000, 0x1E22, 0x0000, 0x1E23,
-    0x0000, 0x1E24, 0x0000, 0x1E25, 0x0000, 0x1E26, 0x0000, 0x1E27,
-    0x0000, 0x1E28, 0x0000, 0x1E29, 0x0000, 0x1E2A, 0x0000, 0x1E2B,
-    0x0000, 0x1E2C, 0x0000, 0x1E2D, 0x0000, 0x1E2E, 0x0000, 0x1E2F,
-    0x0000, 0x1E30, 0x0000, 0x1E31, 0x0000, 0x1E32, 0x0000, 0x1E33,
-    0x0000, 0x1E34, 0x0000, 0x1E35, 0x0000, 0x1E36, 0x0000, 0x1E37,
-    0x0000, 0x1E38, 0x0000, 0x1E39, 0x0000, 0x1E3A, 0x0000, 0x1E3B,
-    0x0000, 0x1E3C, 0x0000, 0x1E3D, 0x0000, 0x1E3E, 0x0000, 0x1E3F,
-    0x0000, 0x1E40, 0x0000, 0x1E41, 0x0000, 0x1E42, 0x0000, 0x1E43,
-    0x0000, 0x1E44, 0x0000, 0x1E45, 0x0000, 0x1E46, 0x0000, 0x1E47,
-    0x0000, 0x1E48, 0x0000, 0x1E49, 0x0000, 0x1E4A, 0x0000, 0x1E4B,
-    0x0000, 0x1E4C, 0x0000, 0x1E4D, 0x0000, 0x1E4E, 0x0000, 0x1E4F,
+GroundSpriteFrame stage5_arm_direction_frames[64] = {
+    {0, 0x1E10}, {0, 0x1E11}, {0, 0x1E12}, {0, 0x1E13},
+    {0, 0x1E14}, {0, 0x1E15}, {0, 0x1E16}, {0, 0x1E17},
+    {0, 0x1E18}, {0, 0x1E19}, {0, 0x1E1A}, {0, 0x1E1B},
+    {0, 0x1E1C}, {0, 0x1E1D}, {0, 0x1E1E}, {0, 0x1E1F},
+    {0, 0x1E20}, {0, 0x1E21}, {0, 0x1E22}, {0, 0x1E23},
+    {0, 0x1E24}, {0, 0x1E25}, {0, 0x1E26}, {0, 0x1E27},
+    {0, 0x1E28}, {0, 0x1E29}, {0, 0x1E2A}, {0, 0x1E2B},
+    {0, 0x1E2C}, {0, 0x1E2D}, {0, 0x1E2E}, {0, 0x1E2F},
+    {0, 0x1E30}, {0, 0x1E31}, {0, 0x1E32}, {0, 0x1E33},
+    {0, 0x1E34}, {0, 0x1E35}, {0, 0x1E36}, {0, 0x1E37},
+    {0, 0x1E38}, {0, 0x1E39}, {0, 0x1E3A}, {0, 0x1E3B},
+    {0, 0x1E3C}, {0, 0x1E3D}, {0, 0x1E3E}, {0, 0x1E3F},
+    {0, 0x1E40}, {0, 0x1E41}, {0, 0x1E42}, {0, 0x1E43},
+    {0, 0x1E44}, {0, 0x1E45}, {0, 0x1E46}, {0, 0x1E47},
+    {0, 0x1E48}, {0, 0x1E49}, {0, 0x1E4A}, {0, 0x1E4B},
+    {0, 0x1E4C}, {0, 0x1E4D}, {0, 0x1E4E}, {0, 0x1E4F},
 };
 
-u8 stage5_boss_draw_form2_head_table[48] = {
-    0x00, 0x00, 0xE8, 0x1D, 0x00, 0x00, 0xE9, 0x1D, 0x00, 0x00, 0xEA, 0x1D, 0x00, 0x00, 0xEB, 0x1D,
-    0x00, 0x00, 0xEC, 0x1D, 0x00, 0x00, 0xED, 0x1D, 0x00, 0x00, 0xF5, 0x1D, 0x00, 0x00, 0xF6, 0x1D,
-    0x00, 0x00, 0xF7, 0x1D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSpriteFrame stage5_second_head_frames[6] = {
+    {0, 0x1DE8}, {0, 0x1DE9}, {0, 0x1DEA}, {0, 0x1DEB},
+    {0, 0x1DEC}, {0, 0x1DED},
+};
+
+GroundSpriteFrame stage5_exhaust_frames[6] __attribute__((aligned(8))) = {
+    {0, 0x1DF5}, {0, 0x1DF6}, {0, 0x1DF7}, {0, 0},
+    {0, 0}, {0, 0},
 };
 
 u16 stage5_boss_draw_form2_wings_table[72] = {
@@ -649,32 +654,22 @@ u16 stage5_boss_draw_form2_wings_table[72] = {
     0x1E0D, 0x0015, 0x0000, 0x1E0E, 0x0015, 0x0000, 0x1E0F, 0x0015,
 };
 
-u8 stage5_boss_draw_form3_body_table[32] = {
-    0x00, 0x00, 0x52, 0x1E, 0x00, 0x00, 0x53, 0x1E, 0x00, 0x00, 0x54, 0x1E, 0x00, 0x00, 0x55, 0x1E,
-    0x00, 0x00, 0x56, 0x1E, 0x00, 0x00, 0x57, 0x1E, 0x00, 0x00, 0x58, 0x1E, 0x00, 0x00, 0x59, 0x1E,
+GroundSpriteFrame stage5_final_body_frames[8] = {
+    {0, 0x1E52}, {0, 0x1E53}, {0, 0x1E54}, {0, 0x1E55},
+    {0, 0x1E56}, {0, 0x1E57}, {0, 0x1E58}, {0, 0x1E59},
 };
 
-u16 stage5_boss_draw_form3_tail_table[40] = {
-    0x0000, 0x1E5A, 0x0000, 0x1E5B, 0x0000, 0x1E5C, 0x0000, 0x1E5D,
-    0x0000, 0x1E5E, 0x0000, 0x1E5F, 0x0000, 0x1E60, 0x0000, 0x1E61,
-    0x0000, 0x1E62, 0x0000, 0x1E63, 0x0000, 0x1E64, 0x0000, 0x1E65,
-    0x0000, 0x1E66, 0x0000, 0x1E67, 0x0000, 0x1E68, 0x0000, 0x1E69,
-    0x0000, 0x1E6A, 0x0000, 0x1E6B, 0x0000, 0x0000, 0x0000, 0x0000,
+GroundSpriteFrame stage5_tail_direction_frames[20] = {
+    {0, 0x1E5A}, {0, 0x1E5B}, {0, 0x1E5C}, {0, 0x1E5D},
+    {0, 0x1E5E}, {0, 0x1E5F}, {0, 0x1E60}, {0, 0x1E61},
+    {0, 0x1E62}, {0, 0x1E63}, {0, 0x1E64}, {0, 0x1E65},
+    {0, 0x1E66}, {0, 0x1E67}, {0, 0x1E68}, {0, 0x1E69},
+    {0, 0x1E6A}, {0, 0x1E6B}, {0, 0}, {0, 0},
 };
 
-u8 stage5_boss_draw_form3_bomb_barrier_table[64] = {
-    0x00, 0x00, 0x6C, 0x1E, 0x00, 0x00, 0x6D, 0x1E, 0x00, 0x00, 0x6E, 0x1E, 0x00, 0x00, 0x6F, 0x1E,
-    0x00, 0x00, 0x70, 0x1E, 0x00, 0x00, 0x71, 0x1E, 0x00, 0x00, 0x72, 0x1E, 0x00, 0x00, 0x73, 0x1E,
-    0x00, 0x00, 0x74, 0x1E, 0x00, 0x00, 0x75, 0x1E, 0x00, 0x00, 0x76, 0x1E, 0x00, 0x00, 0x77, 0x1E,
-    0x00, 0x00, 0x78, 0x1E, 0x00, 0x00, 0x79, 0x1E, 0x00, 0x00, 0x7A, 0x1E, 0x00, 0x00, 0x7B, 0x1E,
+GroundSpriteFrame stage5_bomb_barrier_frames[16] = {
+    {0, 0x1E6C}, {0, 0x1E6D}, {0, 0x1E6E}, {0, 0x1E6F},
+    {0, 0x1E70}, {0, 0x1E71}, {0, 0x1E72}, {0, 0x1E73},
+    {0, 0x1E74}, {0, 0x1E75}, {0, 0x1E76}, {0, 0x1E77},
+    {0, 0x1E78}, {0, 0x1E79}, {0, 0x1E7A}, {0, 0x1E7B},
 };
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_002649A8, stage5_boss_draw_form2_head_table, 0x18);
-
-#ifdef DEATH_LABEL
-PC_DATA_ALIAS(death_D_0026A2E0, stage5_boss_draw_form3_tail_table, 0x0);
-#endif
-#endif

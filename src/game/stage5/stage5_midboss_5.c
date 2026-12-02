@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "fade.h"
 #include "black_label.h"
 #include "common.h"
@@ -956,7 +957,7 @@ void stage5_midboss5_large_launchers(void) {
     }
 }
 
-extern u8 D_00266270[];
+extern GroundShotOffset stage5_drone_launch_offsets[];
 
 void stage5_midboss5_move_launch_drones(void) {
     u16 temp_a0;
@@ -992,7 +993,7 @@ void stage5_midboss5_move_launch_drones(void) {
         reg_d1.h[0] &= g_game_frame;
         if (reg_d1.h[0] == 0) {
             reg_d0.b[0] = STAGE5_MIDBOSS5_MOVE(reg_a6)->launch.count;
-            reg_a4 = (u8 *)D_00266270;
+            reg_a4 = (u8 *)stage5_drone_launch_offsets;
             reg_d0.h[0] &= 7;
             reg_d0.h[0] *= 4;
             reg_a4 += reg_d0.h[0];
@@ -1130,7 +1131,7 @@ void stage5_midboss5_move_launch_spin_drones(void) {
         reg_d1.b[0] &= 7;
         if (reg_d1.b[0] == 0) {
             reg_d0.b[0] = STAGE5_MIDBOSS5_MOVE(reg_a6)->spin.rounds_left;
-            reg_a4 = (u8 *)D_00266270;
+            reg_a4 = (u8 *)stage5_drone_launch_offsets;
             reg_d0.h[0] &= 7;
             reg_d0.h[0] *= 4;
             reg_a4 += reg_d0.h[0];
@@ -1900,13 +1901,13 @@ draw:
     enemy_hitbox_debug_draw();
 }
 
-extern u8 D_00266480[];
+extern GroundSpriteFrame stage5_drone_spin_frames[];
 
 void stage5_midboss5_drone_draw_flying(void) {
     u16 temp_a0;
 
     if (STAGE5_MIDBOSS5_DRONE(reg_a5)->now.animated == 0) {
-        reg_a0 = (u8 *)D_00266480;
+        reg_a0 = (u8 *)stage5_drone_spin_frames;
         reg_d0.w = 0xE;
         reg_d0.b[0] &= ENTITY(reg_a6)->move.b.dir;
         reg_d0.h[0] += reg_d0.h[0];
@@ -2055,7 +2056,7 @@ shoot:
     bullet_fire_fast_in_arc();
     STAGE5_MIDBOSS5_SPIN_DRONE(reg_a5)->shots_left -= 1;
 draw:
-    reg_a0 = (u8 *)D_00266480;
+    reg_a0 = (u8 *)stage5_drone_spin_frames;
     reg_a0 += STAGE5_MIDBOSS5_SPIN_DRONE(reg_a5)->now.frame;
     reg_d2.h[1] = *(u16 *)(reg_a0 + 0);
     reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -2100,9 +2101,9 @@ u8 stage5_midboss5_start_table_5[144] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-u8 D_00266270[32] = {
-    0x40, 0x03, 0xE0, 0x01, 0xC0, 0x03, 0xC0, 0x00, 0x60, 0x04, 0xA0, 0xFF, 0x20, 0x05, 0x80, 0xFE,
-    0xA0, 0x02, 0xE0, 0x00, 0x60, 0x03, 0xA0, 0xFF, 0x00, 0x04, 0x80, 0xFE, 0x60, 0x04, 0x60, 0xFD,
+GroundShotOffset stage5_drone_launch_offsets[8] = {
+    {832, 480}, {960, 192}, {1120, -96}, {1312, -384},
+    {672, 224}, {864, -96}, {1024, -384}, {1120, -672},
 };
 
 MidbossBlastList6 stage5_midboss5_dying_table = {
@@ -2177,9 +2178,9 @@ u8 stage5_midboss5_drone_start_table_2[32] = {
     0x00, 0x02, 0x00, 0x02, 0x00, 0x02, 0x20, 0x20, 0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-u8 D_00266480[32] = {
-    0x00, 0x00, 0x95, 0x1E, 0x00, 0x00, 0x96, 0x1E, 0x00, 0x00, 0x97, 0x1E, 0x00, 0x00, 0x98, 0x1E,
-    0x00, 0x00, 0x99, 0x1E, 0x00, 0x00, 0x9A, 0x1E, 0x00, 0x00, 0x9B, 0x1E, 0x00, 0x00, 0x9C, 0x1E,
+GroundSpriteFrame stage5_drone_spin_frames[8] = {
+    {0, 0x1E95}, {0, 0x1E96}, {0, 0x1E97}, {0, 0x1E98},
+    {0, 0x1E99}, {0, 0x1E9A}, {0, 0x1E9B}, {0, 0x1E9C},
 };
 
 u8 stage5_midboss5_drone_draw_animated_table[512] = {

@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "player.h"
 #include "player_bomb.h"
 #include "common.h"
@@ -666,7 +667,12 @@ void stage2_sliding_gun_first(void) {
 extern u16 stage2_sliding_gun_start_table[];
 extern u16 stage2_sliding_gun_start_table_2[];
 extern u16 stage2_sliding_gun_start_table_3[];
-extern u16 D_00262D80[];
+typedef struct {
+    u16 draw, sprite, hit_extent;
+    /* 0x06 */ u16 unused_06;
+} SlidingGunExtensionFrame;
+
+extern SlidingGunExtensionFrame sliding_gun_extension_frames[];
 extern u16 g_rank_6_16;
 extern u16 g_stage;
 
@@ -706,7 +712,7 @@ void stage2_sliding_gun_start(void) {
         SLIDING_GUN(reg_a5)->hit_side[0] = (u16) reg_tmp.h[1];
         SLIDING_GUN(reg_a5)->hit_side[1] = (u16) reg_tmp.h[0];
         reg_d0.h[0] = SLIDING_GUN(reg_a5)->frame;
-        reg_a0 = (u8 *)(D_00262D80);
+        reg_a0 = (u8 *)(sliding_gun_extension_frames);
         reg_tmp.h[1] = SLIDING_GUN(reg_a5)->hit_side[0];
         reg_tmp.h[0] = SLIDING_GUN(reg_a5)->hit_side[1];
         reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -868,7 +874,7 @@ block_30:
                             }
 block_38:
                             reg_d0.h[0] = SLIDING_GUN(reg_a5)->frame;
-                            reg_a0 = (u8 *)(D_00262D80);
+                            reg_a0 = (u8 *)(sliding_gun_extension_frames);
                             reg_a0 += reg_d0.h[0];
                             ENTITY(reg_a6)->draw.h = *(u16 *)reg_a0;
                             reg_a0 += 2;
@@ -1450,15 +1456,11 @@ u16 stage2_sliding_gun_start_table_3[16] = {
     0x0600, 0x0600, 0x0600, 0x1000, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-u16 D_00262D80[64] = {
-    0x0000, 0x1BA6, 0x0600, 0x0000, 0x0000, 0x1BA7, 0x0640, 0x0000,
-    0x0000, 0x1BA8, 0x0680, 0x0000, 0x0000, 0x1BA9, 0x06C0, 0x0000,
-    0x0000, 0x1BAA, 0x0700, 0x0000, 0x0000, 0x1BAB, 0x0740, 0x0000,
-    0x0000, 0x1BAC, 0x0780, 0x0000, 0x0000, 0x1BAD, 0x07C0, 0x0000,
-    0x0000, 0x1BAE, 0x0800, 0x0000, 0x0000, 0x1BAF, 0x0840, 0x0000,
-    0x0000, 0x1BB0, 0x0880, 0x0000, 0x0000, 0x1BB1, 0x08C0, 0x0000,
-    0x0000, 0x1BB2, 0x0900, 0x0000, 0x0000, 0x1BB3, 0x0940, 0x0000,
-    0x0000, 0x1BB4, 0x0980, 0x0000, 0x0000, 0x1BB5, 0x09C0, 0x0000,
+SlidingGunExtensionFrame sliding_gun_extension_frames[16] = {
+    {0, 0x1BA6, 0x0600, 0}, {0, 0x1BA7, 0x0640, 0}, {0, 0x1BA8, 0x0680, 0}, {0, 0x1BA9, 0x06C0, 0},
+    {0, 0x1BAA, 0x0700, 0}, {0, 0x1BAB, 0x0740, 0}, {0, 0x1BAC, 0x0780, 0}, {0, 0x1BAD, 0x07C0, 0},
+    {0, 0x1BAE, 0x0800, 0}, {0, 0x1BAF, 0x0840, 0}, {0, 0x1BB0, 0x0880, 0}, {0, 0x1BB1, 0x08C0, 0},
+    {0, 0x1BB2, 0x0900, 0}, {0, 0x1BB3, 0x0940, 0}, {0, 0x1BB4, 0x0980, 0}, {0, 0x1BB5, 0x09C0, 0},
 };
 
 s8 stage2_wrecker_gun_start_table[16] = {
