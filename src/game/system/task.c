@@ -33,18 +33,19 @@ u16 g_task_stop_requests_used __attribute__((aligned(4)));
 s16 g_task_unused __attribute__((aligned(4)));
 u32 g_task_last_id;
 
+extern Task g_tasks[TASK_COUNT];
+extern Task g_task_stop_requests[TASK_COUNT];
+extern Task g_task_start_requests[TASK_COUNT];
+extern Task g_task_dummy; /* Receives writes after a failed task start or search. */
+
 #ifdef DDPDOJ_PC
 _Static_assert(sizeof(Task) == 0x50, "Task layout differs from the game");
-static Task active_tasks[TASK_COUNT];
-static Task stop_requests[TASK_COUNT];
-static Task start_requests[TASK_COUNT];
-static Task dummy_task;
 void pc_tasks_capture(PcTaskState *state)
 {
-    memcpy(state->active, active_tasks, sizeof(active_tasks));
-    memcpy(state->starts, start_requests, sizeof(start_requests));
-    memcpy(state->stops, stop_requests, sizeof(stop_requests));
-    state->dummy = dummy_task;
+    memcpy(state->active, g_tasks, sizeof(g_tasks));
+    memcpy(state->starts, g_task_start_requests, sizeof(g_task_start_requests));
+    memcpy(state->stops, g_task_stop_requests, sizeof(g_task_stop_requests));
+    state->dummy = g_task_dummy;
     state->last_id = g_task_last_id;
     state->start_bytes = g_task_start_requests_used;
     state->stop_bytes = g_task_stop_requests_used;
@@ -59,33 +60,25 @@ static bool valid_task(const Task *task)
 
 bool pc_tasks_restore(const PcTaskState *state)
 {
-    if (state->start_bytes > sizeof(start_requests) || state->start_bytes % sizeof(Task) ||
-        state->stop_bytes > sizeof(stop_requests) || state->stop_bytes % sizeof(Task)) return false;
+    if (state->start_bytes > sizeof(g_task_start_requests) || state->start_bytes % sizeof(Task) ||
+        state->stop_bytes > sizeof(g_task_stop_requests) || state->stop_bytes % sizeof(Task)) return false;
     for (unsigned i = 0; i < TASK_COUNT; ++i) {
         if (!valid_task(&state->active[i]) ||
             (i < state->start_bytes / sizeof(Task) && !valid_task(&state->starts[i]))) return false;
     }
-    memcpy(active_tasks, state->active, sizeof(active_tasks));
-    memcpy(start_requests, state->starts, sizeof(start_requests));
-    memcpy(stop_requests, state->stops, sizeof(stop_requests));
-    dummy_task = state->dummy;
+    memcpy(g_tasks, state->active, sizeof(g_tasks));
+    memcpy(g_task_start_requests, state->starts, sizeof(g_task_start_requests));
+    memcpy(g_task_stop_requests, state->stops, sizeof(g_task_stop_requests));
+    g_task_dummy = state->dummy;
     g_task_last_id = state->last_id;
     g_task_start_requests_used = state->start_bytes;
     g_task_stop_requests_used = state->stop_bytes;
     return true;
 }
 
-#define g_tasks ((u8 *)&active_tasks)
-#define g_task_start_requests ((u8 *)&start_requests)
-#define g_task_stop_requests ((u8 *)&stop_requests)
-#define g_task_dummy ((u8 *)&dummy_task)
 #define TASK_COUNTER_ACTIVE(counter) ((s16)(counter) >= 0)
 #define TASK_MASKED_COUNTER_ACTIVE(counter) TASK_COUNTER_ACTIVE(counter)
 #else
-extern u8 g_tasks[];
-extern u8 g_task_stop_requests[];
-extern u8 g_task_start_requests[];
-extern u8 g_task_dummy[];   /* what a failed start or search returns, so that the caller's stores land somewhere */
 #define TASK_COUNTER_ACTIVE(counter) (((s64)((s64)(u16)(counter) << 0x30) >> 0x30) >= 0)
 #define TASK_MASKED_COUNTER_ACTIVE(counter) (((s64)((s64)((counter) & 0xFFFF) << 0x30) >> 0x30) >= 0)
 #endif
@@ -95,7 +88,7 @@ extern u16 g_task_table[];  /* per task: routine address (two words), priority, 
 void task_reset_all(void) {
     g_task_last_id = 0;
     g_task_unused = 0;
-    reg_a0 = g_tasks;
+    reg_a0 = (u8 *)g_tasks;
     g_task_start_requests_used = 0;
     reg_d0.w = TASK_COUNT - 1;
     g_task_stop_requests_used = 0;
@@ -216,11 +209,11 @@ find_place:
     reg_a2 = reg_a1 + sizeof(Task);
     reg_a3 = reg_a1;
 #ifdef DDPDOJ_PC
-    reg_d3.w = (u32)(g_tasks + TASK_BLOCKS_SIZE - reg_a2);
+    reg_d3.w = (u32)((u8 *)(g_tasks + TASK_COUNT) - reg_a2);
     memmove(reg_a2, reg_a3, reg_d3.w);
 #else
     reg_d4.w = (u32) reg_a2;
-    reg_d3.w = (u32) g_task_stop_requests;
+    reg_d3.w = (u32)(g_tasks + TASK_COUNT);
     reg_d3.w -= reg_d4.w;
     task_blocks_copy_backward();
 #endif
@@ -285,7 +278,7 @@ void task_start(void) {
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;
     reg_d0.w = 0;
-    reg_a0 = (u8 *)g_task_dummy;
+    reg_a0 = (u8 *)&g_task_dummy;
 }
 
 
@@ -325,11 +318,11 @@ compare_task:
     reg_a2 = reg_a0;
     reg_a3 = reg_a0 + sizeof(Task);
 #ifdef DDPDOJ_PC
-    reg_d3.w = (u32)(g_tasks + TASK_BLOCKS_SIZE - reg_a3);
+    reg_d3.w = (u32)((u8 *)(g_tasks + TASK_COUNT) - reg_a3);
     memmove(reg_a2, reg_a3, reg_d3.w);
 #else
     reg_d4.w = (u32) reg_a3;
-    reg_d3.w = (u32) g_task_stop_requests;
+    reg_d3.w = (u32)(g_tasks + TASK_COUNT);
     reg_d3.w -= reg_d4.w;
     task_blocks_copy_forward();
 #endif
@@ -429,7 +422,7 @@ try_next_task:
     tmp = reg_d1.h[0] - 1;
     reg_d1.h[0] = tmp;
     if (TASK_COUNTER_ACTIVE(tmp)) goto compare_task;
-    reg_a0 = (u8 *)g_task_dummy;
+    reg_a0 = (u8 *)&g_task_dummy;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
@@ -451,10 +444,7 @@ u16 g_task_table[88] = {
 };
 
 /* .bss (the compiler lays these out in reverse) */
-#ifndef DDPDOJ_PC
-u8 g_task_dummy[80];
-u8 D_002A1500[624];
-u8 g_task_start_requests[976];
-u8 g_task_stop_requests[1600];
-u8 g_tasks[1600];
-#endif
+Task g_task_dummy;
+Task g_task_start_requests[TASK_COUNT];
+Task g_task_stop_requests[TASK_COUNT];
+Task g_tasks[TASK_COUNT];
