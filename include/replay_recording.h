@@ -26,8 +26,8 @@ typedef struct {
     u16 p2_stage_stars_small;
     ReplayPlayerState p1_ship;
     ReplayPlayerState p2_ship;
-    u8 p1_options[100];
-    u8 p2_options[100];
+    PlayerOptionState p1_options;
+    PlayerOptionState p2_options;
     /* 0x0DA2 */ u8 other_0DA2[0xD80];
     u8 p1_lasers[0x600];
     u8 p2_lasers[0x600];

@@ -62,6 +62,36 @@ typedef struct {
 #define PLAYER(pointer) ((Player *)(pointer))
 
 typedef struct {
+    Entity satellites[2];
+    Field16 input;
+    u8 animation_interval;
+    u8 animation_wait;
+    u16 frame_offset;
+    u16 sprite_frames[2];
+    u8 speed_change_wait;
+    /* 0x4B */ u8 other_4B;
+    u16 restart_offset;
+    /* 0x4E */ Field16 other_4E;
+    u16 laser_sprite_offset;
+    /* 0x52 */ u16 other_52[2];
+    u16 movement_offset;
+    u16 shadow_frames[2];
+    u16 shadow_sprites[2][2];
+} PlayerOptionPair;
+
+typedef union {
+    PlayerOptionPair pair;
+    u8 bytes[sizeof(PlayerOptionPair)];
+} PlayerOptionState;
+
+typedef struct {
+    PlayerOptionState active;
+    /* 0x64 */ u8 other_64[12];
+} PlayerOptionStorage;
+
+extern PlayerOptionStorage g_p1_options, g_p2_options;
+
+typedef struct {
     u16 value;
     /* 0x02 */ u16 other_02;
     union { u32 value_digits; u16 value_digit_words[2]; };

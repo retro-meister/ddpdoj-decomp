@@ -354,8 +354,6 @@ void bombs_clear(void);
 
 extern u16 g_bomb_afterglow_timer;
 extern u16 g_bomb_entities[];
-extern u8 g_p2_options[];
-extern u8 g_p1_options[];
 extern s16 g_player2[56];
 extern s16 g_player1[56];
 
@@ -373,10 +371,10 @@ void bombs_update(void) {
         }
     } else {
         sa5 = (u8 *)(reg_a5);
-        reg_a4 = (u8 *)g_p1_options;
+        reg_a4 = g_p1_options.active.bytes;
         reg_a5 = (u8 *)((u8 *)g_player1);
         if (ENTITY(reg_a6)->flags.sb[0] < 0) {
-            reg_a4 = (u8 *)g_p2_options;
+            reg_a4 = g_p2_options.active.bytes;
             reg_a5 = (u8 *)((u8 *)g_player2);
         }
         reg_d0.h[0] &= 7;

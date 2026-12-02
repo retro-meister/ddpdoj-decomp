@@ -606,15 +606,12 @@ block_6:
     laser_draw_alternating();
 }
 
-extern u8 g_p1_options[];
-extern u16 D_0029F182[];
-extern u16 D_0029F184[];
 void p1_laser_muzzle_a(void)
 {
     extern void sfx_p1_laser_a_start(void);
-  unsigned int highWord = D_0029F182[0];
-  reg_a4 = (u8 *)((LaserRegisterAddress) ((u16 *)g_p1_options));
-  reg_d0.h[0] = D_0029F184[0];
+  unsigned int highWord = g_p1_options.active.pair.satellites[0].y.h;
+  reg_a4 = (u8 *)((LaserRegisterAddress) ((u16 *)g_p1_options.active.bytes));
+  reg_d0.h[0] = g_p1_options.active.pair.satellites[0].x.h;
   reg_a3 = (u8 *)((LaserRegisterAddress) (&sfx_p1_laser_a_start));
   reg_d0.h[1] = highWord;
   laser_muzzle_update(highWord);
@@ -622,34 +619,31 @@ void p1_laser_muzzle_a(void)
 
 void p1_laser_muzzle_b(void) {
     extern void sfx_p1_laser_b_start(void);
-    unsigned int highWord = D_0029F182[0];
-    reg_a4 = (u8 *)((LaserRegisterAddress)((u16 *)g_p1_options));
-    reg_d0.h[0] = D_0029F184[0];
+    unsigned int highWord = g_p1_options.active.pair.satellites[0].y.h;
+    reg_a4 = (u8 *)((LaserRegisterAddress)((u16 *)g_p1_options.active.bytes));
+    reg_d0.h[0] = g_p1_options.active.pair.satellites[0].x.h;
     reg_a3 = (u8 *)((LaserRegisterAddress)(&sfx_p1_laser_b_start));
     reg_d0.h[1] = highWord;
     laser_muzzle_update(highWord);
 }
 
-extern u8 g_p2_options[];
-extern u16 D_0029F112[];
-extern u16 D_0029F114[];
 void p2_laser_muzzle_a(void)
 {
     extern void sfx_p2_laser_a_start(void);
-  u16 highWord = D_0029F112[0];
+  u16 highWord = g_p2_options.active.pair.satellites[0].y.h;
   reg_d0.h[1] = highWord;
-  reg_a4 = (u8 *)((LaserRegisterAddress) ((u16 *)g_p2_options));
-  reg_d0.h[0] = D_0029F114[0];
+  reg_a4 = (u8 *)((LaserRegisterAddress) ((u16 *)g_p2_options.active.bytes));
+  reg_d0.h[0] = g_p2_options.active.pair.satellites[0].x.h;
   reg_a3 = (u8 *)((LaserRegisterAddress) sfx_p2_laser_a_start);
-  reg_d0.h[0] = D_0029F114[0];
+  reg_d0.h[0] = g_p2_options.active.pair.satellites[0].x.h;
   laser_muzzle_update(highWord);
 }
 
 void p2_laser_muzzle_b(void) {
     extern void sfx_p2_laser_b_start(void);
-    unsigned int highWord = D_0029F112[0];
-    reg_a4 = (u8 *)((LaserRegisterAddress)((u16 *)g_p2_options));
-    reg_d0.h[0] = D_0029F114[0];
+    unsigned int highWord = g_p2_options.active.pair.satellites[0].y.h;
+    reg_a4 = (u8 *)((LaserRegisterAddress)((u16 *)g_p2_options.active.bytes));
+    reg_d0.h[0] = g_p2_options.active.pair.satellites[0].x.h;
     reg_a3 = (u8 *)((LaserRegisterAddress)(&sfx_p2_laser_b_start));
     reg_d0.h[1] = highWord;
     laser_muzzle_update(highWord);
@@ -702,7 +696,6 @@ block_9:
     laser_draw_alternating();
 }
 
-extern u8 g_p1_options[];
 
 void p1_laser_muzzle_strong(void) {
 #ifndef DDPDOJ_PC
@@ -710,30 +703,29 @@ void p1_laser_muzzle_strong(void) {
 #endif
     extern void sfx_p1_laser_a_start();
     extern void sfx_p1_laser_b_start();
-    reg_a4 = g_p1_options;
+    reg_a4 = g_p1_options.active.bytes;
     reg_a3 = (void *)sfx_p1_laser_a_start;
-    reg_d0.h[1] = D_0029F182[0];
-    reg_d0.h[0] = D_0029F184[0];
+    reg_d0.h[1] = g_p1_options.active.pair.satellites[0].y.h;
+    reg_d0.h[0] = g_p1_options.active.pair.satellites[0].x.h;
     if (PLAYER(((u8 *)g_player1))->ship_type.h == 0) {
-        ARCADE_REGISTER_CALL(laser_muzzle_update_strong, D_0029F182[0]);
+        ARCADE_REGISTER_CALL(laser_muzzle_update_strong, g_p1_options.active.pair.satellites[0].y.h);
         return;
     }
     reg_a3 = (void *)sfx_p1_laser_b_start;
-    ARCADE_REGISTER_CALL(laser_muzzle_update_strong, D_0029F182[0]);
+    ARCADE_REGISTER_CALL(laser_muzzle_update_strong, g_p1_options.active.pair.satellites[0].y.h);
 }
 
 extern void sfx_p1_laser_hyper_start(void);
 
 void p1_laser_muzzle_hyper(void) {
-    unsigned int highWord = D_0029F182[0];
-    reg_a4 = (u8 *)((LaserRegisterAddress)((u16 *)g_p1_options));
-    reg_d0.h[0] = D_0029F184[0];
+    unsigned int highWord = g_p1_options.active.pair.satellites[0].y.h;
+    reg_a4 = (u8 *)((LaserRegisterAddress)((u16 *)g_p1_options.active.bytes));
+    reg_d0.h[0] = g_p1_options.active.pair.satellites[0].x.h;
     reg_a3 = (u8 *)((LaserRegisterAddress)(&sfx_p1_laser_hyper_start));
     reg_d0.h[1] = highWord;
     ARCADE_REGISTER_CALL(laser_muzzle_update_strong, highWord);
 }
 
-extern u8 g_p2_options[];
 
 void p2_laser_muzzle_strong(void) {
 #ifndef DDPDOJ_PC
@@ -741,22 +733,22 @@ void p2_laser_muzzle_strong(void) {
 #endif
     extern void sfx_p2_laser_a_start();
     extern void sfx_p2_laser_b_start();
-    reg_a4 = g_p2_options;
+    reg_a4 = g_p2_options.active.bytes;
     reg_a3 = (void *)sfx_p2_laser_a_start;
-    reg_d0.h[1] = D_0029F112[0];
-    reg_d0.h[0] = D_0029F114[0];
+    reg_d0.h[1] = g_p2_options.active.pair.satellites[0].y.h;
+    reg_d0.h[0] = g_p2_options.active.pair.satellites[0].x.h;
     if (PLAYER(g_player2)->ship_type.h != 0) {
         reg_a3 = (void *)sfx_p2_laser_b_start;
     }
-    ARCADE_REGISTER_CALL(laser_muzzle_update_strong, D_0029F112[0]);
+    ARCADE_REGISTER_CALL(laser_muzzle_update_strong, g_p2_options.active.pair.satellites[0].y.h);
 }
 
 extern void sfx_p2_laser_hyper_start(void);
 
 void p2_laser_muzzle_hyper(void) {
-    unsigned int highWord = D_0029F112[0];
-    reg_a4 = (u8 *)((LaserRegisterAddress)((u16 *)g_p2_options));
-    reg_d0.h[0] = D_0029F114[0];
+    unsigned int highWord = g_p2_options.active.pair.satellites[0].y.h;
+    reg_a4 = (u8 *)((LaserRegisterAddress)((u16 *)g_p2_options.active.bytes));
+    reg_d0.h[0] = g_p2_options.active.pair.satellites[0].x.h;
     reg_a3 = (u8 *)((LaserRegisterAddress)(&sfx_p2_laser_hyper_start));
     reg_d0.h[1] = highWord;
     ARCADE_REGISTER_CALL(laser_muzzle_update_strong, highWord);
@@ -896,8 +888,8 @@ void p1_laser_option_glow_strong(void) {
     p1_laser_option_glow_hyper();
 }
 void p1_laser_option_glow_hyper(void) {
-    reg_d0.h[1] = D_0029F182[0];
-    reg_d0.h[0] = D_0029F184[0];
+    reg_d0.h[1] = g_p1_options.active.pair.satellites[0].y.h;
+    reg_d0.h[0] = g_p1_options.active.pair.satellites[0].x.h;
     reg_d1.h[0] = PLAYER(((u8 *)g_player1))->laser_power.h;
     laser_option_glow_update();
 }
@@ -916,10 +908,10 @@ void p2_laser_option_glow_strong(void) {
 }
 
 void p2_laser_option_glow_hyper(void) {
-    u16 reg_value = D_0029F112[0];
+    u16 reg_value = g_p2_options.active.pair.satellites[0].y.h;
 
     reg_d0.h[1] = reg_value;
-    reg_d0.h[0] = D_0029F114[0];
+    reg_d0.h[0] = g_p2_options.active.pair.satellites[0].x.h;
     reg_d1.h[0] = PLAYER(g_player2)->laser_power.h;
     laser_option_glow_update(reg_value);
 }
@@ -1302,7 +1294,7 @@ void laser_impacts_update(void) {
             sparks_spawn_for_laser_first_half();
         }
         reg_d0.h[0] = g_p1_laser_stop_y;
-        reg_d1.h[0] = D_0029F182[0];
+        reg_d1.h[0] = g_p1_options.active.pair.satellites[0].y.h;
         reg_d0.h[0] += 0x180;
         reg_d1.h[0] += 0x400;
         if ((s32) reg_d1.h[0] > (s32) reg_d0.h[0]) {
@@ -1349,7 +1341,7 @@ void laser_impacts_update(void) {
             sparks_spawn_for_laser_second_half();
         }
         reg_d0.h[0] = g_p2_laser_stop_y;
-        reg_d1.h[0] = D_0029F112[0];
+        reg_d1.h[0] = g_p2_options.active.pair.satellites[0].y.h;
         reg_d1.h[0] += 0x400;
         if ((s32) reg_d1.h[0] > (s32) reg_d0.h[0]) {
             reg_d0.h[0] = reg_d1.h[0];

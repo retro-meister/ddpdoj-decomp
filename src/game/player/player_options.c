@@ -169,32 +169,32 @@ void option_shadow_draw_single(void) {
 
 
 void option_animate(void) {
-    reg_tmp.b[0] = *(u8 *)(reg_a6 + 0x43);
-    *(u8 *)(reg_a6 + 0x43) -= 1;
+    reg_tmp.b[0] = ((PlayerOptionPair *)reg_a6)->animation_wait;
+    ((PlayerOptionPair *)reg_a6)->animation_wait -= 1;
     if ((s32) reg_tmp.b[0] <= 0) {
-        *(u8 *)(reg_a6 + 0x43) = (u8) *(u8 *)(reg_a6 + 0x42);
-        reg_d0.h[0] = *(u16 *)(reg_a6 + 0x44);
-        reg_tmp.h[1] = *(u16 *)(reg_a6 + 0x46);
-        reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x48);
+        ((PlayerOptionPair *)reg_a6)->animation_wait = (u8) ((PlayerOptionPair *)reg_a6)->animation_interval;
+        reg_d0.h[0] = ((PlayerOptionPair *)reg_a6)->frame_offset;
+        reg_tmp.h[1] = ((PlayerOptionPair *)reg_a6)->sprite_frames[0];
+        reg_tmp.h[0] = ((PlayerOptionPair *)reg_a6)->sprite_frames[1];
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
         reg_d1.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
         reg_d1.h[0] = (((reg_d0.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((reg_d0.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)->draw.h = (u16) reg_d1.h[1];
         ENTITY(reg_a6)->sprite.h = (u16) reg_d1.h[0];
-        *(u16 *)(reg_a6 + 0x2A) = (u16) reg_d1.h[1];
-        *(u16 *)(reg_a6 + 0x2C) = (u16) reg_d1.h[0];
-        reg_tmp.h[1] = *(u16 *)(reg_a6 + 0x58);
-        reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x5A);
+        ((PlayerOptionPair *)reg_a6)->satellites[1].draw.h = (u16) reg_d1.h[1];
+        ((PlayerOptionPair *)reg_a6)->satellites[1].sprite.h = (u16) reg_d1.h[0];
+        reg_tmp.h[1] = ((PlayerOptionPair *)reg_a6)->shadow_frames[0];
+        reg_tmp.h[0] = ((PlayerOptionPair *)reg_a6)->shadow_frames[1];
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
         reg_d0.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
         reg_d0.h[0] = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-        *(u16 *)(reg_a6 + 0x5C) = (u16) reg_d0.h[1];
-        *(u16 *)(reg_a6 + 0x5E) = (u16) reg_d0.h[0];
-        *(u16 *)(reg_a6 + 0x60) = (u16) reg_d0.h[1];
-        *(u16 *)(reg_a6 + 0x62) = (u16) reg_d0.h[0];
-        *(u16 *)(reg_a6 + 0x44) -= 4;
-        if ((s16) *(u16 *)(reg_a6 + 0x44) < 0) {
-            *(u16 *)(reg_a6 + 0x44) = (u16) *(u16 *)(reg_a6 + 0x4C);
+        ((PlayerOptionPair *)reg_a6)->shadow_sprites[0][0] = (u16) reg_d0.h[1];
+        ((PlayerOptionPair *)reg_a6)->shadow_sprites[0][1] = (u16) reg_d0.h[0];
+        ((PlayerOptionPair *)reg_a6)->shadow_sprites[1][0] = (u16) reg_d0.h[1];
+        ((PlayerOptionPair *)reg_a6)->shadow_sprites[1][1] = (u16) reg_d0.h[0];
+        ((PlayerOptionPair *)reg_a6)->frame_offset -= 4;
+        if ((s16) ((PlayerOptionPair *)reg_a6)->frame_offset < 0) {
+            ((PlayerOptionPair *)reg_a6)->frame_offset = (u16) ((PlayerOptionPair *)reg_a6)->restart_offset;
         }
     }
 }
@@ -265,11 +265,10 @@ void option_setup_from_template(void) {
     reg_a1 += 2;
 }
 
-extern u8 g_p1_options[80];
 extern s16 g_player1[56];
 
 void p1_options_update(void) {
-    reg_a6 = (u8 *)((s16 *)g_p1_options);
+    reg_a6 = (u8 *)((s16 *)g_p1_options.active.bytes);
     reg_a4 = (u8 *)((s32 *)g_player1);
     reg_a2 = (u8 *)&g_p1_laser_impact;
     reg_d7.w = 1;
@@ -281,11 +280,10 @@ void p1_options_update(void) {
     p2_options_update();
 }
 
-extern u8 g_p2_options[];
 extern s16 g_player2[56];
 
 void p2_options_update(void) {
-    reg_a6 = (u8 *)((s16 *)g_p2_options);
+    reg_a6 = (u8 *)((s16 *)g_p2_options.active.bytes);
     reg_a4 = (u8 *)((s32 *)g_player2);
     reg_a2 = (u8 *)&g_p2_laser_impact;
     if (*(s16 *)reg_a6 < 0) {
@@ -299,7 +297,6 @@ extern u8 option_style_params[];
 extern u8 options_update_table[];
 extern u8 option_strong_params[];
 extern u8 option_hyper_params[];
-extern u8 g_p2_options[];
 
 s32 p1_laser_clear();
 s32 p2_laser_clear();
@@ -318,7 +315,7 @@ void options_update(void) {
 
     goto next_20;
 loop_10:
-    reg_a6 = (u8 *)g_p2_options;
+    reg_a6 = g_p2_options.active.bytes;
     reg_a4 = (u8 *)((u8 *)g_player2);
     reg_a2 = (u8 *)&g_p2_laser_impact;
     if (*(s16 *)reg_a6 < 0) goto next_20;
@@ -1164,7 +1161,7 @@ next_80:
     reg_tmp.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d1.h[0] = *(u16 *)(reg_a6 + 0x50);
+    reg_d1.h[0] = ((PlayerOptionPair *)reg_a6)->laser_sprite_offset;
     *(u16 *)reg_a1 = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a2 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a2;
     reg_a1 += 2;
     *(u16 *)reg_a1 = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a2 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a2;
@@ -1180,9 +1177,9 @@ next_80:
     reg_a1 += 2;
     reg_d1.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)(reg_a6 + 0x50) += 4;
-    if (*(u16 *)(reg_a6 + 0x50) != reg_d1.h[0]) goto next_100;
-    *(u16 *)(reg_a6 + 0x50) = 0;
+    ((PlayerOptionPair *)reg_a6)->laser_sprite_offset += 4;
+    if (((PlayerOptionPair *)reg_a6)->laser_sprite_offset != reg_d1.h[0]) goto next_100;
+    ((PlayerOptionPair *)reg_a6)->laser_sprite_offset = 0;
 next_100:
     if ((s8)reg_a4[0] < 0) return;
     option_shadow_draw_single();

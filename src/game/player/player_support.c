@@ -72,10 +72,9 @@ void p1_afterimage_draw(void);
 void ship_afterimage_draw(void);
 void afterimage_fill(void);
 
-extern u8 g_p1_options[];
 
 void p1_laser_stop(void) {
-    ((u16 *)g_p1_options)[0] &= 0xDFFB;
+    g_p1_options.active.pair.satellites[0].flags.h &= 0xDFFB;
     p1_laser_clear();
 }
 
@@ -92,7 +91,6 @@ extern ArcadeSavedAddress reg_save_a0;
 extern u16 g_p1_hyper_active;
 extern u8 g_p1_laser_segments[];
 extern u8 g_p1_laser_entities[];
-extern u8 g_p1_options[];
 extern s16 g_player1[];
 
 void sfx_p1_laser_hyper_stop(void);
@@ -121,22 +119,20 @@ void p1_laser_clear(void) {
     reg_a6 = (u8 *)g_p1_laser_entities;
     reg_a0 = (u8 *)g_p1_laser_segments;
     reg_a1 = (u8 *)&g_p1_laser_impact;
-    reg_a2 = (u8 *)g_p1_options;
+    reg_a2 = g_p1_options.active.bytes;
     laser_entities_clear();
 }
 
-extern u8 g_p2_options[];
 
 
 void p2_laser_stop(void) {
-    ((u16 *)g_p2_options)[0] &= 0xDFFB;
+    g_p2_options.active.pair.satellites[0].flags.h &= 0xDFFB;
     p2_laser_clear();
 }
 
 extern u16 g_p2_hyper_active;
 extern u8 g_p2_laser_segments[];
 extern u8 g_p2_laser_entities[];
-extern u8 g_p2_options[];
 extern s16 g_player2[];
 
 void sfx_p2_laser_hyper_stop(void);
@@ -165,7 +161,7 @@ void p2_laser_clear(void) {
     reg_a6 = (u8 *)g_p2_laser_entities;
     reg_a0 = (u8 *)g_p2_laser_segments;
     reg_a1 = (u8 *)&g_p2_laser_impact;
-    reg_a2 = (u8 *)g_p2_options;
+    reg_a2 = g_p2_options.active.bytes;
     laser_entities_clear();
 }
 
@@ -513,7 +509,6 @@ apply_loop_speed:
 }
 
 extern u8 player_weapon_tables[];
-extern s16 D_0029F1D0[];
 
 void p1_power_up(void) {
     reg_d0.h[0] = PLAYER(g_player1)->shot_power.h;
@@ -525,7 +520,7 @@ void p1_power_up(void) {
     if (PLAYER(g_player1)->laser_power.h != 8) {
         PLAYER(g_player1)->laser_power.h += 2;
         p1_laser_stop();
-        D_0029F1D0[0] = 0;
+        g_p1_options.active.pair.laser_sprite_offset = 0;
     }
     if (PLAYER(g_player1)->shot_power.h != 8) {
         PLAYER(g_player1)->shot_power.h += 2;
@@ -574,7 +569,6 @@ void power_up_refused(void) {
     (*(u8 *)&cond_flag) = 1;
 }
 
-extern s16 D_0029F160[];
 
 void p2_power_up(void) {
     reg_d0.h[0] = PLAYER(g_player2)->shot_power.h;
@@ -586,7 +580,7 @@ void p2_power_up(void) {
     if (PLAYER(g_player2)->laser_power.h != 8) {
         PLAYER(g_player2)->laser_power.h += 2;
         p2_laser_stop();
-        D_0029F160[0] = 0;
+        g_p2_options.active.pair.laser_sprite_offset = 0;
     }
     if (PLAYER(g_player2)->shot_power.h != 8) {
         PLAYER(g_player2)->shot_power.h += 2;
@@ -641,7 +635,7 @@ void p1_power_max(void) {
     if (PLAYER(g_player1)->laser_power.h != 8) {
         PLAYER(g_player1)->laser_power.h = 8;
         p1_laser_stop();
-        D_0029F1D0[0] = 0;
+        g_p1_options.active.pair.laser_sprite_offset = 0;
         if (PLAYER(g_player1)->shot_power.h == 8) goto block_end;
     }
     PLAYER(g_player1)->shot_power.h = 8;
@@ -684,7 +678,7 @@ void p2_power_max(void) {
     if (PLAYER(g_player2)->laser_power.h != 8) {
         PLAYER(g_player2)->laser_power.h = 8;
         p2_laser_stop();
-        D_0029F160[0] = 0;
+        g_p2_options.active.pair.laser_sprite_offset = 0;
         if (PLAYER(g_player2)->shot_power.h == 8) goto block_end;
     }
     PLAYER(g_player2)->shot_power.h = 8;

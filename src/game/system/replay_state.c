@@ -1381,8 +1381,6 @@ extern u8 g_p1_laser_segments[];
 extern u8 g_p2_laser_entities[];
 extern u8 g_p1_laser_entities[];
 extern u8 D_0029E390[];
-extern u8 g_p2_options[];
-extern u8 g_p1_options[];
 extern u8 g_player2[];
 extern u8 g_player1[];
 extern s32 g_p2_position_trail[];
@@ -1439,8 +1437,8 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
         buf->p2_ship.bytes[i] = ((u8 *)g_player2)[i];
     }
     for (i = 0; i < 100; i++) {
-        buf->p1_options[i] = g_p1_options[i];
-        buf->p2_options[i] = g_p2_options[i];
+        buf->p1_options.bytes[i] = g_p1_options.active.bytes[i];
+        buf->p2_options.bytes[i] = g_p2_options.active.bytes[i];
     }
     for (i = 0; i < 0xD80; i++) {
         buf->other_0DA2[i] = D_0029E390[i];
@@ -1928,8 +1926,8 @@ void replay_snapshot_load(u8 *p) {
         ((u8 *)g_player2)[i] = p[0xC78 + i];
     }
     for (i = 0; i < 100; i++) {
-        g_p1_options[i] = p[0xCDA + i];
-        g_p2_options[i] = p[0xD3E + i];
+        g_p1_options.active.bytes[i] = ((ReplaySnapshot *)p)->p1_options.bytes[i];
+        g_p2_options.active.bytes[i] = ((ReplaySnapshot *)p)->p2_options.bytes[i];
     }
     for (i = 0; i < 0xD80; i++) {
         D_0029E390[i] = p[0xDA2 + i];
@@ -2241,8 +2239,8 @@ void pc_player_state_capture(PcPlayerState *state) {
     capture_replay_snapshot((ReplaySnapshot *)state->replay, false);
     memcpy(state->player_tail[0], g_player1 + 98, sizeof(state->player_tail[0]));
     memcpy(state->player_tail[1], g_player2 + 98, sizeof(state->player_tail[1]));
-    memcpy(state->option_tail[0], g_p1_options + 100, sizeof(state->option_tail[0]));
-    memcpy(state->option_tail[1], g_p2_options + 100, sizeof(state->option_tail[1]));
+    memcpy(state->option_tail[0], g_p1_options.other_64, sizeof(state->option_tail[0]));
+    memcpy(state->option_tail[1], g_p2_options.other_64, sizeof(state->option_tail[1]));
     memcpy(state->slot_tail, g_player_slots + 0x48, sizeof(state->slot_tail));
     state->boss_hp = ARCADE_ADDRESS_ENCODE(g_boss_hp);
     state->stage_base_ranks = ARCADE_ADDRESS_ENCODE(g_stage_base_ranks);
@@ -2254,8 +2252,8 @@ bool pc_player_state_restore(PcPlayerState *state) {
     replay_snapshot_load(state->replay);
     memcpy(g_player1 + 98, state->player_tail[0], sizeof(state->player_tail[0]));
     memcpy(g_player2 + 98, state->player_tail[1], sizeof(state->player_tail[1]));
-    memcpy(g_p1_options + 100, state->option_tail[0], sizeof(state->option_tail[0]));
-    memcpy(g_p2_options + 100, state->option_tail[1], sizeof(state->option_tail[1]));
+    memcpy(g_p1_options.other_64, state->option_tail[0], sizeof(state->option_tail[0]));
+    memcpy(g_p2_options.other_64, state->option_tail[1], sizeof(state->option_tail[1]));
     memcpy(g_player_slots + 0x48, state->slot_tail, sizeof(state->slot_tail));
     /* A stage-start replay skips this field on stage one. A frame save needs it. */
     memcpy(&g_boss_hp_bar_move_count, state->replay + 0x3416, sizeof(g_boss_hp_bar_move_count));

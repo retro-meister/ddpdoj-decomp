@@ -350,8 +350,6 @@ extern u8 g_p1_laser_segments[];
 extern u8 g_p2_laser_entities[];
 extern u8 g_p1_laser_entities[];
 extern u8 D_0029E390[];
-extern u8 g_p2_options[];
-extern u8 g_p1_options[];
 extern s16 g_player2[56];
 extern s16 g_player1[56];
 void players_clear(void) {
@@ -413,8 +411,8 @@ void players_clear(void) {
         } while (var_a3 < 0x62);
     }
     for (var_a3 = 0; var_a3 < 0x64; var_a3++) {
-        g_p1_options[var_a3] = 0;
-        g_p2_options[var_a3] = 0;
+        g_p1_options.active.bytes[var_a3] = 0;
+        g_p2_options.active.bytes[var_a3] = 0;
     }
     var_a2 = 0;
     do {
@@ -661,7 +659,7 @@ extern u8 g_replay_mode;
 
 void player1_task() {
     reg_a6 = ((u8 *)g_player1);
-    reg_a2 = g_p1_options;
+    reg_a2 = g_p1_options.active.bytes;
     g_two_player_seen |= 1;
     reg_tmp.b[0] = *(u8 *)(reg_a5 + 2);
     *(u8 *)(reg_a5 + 2) |= 1;
@@ -712,7 +710,7 @@ extern u16 g_p2_ship_type;
 
 void player2_task() {
     reg_a6 = ((u8 *)g_player2);
-    reg_a2 = g_p2_options;
+    reg_a2 = g_p2_options.active.bytes;
     g_two_player_seen |= 2;
     reg_tmp.b[0] = *(u8 *)(reg_a5 + 2);
     *(u8 *)(reg_a5 + 2) |= 1;
@@ -1883,9 +1881,9 @@ block_13:
             PLAYER(reg_a6)->x.h = (u16) reg_d3.h[0];
         }
         if ((g_setting_rapid_fire != 0) && (PLAYER(reg_a6)->input.b.raw & 0x40) && (PLAYER(reg_a6)->fire_lockout.b[1] == 0)) {
-            reg_a0 = (u8 *)g_p1_options;
+            reg_a0 = g_p1_options.active.bytes;
             if (*(u8 *)(reg_a5 + 6) != 0) {
-                reg_a0 = (u8 *)g_p2_options;
+                reg_a0 = g_p2_options.active.bytes;
             }
             PLAYER(reg_a6)->input.b.filtered &= 0xEF;
             PLAYER(reg_a6)->flags.b[0] &= 0xF7;
@@ -2057,11 +2055,11 @@ block_13:
                         PLAYER(reg_a6)->laser_bomb_recoil.h = 0x2EU;
                         temp_s0 = (u8 *)(reg_a2);
                         if (*(u8 *)(reg_a5 + 6) == 0) {
-                            reg_a1 = (u8 *)g_p1_options;
+                            reg_a1 = g_p1_options.active.bytes;
                             reg_a2 = &(*(u8 *)&g_p1_laser_bomb_active);
                             p1_laser_clear();
                         } else {
-                            reg_a1 = (u8 *)g_p2_options;
+                            reg_a1 = g_p2_options.active.bytes;
                             reg_a2 = &(*(u8 *)&g_p2_laser_bomb_active);
                             p2_laser_clear();
                         }
@@ -3233,15 +3231,8 @@ u16 g_p2_died_in_hyper __attribute__((aligned(4)));
 /* .bss (the compiler lays these out in reverse) */
 s16 g_player1[56];
 s16 g_player2[56];
-#ifdef DDPDOJ_PC
-_Alignas(4) u8 g_p1_options[112];
-_Alignas(4) u8 g_p2_options[112];
-#else
-s16 D_0029F1D0[16];
-u8 g_p1_options[80];
-s16 D_0029F160[16];
-u8 g_p2_options[80];
-#endif
+PlayerOptionStorage g_p1_options __attribute__((aligned(16)));
+PlayerOptionStorage g_p2_options __attribute__((aligned(16)));
 #ifdef DDPDOJ_PC
 /* The original clear and update loops walk both shot pools in one pass. */
 _Alignas(16) u8 D_0029E390[0xD80];
@@ -3276,6 +3267,9 @@ PlayerAfterimageStorage g_player_afterimages __attribute__((aligned(16)));
 
 #ifdef DDPDOJ_PC
 #include <stddef.h>
+_Static_assert(sizeof(PlayerOptionPair) == 100, "player option snapshot size");
+_Static_assert(offsetof(PlayerOptionPair, laser_sprite_offset) == 0x50, "option laser sprite cursor");
+_Static_assert(offsetof(PlayerOptionPair, shadow_sprites) == 0x5c, "option shadow sprites");
 _Static_assert(sizeof(LaserImpactEntity) == 0x20, "laser impact entity size");
 _Static_assert(offsetof(LaserImpactEntity, frames) == 0x12, "laser impact animation address");
 _Static_assert(offsetof(LaserImpactEntity, palette) == 0x1c, "laser impact palette offset");
@@ -3295,11 +3289,7 @@ _Static_assert(sizeof(PlayerAfterimageStorage) == 0x120, "maximum bonus and afte
 
 PC_DATA_ALIAS(D_0029CEBA, g_bomb_entities, 0x1a);
 
-PC_DATA_ALIAS(D_0029F112, g_p2_options, 0x2);
-PC_DATA_ALIAS(D_0029F114, g_p2_options, 0x4);
 
-PC_DATA_ALIAS(D_0029F182, g_p1_options, 0x2);
-PC_DATA_ALIAS(D_0029F184, g_p1_options, 0x4);
 
 PC_DATA_ALIAS(D_0029F1F1, g_player2, 0x1);
 
@@ -3307,8 +3297,6 @@ PC_DATA_ALIAS(D_0029F261, g_player1, 0x1);
 PC_DATA_ALIAS(D_0029EA50, D_0029E390, 0x6c0);
 
 
-PC_DATA_ALIAS(D_0029F1D0, g_p1_options, 0x50);
-PC_DATA_ALIAS(D_0029F160, g_p2_options, 0x50);
 PC_DATA_ALIAS(objects_task_buffer_2, g_p1_laser_entities, 0x510);
 PC_DATA_ALIAS(D_0029E2D0, g_p1_laser_entities, 0x540);
 PC_DATA_ALIAS(D_0029E330, g_p1_laser_entities, 0x5a0);
