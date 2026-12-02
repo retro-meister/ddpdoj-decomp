@@ -71,6 +71,28 @@ static BossRoutine *boss_animation_table;
 static BossRoutine *boss_phase_table;
 static bool boss_has_parts;
 #define BOSS_ATTACK_ENABLED (boss_attack_table != NULL)
+
+static inline void boss_bind_routine_tables(void)
+{
+    boss_move_table = (BossRoutine *)reg_a0;
+    boss_attack_table = (BossRoutine *)reg_a1;
+    boss_animation_table = (BossRoutine *)reg_a3;
+    boss_phase_table = (BossRoutine *)reg_a4;
+    boss_has_parts = reg_a2 != NULL;
+    if (boss_move_table) {
+        g_boss_slots.movement.current = 0xffff;
+    }
+    if (boss_has_parts) {
+        BossRoutine *draw = (BossRoutine *)reg_a2;
+        BossPartDraw *part = g_boss_slots.parts;
+        for (unsigned i = 0; i < sizeof(g_boss_slots.parts) / sizeof(*part) && draw[i] != (BossRoutine)-1; ++i, ++part) {
+            part->flags.h = 0x8000;
+            u32 address = ARCADE_ADDRESS_ENCODE(draw[i]);
+            part->draw_address[0] = (u16)(address >> 16);
+            part->draw_address[1] = (u16)address;
+        }
+    }
+}
 #else
 #define BOSS_ATTACK_ENABLED (g_boss_slots.animations.attack_table != 0)
 #define boss_move_table ((BossRoutine *)g_boss_slots.movement.routine_table)
@@ -78,6 +100,37 @@ static bool boss_has_parts;
 #define boss_attack_table ((BossRoutine *)g_boss_slots.animations.attack_table)
 #define boss_phase_table ((BossRoutine *)g_boss_slots.phases.routine_table)
 #define boss_has_parts (g_boss_slots.movement.part_draw_table != 0)
+
+static inline void boss_bind_routine_tables(void)
+{
+    if (reg_a0 != 0) {
+        g_boss_slots.movement.routine_table = (int)reg_a0;
+        g_boss_slots.movement.current = 0xFFFF;
+    }
+    if (reg_a3 != 0) {
+        g_boss_slots.animations.routine_table = (int)reg_a3;
+    }
+    if (reg_a1 != 0) {
+        g_boss_slots.animations.attack_table = (s32)reg_a1;
+    }
+    if (reg_a2 != 0) {
+        g_boss_slots.movement.part_draw_table = (u32)reg_a2;
+        reg_a6 = (u8 *)g_boss_slots.parts;
+copy_part_routine:
+        reg_d0.w = *(u32 *)reg_a2;
+        reg_a2 += 4;
+        if (reg_d0.w != -1U) {
+            ((BossPartDraw *)reg_a6)->flags.h = 0x8000;
+            ((BossPartDraw *)reg_a6)->draw_address[0] = reg_d0.h[1];
+            ((BossPartDraw *)reg_a6)->draw_address[1] = reg_d0.h[0];
+            reg_a6 += sizeof(BossPartDraw);
+            goto copy_part_routine;
+        }
+    }
+    if (reg_a4 != 0) {
+        g_boss_slots.phases.routine_table = (int)reg_a4;
+    }
+}
 #endif
 
 void boss_slots_init(void) {
@@ -113,54 +166,7 @@ void boss_slots_init(void) {
     save_a5 = reg_a5;
     save_a6 = reg_a6;
     memset(&g_boss_slots, 0, sizeof(g_boss_slots));
-#ifdef DDPDOJ_PC
-    boss_move_table = (BossRoutine *)reg_a0;
-    boss_attack_table = (BossRoutine *)reg_a1;
-    boss_animation_table = (BossRoutine *)reg_a3;
-    boss_phase_table = (BossRoutine *)reg_a4;
-    boss_has_parts = reg_a2 != NULL;
-    if (boss_move_table) {
-        g_boss_slots.movement.current = 0xffff;
-    }
-    if (boss_has_parts) {
-        BossRoutine *draw = (BossRoutine *)reg_a2;
-        BossPartDraw *part = g_boss_slots.parts;
-        for (unsigned i = 0; i < sizeof(g_boss_slots.parts) / sizeof(*part) && draw[i] != (BossRoutine)-1; ++i, ++part) {
-            part->flags.h = 0x8000;
-            u32 address = ARCADE_ADDRESS_ENCODE(draw[i]);
-            part->draw_address[0] = (u16)(address >> 16);
-            part->draw_address[1] = (u16)address;
-        }
-    }
-#else
-    if (reg_a0 != 0) {
-        g_boss_slots.movement.routine_table = (int)reg_a0;
-        g_boss_slots.movement.current = 0xFFFF;
-    }
-    if (reg_a3 != 0) {
-        g_boss_slots.animations.routine_table = (int)reg_a3;
-    }
-    if (reg_a1 != 0) {
-        g_boss_slots.animations.attack_table = (s32)reg_a1;
-    }
-    if (reg_a2 != 0) {
-        g_boss_slots.movement.part_draw_table = (u32)reg_a2;
-        reg_a6 = (u8 *)g_boss_slots.parts;
-copy_part_routine:
-        reg_d0.w = *(u32 *)reg_a2;
-        reg_a2 += 4;
-        if (reg_d0.w != -1U) {
-            ((BossPartDraw *)reg_a6)->flags.h = 0x8000;
-            ((BossPartDraw *)reg_a6)->draw_address[0] = reg_d0.h[1];
-            ((BossPartDraw *)reg_a6)->draw_address[1] = reg_d0.h[0];
-            reg_a6 += sizeof(BossPartDraw);
-            goto copy_part_routine;
-        }
-    }
-    if (reg_a4 != 0) {
-        g_boss_slots.phases.routine_table = (int)reg_a4;
-    }
-#endif
+    boss_bind_routine_tables();
     reg_d0.w = save_d0;
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;

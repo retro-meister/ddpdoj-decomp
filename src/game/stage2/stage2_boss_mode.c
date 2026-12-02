@@ -1,9 +1,6 @@
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
-#ifdef DDPDOJ_PC
-#include <assert.h>
-#endif
 #include "entity.h"
 #include "explosion.h"
 #include "stage2_boss.h"
@@ -172,6 +169,8 @@ s16 stage2_boss_second_phase_blasts[32] = {
     BLAST_END,
 };
 
+typedef void (*Fn)();
+
 void (*stage2_boss_blast_sounds[8])(void) = {
     sfx_explosion_air_small,
     sfx_explosion_air_medium,
@@ -182,6 +181,28 @@ void (*stage2_boss_blast_sounds[8])(void) = {
     sfx_explosion_ground_medium,
     sfx_explosion_ground_small,
 };
+
+#ifdef DDPDOJ_PC
+#include <assert.h>
+static inline void stage2_play_blast_sound(const u16 *effect)
+{
+    /* The second phase inherits the sound offset from the previous phase. */
+    u16 offset = *effect;
+    assert(offset % 4 == 0 && offset / 4 < sizeof(stage2_boss_blast_sounds) / sizeof(stage2_boss_blast_sounds[0]));
+    reg_a0 = (u8 *)stage2_boss_blast_sounds[offset / 4];
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
+}
+#else
+static inline void stage2_play_blast_sound(const u16 *effect)
+{
+    reg_a0 = (u8 *)stage2_boss_blast_sounds;
+    reg_a0 += *effect;
+    reg_a0 = (u8 *)*(Fn *)reg_a0;
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
+}
+#endif
 
 s16 stage2_boss_final_blasts[88] = {
     BLAST_NOW(0x09, 0, 0, 0),
@@ -281,7 +302,6 @@ void stage2_boss_mode_second_phase_start(void) {
     ARCADE_REGISTER_CALL(stage2_boss_mode_second_phase, 0x10);
 }
 
-typedef void (*Fn)();
 
 s32 boss_part_hide();
 s32 stage2_boss_explosions_from_table();
@@ -299,16 +319,7 @@ void stage2_boss_mode_second_phase() {
         SECOND_PHASE(reg_a4)->effect_timer.t.count -= 1;
         if ((s32) reg_tmp.b[0] <= 0) {
             SECOND_PHASE(reg_a4)->effect_timer.t.count = (u8) SECOND_PHASE(reg_a4)->effect_timer.t.reload;
-#ifdef DDPDOJ_PC
-            const u16 offset = SECOND_PHASE(reg_a4)->effect;
-            /* The original carries this offset over from the previous phase slot. */
-            assert(offset % 4 == 0 && offset / 4 < sizeof(stage2_boss_blast_sounds) / sizeof(stage2_boss_blast_sounds[0]));
-#endif
-            reg_a0 = (u8 *)stage2_boss_blast_sounds;
-            reg_a0 += ARCADE_POINTER_OFFSET(SECOND_PHASE(reg_a4)->effect);
-            reg_a0 = (u8 *)*(Fn *)reg_a0;
-            reg_call_target = (Fn)(reg_a0);
-            reg_call_target();
+            stage2_play_blast_sound(&SECOND_PHASE(reg_a4)->effect);
             SECOND_PHASE(reg_a4)->effect += 4;
             SECOND_PHASE(reg_a4)->unread_08 &= 0x1F;
         }
@@ -499,11 +510,7 @@ finish_boss_burst:
                 FINAL_EXPLOSION(reg_a4)->effect_timer.t.count -= 1;
                 if ((s32) reg_tmp.b[0] <= 0) {
                     FINAL_EXPLOSION(reg_a4)->effect_timer.t.count = (u8) FINAL_EXPLOSION(reg_a4)->effect_timer.t.reload;
-                    reg_a0 = (u8 *)stage2_boss_blast_sounds;
-                    reg_a0 += ARCADE_POINTER_OFFSET(FINAL_EXPLOSION(reg_a4)->effect);
-                    reg_a0 = (u8 *)*(Fn *)reg_a0;
-                    reg_call_target = (Fn)(reg_a0);
-                    reg_call_target();
+                    stage2_play_blast_sound(&FINAL_EXPLOSION(reg_a4)->effect);
                     FINAL_EXPLOSION(reg_a4)->effect += 4;
                     FINAL_EXPLOSION(reg_a4)->effect &= 0x1F;
                 }
@@ -550,11 +557,7 @@ finish_boss_burst:
             FINAL_EXPLOSION(reg_a4)->effect_timer.t.count -= 1;
             if ((s32) reg_tmp.b[0] <= 0) {
                 FINAL_EXPLOSION(reg_a4)->effect_timer.t.count = (u8) FINAL_EXPLOSION(reg_a4)->effect_timer.t.reload;
-                reg_a0 = (u8 *)stage2_boss_blast_sounds;
-                reg_a0 += ARCADE_POINTER_OFFSET(FINAL_EXPLOSION(reg_a4)->effect);
-                reg_a0 = (u8 *)*(Fn *)reg_a0;
-                reg_call_target = (Fn)(reg_a0);
-                reg_call_target();
+                stage2_play_blast_sound(&FINAL_EXPLOSION(reg_a4)->effect);
                 FINAL_EXPLOSION(reg_a4)->effect += 4;
                 FINAL_EXPLOSION(reg_a4)->effect &= 0x1F;
             }
