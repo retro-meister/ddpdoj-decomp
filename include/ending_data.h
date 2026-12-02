@@ -7,15 +7,7 @@
 
 #define ENDING_PAGE_END ((u8 *)-1)
 
-#ifdef DDPDOJ_PC
-static inline u32 ending_page_word(u8 **slot)
-{
-    return *slot == ENDING_PAGE_END ? (u32)-1 : ARCADE_ADDRESS_ENCODE(*slot);
-}
-#define ENDING_PAGE_WORD(slot) ending_page_word((u8 **)(slot))
-#else
-#define ENDING_PAGE_WORD(slot) (*(u32 *)(slot))
-#endif
+#define ENDING_PAGE_WORD(slot) arcade_pointer_list_word(*(u8 **)(slot))
 
 typedef union {
     u16 pair;

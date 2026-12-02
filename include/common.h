@@ -93,6 +93,11 @@ typedef s32 ArcadeSavedAddress;
 #define ARCADE_ADDRESS_ENCODE(address) pc_arcade_address_encode((uintptr_t)(address))
 #define ARCADE_ADDRESS_DECODE(type, slot) ((type)pc_arcade_address_decode((u32)(slot)))
 #define ARCADE_POINTER_TABLE_AT(type, table, byte_offset) ((type)(table)[(byte_offset) / 4])
+/* A pointer list ends with the all-ones word. */
+static inline u32 arcade_pointer_list_word(const void *pointer)
+{
+    return pointer == (void *)-1 ? (u32)-1 : ARCADE_ADDRESS_ENCODE(pointer);
+}
 #define STORE_POINTER(words, target) STORE_LONG(words, ARCADE_ADDRESS_ENCODE(target))
 #define STORE_POINTER_DIRECT(words, target) do { \
     u32 slot = ARCADE_ADDRESS_ENCODE(target); \
@@ -103,6 +108,10 @@ typedef s32 ArcadeSavedAddress;
 #define ARCADE_ADDRESS_ENCODE(address) ((u32)(address))
 #define ARCADE_ADDRESS_DECODE(type, slot) ((type)(slot))
 #define ARCADE_POINTER_TABLE_AT(type, table, byte_offset) (*(type *)((u8 *)(table) + (byte_offset)))
+static inline u32 arcade_pointer_list_word(const void *pointer)
+{
+    return (u32)pointer;
+}
 #define STORE_POINTER(words, target) \
     reg_tmp.w = (u32)(target); \
     (words)[0] = reg_tmp.h[1]; \

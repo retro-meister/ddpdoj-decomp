@@ -99,44 +99,28 @@ s32 sprite_palette_load();
 extern u16 g_stage_x4;
 
 void stage_palettes_load(void) {
-#ifdef DDPDOJ_PC
-    reg_d0.h[0] = g_stage_x4;
-    StagePaletteEntry *entry = player_palette_table.stage_lists[reg_d0.h[0] / 4][0];
-    for (; entry->slot != 0xffff; ++entry) {
-        reg_d0.h[0] = entry->slot;
-        reg_tmp.h[1] = entry->colors[0];
-        reg_tmp.h[0] = entry->colors[1];
-        reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-        sprite_palette_load();
-    }
-#else
-    s64 temp_a0;
-    u16 temp_a1;
+    u16 slot;
 
     reg_a2 = (u8 *)&player_palette_table;
     reg_d0.h[0] = g_stage_x4;
-    reg_tmp.w = *(u32 *)(reg_a2 + reg_d0.h[0]);
-    reg_a2 = (u8 *) reg_tmp.w;
-loop_1:
-    reg_d0.w = *(u32 *)reg_a2;
-    reg_a2 += 4;
-    if (reg_d0.w != -1U) {
-        reg_a1 = (u8 *)reg_d0.w;
-loop_3:
-        temp_a1 = *(u16 *)reg_a1;
-        temp_a0 = (s64) ((s64) temp_a1 << 0x30) >> 0x30;
-        if (temp_a0 != -1) {
-            reg_d0.h[0] = temp_a1;
-            reg_tmp.h[1] = *(u16 *)(reg_a1 + 4);
-            reg_tmp.h[0] = *(u16 *)(reg_a1 + 6);
-            reg_a0 = (u8 *)reg_tmp.w;
-            sprite_palette_load();
-            reg_a1 += 8;
-            goto loop_3;
-        }
-        goto loop_1;
-    }
-#endif
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(ARCADE_POINTER_TABLE_AT(StagePaletteEntry **,
+        ((PlayerPaletteTable *)reg_a2)->stage_lists, reg_d0.h[0]));
+    reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
+next_palette_list:
+    reg_d0.w = arcade_pointer_list_word(*(StagePaletteEntry **)reg_a2);
+    reg_a2 += sizeof(StagePaletteEntry *);
+    if (reg_d0.w == (u32)-1) return;
+    reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_d0.w);
+next_palette_slot:
+    slot = ((StagePaletteEntry *)reg_a1)->slot;
+    if ((s16)slot == -1) goto next_palette_list;
+    reg_d0.h[0] = slot;
+    reg_tmp.h[1] = ((StagePaletteEntry *)reg_a1)->colors[0];
+    reg_tmp.h[0] = ((StagePaletteEntry *)reg_a1)->colors[1];
+    reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
+    sprite_palette_load();
+    reg_a1 += sizeof(StagePaletteEntry);
+    goto next_palette_slot;
 }
 
 s32 text_palette_load();
