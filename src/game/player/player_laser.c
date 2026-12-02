@@ -1,3 +1,4 @@
+#include "player_tables.h"
 #include "black_label.h"
 #include "common.h"
 #include "doll_select.h"
@@ -89,8 +90,6 @@ void shooter_drone_debug_print(void) {
 }
 
 extern u8 player_weapon_tables[];
-extern u8 g_p2_weapon_level_data[];
-extern u8 g_p1_weapon_level_data[];
 extern s16 g_player1[];
 
 void weapon_level_data_set(u8 *arg0) {
@@ -110,9 +109,9 @@ void weapon_level_data_set(u8 *arg0) {
     sd1 = reg_d1.w;
     stmp = reg_tmp.w;
     if (((u8 *)g_player1) == arg0) {
-        reg_a4 = (u8 *)g_p1_weapon_level_data;
+        reg_a4 = (u8 *)g_p1_weapon_levels;
     } else {
-        reg_a4 = (u8 *)g_p2_weapon_level_data;
+        reg_a4 = (u8 *)g_p2_weapon_levels;
     }
     reg_d1.w = 0;
     reg_d1.h[0] = *(u16 *)(arg0 + 0x20);

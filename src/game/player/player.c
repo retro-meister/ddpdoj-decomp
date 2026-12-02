@@ -341,10 +341,6 @@ extern u16 g_p1_maximum_anim_delay_reset;
 extern u16 g_p1_maximum_anim_delay;
 extern u16 g_p2_maximum_level;
 extern u16 g_p1_maximum_level;
-extern u8 g_p2_weapon_level_data[];
-extern s32 g_p2_option_level_data_as_s32_a[];
-extern u8 g_p1_weapon_level_data[];
-extern s32 g_p1_option_level_data_as_s32_a[];
 extern u16 g_laser_bomb_impact_frame;
 extern u16 g_bomb_entities[];
 extern u8 D_0029D710[];
@@ -513,12 +509,12 @@ void players_clear(void) {
         (*(s8 *)((u8 *)(temp_a1_2) + (7))) = 0;
     } while (var_a2_2 < 0x870);
     g_laser_bomb_impact_frame = 0;
-    ((s32 *)g_p1_weapon_level_data)[0] = 0;
+    g_p1_weapon_levels[0].shot.replay_word = 0;
     var_t5 = 0;
     var_t0_5 = 0;
-    g_p1_option_level_data_as_s32_a[0] = 0;
-    ((s32 *)g_p2_weapon_level_data)[0] = 0;
-    g_p2_option_level_data_as_s32_a[0] = 0;
+    g_p1_weapon_levels[0].option.replay_word = 0;
+    g_p2_weapon_levels[0].shot.replay_word = 0;
+    g_p2_weapon_levels[0].option.replay_word = 0;
     do {
         temp_t1 = (u8 *)(((u8 *)g_player_afterimages.p1_positions) + var_t0_5);
         temp_t2 = (u8 *)((u8 *)g_player_afterimages.p2_positions + var_t0_5);
@@ -656,7 +652,6 @@ void bcd_add(s32 *arg0, u32 *arg1) {
 extern u16 g_p1_past_first_ship;
 extern u16 g_p1_missed;
 extern u16 g_p1_hyper_ready_sprite_lo;
-extern u8 g_p1_weapon_level_data[];
 extern u16 g_p1_hyper_effect_flag;
 extern u16 g_two_player_seen;
 extern u16 g_p1_power_style;
@@ -679,7 +674,7 @@ void player1_task() {
         g_replay_begin_pending = 1;
     }
     reg_a3 = ((u8 *)&g_player_afterimages.p1_maximum);
-    reg_a4 = g_p1_weapon_level_data;
+    reg_a4 = (u8 *)g_p1_weapon_levels;
     reg_d3.w = 0x25000E00;
     reg_d4.h[0] = g_p1_past_first_ship;
     reg_d6.h[0] = g_p1_missed;
@@ -711,7 +706,6 @@ void player1_task() {
 extern u16 g_p2_past_first_ship;
 extern u16 g_p2_missed;
 extern u16 g_p2_hyper_ready_sprite_lo;
-extern u8 g_p2_weapon_level_data[];
 extern u16 g_p2_hyper_effect_flag;
 extern u16 g_p2_power_style;
 extern u16 g_p2_ship_type;
@@ -731,7 +725,7 @@ void player2_task() {
         g_replay_begin_pending = 1;
     }
     reg_a3 = ((u8 *)&g_player_afterimages.p2_maximum);
-    reg_a4 = g_p2_weapon_level_data;
+    reg_a4 = (u8 *)g_p2_weapon_levels;
     reg_d3.w = 0x25002E00;
     reg_d4.h[0] = g_p2_past_first_ship;
     reg_d6.h[0] = g_p2_missed;
@@ -1695,8 +1689,6 @@ extern u16 player_update_table_3[];
 extern u16 player_update_table_4[];
 extern u16 g_p2_bombs_used;
 extern u16 g_p1_bombs_used;
-extern u16 g_p2_weapon_level_data_lo[];
-extern u16 g_p1_weapon_level_data_lo[];
 extern u8 g_setting_rapid_fire;
 extern s16 g_slowdown_loop2_allowed;
 extern s16 g_slowdown_forced_frames;
@@ -2157,13 +2149,13 @@ block_135:
                             reg_d0.h[0] = PLAYER(reg_a6)->ship_type.h;
                             if (reg_d0.h[0] == 0) {
                                 reg_a0 = (u8 *)D_0029E390;
-                                reg_tmp.h[1] = ((u16 *)g_p1_weapon_level_data)[0];
-                                reg_tmp.h[0] = g_p1_weapon_level_data_lo[0];
+                                reg_tmp.h[1] = g_p1_weapon_levels[0].shot.halves[0];
+                                reg_tmp.h[0] = g_p1_weapon_levels[0].shot.halves[1];
                                 reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
                                 if (*(u8 *)(reg_a5 + 6) != 0) {
                                     reg_a0 = (u8 *)D_0029EA50;
-                                    reg_tmp.h[1] = ((u16 *)g_p2_weapon_level_data)[0];
-                                    reg_tmp.h[0] = g_p2_weapon_level_data_lo[0];
+                                    reg_tmp.h[1] = g_p2_weapon_levels[0].shot.halves[0];
+                                    reg_tmp.h[0] = g_p2_weapon_levels[0].shot.halves[1];
                                     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
                                 }
                                 reg_d7.h[0] = *(u16 *)reg_a2;
@@ -2268,13 +2260,13 @@ block_196:
                                 }
                             } else {
                                 reg_a0 = (u8 *)D_0029E390;
-                                reg_tmp.h[1] = ((u16 *)g_p1_weapon_level_data)[0];
-                                reg_tmp.h[0] = g_p1_weapon_level_data_lo[0];
+                                reg_tmp.h[1] = g_p1_weapon_levels[0].shot.halves[0];
+                                reg_tmp.h[0] = g_p1_weapon_levels[0].shot.halves[1];
                                 reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
                                 if (*(u8 *)(reg_a5 + 6) != 0) {
                                     reg_a0 = (u8 *)D_0029EA50;
-                                    reg_tmp.h[1] = ((u16 *)g_p2_weapon_level_data)[0];
-                                    reg_tmp.h[0] = g_p2_weapon_level_data_lo[0];
+                                    reg_tmp.h[1] = g_p2_weapon_levels[0].shot.halves[0];
+                                    reg_tmp.h[0] = g_p2_weapon_levels[0].shot.halves[1];
                                     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
                                 }
                                 reg_d7.h[0] = *(u16 *)reg_a2;
@@ -3202,16 +3194,8 @@ draw_burst_at_walls:
 
 /* .sbss (the compiler lays these out in reverse) */
 u16 g_laser_bomb_impact_frame;
-#ifdef DDPDOJ_PC
-/* Each setup writes the pair of packed addresses through the shot-level base. */
-_Alignas(4) u8 g_p1_weapon_level_data[8];
-_Alignas(4) u8 g_p2_weapon_level_data[8];
-#else
-u16 g_p1_option_level_data[2];
-u8 g_p1_weapon_level_data[4];
-u16 g_p2_option_level_data[2];
-u8 g_p2_weapon_level_data[4];
-#endif
+PlayerWeaponLevels g_p1_weapon_levels[1];
+PlayerWeaponLevels g_p2_weapon_levels[1];
 u16 g_p1_maximum_level __attribute__((aligned(4)));
 u16 g_p2_maximum_level __attribute__((aligned(4)));
 u16 g_p1_maximum_anim_delay __attribute__((aligned(4)));
@@ -3331,10 +3315,8 @@ PC_DATA_ALIAS(D_0029F182, g_p1_options, 0x2);
 PC_DATA_ALIAS(D_0029F184, g_p1_options, 0x4);
 
 PC_DATA_ALIAS(D_0029F1F1, g_player2, 0x1);
-PC_DATA_ALIAS(D_0029F248, g_player2, 0x58);
 
 PC_DATA_ALIAS(D_0029F261, g_player1, 0x1);
-PC_DATA_ALIAS(D_0029F2B8, g_player1, 0x58);
 PC_DATA_ALIAS(D_0029EA50, D_0029E390, 0x6c0);
 
 
@@ -3348,23 +3330,6 @@ PC_DATA_ALIAS(D_0029DCD0, g_p2_laser_entities, 0x540);
 PC_DATA_ALIAS(D_0029DD30, g_p2_laser_entities, 0x5a0);
 PC_DATA_ALIAS(g_bomb_entities_1, g_bomb_entities, 0x30);
 
-PC_DATA_ALIAS(g_p1_option_level_data, g_p1_weapon_level_data, 0x4);
-PC_DATA_ALIAS(g_p1_option_level_data_as_s32_a, g_p1_weapon_level_data, 0x4);
-PC_DATA_ALIAS(g_p1_option_level_data_as_u8_a, g_p1_weapon_level_data, 0x4);
-PC_DATA_ALIAS(g_p1_option_level_data_lo, g_p1_weapon_level_data, 0x6);
-
-PC_DATA_ALIAS(g_p1_weapon_level_data_as_s32_a, g_p1_weapon_level_data, 0x0);
-PC_DATA_ALIAS(g_p1_weapon_level_data_as_u16_a, g_p1_weapon_level_data, 0x0);
-PC_DATA_ALIAS(g_p1_weapon_level_data_lo, g_p1_weapon_level_data, 0x2);
-
-PC_DATA_ALIAS(g_p2_option_level_data, g_p2_weapon_level_data, 0x4);
-PC_DATA_ALIAS(g_p2_option_level_data_as_s32_a, g_p2_weapon_level_data, 0x4);
-PC_DATA_ALIAS(g_p2_option_level_data_as_u8_a, g_p2_weapon_level_data, 0x4);
-PC_DATA_ALIAS(g_p2_option_level_data_lo, g_p2_weapon_level_data, 0x6);
-
-PC_DATA_ALIAS(g_p2_weapon_level_data_as_s32_a, g_p2_weapon_level_data, 0x0);
-PC_DATA_ALIAS(g_p2_weapon_level_data_as_u16_a, g_p2_weapon_level_data, 0x0);
-PC_DATA_ALIAS(g_p2_weapon_level_data_lo, g_p2_weapon_level_data, 0x2);
 
 PC_DATA_ALIAS(g_p1_hyper_ready_sprite_lo, g_p1_hyper_ready_sprite, 0x2);
 PC_DATA_ALIAS(g_p2_hyper_ready_sprite_lo, g_p2_hyper_ready_sprite, 0x2);

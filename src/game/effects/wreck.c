@@ -1,3 +1,4 @@
+#include "player_tables.h"
 #include "common.h"
 #include "item_pool.h"
 #include "score_cell.h"
@@ -90,8 +91,6 @@ extern u16 D_00274840[];
 extern u16 D_00275040[];
 extern u16 g_p2_laser_stop_y;
 extern u16 g_p1_laser_stop_y;
-extern u16 g_p2_weapon_level_data_as_u16_a[];
-extern u16 g_p1_weapon_level_data_as_u16_a[];
 extern u16 g_p2_lives;
 extern u16 g_p1_lives;
 extern u8 g_bullets[];
@@ -195,8 +194,8 @@ void startup_pointers_store_a(void) {
     STORE_POINTER(debug_list_views[10].entries, ((u16 *)g_p2_laser_segments));
     STORE_POINTER(debug_list_views[11].entries, ((u16 *)D_0029D730));
     STORE_POINTER(debug_list_views[12].entries, ((u16 *)D_0029D710));
-    STORE_POINTER(debug_list_views[13].entries, g_p1_weapon_level_data_as_u16_a);
-    STORE_POINTER(debug_list_views[14].entries, g_p2_weapon_level_data_as_u16_a);
+    STORE_POINTER(debug_list_views[13].entries, g_p1_weapon_levels);
+    STORE_POINTER(debug_list_views[14].entries, g_p2_weapon_levels);
     STORE_POINTER(debug_list_views[15].entries, ((u16 *)g_enemy_entities));
     STORE_POINTER(debug_list_views[16].entries, ((u16 *)g_enemy_entities_second));
     STORE_POINTER(debug_list_views[17].entries, g_item_slots);

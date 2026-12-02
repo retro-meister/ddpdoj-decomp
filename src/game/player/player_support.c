@@ -94,7 +94,7 @@ extern u8 D_0029D730[];
 extern u8 g_p1_laser_segments[];
 extern u8 g_p1_laser_entities[];
 extern u8 g_p1_options[];
-extern u16 D_0029F2B8[];
+extern s16 g_player1[];
 
 void sfx_p1_laser_hyper_stop(void);
 
@@ -107,7 +107,7 @@ void p1_laser_clear(void) {
     reg_save_a1 = reg_a1;
     reg_save_a2 = reg_a2;
     reg_save_a6 = reg_a6;
-    reg_d0.h[0] = D_0029F2B8[0];
+    reg_d0.h[0] = PLAYER(g_player1)->ship_type.h;
     reg_d0.h[0] <<= 1;
 #ifdef DDPDOJ_PC
     reg_a0 = (u8 *)p1_laser_clear_table[reg_d0.h[0] / 4];
@@ -139,7 +139,7 @@ extern u8 D_0029D710[];
 extern u8 g_p2_laser_segments[];
 extern u8 g_p2_laser_entities[];
 extern u8 g_p2_options[];
-extern u16 D_0029F248[];
+extern s16 g_player2[];
 
 void sfx_p2_laser_hyper_stop(void);
 
@@ -152,7 +152,7 @@ void p2_laser_clear(void) {
     reg_save_a1 = reg_a1;
     reg_save_a2 = reg_a2;
     reg_save_a6 = reg_a6;
-    reg_d0.h[0] = D_0029F248[0];
+    reg_d0.h[0] = PLAYER(g_player2)->ship_type.h;
     reg_d0.h[0] <<= 1;
 #ifdef DDPDOJ_PC
     reg_a0 = (u8 *)D_0028C5E0[reg_d0.h[0] / 4];
@@ -196,8 +196,6 @@ void laser_entities_clear(void) {
 
 extern u16 g_p2_hyper_items;
 extern u16 g_p1_hyper_items;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void hyper_stock_draw(void) {
     if (g_player1[0] < 0) {
@@ -517,8 +515,6 @@ apply_loop_speed:
 }
 
 extern u8 player_weapon_tables[];
-extern u8 g_p1_weapon_level_data[];
-extern u8 g_p1_option_level_data_as_u8_a[];
 extern s16 D_0029F1D0[];
 
 void p1_power_up(void) {
@@ -539,7 +535,7 @@ void p1_power_up(void) {
         reg_d0.h[0] = PLAYER(g_player1)->power_style.h;
         reg_d0.h[0] -= 2;
         reg_d0.h[0] <<= 1;
-        reg_d0.h[0] += D_0029F2B8[0];
+        reg_d0.h[0] += PLAYER(g_player1)->ship_type.h;
         reg_d0.h[0] <<= 2;
         reg_tmp.h[1] = (((u16)reg_d0.h[0] + 4) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 4) & ~1)) : *(u16 *)reg_a0;
         reg_tmp.h[0] = (((u16)reg_d0.h[0] + 6) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 6) & ~1)) : *(u16 *)reg_a0;
@@ -549,7 +545,7 @@ void p1_power_up(void) {
         reg_tmp.h[0] = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
         reg_d0.h[0] = *(u16 *)(reg_a0 + 8);
-        reg_a1 = (u8 *)g_p1_weapon_level_data;
+        reg_a1 = (u8 *)g_p1_weapon_levels;
         reg_tmp.h[1] = *(u16 *)(reg_a1 + 0);
         reg_tmp.h[0] = *(u16 *)(reg_a1 + 2);
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -560,7 +556,7 @@ void p1_power_up(void) {
             *(u16 *)(reg_a1 + 0) = reg_tmp.h[1];
             *(u16 *)(reg_a1 + 2) = reg_tmp.h[0];
         }
-        reg_a2 = (u8 *)g_p1_option_level_data_as_u8_a;
+        reg_a2 = (u8 *)&g_p1_weapon_levels[0].option;
         reg_tmp.h[1] = *(u16 *)(reg_a2 + 0);
         reg_tmp.h[0] = *(u16 *)(reg_a2 + 2);
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -580,8 +576,6 @@ void power_up_refused(void) {
     (*(u8 *)&cond_flag) = 1;
 }
 
-extern u8 g_p2_weapon_level_data[];
-extern u8 g_p2_option_level_data_as_u8_a[];
 extern s16 D_0029F160[];
 
 void p2_power_up(void) {
@@ -602,7 +596,7 @@ void p2_power_up(void) {
         reg_d0.h[0] = PLAYER(g_player2)->power_style.h;
         reg_d0.h[0] -= 2;
         reg_d0.h[0] <<= 1;
-        reg_d0.h[0] += D_0029F248[0];
+        reg_d0.h[0] += PLAYER(g_player2)->ship_type.h;
         reg_d0.h[0] <<= 2;
         reg_tmp.h[1] = (((u16)reg_d0.h[0] + 4) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 4) & ~1)) : *(u16 *)reg_a0;
         reg_tmp.h[0] = (((u16)reg_d0.h[0] + 6) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 6) & ~1)) : *(u16 *)reg_a0;
@@ -612,7 +606,7 @@ void p2_power_up(void) {
         reg_tmp.h[0] = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
         reg_d0.h[0] = *(u16 *)(reg_a0 + 8);
-        reg_a1 = (u8 *)g_p2_weapon_level_data;
+        reg_a1 = (u8 *)g_p2_weapon_levels;
         reg_tmp.h[1] = *(u16 *)(reg_a1 + 0);
         reg_tmp.h[0] = *(u16 *)(reg_a1 + 2);
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -623,7 +617,7 @@ void p2_power_up(void) {
             *(u16 *)(reg_a1 + 0) = reg_tmp.h[1];
             *(u16 *)(reg_a1 + 2) = reg_tmp.h[0];
         }
-        reg_a2 = (u8 *)g_p2_option_level_data_as_u8_a;
+        reg_a2 = (u8 *)&g_p2_weapon_levels[0].option;
         reg_tmp.h[1] = *(u16 *)(reg_a2 + 0);
         reg_tmp.h[0] = *(u16 *)(reg_a2 + 2);
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -654,11 +648,11 @@ void p1_power_max(void) {
     }
     PLAYER(g_player1)->shot_power.h = 8;
     reg_a0 = (u8 *)player_weapon_tables;
-    reg_a1 = (u8 *)g_p1_weapon_level_data;
+    reg_a1 = (u8 *)g_p1_weapon_levels;
     reg_d0.h[0] = PLAYER(g_player1)->power_style.h;
     reg_d0.h[0] -= 2;
     reg_d0.h[0] <<= 1;
-    reg_d0.h[0] += D_0029F2B8[0];
+    reg_d0.h[0] += PLAYER(g_player1)->ship_type.h;
     reg_d0.h[0] <<= 2;
     *(u16 *)(reg_a1 + 0) = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     *(u16 *)(reg_a1 + 2) = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
@@ -697,11 +691,11 @@ void p2_power_max(void) {
     }
     PLAYER(g_player2)->shot_power.h = 8;
     reg_a0 = (u8 *)player_weapon_tables;
-    reg_a1 = (u8 *)g_p2_weapon_level_data;
+    reg_a1 = (u8 *)g_p2_weapon_levels;
     reg_d0.h[0] = PLAYER(g_player2)->power_style.h;
     reg_d0.h[0] -= 2;
     reg_d0.h[0] <<= 1;
-    reg_d0.h[0] += D_0029F248[0];
+    reg_d0.h[0] += PLAYER(g_player2)->ship_type.h;
     reg_d0.h[0] <<= 2;
     *(u16 *)(reg_a1 + 0) = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     *(u16 *)(reg_a1 + 2) = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;

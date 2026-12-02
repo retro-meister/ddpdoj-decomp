@@ -1123,11 +1123,13 @@ typedef struct {
     u8 f2762[0x20];
     u8 f2782[0x20];
     u8 f27A2[0x870];
-    u8 pad3012[0x1A];
-    s32 f302C[16];
-    s32 f306C[16];
-    s32 f30AC[16];
-    s32 f30EC[16];
+    u8 pad3012[8];
+    u16 laser_bomb_impact_frame;
+    PlayerWeaponLevels weapon_levels[2];
+    s32 p1_afterimage_positions[16];
+    s32 p2_afterimage_positions[16];
+    s32 p1_afterimage_sprites[16];
+    s32 p2_afterimage_sprites[16];
     u8 pad312C[0xF2];
     u8 f321E[0x48];
     u8 pad3266[0x4E];
@@ -1136,12 +1138,20 @@ typedef struct {
     u8 f3368[10];
     u8 f3372[10];
     u8 pad337C[0xDC];
-    s32 f3458[16];
-    s32 f3498[16];
+    s32 p1_position_trail[16];
+    s32 p2_position_trail[16];
     u8 pad34D8[0x39];
     s8 f3511[0x2000];
-    Row16 f5512;
+    Row16 ground_state;
 } Buf;
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(PlayerWeaponLevels) == 8, "shot and option level cursors");
+_Static_assert(offsetof(Buf, weapon_levels) == 0x301C, "replay weapon level cursors");
+_Static_assert(offsetof(Buf, ground_state) == 0x5512, "replay ground state offset");
+_Static_assert(offsetof(Buf, p1_position_trail) == 0x3458, "replay position trail offset");
+_Static_assert(offsetof(Buf, p1_afterimage_positions) == 0x302C, "replay trails follow weapon levels");
+#endif
 
 extern u16 g_p2_died_in_hyper;
 extern u16 g_p1_died_in_hyper;
@@ -1190,10 +1200,6 @@ extern u16 g_p1_maximum_anim_delay_reset;
 extern u16 g_p1_maximum_anim_delay;
 extern u16 g_p2_maximum_level;
 extern u16 g_p1_maximum_level;
-extern s32 g_p2_weapon_level_data_as_s32_a[];
-extern s32 g_p2_option_level_data_as_s32_a[];
-extern s32 g_p1_weapon_level_data_as_s32_a[];
-extern s32 g_p1_option_level_data_as_s32_a[];
 extern u16 g_laser_bomb_impact_frame;
 extern u8 g_p2_stage_start_timer;
 extern u8 g_p1_stage_start_timer;
@@ -1509,16 +1515,16 @@ void replay_snapshot_save(Buf *buf) {
     for (i = 0; i < 0x870; i++) {
         buf->f27A2[i] = ((u8 *)g_bomb_entities)[i];
     }
-    *(u16 *)(p + 0x301A) = g_laser_bomb_impact_frame;
-    *(s32 *)(p + 0x301C) = g_p1_weapon_level_data_as_s32_a[0];
-    *(s32 *)(p + 0x3024) = g_p2_weapon_level_data_as_s32_a[0];
-    *(s32 *)(p + 0x3020) = g_p1_option_level_data_as_s32_a[0];
-    *(s32 *)(p + 0x3028) = g_p2_option_level_data_as_s32_a[0];
+    buf->laser_bomb_impact_frame = g_laser_bomb_impact_frame;
+    buf->weapon_levels[0].shot.replay_word = g_p1_weapon_levels[0].shot.replay_word;
+    buf->weapon_levels[1].shot.replay_word = g_p2_weapon_levels[0].shot.replay_word;
+    buf->weapon_levels[0].option.replay_word = g_p1_weapon_levels[0].option.replay_word;
+    buf->weapon_levels[1].option.replay_word = g_p2_weapon_levels[0].option.replay_word;
     for (i = 0; i < 16; i++) {
-        buf->f302C[i] = REPLAY_TRAIL(p1, positions)[i];
-        buf->f306C[i] = REPLAY_TRAIL(p2, positions)[i];
-        buf->f30AC[i] = REPLAY_TRAIL(p1, sprites)[i];
-        buf->f30EC[i] = REPLAY_TRAIL(p2, sprites)[i];
+        buf->p1_afterimage_positions[i] = REPLAY_TRAIL(p1, positions)[i];
+        buf->p2_afterimage_positions[i] = REPLAY_TRAIL(p2, positions)[i];
+        buf->p1_afterimage_sprites[i] = REPLAY_TRAIL(p1, sprites)[i];
+        buf->p2_afterimage_sprites[i] = REPLAY_TRAIL(p2, sprites)[i];
     }
     *(MaximumBonus *)(p + 0x312C) = g_player_afterimages.p1_maximum;
     *(MaximumBonus *)(p + 0x313C) = g_player_afterimages.p2_maximum;
@@ -1747,10 +1753,10 @@ void replay_snapshot_save(Buf *buf) {
     *(u16 *)(p + 0x3452) = g_p1_hyper_items;
     *(u16 *)(p + 0x3454) = g_p2_hyper_items;
     for (i = 0; i < 16; i++) {
-        buf->f3458[i] = g_p1_position_trail[i];
+        buf->p1_position_trail[i] = g_p1_position_trail[i];
     }
     for (i = 0; i < 16; i++) {
-        buf->f3498[i] = g_p2_position_trail[i];
+        buf->p2_position_trail[i] = g_p2_position_trail[i];
     }
     *(u16 *)(p + 0x34D8) = g_p1_hyper_items_pending;
     *(u16 *)(p + 0x34DA) = g_p2_hyper_items_pending;
@@ -1959,25 +1965,6 @@ void replay_snapshot_save(Buf *buf) {
     }
 }
 
-typedef struct {
-    u8 pad[0x302C];
-    s32 a[16];
-    s32 b[16];
-    s32 c[16];
-    s32 d[16];
-} QuadSrc;
-
-typedef struct {
-    u8 pad[0x3458];
-    s32 a[16];
-    s32 b[16];
-} PairSrc;
-
-typedef struct {
-    u8 pad[0x5512];
-    Row16 row;
-} RowSrc;
-
 void replay_snapshot_load(u8 *p) {
     s32 i;
 
@@ -2017,17 +2004,17 @@ void replay_snapshot_load(u8 *p) {
     for (i = 0; i < 0x870; i++) {
         ((u8 *)g_bomb_entities)[i] = p[0x27A2 + i];
     }
-    g_laser_bomb_impact_frame = *(u16 *)(p + 0x301A);
+    g_laser_bomb_impact_frame = ((Buf *)p)->laser_bomb_impact_frame;
     for (i = 0; i < 16; i++) {
-        REPLAY_TRAIL(p1, positions)[i] = ((QuadSrc *)p)->a[i];
-        REPLAY_TRAIL(p2, positions)[i] = ((QuadSrc *)p)->b[i];
-        REPLAY_TRAIL(p1, sprites)[i] = ((QuadSrc *)p)->c[i];
-        REPLAY_TRAIL(p2, sprites)[i] = ((QuadSrc *)p)->d[i];
+        REPLAY_TRAIL(p1, positions)[i] = ((Buf *)p)->p1_afterimage_positions[i];
+        REPLAY_TRAIL(p2, positions)[i] = ((Buf *)p)->p2_afterimage_positions[i];
+        REPLAY_TRAIL(p1, sprites)[i] = ((Buf *)p)->p1_afterimage_sprites[i];
+        REPLAY_TRAIL(p2, sprites)[i] = ((Buf *)p)->p2_afterimage_sprites[i];
     }
-    g_p1_weapon_level_data_as_s32_a[0] = *(s32 *)(p + 0x301C);
-    g_p2_weapon_level_data_as_s32_a[0] = *(s32 *)(p + 0x3024);
-    g_p1_option_level_data_as_s32_a[0] = *(s32 *)(p + 0x3020);
-    g_p2_option_level_data_as_s32_a[0] = *(s32 *)(p + 0x3028);
+    g_p1_weapon_levels[0].shot.replay_word = ((Buf *)p)->weapon_levels[0].shot.replay_word;
+    g_p2_weapon_levels[0].shot.replay_word = ((Buf *)p)->weapon_levels[1].shot.replay_word;
+    g_p1_weapon_levels[0].option.replay_word = ((Buf *)p)->weapon_levels[0].option.replay_word;
+    g_p2_weapon_levels[0].option.replay_word = ((Buf *)p)->weapon_levels[1].option.replay_word;
     g_player_afterimages.p1_maximum = *(MaximumBonus *)(p + 0x312C);
     g_player_afterimages.p2_maximum = *(MaximumBonus *)(p + 0x313C);
     g_p1_maximum_level = *(u16 *)(p + 0x314C);
@@ -2257,10 +2244,10 @@ void replay_snapshot_load(u8 *p) {
     g_p1_hyper_items = *(u16 *)(p + 0x3452);
     g_p2_hyper_items = *(u16 *)(p + 0x3454);
     for (i = 0; i < 16; i++) {
-        g_p1_position_trail[i] = ((PairSrc *)p)->a[i];
+        g_p1_position_trail[i] = ((Buf *)p)->p1_position_trail[i];
     }
     for (i = 0; i < 16; i++) {
-        g_p2_position_trail[i] = ((PairSrc *)p)->b[i];
+        g_p2_position_trail[i] = ((Buf *)p)->p2_position_trail[i];
     }
     g_p1_hyper_items_pending = *(u16 *)(p + 0x34D8);
     g_p2_hyper_items_pending = *(u16 *)(p + 0x34DA);
@@ -2290,7 +2277,7 @@ void replay_snapshot_load(u8 *p) {
     g_frame_mod4 = *(u16 *)(p + 0x3506);
     g_frame_mod8 = *(u16 *)(p + 0x3508);
     g_frame_mod16 = *(u16 *)(p + 0x350A);
-    *(Row16 *)&g_ground_state = ((RowSrc *)p)->row;
+    *(Row16 *)&g_ground_state = ((Buf *)p)->ground_state;
     g_p1_stage_start_timer = p[0x5532];
     g_p2_stage_start_timer = p[0x5533];
     replay_text_layer_load((const Src *)p);
@@ -3156,10 +3143,10 @@ void replay_snapshot_pointers_encode(u8 *base) {
     for (off = 0x7E0; off < 0x870; off += 0x30) {
         pointer_to_table_index((void *)(base + off + 0x27C0), (void *)replay_targets_bomb, 0x36);
     }
-    pointer_to_block_offset((void *)(base + 0x301C), (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
-    pointer_to_block_offset((void *)(base + 0x3020), (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
-    pointer_to_block_offset((void *)(base + 0x3024), (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
-    pointer_to_block_offset((void *)(base + 0x3028), (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
+    pointer_to_block_offset((void *)&((Buf *)base)->weapon_levels[0].shot, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
+    pointer_to_block_offset((void *)&((Buf *)base)->weapon_levels[0].option, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
+    pointer_to_block_offset((void *)&((Buf *)base)->weapon_levels[1].shot, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
+    pointer_to_block_offset((void *)&((Buf *)base)->weapon_levels[1].option, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
     pointer_to_array_offset_swapped((void *)(base + 0x318C), (void *)g_enemy_entities_second, 0x32, 0x20);
     pointer_to_table_index((void *)(base + 0x3226), (void *)replay_targets_lives, 2);
     pointer_to_table_index((void *)(base + 0x324A), (void *)replay_targets_lives, 2);
@@ -3406,10 +3393,10 @@ void replay_snapshot_pointers_decode(u8 *base) {
     for (off = 0x7E0; off < 0x870; off += 0x30) {
         REPLAY_TABLE_DECODE(base + off + 0x27C0, replay_targets_bomb, 0x36);
     }
-    REPLAY_BLOCK_DECODE(base + 0x301C, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
-    REPLAY_BLOCK_DECODE(base + 0x3020, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
-    REPLAY_BLOCK_DECODE(base + 0x3024, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
-    REPLAY_BLOCK_DECODE(base + 0x3028, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
+    REPLAY_BLOCK_DECODE((u8 *)&((Buf *)base)->weapon_levels[0].shot, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
+    REPLAY_BLOCK_DECODE((u8 *)&((Buf *)base)->weapon_levels[0].option, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
+    REPLAY_BLOCK_DECODE((u8 *)&((Buf *)base)->weapon_levels[1].shot, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
+    REPLAY_BLOCK_DECODE((u8 *)&((Buf *)base)->weapon_levels[1].option, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
     pointer_decode(base + 0x318C, ((u16 *)g_enemy_entities_second), 0x83);
     REPLAY_TABLE_DECODE(base + 0x3226, replay_targets_lives, 0x2);
     REPLAY_TABLE_DECODE(base + 0x324A, replay_targets_lives, 0x2);

@@ -31,6 +31,19 @@ extern ShipRollHitbox player_ship_hitboxes_01[];
 extern ShipRollSprite player_ship_shadows_00[];
 extern ShipRollSprite player_ship_shadows_01[];
 
+typedef union {
+    PackedGameAddress halves;
+    s32 replay_word;
+} WeaponLevelCursor;
+
+typedef struct {
+    WeaponLevelCursor shot;
+    WeaponLevelCursor option;
+} PlayerWeaponLevels;
+
+extern PlayerWeaponLevels g_p1_weapon_levels[];
+extern PlayerWeaponLevels g_p2_weapon_levels[];
+
 typedef struct {
     /* 0x00 */ u16 unused_00[3];
     u16 no_hypers;
