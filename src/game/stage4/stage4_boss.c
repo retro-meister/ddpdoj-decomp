@@ -31,8 +31,6 @@ extern u8 stage4_boss_start_table_2[];
 extern u16 g_boss_hyper_wait;
 extern u8 *g_boss_hp;
 extern s32 g_boss_hp_unit;
-extern u8 g_boss_present;
-extern u8 g_boss_present_b1;
 extern u16 g_enemy_signal_c;
 extern u16 g_enemy_signal_9;
 extern u16 g_enemy_signal_8;
@@ -74,13 +72,13 @@ void stage4_boss_start(void) {
     if (g_loop != 0) {
         g_enemy_bullets.saved.control.limit_raised_3 = 1;
     }
-    g_boss_present_b1 |= 1;
-    g_boss_present_b1 |= 4;
+    g_boss_presence_flags.b[1] |= 1;
+    g_boss_presence_flags.b[1] |= 4;
     g_boss_hp_unit = 0x500;
     g_enemy_signal_c = 0;
     g_enemy_signal_6.h = 0;
     g_enemy_signal_7 = 0;
-    g_boss_present |= 1;
+    g_boss_presence_flags.b[0] |= 1;
     reg_a0 = reg_a5;
     g_enemy_signal_8 = 0;
     g_enemy_signal_9 = 0;

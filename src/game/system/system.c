@@ -296,12 +296,6 @@ void sys_draw_replay_label(void) {
 
 extern u16 g_arcade_coin_port;
 extern s8 g_arcade_input_port[];
-extern u8 g_p1_btn_map_a;
-extern u8 g_p1_btn_map_b;
-extern u8 g_p1_btn_map_c;
-extern u8 g_p2_btn_map_a;
-extern u8 g_p2_btn_map_b;
-extern u8 g_p2_btn_map_c;
 extern u8 g_pad_tate_rotate;
 
 void pad_update(void)
@@ -428,13 +422,13 @@ void pad_update(void)
     if (buttons & SCE_PADLright) {
         *(u8 *)&reg_d0 |= 0x10;
     }
-    if (buttons & (1 << (u8)g_p1_btn_map_a)) {
+    if (buttons & (1 << (u8)g_button_assignments[0][0])) {
         *(u8 *)&reg_d0 |= 0x20;
     }
-    if (buttons & (1 << g_p1_btn_map_b)) {
+    if (buttons & (1 << g_button_assignments[0][1])) {
         *(u8 *)&reg_d0 |= 0x40;
     }
-    if (buttons & (1 << g_p1_btn_map_c)) {
+    if (buttons & (1 << g_button_assignments[0][2])) {
         *(u8 *)&reg_d0 |= 0x80;
     }
     *reg_a0 = ~*(u8 *)&reg_d0;
@@ -457,13 +451,13 @@ void pad_update(void)
     if (buttons & SCE_PADLright) {
         *(u8 *)&reg_d0 |= 0x10;
     }
-    if (buttons & (1 << g_p2_btn_map_a)) {
+    if (buttons & (1 << g_button_assignments[1][0])) {
         *(u8 *)&reg_d0 |= 0x20;
     }
-    if (buttons & (1 << g_p2_btn_map_b)) {
+    if (buttons & (1 << g_button_assignments[1][1])) {
         *(u8 *)&reg_d0 |= 0x40;
     }
-    if (buttons & (1 << g_p2_btn_map_c)) {
+    if (buttons & (1 << g_button_assignments[1][2])) {
         *(u8 *)&reg_d0 |= 0x80;
     }
     *reg_a0 = ~*(u8 *)&reg_d0;

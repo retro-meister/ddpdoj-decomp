@@ -83,7 +83,6 @@ extern u16 g_boss_hits;
 extern u16 g_boss_hit_decay_timer;
 extern u16 g_p1_hits;
 extern u16 g_p1_combo_timer;
-extern u8 g_boss_present_b1;
 
 void p1_bee_value_update(void) {
     u32 save_d0;
@@ -97,7 +96,7 @@ void p1_bee_value_update(void) {
     reg_d3.h[0] = g_p1_stage_misses;
     reg_d4.h[0] = g_p1_combo_timer;
     reg_d5.h[0] = g_p1_hits;
-    if (g_boss_present_b1 & 2) {
+    if (g_boss_presence_flags.b[1] & 2) {
         reg_d0.h[0] = g_boss_hits;
         if ((s16) reg_d0.h[0] >= 0) {
             binary_to_bcd();
@@ -164,7 +163,7 @@ void p2_bee_value_update(void) {
     reg_d3.h[0] = g_p2_stage_misses;
     reg_d4.h[0] = g_p2_combo_timer;
     reg_d5.h[0] = g_p2_hits;
-    if (g_boss_present_b1 & 2) {
+    if (g_boss_presence_flags.b[1] & 2) {
         reg_d0.h[0] = g_boss_hits;
         if ((s16) reg_d0.h[0] >= 0) {
             binary_to_bcd();

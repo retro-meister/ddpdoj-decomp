@@ -246,11 +246,10 @@ s32 stage5_boss_stop_damage();
 s32 bullet_cancel_on_boss_hit();
 s32 boss_defeat_begin();
 s32 slowdown_turn_off();
-extern u8 g_boss_present_b1;
 
 void stage5_boss_form3_defeated() {
-    g_boss_present_b1 |= 0x40;
-    g_boss_present_b1 |= 0x80;
+    g_boss_presence_flags.b[1] |= 0x40;
+    g_boss_presence_flags.b[1] |= 0x80;
     slowdown_turn_off();
     boss_kill_counter_clamp();
     boss_defeat_begin();

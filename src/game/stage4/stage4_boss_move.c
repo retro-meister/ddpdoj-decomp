@@ -216,7 +216,6 @@ s32 fade_in_and_release();
 s32 sprite_palette_load();
 s32 velocity_from_dir256();
 extern u8 stage4_boss_enter_flash_at_18[];
-extern u8 g_boss_present_b1;
 extern u16 g_boss_hyper_wait;
 
 void stage4_boss_move_enter(void) {
@@ -272,9 +271,9 @@ void stage4_boss_move_enter(void) {
                 reg_d0.h[0] = 0x15;
                 reg_a0 = (u8 *)stage4_boss_enter_flash_at_18;
                 sprite_palette_load();
-                g_boss_present_b1 |= 0x10;
+                g_boss_presence_flags.b[1] |= 0x10;
                 reg_d0.w = 1;
-                g_boss_present_b1 |= 2;
+                g_boss_presence_flags.b[1] |= 2;
                 if (GAME_RULE(0, 1)) g_boss_hyper_wait = 1;
                 boss_movement_start();
                 reg_d0.w = 3;

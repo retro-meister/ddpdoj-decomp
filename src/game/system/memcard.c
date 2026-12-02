@@ -4773,7 +4773,6 @@ extern u8 g_game_mode;
 extern s8 g_display_offset_y;
 extern s8 g_display_offset_x;
 extern u8 g_stage_select_unlocked;
-extern u8 g_p1_btn_map_a[2][4];
 extern u8 g_setting_autosave;
 extern u8 g_pad_vib_enabled;
 extern u8 g_stage_map_enabled;
@@ -4887,7 +4886,7 @@ void save_block_from_settings(void) {
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            g_mc_save_buf.file.settings.button_map[i][j] = g_p1_btn_map_a[i][j];
+            g_mc_save_buf.file.settings.button_map[i][j] = g_button_assignments[i][j];
         }
     }
 }
@@ -4984,7 +4983,7 @@ void save_block_to_settings(void) {
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            g_p1_btn_map_a[i][j] = g_mc_save_buf.file.settings.button_map[i][j];
+            g_button_assignments[i][j] = g_mc_save_buf.file.settings.button_map[i][j];
         }
     }
     menu_values_from_settings();
@@ -5076,7 +5075,7 @@ void save_snapshot_take(void) {
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            g_save_snapshot.file.settings.button_map[i][j] = g_p1_btn_map_a[i][j];
+            g_save_snapshot.file.settings.button_map[i][j] = g_button_assignments[i][j];
         }
     }
 }
@@ -5252,7 +5251,7 @@ s32 save_snapshot_changed_check(void) {
     stage++;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            if (g_save_snapshot.file.settings.button_map[i][j] != g_p1_btn_map_a[i][j]) {
+            if (g_save_snapshot.file.settings.button_map[i][j] != g_button_assignments[i][j]) {
                 goto settings_changed;
             }
         }

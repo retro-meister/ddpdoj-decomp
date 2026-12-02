@@ -835,7 +835,6 @@ s32 rng_next_bit();
 s32 rng_next_0_to_2();
 s32 rng_next_0_to_3();
 s32 entity_distance_to();
-extern u8 g_boss_present_b1;
 
 #define NEXT_W() (*(u16 *)reg_a2)
 
@@ -851,7 +850,7 @@ void wreck_init(void) {
     u32 save_d7;
 
     if (g_stage != 4) goto check_spacing;
-    if (g_boss_present_b1 & 0x40) goto initialize_wreck;
+    if (g_boss_presence_flags.b[1] & 0x40) goto initialize_wreck;
 check_spacing:
     save_d0 = reg_d0.w;
     save_d1 = reg_d1.w;

@@ -57,8 +57,6 @@ extern s32 stage1_boss_start_value;
 extern u16 g_boss_hyper_wait;
 extern u8 *g_boss_hp;
 extern s32 g_boss_hp_unit;
-extern u8 g_boss_present;
-extern u8 g_boss_present_b1;
 extern u16 g_loop;
 
 void stage1_boss_start(void) {
@@ -110,10 +108,10 @@ void stage1_boss_start(void) {
     reg_a0 = (u8 *)stage1_boss_start_table_3;
     sprite_palette_load();
     if (GAME_RULE(1, 0)) g_boss_hyper_wait = 1;
-    g_boss_present_b1 |= 1;
-    g_boss_present_b1 |= 4;
+    g_boss_presence_flags.b[1] |= 1;
+    g_boss_presence_flags.b[1] |= 4;
     g_boss_hp_unit = 0x1A0;
-    g_boss_present |= 1;
+    g_boss_presence_flags.b[0] |= 1;
     reg_a0 = reg_a5;
     reg_a0 += 0x16;
     g_boss_hp = (u8 *)(reg_a0);

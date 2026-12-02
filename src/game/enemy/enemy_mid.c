@@ -3552,13 +3552,12 @@ void bee_container_start(void) {
 
 s32 entity_follow_scroll();
 s32 players_alive_mask();
-extern u8 g_boss_present_b1;
 
 void bee_container(void) {
     u32 saved;
     u8 t;
 
-    if ((s8)g_boss_present_b1 < 0) goto block_1;
+    if ((s8)g_boss_presence_flags.b[1] < 0) goto block_1;
     reg_a0 = reg_a6;
     enemy_hitbox_debug_draw();
     entity_follow_scroll();
@@ -3689,7 +3688,7 @@ void star_container_start(void)
 void star_container(void) {
     u32 saved;
 
-    if ((s8)g_boss_present_b1 < 0) goto block_1;
+    if ((s8)g_boss_presence_flags.b[1] < 0) goto block_1;
     reg_a0 = reg_a6;
     enemy_hitbox_debug_draw();
     entity_follow_scroll();

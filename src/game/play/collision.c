@@ -1359,7 +1359,6 @@ scan_second_pool:
     laser_vs_enemies_second();
 }
 
-extern u8 g_boss_present_b1;
 
 void laser_vs_enemies_second(void) {
     reg_a1 = reg_a2;
@@ -1373,7 +1372,7 @@ scale_hyper_damage:
     reg_d5.h[0] = ((PlayerLaserBeam *)reg_a1)->base_damage;
     reg_d4.h[0] = reg_d5.h[0];
     reg_d4.h[0] >>= 1;
-    if (g_boss_present_b1 & 1) goto add_hyper_damage;
+    if (g_boss_presence_flags.b[1] & 1) goto add_hyper_damage;
     reg_d4.h[0] >>= 1;
 add_hyper_damage:
     reg_d5.h[0] += reg_d4.h[0];

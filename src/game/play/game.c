@@ -52,7 +52,6 @@ void game_stage_set(void) {
     g_stage_x4 = value;
 }
 
-extern u8 g_boss_present;
 extern u16 g_enemy_signal_f;
 extern u16 g_enemy_signal_e;
 extern u16 g_enemy_signal_d;
@@ -76,7 +75,7 @@ extern u16 g_scroll_line_step;
 extern u16 g_scroll_line;
 
 void game_stage_signals_clear(void) {
-    (*(s16 *)&g_boss_present) = 0;
+    g_boss_presence_flags.sh = 0;
     g_enemy_signal_f = 0;
     g_enemy_signal_e = 0;
     g_enemy_signal_d = 0;
@@ -741,7 +740,7 @@ void game_state_clear(void) {
 
     var_a1 = 0;
     g_two_player_game = g_two_player_state = g_two_player_seen = g_stage = g_stage_x2 = g_stage_x4 = g_loop = g_game_completed = g_true_last_boss = g_rank = g_rank_15_16 = g_rank_14_16 = g_rank_13_16 = g_rank_12_16 = g_rank_11_16 = g_rank_10_16 = g_rank_9_16 = g_rank_8_16 = g_rank_7_16 = g_rank_6_16 = g_rank_5_16 = g_rank_4_16 = g_rank_3_16 = g_rank_2_16 = g_rank_1_16 = g_p1_lives = g_p2_lives = g_play_time = g_damage_blink_counter = (g_name_entry_player = g_name_entry_player_pad = (g_scroll_line = g_scroll_line_step = g_enemies_stopped = g_bullets_blocked = g_stopped_and_blocked = 0));
-    (*(u16 *)&g_boss_present) = 0;
+    g_boss_presence_flags.h = 0;
     g_enemy_signal_f = 0;
     g_enemy_signal_e = 0;
     g_enemy_signal_d = 0;
@@ -1358,7 +1357,6 @@ next_3:
 }
 
 extern u16 g_frame_mod2;
-extern u8 g_boss_present_b1;
 
 void enemy_anims_update(void) {
     u32 count;
@@ -1394,7 +1392,7 @@ visit_animation:
     reg_d1.h[0] = *(u16 *)reg_a0;
     if (!(0 > (s16)reg_d1.h[0])) goto release_animation;
     if (0 > (s8)reg_d1.b[0]) goto release_animation;
-    if (0 > (s8)g_boss_present_b1) goto release_animation;
+    if (0 > (s8)g_boss_presence_flags.b[1]) goto release_animation;
 check_animation_tick:
     if (g_frame_mod2 == 0) goto advance_animation;
     if (0 > (s8)reg_d2.b[0]) goto select_frames;

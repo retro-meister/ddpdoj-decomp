@@ -14,11 +14,9 @@
 
 extern u8 g_mc_task, g_mc_step, g_mc_choice, g_setting_difficulty;
 extern s32 g_mc_operation_done, g_mc_save_succeeded, g_mc_load_succeeded;
-extern u8 g_p1_btn_map_a, g_p1_btn_map_b, g_p1_btn_map_c, g_p1_btn_map_d;
-extern u8 g_p2_btn_map_a, g_p2_btn_map_b, g_p2_btn_map_c, g_p2_btn_map_d;
 static u8 *const bindings[] = {
-    &g_p1_btn_map_a, &g_p1_btn_map_b, &g_p1_btn_map_c, &g_p1_btn_map_d,
-    &g_p2_btn_map_a, &g_p2_btn_map_b, &g_p2_btn_map_c, &g_p2_btn_map_d,
+    &g_button_assignments[0][0], &g_button_assignments[0][1], &g_button_assignments[0][2], &g_button_assignments[0][3],
+    &g_button_assignments[1][0], &g_button_assignments[1][1], &g_button_assignments[1][2], &g_button_assignments[1][3],
 };
 
 void mc_save_update(s32 slot);

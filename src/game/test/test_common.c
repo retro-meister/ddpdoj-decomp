@@ -1,3 +1,4 @@
+#include "pad.h"
 #include "replay.h"
 #include "common.h"
 #include "test_mode.h"
@@ -17,14 +18,6 @@ extern u8 g_session_stage_reached;
 extern u8 settings_reset_state;
 extern u8 settings_reset_state_2;
 extern u8 g_mc_frame_visible;
-extern u8 g_p1_btn_map_a;
-extern u8 g_p1_btn_map_b;
-extern u8 g_p1_btn_map_c;
-extern u8 g_p1_btn_map_d;
-extern u8 g_p2_btn_map_a;
-extern u8 g_p2_btn_map_b;
-extern u8 g_p2_btn_map_c;
-extern u8 g_p2_btn_map_d;
 extern u8 g_setting_autosave;
 extern u8 g_pad_vib_enabled;
 extern u8 g_p2_stage_start_timer;
@@ -179,15 +172,15 @@ void settings_reset(void) {
     screen_setting_apply();
     g_start_rule_rank = 2;
     settings_reset_state_4 = 3;
-    g_p1_btn_map_a = 7;
-    g_p2_btn_map_a = 7;
-    g_p1_btn_map_b = 6;
-    g_p2_btn_map_b = 6;
-    g_p1_btn_map_c = 5;
-    g_p1_btn_map_d = 1;
-    g_p2_btn_map_c = 5;
+    g_button_assignments[0][0] = 7;
+    g_button_assignments[1][0] = 7;
+    g_button_assignments[0][1] = 6;
+    g_button_assignments[1][1] = 6;
+    g_button_assignments[0][2] = 5;
+    g_button_assignments[0][3] = 1;
+    g_button_assignments[1][2] = 5;
     g_setting_wallpaper = 5;
-    g_p2_btn_map_d = 1;
+    g_button_assignments[1][3] = 1;
     g_slowdown_setting = 1;
     g_stage_jump_state = 0xFF;
     g_unlocked_options = 0xFF;

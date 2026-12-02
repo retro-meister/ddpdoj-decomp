@@ -1263,7 +1263,6 @@ extern s32 g_high_score;
 extern u32 g_p2_score;
 extern u32 g_p1_score;
 extern u16 g_continue_pending_count;
-extern u8 g_boss_present;
 extern u16 g_enemy_signal_f;
 extern u16 g_enemy_signal_e;
 extern u16 g_enemy_signal_d;
@@ -1513,7 +1512,7 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     buf->enemy_signal_d = g_enemy_signal_d;
     buf->enemy_signal_e = g_enemy_signal_e;
     buf->enemy_signal_f = g_enemy_signal_f;
-    buf->boss_present = (*(u16 *)&g_boss_present);
+    buf->boss_present = g_boss_presence_flags.h;
     for (i = 0; i < 0x48; i++) {
         buf->player_slots[i] = g_player_slots.bytes[i];
     }
@@ -2002,7 +2001,7 @@ void replay_snapshot_load(u8 *p) {
     g_enemy_signal_d = ((ReplaySnapshot *)p)->enemy_signal_d;
     g_enemy_signal_e = ((ReplaySnapshot *)p)->enemy_signal_e;
     g_enemy_signal_f = ((ReplaySnapshot *)p)->enemy_signal_f;
-    (*(u16 *)&g_boss_present) = ((ReplaySnapshot *)p)->boss_present;
+    g_boss_presence_flags.h = ((ReplaySnapshot *)p)->boss_present;
     for (i = 0; i < 0x48; i++) {
         g_player_slots.bytes[i] = ((ReplaySnapshot *)p)->player_slots[i];
     }
@@ -2353,7 +2352,7 @@ void replay_start_state_load(const ReplayStageStart *buf) {
     g_enemy_signal_d = buf->enemy_signal_d;
     g_enemy_signal_e = buf->enemy_signal_e;
     g_enemy_signal_f = buf->enemy_signal_f;
-    (*(u16 *)&g_boss_present) = buf->boss_present;
+    g_boss_presence_flags.h = buf->boss_present;
     g_p1_score = buf->p1_score;
     g_p2_score = buf->p2_score;
     g_high_score = buf->high_score;
@@ -2595,7 +2594,7 @@ void replay_start_state_save(ReplayStageStart *buf) {
     buf->enemy_signal_d = g_enemy_signal_d;
     buf->enemy_signal_e = g_enemy_signal_e;
     buf->enemy_signal_f = g_enemy_signal_f;
-    buf->boss_present = (*(u16 *)&g_boss_present);
+    buf->boss_present = g_boss_presence_flags.h;
     buf->p1_score = (s32)g_p1_score;
     buf->p2_score = (s32)g_p2_score;
     buf->high_score = g_high_score;

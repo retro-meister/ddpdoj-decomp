@@ -1,3 +1,4 @@
+#include "entity.h"
 #include "spare_entities.h"
 #include "doll_select.h"
 #include "coin_slot.h"
@@ -542,9 +543,8 @@ int main(int argc, char **argv)
         require(game_take_mode_request() == GAME_MODE_NONE, "Keep running the selected mode");
         bool snapshot_frame = played >= 300 && has_relocated_enemy();
 #ifndef DEATH_LABEL
-        extern u8 g_boss_present;
         if (boss_slot) snapshot_frame = g_replay_mode_begun == REPLAY_PLAYBACK &&
-                                        g_replay_position >= 6800 && g_boss_present;
+                                        g_replay_position >= 6800 && g_boss_presence_flags.b[0];
         if (later_stage) snapshot_frame = g_replay_mode_begun == REPLAY_PLAYBACK &&
                                           g_replay_position >= 900;
 #endif

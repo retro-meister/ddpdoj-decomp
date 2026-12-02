@@ -169,8 +169,6 @@ s32 sprite_palette_load();
 s32 stage2_boss_radome_show();
 s32 entity_follow_scroll();
 extern u8 stage2_boss_enter_flash_at_32[];
-extern u8 g_boss_present;
-extern u8 g_boss_present_b1;
 extern u16 g_boss_hyper_wait;
 
 void stage2_boss_move_enter(void) {
@@ -187,7 +185,7 @@ void stage2_boss_move_enter(void) {
             return;
         }
         ENTER(reg_a4)->step = 1U;
-        g_boss_present |= 1;
+        g_boss_presence_flags.b[0] |= 1;
         stage2_boss_parts_follow();
         return;
     }
@@ -208,8 +206,8 @@ void stage2_boss_move_enter(void) {
         stage2_boss_parts_follow();
         return;
     }
-    g_boss_present_b1 |= 0x10;
-    g_boss_present_b1 |= 2;
+    g_boss_presence_flags.b[1] |= 0x10;
+    g_boss_presence_flags.b[1] |= 2;
     reg_d0.w = 3;
     boss_phase_start();
     stage2_boss_radome_show();

@@ -316,11 +316,10 @@ void item_powerup_init(void)
 
 s32 rng_next();
 s32 entity_check_bounds();
-extern u8 g_boss_present_b1;
 extern u16 g_enemies_stopped;
 
 void item_powerup_move(void) {
-    if (g_boss_present_b1 & 0x40) {
+    if (g_boss_presence_flags.b[1] & 0x40) {
         goto block_7;
     }
     switch (ENTITY(reg_a6)->hp.h) {
@@ -470,7 +469,7 @@ void item_max_powerup_init(void)
 }
 
 void item_max_powerup_move(void) {
-    if (g_boss_present_b1 & 0x40) {
+    if (g_boss_presence_flags.b[1] & 0x40) {
         goto block_7;
     }
     switch (ENTITY(reg_a6)->hp.h) {
@@ -631,7 +630,7 @@ s32 entity_distance_to();
 extern u16 g_frame_mod8;
 
 void item_bomb_move(void) {
-    if (!(g_boss_present_b1 & 0x40)) {
+    if (!(g_boss_presence_flags.b[1] & 0x40)) {
         if (!(ENTITY(reg_a6)->flags.b[1] & 1)) {
             if (g_frame_mod8 == 0) {
                 reg_d2.h[0] = 0x4600;

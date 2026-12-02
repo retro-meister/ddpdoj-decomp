@@ -54,14 +54,13 @@ extern ArcadeSavedAddress reg_save_a3;
 extern u8 *reg_save_a2;
 extern u8 *reg_save_a1;
 extern ArcadeSavedAddress reg_save_a0;
-extern u8 g_boss_present_b1;
 
 void bullet_cancel_with_flags(void) {
     bullet_cancel_hyper_active();
     if (cond_flag == 0) {
         g_enemy_bullets.saved.control.cancel_frames = 1;
         g_enemy_bullets.saved.control.cancel_kind = 0xFFFF;
-        if (g_boss_present_b1 & 2) {
+        if (g_boss_presence_flags.b[1] & 2) {
             bullet_cancel_skip();
             return;
         }
@@ -91,7 +90,7 @@ void bullet_cancel_with_flags_plain(void) {
     if (cond_flag == 0) {
         g_enemy_bullets.saved.control.cancel_kind = 0;
         g_enemy_bullets.saved.control.cancel_frames = 1;
-        if (g_boss_present_b1 & 2) {
+        if (g_boss_presence_flags.b[1] & 2) {
             bullet_cancel_skip();
             return;
         }
@@ -117,7 +116,7 @@ void bullet_cancel_with_flags_plain(void) {
 
 
 void bullet_cancel_credit_players(void) {
-    if (!(g_boss_present_b1 & 2)) {
+    if (!(g_boss_presence_flags.b[1] & 2)) {
         bullet_cancel_credit_alive();
         return;
     }
@@ -1083,8 +1082,8 @@ void stage_clear_begin(void) {
     if (GAME_RULE(1, 0)) slowdown_reset();
     music_play_bgm10();
     g_players_stage_clear = 1;
-    g_boss_present_b1 |= 8;
-    g_boss_present_b1 &= 0xEF;
+    g_boss_presence_flags.b[1] |= 8;
+    g_boss_presence_flags.b[1] &= 0xEF;
     if (*(s16 *)g_player1.bytes < 0) goto block_1;
     if (!(g_player1.record.ship.flags.b[1] & 1)) goto next_1;
     if (*g_player1.bytes & 0x80) goto next_1;

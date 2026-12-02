@@ -326,8 +326,6 @@ s32 stage5_boss_form1_take_hits();
 extern u16 g_boss_hyper_wait;
 extern u8 *g_boss_hp;
 extern s32 g_boss_hp_unit;
-extern u8 g_boss_present;
-extern u8 g_boss_present_b1;
 extern u16 g_true_last_boss;
 
 void stage5_boss_mode_form1_idle() {
@@ -339,9 +337,9 @@ void stage5_boss_mode_form1_idle() {
         MODE(reg_a4)->second_wait = (u16) (temp_v1 - 1);
         if (MODE(reg_a4)->second_wait == 0) {
             reg_tmp.w = GAME_RULE(0x69000, 0x62000);
-            g_boss_present_b1 |= 1;
-            g_boss_present_b1 |= 4;
-            g_boss_present |= 1;
+            g_boss_presence_flags.b[1] |= 1;
+            g_boss_presence_flags.b[1] |= 4;
+            g_boss_presence_flags.b[0] |= 1;
             STAGE5_BOSS(reg_a5)->hp[0] = (u16) reg_tmp.h[1];
             var_a1 = reg_tmp.h[0];
             STAGE5_BOSS(reg_a5)->hp[1] = var_a1;
@@ -354,8 +352,8 @@ void stage5_boss_mode_form1_idle() {
     if (MODE(reg_a4)->wait == 0) {
         g_boss_hyper_wait = 1;
         if (g_stage5_boss_all_forms == 0) {
-            g_boss_present_b1 |= 2;
-            g_boss_present_b1 |= 0x10;
+            g_boss_presence_flags.b[1] |= 2;
+            g_boss_presence_flags.b[1] |= 0x10;
         } else {
             g_true_last_boss = 1;
         }
@@ -901,9 +899,9 @@ void stage5_boss_mode_form2_to_form3() {
     if (t1 != 0) {
         MODE(reg_a4)->wait = (u16) (t1 - 1);
         if (MODE(reg_a4)->wait == 0) {
-            g_boss_present_b1 |= 2;
+            g_boss_presence_flags.b[1] |= 2;
             reg_d0.w = 0xB;
-            g_boss_present_b1 |= 0x10;
+            g_boss_presence_flags.b[1] |= 0x10;
             boss_part_hide();
             reg_d0.w = 0xC;
             boss_part_hide();
@@ -935,9 +933,9 @@ void stage5_boss_mode_form2_to_form3() {
             g_boss_hp_unit = GAME_RULE(0x580, 0x500);
             reg_a0 = (u8 *)(reg_a5 + 0x16);
             (*(void **)&g_boss_hp) = (void *)reg_a0;
-            g_boss_present_b1 |= 1;
-            g_boss_present_b1 |= 4;
-            g_boss_present |= 1;
+            g_boss_presence_flags.b[1] |= 1;
+            g_boss_presence_flags.b[1] |= 4;
+            g_boss_presence_flags.b[0] |= 1;
             stage5_boss_shield_off();
             stage5_boss_form3_take_hits();
             stage5_boss_start_damage();

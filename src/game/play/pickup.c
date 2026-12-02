@@ -636,7 +636,6 @@ next_6:
     entity_draw_with_special_items();
 }
 
-extern u8 g_boss_present_b1;
 
 void score_pickup_ground_star_small(void) {
 #ifndef DDPDOJ_PC
@@ -644,7 +643,7 @@ void score_pickup_ground_star_small(void) {
 #endif
     u32 t;
 
-    if ((s16)(g_boss_present_b1) < 0) goto next_2;
+    if ((s16)(g_boss_presence_flags.b[1]) < 0) goto next_2;
     t = reg_d1.h[0] & 0x1800;
     reg_d1.h[0] = t;
     if (!(t & 0xFFFF)) goto next_1;
@@ -698,7 +697,7 @@ void score_pickup_ground_star_large(void) {
 #endif
     u32 t;
 
-    if ((s16)(g_boss_present_b1) < 0) goto next_2;
+    if ((s16)(g_boss_presence_flags.b[1]) < 0) goto next_2;
     t = reg_d1.h[0] & 0x1800;
     reg_d1.h[0] = t;
     if (!(t & 0xFFFF)) goto next_1;

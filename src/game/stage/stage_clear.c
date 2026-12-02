@@ -176,7 +176,6 @@ extern u8 g_death_label_round;
 extern u16 g_game_completed;
 #endif
 extern u16 g_score_panel_intro;
-extern u8 g_boss_present;
 
 void next_stage_begin(void) {
     fades_reset();
@@ -184,7 +183,7 @@ void next_stage_begin(void) {
     stage_clear_state_clear();
     stage_counts_reset();
     boss_hit_state_clear();
-    (*(s16 *)&g_boss_present) = 0;
+    g_boss_presence_flags.sh = 0;
     p1_next_stage_setup();
     p2_next_stage_setup();
     g_score_panel_intro = 0;
@@ -381,7 +380,7 @@ update_clear_phase:
             fade_release();
             p1_next_stage_setup();
             p2_next_stage_setup();
-            (*(s16 *)&g_boss_present) = 0;
+            g_boss_presence_flags.sh = 0;
             g_player_shots_disabled = 0;
             g_stage_clear_flags.b[1] &= 0xF7;
             *(u8 *)(reg_a5 + 7) = 2U;
@@ -583,7 +582,6 @@ extern u8 g_replay_save_asked;
 extern u8 g_stage_clear_wait_timer;
 extern s16 g_loaded_stage;
 extern u16 g_boss_hits;
-extern u8 g_boss_present;
 extern u16 g_stage;
 extern u16 g_p2_stage_stars_small;
 extern u16 g_p2_stage_stars_large;
@@ -766,7 +764,7 @@ move_inner_edges:
                 STAGE_TALLY(reg_a6)->panel_edge_x[1][1].h = 0x40U;
             }
             if (STAGE_TALLY(reg_a6)->panel_motion_offset.sh < 0) {
-                g_boss_present |= 8;
+                g_boss_presence_flags.b[0] |= 8;
             }
             tally_frame_animate();
             return;
@@ -931,11 +929,11 @@ finish_count_frame:
             if (STAGE_TALLY(reg_a6)->bonus_motion_offset.sh >= 0) {
                 tally_bonus_sprite_draw();
                 if (STAGE_TALLY(reg_a6)->bonus_motion_offset.sh < 0) {
-                    g_boss_present |= 4;
+                    g_boss_presence_flags.b[0] |= 4;
                 }
             }
 #ifdef DEATH_LABEL
-            if ((g_boss_present & 2) && (v2 = *(u8 *)(reg_a5 + 7), (v2 != 0xB)) && (v2 != 0x15) && (v2 != 0x16)) {
+            if ((g_boss_presence_flags.b[0] & 2) && (v2 = *(u8 *)(reg_a5 + 7), (v2 != 0xB)) && (v2 != 0x15) && (v2 != 0x16)) {
                 if (*(u16 *)(reg_a5 + 4) != 0) {
                     reg_d0.h[0] = *(u16 *)(reg_a5 + 4);
                     game_stage_set();
@@ -992,7 +990,7 @@ finish_count_frame:
                 music_fade_out();
             }
 #else
-            if ((g_boss_present & 2) && (v2 = *(u8 *)(reg_a5 + 7), (v2 != 0xB)) && (v2 != 0x15)) {
+            if ((g_boss_presence_flags.b[0] & 2) && (v2 = *(u8 *)(reg_a5 + 7), (v2 != 0xB)) && (v2 != 0x15)) {
                 if ((g_simulation_active != 0) || (v2 = g_replay_mode, (v2 == 2))) {
                     if (g_stage_clear_wait_timer != 0) {
                         g_stage_clear_wait_timer -= 1;

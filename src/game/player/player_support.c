@@ -322,7 +322,6 @@ extern u16 g_p1_maximum_anim_delay;
 extern u16 g_p2_maximum_level;
 extern u16 g_p1_maximum_level;
 extern u16 g_select_screen_active;
-extern u8 g_boss_present_b1;
 extern u16 g_true_last_boss;
 
 void maximum_marks_draw(void) {
@@ -342,7 +341,7 @@ void maximum_marks_draw(void) {
                 reg_d4.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
                 reg_d4.h[0] = (((reg_d0.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((reg_d0.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
             }
-            if (((g_true_last_boss == 0) && !(g_boss_present_b1 & 1)) || (reg_tmp.h[1] = *(u16 *)reg_a1, reg_tmp.h[0] = *(u16 *)(reg_a1 + 2), (reg_tmp.w != 0xC41))) {
+            if (((g_true_last_boss == 0) && !(g_boss_presence_flags.b[1] & 1)) || (reg_tmp.h[1] = *(u16 *)reg_a1, reg_tmp.h[0] = *(u16 *)(reg_a1 + 2), (reg_tmp.w != 0xC41))) {
                 reg_tmp.h[1] = *(u16 *)reg_a1;
                 reg_tmp.h[0] = *(u16 *)(reg_a1 + 2);
                 reg_tmp.w += 1;
@@ -375,7 +374,7 @@ void maximum_marks_draw(void) {
                 reg_d4.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
                 reg_d4.h[0] = (((reg_d0.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((reg_d0.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
             }
-            if (((g_true_last_boss == 0) && !(g_boss_present_b1 & 1)) || (reg_tmp.h[1] = *(u16 *)reg_a1, reg_tmp.h[0] = *(u16 *)(reg_a1 + 2), (reg_tmp.w != 0xC41))) {
+            if (((g_true_last_boss == 0) && !(g_boss_presence_flags.b[1] & 1)) || (reg_tmp.h[1] = *(u16 *)reg_a1, reg_tmp.h[0] = *(u16 *)(reg_a1 + 2), (reg_tmp.w != 0xC41))) {
                 reg_tmp.h[1] = *(u16 *)reg_a1;
                 reg_tmp.h[0] = *(u16 *)(reg_a1 + 2);
                 reg_tmp.w += 1;
@@ -472,7 +471,7 @@ lookup_hyper_speed:
     reg_d2.h[0] -= 1;
     reg_d2.h[0] *= 2;
     reg_d0.h[0] = (reg_d2.h[0] != 0) ? *(u16 *) ((u8 *) reg_a0 + ((s16) reg_d2.h[0] & ~1)) : *(u16 *) reg_a0;
-    if (g_boss_present_b1 & 4) {
+    if (g_boss_presence_flags.b[1] & 4) {
         reg_d0.h[0] += GAME_RULE(2, g_stage < 2 ? 1 : 2);
     }
 apply_loop_speed:
@@ -949,7 +948,7 @@ void p2_maximum_level_show() {
 
 void p1_invincible_start(void) {
     reg_d0.b[0] = 0x50;
-    if (g_boss_present_b1 & 4) {
+    if (g_boss_presence_flags.b[1] & 4) {
         reg_d0.b[0] = 0x78;
     }
     PLAYER(g_player1.bytes)->state.b.invincible = reg_d0.b[0];
@@ -960,7 +959,7 @@ void p2_invincible_start(void)
     ArcadeSavedAddress destinationAddress;
 
     reg_d0.b[0] = 0x50;
-    if (g_boss_present_b1 & 4) {
+    if (g_boss_presence_flags.b[1] & 4) {
         reg_d0.b[0] = 0x78;
     }
 

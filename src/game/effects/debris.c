@@ -81,7 +81,6 @@ s32 entity_advance256();
 extern u16 g_frame_mod8;
 extern u16 g_frame_mod2;
 extern u16 g_game_frame;
-extern u8 g_boss_present;
 extern u8 *reg_call_target_as_u8_p;
 
 void debris_update_loop(void) {
@@ -105,7 +104,7 @@ void debris_update_loop(void) {
     reg_tmp.w = reg_d6.w;
     reg_d6.h[0] = g_frame_mod2;
     reg_d6.h[1] = reg_tmp.h[0];
-    if ((*(u16 *)&g_boss_present) == 0) goto next_1;
+    if (g_boss_presence_flags.h == 0) goto next_1;
     reg_d5.h[0] = 0x8000;
 next_1:
     reg_tmp.w = reg_d5.w;

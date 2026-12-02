@@ -2968,14 +2968,6 @@ void menu_game_option_commit(void) {
     g_pad_vib_enabled = g_menu_item_indices.options.game.vibration;
 }
 
-extern u8 g_p1_btn_map_a;
-extern u8 g_p1_btn_map_b;
-extern u8 g_p1_btn_map_c;
-extern u8 g_p1_btn_map_d;
-extern u8 g_p2_btn_map_a;
-extern u8 g_p2_btn_map_b;
-extern u8 g_p2_btn_map_c;
-extern u8 g_p2_btn_map_d;
 extern u8 g_setting_autosave;
 extern u8 g_pad_vib_enabled;
 extern u8 g_stage_map_enabled;
@@ -3020,14 +3012,14 @@ void menu_values_from_settings(void) {
     g_menu_item_indices.options.system.wallpaper = (*(u8 *)&g_setting_wallpaper);
     g_menu_item_indices.options.system.stage_map = g_stage_map_enabled;
     g_menu_item_indices.options.system.bgm_set = g_bgm_alternate_set;
-    g_menu_item_indices.options.system.p1_btn_a = (u8)g_p1_btn_map_a;
-    g_menu_item_indices.options.system.p1_btn_b = g_p1_btn_map_b;
-    g_menu_item_indices.options.system.p1_btn_c = g_p1_btn_map_c;
-    g_menu_item_indices.options.system.p1_btn_d = g_p1_btn_map_d;
-    g_menu_item_indices.options.system.p2_btn_a = g_p2_btn_map_a;
-    g_menu_item_indices.options.system.p2_btn_b = g_p2_btn_map_b;
-    g_menu_item_indices.options.system.p2_btn_c = g_p2_btn_map_c;
-    g_menu_item_indices.options.system.p2_btn_d = g_p2_btn_map_d;
+    g_menu_item_indices.options.system.p1_btn_a = (u8)g_button_assignments[0][0];
+    g_menu_item_indices.options.system.p1_btn_b = g_button_assignments[0][1];
+    g_menu_item_indices.options.system.p1_btn_c = g_button_assignments[0][2];
+    g_menu_item_indices.options.system.p1_btn_d = g_button_assignments[0][3];
+    g_menu_item_indices.options.system.p2_btn_a = g_button_assignments[1][0];
+    g_menu_item_indices.options.system.p2_btn_b = g_button_assignments[1][1];
+    g_menu_item_indices.options.system.p2_btn_c = g_button_assignments[1][2];
+    g_menu_item_indices.options.system.p2_btn_d = g_button_assignments[1][3];
 }
 
 void menu_game_option_defaults(void) {
@@ -3719,7 +3711,6 @@ void menu_system_option_adjust(void) {
     }
 }
 
-extern u8 g_p1_btn_map_a;
 extern u16 g_setting_wallpaper;
 extern s8 g_display_reset_pending;
 void menu_system_option_commit(void) {
@@ -3751,14 +3742,14 @@ void menu_system_option_commit(void) {
             menu_wallpaper_load_columns(g_setting_wallpaper);
         }
     }
-    g_p1_btn_map_a = g_menu_item_indices.options.system.p1_btn_a;
-    g_p1_btn_map_b = g_menu_item_indices.options.system.p1_btn_b;
-    g_p1_btn_map_c = g_menu_item_indices.options.system.p1_btn_c;
-    g_p1_btn_map_d = g_menu_item_indices.options.system.p1_btn_d;
-    g_p2_btn_map_a = g_menu_item_indices.options.system.p2_btn_a;
-    g_p2_btn_map_b = g_menu_item_indices.options.system.p2_btn_b;
-    g_p2_btn_map_c = g_menu_item_indices.options.system.p2_btn_c;
-    g_p2_btn_map_d = g_menu_item_indices.options.system.p2_btn_d;
+    g_button_assignments[0][0] = g_menu_item_indices.options.system.p1_btn_a;
+    g_button_assignments[0][1] = g_menu_item_indices.options.system.p1_btn_b;
+    g_button_assignments[0][2] = g_menu_item_indices.options.system.p1_btn_c;
+    g_button_assignments[0][3] = g_menu_item_indices.options.system.p1_btn_d;
+    g_button_assignments[1][0] = g_menu_item_indices.options.system.p2_btn_a;
+    g_button_assignments[1][1] = g_menu_item_indices.options.system.p2_btn_b;
+    g_button_assignments[1][2] = g_menu_item_indices.options.system.p2_btn_c;
+    g_button_assignments[1][3] = g_menu_item_indices.options.system.p2_btn_d;
 }
 
 

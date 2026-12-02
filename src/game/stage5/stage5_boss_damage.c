@@ -241,14 +241,13 @@ s32 music_stop();                            /* extern */
 s32 bullet_cancel_on_boss_hit();                            /* extern */
 s32 boss_defeat_begin();                            /* extern */
 s32 slowdown_turn_off();                            /* extern */
-extern u8 g_boss_present_b1;
 
 void stage5_boss_form1_defeated(void) {
     music_stop();
     slowdown_turn_off();
     if (g_stage5_boss_all_forms == 0) {
-        g_boss_present_b1 |= 0x40;
-        g_boss_present_b1 |= 0x80;
+        g_boss_presence_flags.b[1] |= 0x40;
+        g_boss_presence_flags.b[1] |= 0x80;
         boss_defeat_begin();
         ENTITY(reg_a6)->misc.sb.draw_layer = 1;
     } else {

@@ -65,13 +65,7 @@ u16 g_enemy_signal_c __attribute__((aligned(4)));
 u16 g_enemy_signal_d __attribute__((aligned(4)));
 u16 g_enemy_signal_e __attribute__((aligned(4)));
 u16 g_enemy_signal_f __attribute__((aligned(4)));
-#ifdef DDPDOJ_PC
-/* The replay snapshot reads and writes both flag bytes together. */
-_Alignas(4) u16 pc_boss_present;
-#else
-u8 g_boss_present_b1;
-u8 g_boss_present __attribute__((aligned(4)));
-#endif
+Field16 g_boss_presence_flags __attribute__((aligned(4)));
 u16 g_continue_pending_count;
 s32 g_ground_task_handle;
 s32 g_misc_task_handle;
@@ -82,14 +76,6 @@ s32 g_player_panel2_task_handle;
 /* .bss (the compiler lays these out in reverse) */
 PlayerSlotStorage g_player_slots;
 
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-
-PC_DATA_ALIAS(g_boss_present, pc_boss_present, 0x0);
-PC_DATA_ALIAS(g_boss_present_as_u16, pc_boss_present, 0x0);
-PC_DATA_ALIAS(g_boss_present_b1, pc_boss_present, 0x1);
-#endif
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
@@ -155,7 +141,7 @@ const PcFrameRegion pc_game_flow_regions[] = {
     PC_FRAME_REGION(g_enemy_signal_d),
     PC_FRAME_REGION(g_enemy_signal_e),
     PC_FRAME_REGION(g_enemy_signal_f),
-    PC_FRAME_REGION(pc_boss_present),
+    PC_FRAME_REGION(g_boss_presence_flags),
     PC_FRAME_REGION(g_continue_pending_count),
     PC_FRAME_REGION(g_ground_task_handle),
     PC_FRAME_REGION(g_misc_task_handle),

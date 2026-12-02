@@ -27,6 +27,7 @@ typedef struct {
 } PadInfo;
 
 extern PadInfo g_pads[3];
+extern u8 g_button_assignments[2][4];
 
 /* Button state per port (index 2: both ports), with the left stick folded into the direction buttons. */
 extern u32 g_pad_held[4];

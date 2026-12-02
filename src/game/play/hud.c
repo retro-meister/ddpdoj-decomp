@@ -1,3 +1,4 @@
+#include "entity.h"
 #include "score_hud.h"
 #include "player_bomb.h"
 #include "stage_tally.h"
@@ -285,13 +286,12 @@ void hud_update(void) {
     hud_update_playing();
 }
 
-extern u8 g_boss_present;
 
 void hud_update_playing(void) {
     hud_p1_hyper_update();
     hud_p2_hyper_update();
     boss_hits_take_carry();
-    if (g_boss_present & 1) {
+    if (g_boss_presence_flags.b[0] & 1) {
         hud_boss_bar_enter();
         return;
     }
@@ -321,7 +321,7 @@ void hud_p1_panel(void) {
         return;
     }
     hud_p1_hyper_gauge_draw();
-    if (!(g_boss_present & 1) || ((s8)g_boss_bar_transition.b.leaving < 0)) {
+    if (!(g_boss_presence_flags.b[0] & 1) || ((s8)g_boss_bar_transition.b.leaving < 0)) {
         if (g_p1_hyper_active != 0) {
             if (!(g_p1_score_panel_flags & 1)) {
                 g_p1_score_panel_flags |= 1;
@@ -422,7 +422,7 @@ void hud_p2_panel(void) {
         return;
     }
     hud_p2_hyper_gauge_draw();
-    if (!(g_boss_present & 1) || ((s8)g_boss_bar_transition.b.leaving < 0)) {
+    if (!(g_boss_presence_flags.b[0] & 1) || ((s8)g_boss_bar_transition.b.leaving < 0)) {
         if (g_p2_hyper_active != 0) {
             if (!(g_p2_score_panel_flags & 1)) {
                 g_p2_score_panel_flags |= 1;
@@ -519,7 +519,6 @@ extern s32 g_boss_hp_unit;
 extern u16 g_lives_display_move_x;
 extern u16 g_lives_display_move_y;
 extern u16 g_boss_hp_bar_move_count;
-extern u8 g_boss_present_b1;
 extern u16 g_loop;
 extern u16 g_stage;
 
@@ -527,7 +526,7 @@ void hud_boss_bar_enter(void) {
     s32 flag;
     s32 bits;
 
-    if (g_boss_present_b1 & 8) {
+    if (g_boss_presence_flags.b[1] & 8) {
         hud_boss_bar_leave();
         return;
     }
@@ -696,7 +695,7 @@ void hud_boss_hits_update(void) {
     u32 flags;
     u32 hit;
 
-    flags = g_boss_present_b1;
+    flags = g_boss_presence_flags.b[1];
     if (!(flags & 4)) goto next_7;
     hit = g_boss_hits;
     if ((s16)hit >= 0) goto next_0;
@@ -735,7 +734,7 @@ next_6:
     g_boss_hits = 0;
     g_boss_hit_decay_timer = 0;
 next_7:
-    if (g_boss_present_b1 & 8) {
+    if (g_boss_presence_flags.b[1] & 8) {
         hud_boss_hit_bonus();
     }
 }
@@ -842,7 +841,7 @@ extern u16 g_p2_lives;
 extern u16 g_p1_lives;
 
 void hud_intro(void) {
-    if (!(g_boss_present & 1)) goto next_2;
+    if (!(g_boss_presence_flags.b[0] & 1)) goto next_2;
     if ((s16)g_p1_lives < 0) goto next_0;
     hud_p1_hyper_count_put();
     hud_p1_lives_put();
@@ -1125,24 +1124,24 @@ void hud_boss_hit_bonus(void) {
     u8 flags;
     u8 *p;
 
-    flags = g_boss_present;
+    flags = g_boss_presence_flags.b[0];
     switch (flags & 8) {
     case 0:
         return;
     }
     if (flags & 0x10) goto next_0;
-    g_boss_present = flags | 0x10;
+    g_boss_presence_flags.b[0] = flags | 0x10;
     g_boss_hit_bonus_timer = 7;
     reg_a0 = (u8 *)(&g_boss_hit_bonus + 1);
     reg_d0.w = (*(u32 *)&g_boss_score);
     reg_d0.w <<= 4;
     score_value_add();
 next_0:
-    if (!(g_boss_present & 4)) {
+    if (!(g_boss_presence_flags.b[0] & 4)) {
         hud_boss_hit_bonus_draw();
         return;
     }
-    if (g_boss_present & 2) {
+    if (g_boss_presence_flags.b[0] & 2) {
         hud_boss_hit_bonus_draw();
         return;
     }
@@ -1185,7 +1184,7 @@ next_7:
     if (reg_tmp.h[1] != 0) goto next_10;
     g_replay_save_asked = 0;
     g_stage_clear_wait_timer = 0;
-    g_boss_present |= 2;
+    g_boss_presence_flags.b[0] |= 2;
     if (g_simulation_active == 0) goto next_11;
     g_stage_clear_wait_timer = 0x78;
     music_fade_out();
@@ -1581,7 +1580,7 @@ block_9:
             g_p1_hit10_display_timer = 0x78;
             g_p1_chain_points_display_timer = 0x78;
         }
-        if (!(g_boss_present_b1 & 0x40) && (g_select_screen_active == 0) && (g_replay_save_prompt_active == 0) && (g_game_frame_ran != 0)) {
+        if (!(g_boss_presence_flags.b[1] & 0x40) && (g_select_screen_active == 0) && (g_replay_save_prompt_active == 0) && (g_game_frame_ran != 0)) {
             g_p1_hyper_time -= 2;
             if ((s16) g_p1_hyper_time < 0) {
                 p1_hyper_end();
@@ -1667,7 +1666,7 @@ block_9:
             g_p2_hit10_display_timer = 0x78;
             g_p2_chain_points_display_timer = 0x78;
         }
-        if (!(g_boss_present_b1 & 0x40) && (g_select_screen_active == 0) && (g_replay_save_prompt_active == 0) && (g_game_frame_ran != 0)) {
+        if (!(g_boss_presence_flags.b[1] & 0x40) && (g_select_screen_active == 0) && (g_replay_save_prompt_active == 0) && (g_game_frame_ran != 0)) {
             g_p2_hyper_time -= 2;
             if ((s16) g_p2_hyper_time < 0) {
                 p2_hyper_end();
@@ -1730,7 +1729,7 @@ void hud_p1_hyper_gauge_draw_at(void) {
     t1 = reg_d1.h[0];
     reg_d1.h[1] = t1;
     reg_d1.h[0] = 0x400;
-    if (!(g_boss_present & 1)) goto next_1;
+    if (!(g_boss_presence_flags.b[0] & 1)) goto next_1;
     if ((s8)g_boss_bar_transition.b.leaving < 0) goto next_1;
     if (g_boss_bar_transition.b.entering & 0x10) goto next_2;
     reg_d1.h[0] = 0x60C0;
@@ -1745,7 +1744,7 @@ void hud_p1_hyper_gauge_draw_at(void) {
     reg_d1.h[0] += reg_d0.h[0];
     goto next_1;
 next_2:
-    if (g_boss_present_b1 & 8) goto next_3;
+    if (g_boss_presence_flags.b[1] & 8) goto next_3;
     reg_d1.h[0] = 0x60C0;
     reg_tmp1.w = reg_d1.w;
     reg_d1.h[1] = reg_d1.h[0];
@@ -1855,7 +1854,7 @@ void hud_p2_hyper_gauge_draw_at(void) {
     t1 = reg_d1.h[0];
     reg_d1.h[1] = t1;
     reg_d1.h[0] = 0x2800;
-    if (!(g_boss_present & 1)) goto next_1;
+    if (!(g_boss_presence_flags.b[0] & 1)) goto next_1;
     if ((s8)g_boss_bar_transition.b.leaving < 0) goto next_1;
     if (g_boss_bar_transition.b.entering & 0x10) goto next_2;
     reg_d1.h[0] = 0x60C0;
@@ -1870,7 +1869,7 @@ void hud_p2_hyper_gauge_draw_at(void) {
     reg_d1.h[0] -= reg_d0.h[0];
     goto next_1;
 next_2:
-    if (g_boss_present_b1 & 8) goto next_3;
+    if (g_boss_presence_flags.b[1] & 8) goto next_3;
     reg_d1.h[0] = 0x60C0;
     reg_tmp1.w = reg_d1.w;
     reg_d1.h[1] = reg_d1.h[0];

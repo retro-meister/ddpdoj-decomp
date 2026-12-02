@@ -71,7 +71,6 @@ s32 entity_advance256();
 extern u32 stage3_boss_bar_sprites[];
 extern u8 stage3_boss_drone_table[];
 extern u8 stage3_boss_drone_table_2[];
-extern u8 g_boss_present_b1;
 extern u16 g_bullets_blocked;
 extern u16 g_enemies_stopped;
 extern u16 g_damage_blink_counter;
@@ -84,7 +83,7 @@ void stage3_boss_drone(void) {
     if (bits == 0) goto next_20;
     ENTITY(reg_a6)->misc.b.user = bits - 1;
 next_20:
-    if (g_boss_present_b1 & 0x40) goto block_dead;
+    if (g_boss_presence_flags.b[1] & 0x40) goto block_dead;
     entity_advance256();
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_tmp1.w = 0;
@@ -394,20 +393,19 @@ block_10:
 }
 
 s32 pickup_spawn_here();
-extern u8 g_boss_present;
 
 void breakable_bullet_check(void) {
     u32 temp_v1;
 
     reg_d0.h[0] = g_bomb_entities.slots[0].entity.flags.h;
-    reg_d0.h[0] |= (*(u16 *)&g_boss_present);
+    reg_d0.h[0] |= g_boss_presence_flags.h;
     if ((s16) reg_d0.h[0] < 0) {
         reg_d0.h[0] = g_bomb_entities.slots[0].entity.flags.h;
         if ((g_bomb_entities.slots[0].entity.flags.h & 0xFFFF) && (reg_d0.w & 1)) {
             temp_v1 = reg_d1.b[0] & 0x5C;
             reg_d1.b[0] = temp_v1;
             if (!(temp_v1 & 0xFF)) {
-                if ((s16)((*(u16 *)&g_boss_present)) < 0) {
+                if ((s16)(g_boss_presence_flags.h) < 0) {
                     goto block_5;
                 }
                 goto block_6;

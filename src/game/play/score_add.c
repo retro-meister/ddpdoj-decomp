@@ -58,11 +58,10 @@ extern u16 g_p1_hyper_active;
 extern s32 g_p1_score_pending;
 extern s32 g_p2_score_pending;
 extern s32 g_p2_extend_table;
-extern u8 g_boss_present_b1;
 
 void score_add_no_chain(void) {
     if (!(ENTITY(reg_a6)->flags.b[1] & 2)) {
-        if ((g_boss_present_b1 & 4) && (reg_d2.h[0] = g_bomb_entities.slots[0].entity.flags.h, ((s16) reg_d2.h[0] < 0)) && (reg_d2.w & 1) && (reg_d0.w = 1, ((s8) reg_d2.b[0] >= 0))) {
+        if ((g_boss_presence_flags.b[1] & 4) && (reg_d2.h[0] = g_bomb_entities.slots[0].entity.flags.h, ((s16) reg_d2.h[0] < 0)) && (reg_d2.w & 1) && (reg_d0.w = 1, ((s8) reg_d2.b[0] >= 0))) {
             if (reg_d1.w & 0x10) {
                 reg_d0.h[0] += g_p1_hyper_active;
                 p1_boss_hit_chain();
@@ -253,7 +252,6 @@ extern u16 g_p1_combo_timer;
 extern s32 g_p1_chain_first_score_shown;
 extern s32 g_p1_chain_first_score;
 extern u16 g_p1_combo_at_bomb;
-extern u8 g_boss_present;
 
 void p1_laser_hit(void) {
     reg_d3.w = reg_d0.w;
@@ -271,7 +269,7 @@ void p1_laser_hit(void) {
         goto block_11;
     }
 next_1:
-    if (g_boss_present & 1) {
+    if (g_boss_presence_flags.b[0] & 1) {
         goto block_12;
     }
     g_p1_laser_hit_timer = 0x1E;
@@ -379,7 +377,7 @@ void p2_laser_hit(void) {
         goto block_11;
     }
 next_1:
-    if (g_boss_present & 1) {
+    if (g_boss_presence_flags.b[0] & 1) {
         goto block_12;
     }
     g_p2_laser_hit_timer = 0x1E;
@@ -667,7 +665,7 @@ extern u16 g_p1_laser_hit_timer;
 void p1_boss_hit(void) {
     u16 saved_d0;
 
-    switch (g_boss_present_b1 & 4) {
+    switch (g_boss_presence_flags.b[1] & 4) {
     case 0:
         break;
     default:
@@ -902,7 +900,7 @@ extern u16 g_p2_laser_hit_timer;
 void p2_boss_hit(void) {
     u16 saved_d0;
 
-    switch (g_boss_present_b1 & 4) {
+    switch (g_boss_presence_flags.b[1] & 4) {
     case 0:
         break;
     default:
@@ -1104,7 +1102,7 @@ void p2_boss_hits_score()
 void hud_p1_hyper_count_put(void) {
     reg_d0.h[0] = 0xC8;
     reg_d1.h[0] = 0x200;
-    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+    if ((g_boss_presence_flags.b[0] & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
         if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d1.h[0] = 0;
             reg_d0.h[0] = 0xCC;
@@ -1132,7 +1130,7 @@ block_4:
 void hud_p2_hyper_count_put(void) {
     reg_d0.h[0] = 0xC8;
     reg_d1.h[0] = 0x1400;
-    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+    if ((g_boss_presence_flags.b[0] & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
         if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d0.h[0] = 0xCC;
             reg_d1.h[0] = 0x1600;
@@ -2125,7 +2123,7 @@ void hud_p1_lives_put(void) {
     save_a0 = reg_a0;
     reg_d0.h[0] = 0xBC;
     reg_d1.h[0] = 0x200;
-    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+    if ((g_boss_presence_flags.b[0] & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
         if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d1.h[0] = 0;
             reg_d0.h[0] = 0xC0;
@@ -2200,7 +2198,7 @@ void hud_p2_lives_put(void) {
     save_a0 = reg_a0;
     reg_d0.h[0] = 0xBC;
     reg_d1.h[0] = 0x1900;
-    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+    if ((g_boss_presence_flags.b[0] & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
         if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d0.h[0] = 0xC0;
             reg_d1.h[0] = 0x1B00;
@@ -2256,7 +2254,7 @@ extern u16 g_stage;
 extern u8 g_replay_mode;
 
 void score_panel_intro_begin(void) {
-    if (!(g_boss_present & 1)) {
+    if (!(g_boss_presence_flags.b[0] & 1)) {
         g_boss_hp_bar_move_count = 0x53;
         if (g_stage == 0 && g_replay_mode == 2) {
             if (g_recorded_replay.payload.snapshot.loop == 0) {
@@ -2292,7 +2290,7 @@ void hud_p2_caption_clear(void) {
 
 
 void hud_p1_caption_refresh(void) {
-    if (!(g_boss_present & 1)) {
+    if (!(g_boss_presence_flags.b[0] & 1)) {
         hud_p1_caption_put();
         return;
     }
@@ -2316,7 +2314,7 @@ void hud_p1_caption_put(void) {
 
 
 void hud_p2_caption_refresh(void) {
-    if (!(g_boss_present & 1)) {
+    if (!(g_boss_presence_flags.b[0] & 1)) {
         hud_p2_caption_put();
         return;
     }
@@ -2343,7 +2341,7 @@ void hud_p1_caption_clear_shifted(void)
     reg_d2.h[0] = 7;
     reg_d3.h[0] = 7;
 
-    if ((g_boss_present & 1) && (s8)g_boss_bar_transition.b.leaving >= 0) {
+    if ((g_boss_presence_flags.b[0] & 1) && (s8)g_boss_bar_transition.b.leaving >= 0) {
         if (!(g_boss_bar_transition.b.entering & 0x10)) {
             return;
         }
@@ -2362,7 +2360,7 @@ void hud_p2_caption_clear_shifted(void) {
     reg_d1.h[0] = 0x1400;
     reg_d2.h[0] = 7;
     reg_d3.h[0] = 7;
-    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+    if ((g_boss_presence_flags.b[0] & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
         if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d0.h[0] = 0xCC;
             reg_d1.h[0] = 0x1600;

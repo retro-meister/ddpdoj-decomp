@@ -196,7 +196,6 @@ s32 stage1_boss_parts_enable();
 s32 entity_velocity();
 s32 direction_turn_toward();
 s32 entity_distance_to();
-extern u8 g_boss_present_b1;
 extern u16 g_boss_hyper_wait;
 
 void stage1_boss_move_enter(void) {
@@ -249,8 +248,8 @@ void stage1_boss_move_enter(void) {
             MOVE(reg_a4)->step.b.count = (u8) MOVE(reg_a4)->step.b.reload;
             STAGE1_EXTRA(reg_a6)->enter_anim += 0x10;
             if (STAGE1_EXTRA(reg_a6)->enter_anim == 0x180) {
-                g_boss_present_b1 |= 0x10;
-                g_boss_present_b1 |= 2;
+                g_boss_presence_flags.b[1] |= 0x10;
+                g_boss_presence_flags.b[1] |= 2;
                 if (GAME_RULE(0, 1)) g_boss_hyper_wait = 1;
                 reg_d0.w = 2;
                 boss_movement_start();

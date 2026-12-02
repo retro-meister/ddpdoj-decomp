@@ -29,7 +29,6 @@ extern u16 g_sprite_bullets2_used;
 extern u16 g_sprite_bullets_used;
 extern u8 g_slowdown_timer;
 extern u8 g_slowdown_setting;
-extern u8 g_boss_present_b1;
 extern u16 g_loop;
 extern u16 g_stage;
 #ifdef DEATH_LABEL
@@ -64,7 +63,7 @@ void bullets_update(void) {
         }
         reg_tmp.h[0] = (s16) g_sprite_bullets2_used + (s16) g_sprite_bullets_used;
         reg_tmp.h[0] /= 0xC;
-        if ((g_boss_present_b1 & 2) && (reg_tmp.h[0] >= *limit)) {
+        if ((g_boss_presence_flags.b[1] & 2) && (reg_tmp.h[0] >= *limit)) {
             g_slowdown_setting |= 0x80;
             g_slowdown_timer = 1;
         }
@@ -73,7 +72,7 @@ void bullets_update(void) {
     if (g_slowdown_setting != 0) {
         reg_tmp.h[0] = (s16) g_sprite_bullets2_used + (s16) g_sprite_bullets_used;
         reg_tmp.h[0] /= 0xC;
-        if ((g_boss_present_b1 & 2) && (g_loop != 0) && (reg_tmp.h[0] > g_boss_bullet_slowdown_thresholds[g_stage])) {
+        if ((g_boss_presence_flags.b[1] & 2) && (g_loop != 0) && (reg_tmp.h[0] > g_boss_bullet_slowdown_thresholds[g_stage])) {
             g_slowdown_timer = 2;
         }
     }
@@ -92,7 +91,6 @@ void direction256_to_entity();
 void bullet_target_player_get();
 extern u32 g_bullet_spawn_saved_d7;
 extern u16 g_frame_mod2;
-extern u16 g_boss_present_as_u16;
 extern u16 g_enemy_signal_2;
 #ifdef DEATH_LABEL
 extern u8 g_twin_boss_bullet_speed_limit;
@@ -230,7 +228,7 @@ void bullets_update_loop(void) {
 
 L_bom_bui:
     reg_d1.h[0] = *(u16 *)g_bomb_entities.bytes;
-    if ((reg_d1.h[0] != 0) && (reg_d1.w & 1) && (0 <= (s64)(s16)g_boss_present_as_u16)) {
+    if ((reg_d1.h[0] != 0) && (reg_d1.w & 1) && (0 <= (s64)(s16)g_boss_presence_flags.h)) {
         goto block_12;
     }
     reg_d0.w = 0;
@@ -253,7 +251,7 @@ loop_10:
     }
     g_enemy_bullets.saved.control.alive += 1;
     reg_d1.h[0] = *(u16 *)g_bomb_entities.bytes;
-    if ((s16)(reg_d1.h[0] |= (s16)g_boss_present_as_u16) < 0) {
+    if ((s16)(reg_d1.h[0] |= (s16)g_boss_presence_flags.h) < 0) {
         goto L_bom_bui;
     }
 

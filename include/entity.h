@@ -17,6 +17,8 @@ typedef union {
     s8 sb[2];
 } Field16;
 
+extern Field16 g_boss_presence_flags;
+
 /*
  * Common header of every game object: enemies and their parts, bullets, items, the players' ships.
  * The object routines get the current one in reg_a6. What follows the header depends on the kind of object.
