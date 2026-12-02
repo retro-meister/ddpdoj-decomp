@@ -46,6 +46,16 @@ extern LaserImpactState g_p2_laser_impact;
 extern LaserImpactAnimation laser_impact_animations[16];
 extern LaserImpactStyle laser_impact_styles[4][5];
 
+typedef struct {
+    PackedGameAddress colors;
+    u16 destination_bank;
+    u16 last_color;
+} MaximumPaletteLoad;
+
+extern MaximumPaletteLoad p1_maximum_level_colors[3];
+extern MaximumPaletteLoad p2_maximum_level_colors[3];
+extern MaximumPaletteLoad maximum_mark_three_color_loads[2];
+
 extern PackedGameAddress player_ship_sprite_tables[];
 extern PackedGameAddress player_ship_hitbox_tables[];
 extern PackedGameAddress player_ship_shadow_tables[];

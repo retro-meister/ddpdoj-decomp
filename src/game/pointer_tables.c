@@ -15,8 +15,6 @@ extern BombDisplayTable bomb_display_data;
 
 extern u16 laser_bomb_b_beam_frames[];
 extern u16 D_002420A8[];
-extern u16 p1_maximum_level_texts[];
-extern u16 p2_maximum_level_texts[];
 extern u16 player_weapon_tables[];
 extern u16 ship0_shot_lists_1[];
 extern u16 ship0_shot_lists_2[];
@@ -259,12 +257,7 @@ extern u16 D_00263CF0[];
 extern u16 D_00265B60[];
 extern u16 D_00265F60[];
 extern u16 D_00266330[];
-#ifdef DDPDOJ_PC
-extern u16 D_0028C5E8[];
-extern u16 D_0028C5F0[];
-#else
-extern u16 D_0028C5E0[];
-#endif
+
 
 void task_table_init(void);
 void option_offsets_init(void);
@@ -2941,22 +2934,14 @@ void player_tables_init(void) {
 
 
 void maximum_level_texts_init(void) {
-    STORE_ARCADE_ADDRESS(((u16 *)p1_maximum_level_texts), hit_count_high_palette);
-    STORE_ARCADE_ADDRESS(p1_maximum_level_texts + 4, maximum_level_text_colors[0]);
-    STORE_ARCADE_ADDRESS(p1_maximum_level_texts + 8, maximum_level_text_colors[1]);
-#ifdef DDPDOJ_PC
-    STORE_ARCADE_ADDRESS(D_0028C5E8, maximum_mark_three_color_source);
-#else
-    STORE_POINTER(D_0028C5E0 + 4, maximum_mark_three_color_source);
-#endif
-    STORE_ARCADE_ADDRESS(((u16 *)p2_maximum_level_texts), hit_count_high_palette);
-    STORE_ARCADE_ADDRESS(p2_maximum_level_texts + 4, maximum_level_text_colors[0]);
-    STORE_ARCADE_ADDRESS(p2_maximum_level_texts + 8, maximum_level_text_colors[1]);
-#ifdef DDPDOJ_PC
-    STORE_ARCADE_ADDRESS(D_0028C5F0, maximum_mark_three_color_source);
-#else
-    STORE_POINTER(D_0028C5E0 + 8, maximum_mark_three_color_source);
-#endif
+    STORE_ARCADE_ADDRESS(p1_maximum_level_colors[0].colors, hit_count_high_palette);
+    STORE_ARCADE_ADDRESS(p1_maximum_level_colors[1].colors, maximum_level_text_colors[0]);
+    STORE_ARCADE_ADDRESS(p1_maximum_level_colors[2].colors, maximum_level_text_colors[1]);
+    STORE_ARCADE_ADDRESS(maximum_mark_three_color_loads[0].colors, maximum_mark_three_color_source);
+    STORE_ARCADE_ADDRESS(p2_maximum_level_colors[0].colors, hit_count_high_palette);
+    STORE_ARCADE_ADDRESS(p2_maximum_level_colors[1].colors, maximum_level_text_colors[0]);
+    STORE_ARCADE_ADDRESS(p2_maximum_level_colors[2].colors, maximum_level_text_colors[1]);
+    STORE_ARCADE_ADDRESS(maximum_mark_three_color_loads[1].colors, maximum_mark_three_color_source);
 }
 
 extern u16 option_power_value_00_05[];

@@ -18,13 +18,8 @@ void p2_maximum_level_show();
 #endif
 #include "entity.h"
 
-#ifdef DDPDOJ_PC
-extern void (*const p1_laser_clear_table[2])();
-extern void (*const D_0028C5E0[2])();
-#else
-extern void (*p1_laser_clear_table[2])();
-extern void (*D_0028C5E0[2])();
-#endif
+extern void (*p1_laser_stop_sounds[2])();
+extern void (*p2_laser_stop_sounds[2])();
 
 #ifdef DDPDOJ_BONUS_FEATURES
 BlackLabelHyperSpeedTable black_label_speed_steps = { 0, {
@@ -42,14 +37,16 @@ u16 maximum_mark_attrs[] = {
     0x0000, 0x0019, 0x0000, 0x0019, 0x0000, 0x001A,
 };
 
-u16 p1_maximum_level_texts[] = {
-    0x0000, 0x0001, 0x0007, 0x0006, 0x0004, 0x0005, 0x0007, 0x0006,
-    0x0008, 0x0009, 0x0007, 0x0002,
+MaximumPaletteLoad p1_maximum_level_colors[3] = {
+    {{0, 1}, 7, 6},
+    {{4, 5}, 7, 6},
+    {{8, 9}, 7, 2},
 };
 
-u16 p2_maximum_level_texts[] = {
-    0x0000, 0x0001, 0x0008, 0x0002, 0x0004, 0x0005, 0x0008, 0x0002,
-    0x0008, 0x0009, 0x0008, 0x0002,
+MaximumPaletteLoad p2_maximum_level_colors[3] = {
+    {{0, 1}, 8, 2},
+    {{4, 5}, 8, 2},
+    {{8, 9}, 8, 2},
 };
 
 void p1_laser_clear(void);
@@ -105,11 +102,7 @@ void p1_laser_clear(void) {
     reg_save_a6 = reg_a6;
     reg_d0.h[0] = PLAYER(g_player1.bytes)->ship_type.h;
     reg_d0.h[0] <<= 1;
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)p1_laser_clear_table[reg_d0.h[0] / 4];
-#else
-    reg_a0 = *(u8 **)(((u8 *)p1_laser_clear_table) + (reg_d0.h[0] & ~3));
-#endif
+    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, p1_laser_stop_sounds, reg_d0.h[0] & ~3);
     if (g_p1_hyper_active != 0) {
         reg_a0 = (u8 *)sfx_p1_laser_hyper_stop;
     }
@@ -145,11 +138,7 @@ void p2_laser_clear(void) {
     reg_save_a6 = reg_a6;
     reg_d0.h[0] = PLAYER(g_player2.bytes)->ship_type.h;
     reg_d0.h[0] <<= 1;
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)D_0028C5E0[reg_d0.h[0] / 4];
-#else
-    reg_a0 = *(u8 **)(((u8 *)D_0028C5E0) + (reg_d0.h[0] & ~3));
-#endif
+    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, p2_laser_stop_sounds, reg_d0.h[0] & ~3);
     if (g_p2_hyper_active != 0) {
         reg_a0 = (u8 *)sfx_p2_laser_hyper_stop;
     }
@@ -926,7 +915,7 @@ void p2_next_stage_setup(void) {
 s32 palette_bank_load_for_maximum();
 
 void p1_maximum_level_show() {
-    reg_a1 = ((u8 *)p1_maximum_level_texts);
+    reg_a1 = (u8 *)p1_maximum_level_colors;
     reg_d0.h[0] = g_p1_maximum_level;
     reg_d0.h[0] *= 2;
     reg_a1 += reg_d0.h[0];
@@ -943,7 +932,7 @@ void p1_maximum_level_show() {
 }
 
 void p2_maximum_level_show() {
-    reg_a1 = ((u8 *)p2_maximum_level_texts);
+    reg_a1 = (u8 *)p2_maximum_level_colors;
     reg_d0.h[0] = g_p2_maximum_level;
     reg_d0.h[0] *= 2;
     reg_a1 += reg_d0.h[0];
@@ -1567,28 +1556,17 @@ void sfx_p1_laser_b_stop();
 void sfx_p2_laser_a_stop();
 void sfx_p2_laser_b_stop();
 
-#ifdef DDPDOJ_PC
-void (*const p1_laser_clear_table[2])() = {
-#else
-void (*p1_laser_clear_table[2])() = {
-#endif
+void (*p1_laser_stop_sounds[2])() = {
     sfx_p1_laser_a_stop,
     sfx_p1_laser_b_stop,
 };
 
-#ifdef DDPDOJ_PC
-void (*const D_0028C5E0[2])() = {
-#else
-void (*D_0028C5E0[2])() = {
-#endif
+void (*p2_laser_stop_sounds[2])() = {
     sfx_p2_laser_a_stop,
     sfx_p2_laser_b_stop,
 };
 
-u16 D_0028C5E8[4] = {
-    0x0000, 0x0001, 0x0007, 0x0002,
-};
-
-u16 D_0028C5F0[4] = {
-    0x0000, 0x0001, 0x0008, 0x0002,
+MaximumPaletteLoad maximum_mark_three_color_loads[2] PS2_SMALL_DATA = {
+    {{0, 1}, 7, 2},
+    {{0, 1}, 8, 2},
 };
