@@ -112,6 +112,7 @@ enum {
     MENU_PAGE_STAGE_DIFFICULTY = 9,
     MENU_PAGE_STAGE_SELECT = 10,
     MENU_PAGE_REPLAY = 11,
+    MENU_PAGE_RESULT_RANKING = 12,
     MENU_PAGE_PRACTICE_RANKING = 13,
     MENU_PAGE_ARCADE = 14,
     MENU_PAGE_SYSTEM_OPTION = 15,
@@ -122,7 +123,7 @@ enum {
     MENU_PAGE_SETTINGS_LOAD = 20,
     MENU_PAGE_LAUNCH = 21,
     MENU_PAGE_SUPER_REPLAY = 22,
-    MENU_PAGE_23 = 23,
+    MENU_PAGE_DEATH_OPTION = 23,
     MENU_PAGE_RANKING = 24,
 };
 
@@ -2362,8 +2363,6 @@ void menu_task_update(void) {
 
 extern s8 g_menu_page;
 
-#ifdef DEATH_LABEL
-#endif
 
 void menu_page_dispatch(void) {
     switch (g_menu_page) {
@@ -2413,7 +2412,7 @@ void menu_page_dispatch(void) {
         menu_launch_page();
         break;
 #ifdef DEATH_LABEL
-    case MENU_PAGE_23:
+    case MENU_PAGE_DEATH_OPTION:
         menu_death_option_page();
         break;
 #endif
@@ -4240,8 +4239,6 @@ void menu_ranking_step2() {
     }
 }
 
-#ifdef DEATH_LABEL
-#endif
 
 void menu_draw(void) {
     u8 *save_a0;
@@ -4375,7 +4372,6 @@ void menu_main_draw(void) {
     }
 }
 
-extern s8 D_002714F1[];
 extern s8 g_menu_item_indices[];
 
 void menu_game_option_draw(void) {
@@ -4390,7 +4386,7 @@ void menu_game_option_draw(void) {
     MenuItem *item;
     u8 **pair;
 
-    count = D_002714F1[0];
+    count = g_menu_page_item_counts[MENU_PAGE_GAME_OPTION];
     switch (g_menu_game_option_fade_state) {
     case 0:
         break;
@@ -4467,7 +4463,6 @@ void menu_game_option_draw(void) {
     text_flush();
 }
 
-extern s8 D_002714F2[];
 
 void menu_save_load_draw(void) {
     s32 i;
@@ -4480,7 +4475,7 @@ void menu_save_load_draw(void) {
     s32 index;
     MenuItem *item;
 
-    count = D_002714F2[0];
+    count = g_menu_page_item_counts[MENU_PAGE_SAVE_LOAD];
     switch (g_menu_save_load_fade_state) {
     case 0:
         break;
@@ -4526,9 +4521,6 @@ void menu_save_load_draw(void) {
     }
 }
 
-extern s8 D_002714F3[];
-#ifdef DEATH_LABEL
-#endif
 
 void menu_debug_option_draw(void) {
     s32 i;
@@ -4541,7 +4533,7 @@ void menu_debug_option_draw(void) {
     s32 top;
     MenuItem *item;
 
-    count = D_002714F3[0];
+    count = g_menu_page_item_counts[MENU_PAGE_DEBUG_OPTION];
     switch (g_menu_debug_option_fade_state) {
     case 0:
         break;
@@ -4638,7 +4630,6 @@ void menu_debug_option_draw(void) {
     text_flush();
 }
 
-extern s8 D_002714FE[];
 
 void menu_arcade_draw(void) {
     s32 i;
@@ -4651,7 +4642,7 @@ void menu_arcade_draw(void) {
     s32 index;
     MenuItem *item;
 
-    count = D_002714FE[0];
+    count = g_menu_page_item_counts[MENU_PAGE_ARCADE];
     switch (g_menu_arcade_fade_state) {
     case 0:
         break;
@@ -4699,7 +4690,6 @@ void menu_arcade_draw(void) {
 
 #pragma push
 #pragma opt_dead_assignments off
-extern s8 D_002714FF[];
 
 void menu_system_option_draw(void) {
 #ifndef DDPDOJ_PC
@@ -4716,7 +4706,7 @@ void menu_system_option_draw(void) {
     MenuItem *item;
     u16 glyph;
 
-    count = D_002714FF[0];
+    count = g_menu_page_item_counts[MENU_PAGE_SYSTEM_OPTION];
     switch (g_menu_system_option_fade_state) {
     case 0:
         break;
@@ -4844,7 +4834,6 @@ void menu_alpha_a_update(void) {
 }
 
 #ifdef DEATH_LABEL
-extern s8 death_D_00262EC7[];
 
 void menu_death_option_draw(void) {
     s32 i;
@@ -4857,7 +4846,7 @@ void menu_death_option_draw(void) {
     s32 index;
     MenuItem *item;
 
-    count = death_D_00262EC7[0];
+    count = g_menu_page_item_counts[MENU_PAGE_DEATH_OPTION];
     switch (death_D_00290C74) {
     case 0:
         break;
@@ -4879,15 +4868,15 @@ void menu_death_option_draw(void) {
     text_queue_clear();
     for (i = 0; i < count; i++) {
         item = &g_menu_items[0][i];
-        if (item[MENU_PAGE_23 * MENU_ITEMS_PER_PAGE].active == 0) {
+        if (item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].active == 0) {
             continue;
         }
-        item[MENU_PAGE_23 * MENU_ITEMS_PER_PAGE].alpha = death_D_00290CE4;
+        item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].alpha = death_D_00290CE4;
         reg_a0 = (u8 *)menu_death_option_draw_table[i];
-        x = item[MENU_PAGE_23 * MENU_ITEMS_PER_PAGE].x;
-        alpha = item[MENU_PAGE_23 * MENU_ITEMS_PER_PAGE].alpha;
-        top = item[MENU_PAGE_23 * MENU_ITEMS_PER_PAGE].y;
-        z = item[MENU_PAGE_23 * MENU_ITEMS_PER_PAGE].z;
+        x = item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].x;
+        alpha = item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].alpha;
+        top = item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].y;
+        z = item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].z;
         if (alpha == 0) {
             continue;
         }
@@ -5083,8 +5072,6 @@ void menu_box_draw_wide(void) {
 }
 
 extern void frame_draw_left_panel(s32 level);
-extern s8 D_002714F9[];
-extern s8 D_002714FA[];
 extern s32 g_menu_left_panel_alpha;
 extern s8 g_replay_slots_state;
 extern s32 g_autosave_step;
@@ -5186,7 +5173,7 @@ void menu_help_draw(void) {
             menu_help_item_draw(0xC, 4);
         }
 #ifdef DEATH_LABEL
-        if (g_menu_page == MENU_PAGE_23) {
+        if (g_menu_page == MENU_PAGE_DEATH_OPTION) {
             reg_a0 = (u8 *)menu_help_draw_table[death_D_00290C4C];
             menu_message_draw(0x36, 8);
         }
@@ -5225,11 +5212,11 @@ void menu_help_draw(void) {
         menu_message_draw(0x36, 8);
     }
     if (g_menu_page == MENU_PAGE_STAGE_DIFFICULTY) {
-        reg_a0 = (u8 *)g_menu_stage_select_difficulty_help[(g_menu_stage_difficulty.cursor == D_002714F9[0] - 1) ? 1 : 0];
+        reg_a0 = (u8 *)g_menu_stage_select_difficulty_help[(g_menu_stage_difficulty.cursor == g_menu_page_item_counts[MENU_PAGE_STAGE_DIFFICULTY] - 1) ? 1 : 0];
         menu_message_draw(0x36, 8);
     }
     if (g_menu_page == MENU_PAGE_STAGE_SELECT) {
-        reg_a0 = (u8 *)g_menu_stage_select_start_help[(g_menu_stage_select.cursor == D_002714FA[0] - 1) ? 1 : 0];
+        reg_a0 = (u8 *)g_menu_stage_select_start_help[(g_menu_stage_select.cursor == g_menu_page_item_counts[MENU_PAGE_STAGE_SELECT] - 1) ? 1 : 0];
         if (g_menu_stage_select.step >= 3) {
             menu_message_draw(0x36, 8);
         }
@@ -8245,21 +8232,14 @@ void menu_close_begin(void) {
 
 extern s8 g_menu_cursor;
 extern s8 g_menu_box_alpha;
-extern s8 D_002714F7[];
 extern s8 g_menu_main_fade_state;
 extern s8 g_menu_main_step;
 extern s8 g_menu_pad;
 extern s32 g_autosave_step;
 s32 autosave_update();
-extern s8 D_002714FA[];
 extern u8 g_stage_select_unlocked;
 extern u8 g_stage_select_choice;
 extern s8 g_menu_replay_chosen;
-extern s8 D_002714F8[];
-extern s8 D_00271501[];
-extern s8 D_00271502[];
-extern s8 D_00271503[];
-extern s8 D_002714FD[];
 typedef struct {
     char rows[6][11];
     /* 0x42 */ u8 unused_42[14];
@@ -8410,7 +8390,7 @@ void menu_simulation_step2(void) {
     u32 buttons;
 
     confirm = 0;
-    last = D_002714F7[0] - 1;
+    last = g_menu_page_item_counts[MENU_PAGE_SIMULATION] - 1;
     menu_idle_cancel();
     if ((s8)menu_cursor_input(7) == 0) {
         buttons = g_pad_trigger[g_menu_pad];
@@ -8514,7 +8494,7 @@ void menu_stage_select_step3(void) {
     s32 selected;
 
     confirm = 0;
-    last = D_002714FA[0] - 1;
+    last = g_menu_page_item_counts[MENU_PAGE_STAGE_SELECT] - 1;
     menu_idle_cancel();
     if ((s8)menu_cursor_input(10) == 0) {
         buttons = g_pad_trigger[g_menu_pad];
@@ -8585,7 +8565,7 @@ void menu_stage_select_draw(void) {
     s32 sprite;
     s16 value;
 
-    count = D_002714FA[0];
+    count = g_menu_page_item_counts[MENU_PAGE_STAGE_SELECT];
     last = count - 1;
     if (g_menu_stage_select.step < 3) {
         return;
@@ -8904,7 +8884,7 @@ void menu_sim_setting_step2(void) {
     u32 buttons;
 
     confirm = 0;
-    last = D_002714F8[0] - 1;
+    last = g_menu_page_item_counts[MENU_PAGE_SIM_SETTING] - 1;
     menu_idle_cancel();
     if ((s8)menu_cursor_input(8) == 0) {
         buttons = g_pad_trigger[g_menu_pad];
@@ -8996,7 +8976,7 @@ void menu_sim_setting_draw(void) {
     s32 tableOffset;
     MenuItem *entry;
 
-    count = D_002714F8[0];
+    count = g_menu_page_item_counts[MENU_PAGE_SIM_SETTING];
     menu_page_fade(&g_menu_sim_setting);
     if (g_menu_sim_setting.alpha == 0) {
         return;
@@ -9048,7 +9028,7 @@ void menu_sim_player_step2(void) {
 
     dir = 0;
     confirm = 0;
-    last = D_00271501[0] - 1;
+    last = g_menu_page_item_counts[MENU_PAGE_SIM_PLAYER] - 1;
     menu_idle_cancel();
     skip = (s8)menu_cursor_input(17);
     if (skip == 0) {
@@ -9143,7 +9123,7 @@ void menu_sim_player_draw(void) {
     s8 index;
     MenuItem *item;
 
-    count = D_00271501[0];
+    count = g_menu_page_item_counts[MENU_PAGE_SIM_PLAYER];
     menu_page_fade(&g_menu_sim_player);
     if (g_menu_sim_player.alpha == 0) {
         return;
@@ -9216,7 +9196,7 @@ void menu_sim_rules_step2(void) {
     s32 total;
     s32 extra;
 
-    last = D_00271502[0] - 1;
+    last = g_menu_page_item_counts[MENU_PAGE_SIM_RULES] - 1;
     dir = 0;
     confirm = 0;
     menu_idle_cancel();
@@ -9453,7 +9433,7 @@ void menu_sim_rules_draw(void) {
     s8 index;
     MenuItem *item;
 
-    count = D_00271502[0];
+    count = g_menu_page_item_counts[MENU_PAGE_SIM_RULES];
     menu_page_fade(&g_menu_sim_rules);
     if (g_menu_sim_rules.alpha == 0) {
         return;
@@ -9596,7 +9576,7 @@ void menu_sim_param_step2(void) {
 
     dir = 0;
     confirm = 0;
-    last = D_00271503[0] - 1;
+    last = g_menu_page_item_counts[MENU_PAGE_SIM_PARAM] - 1;
     menu_idle_cancel();
     skip = (s8)menu_cursor_input(19);
     if (skip == 0) {
@@ -9684,7 +9664,7 @@ void menu_sim_param_draw(void) {
     s32 alpha;
     MenuItem *item;
 
-    count = D_00271503[0];
+    count = g_menu_page_item_counts[MENU_PAGE_SIM_PARAM];
     menu_page_fade(&g_menu_sim_param);
     if (g_menu_sim_param.alpha == 0) {
         return;
@@ -9804,7 +9784,7 @@ void menu_practice_ranking_draw(void) {
     if (g_menu_practice_ranking.alpha == 0) {
         return;
     }
-    count = D_002714FD[0];
+    count = g_menu_page_item_counts[MENU_PAGE_PRACTICE_RANKING];
     text_queue_clear();
     for (i = 0; i < count; i++) {
         item = &g_menu_items[0][i];
@@ -9964,7 +9944,6 @@ void result_notice_finish() {
     }
 }
 
-extern s8 D_002714FC[];
 
 void menu_ranking_draw(void) {
     extern void glyph_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
@@ -9980,7 +9959,7 @@ void menu_ranking_draw(void) {
     MenuItem *item;
 
     save = reg_a0;
-    count = D_002714FC[0];
+    count = g_menu_page_item_counts[MENU_PAGE_RESULT_RANKING];
     switch (g_result_notice_state) {
     case 0:
         break;
@@ -10006,15 +9985,15 @@ void menu_ranking_draw(void) {
     glyph_queue_clear();
     for (i = 0; i < count; i++) {
         item = &g_menu_items[0][i];
-        if (item[12 * MENU_ITEMS_PER_PAGE].active == 0) {
+        if (item[MENU_PAGE_RESULT_RANKING * MENU_ITEMS_PER_PAGE].active == 0) {
             continue;
         }
-        item[12 * MENU_ITEMS_PER_PAGE].alpha = g_menu_ranking_alpha;
+        item[MENU_PAGE_RESULT_RANKING * MENU_ITEMS_PER_PAGE].alpha = g_menu_ranking_alpha;
         reg_a0 = (u8 *)g_menu_ranking_page_text[i];
-        alpha = item[12 * MENU_ITEMS_PER_PAGE].alpha;
-        x = item[12 * MENU_ITEMS_PER_PAGE].x;
-        y = item[12 * MENU_ITEMS_PER_PAGE].y;
-        z = item[12 * MENU_ITEMS_PER_PAGE].z;
+        alpha = item[MENU_PAGE_RESULT_RANKING * MENU_ITEMS_PER_PAGE].alpha;
+        x = item[MENU_PAGE_RESULT_RANKING * MENU_ITEMS_PER_PAGE].x;
+        y = item[MENU_PAGE_RESULT_RANKING * MENU_ITEMS_PER_PAGE].y;
+        z = item[MENU_PAGE_RESULT_RANKING * MENU_ITEMS_PER_PAGE].z;
         if (alpha == 0) {
             continue;
         }
@@ -10979,20 +10958,6 @@ PC_DATA_ALIAS(menu_death_option_adjust_buffer, g_menu_item_indices, 0x170);
 #endif
 
 
-PC_DATA_ALIAS(D_002714F1, g_menu_page_item_counts, 0x1);
-PC_DATA_ALIAS(D_002714F2, g_menu_page_item_counts, 0x2);
-PC_DATA_ALIAS(D_002714F3, g_menu_page_item_counts, 0x3);
-PC_DATA_ALIAS(D_002714F7, g_menu_page_item_counts, 0x7);
-PC_DATA_ALIAS(D_002714F8, g_menu_page_item_counts, 0x8);
-PC_DATA_ALIAS(D_002714F9, g_menu_page_item_counts, 0x9);
-PC_DATA_ALIAS(D_002714FA, g_menu_page_item_counts, 0xa);
-PC_DATA_ALIAS(D_002714FC, g_menu_page_item_counts, 0xc);
-PC_DATA_ALIAS(D_002714FD, g_menu_page_item_counts, 0xd);
-PC_DATA_ALIAS(D_002714FE, g_menu_page_item_counts, 0xe);
-PC_DATA_ALIAS(D_002714FF, g_menu_page_item_counts, 0xf);
-PC_DATA_ALIAS(D_00271501, g_menu_page_item_counts, 0x11);
-PC_DATA_ALIAS(D_00271502, g_menu_page_item_counts, 0x12);
-PC_DATA_ALIAS(D_00271503, g_menu_page_item_counts, 0x13);
 
 
 PC_DATA_ALIAS(g_menu_value_screen_mode, D_0068DD00, 0x1);
@@ -11010,9 +10975,6 @@ PC_DATA_ALIAS(g_menu_value_p2_btn_a, D_0068DD00, 0xd);
 PC_DATA_ALIAS(g_menu_value_p2_btn_b, D_0068DD00, 0xe);
 PC_DATA_ALIAS(g_menu_value_p2_btn_c, D_0068DD00, 0xf);
 
-#ifdef DEATH_LABEL
-PC_DATA_ALIAS(death_D_00262EC7, g_menu_page_item_counts, 0x17);
-#endif
 
 PC_DATA_ALIAS(g_menu_value_replay_save, menu_arcade_adjust_buffer, 0x4);
 PC_DATA_ALIAS(g_menu_value_start_round, menu_debug_option_adjust_buffer, 0x1);
