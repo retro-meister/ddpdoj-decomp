@@ -4,6 +4,50 @@
 #include "game_address.h"
 
 typedef struct {
+    PackedGameAddress frames;
+    u16 offset_y, offset_x, look;
+    /* 0x0A */ u16 unused_0A[3];
+} OptionGlowDisplay;
+
+typedef struct {
+    PackedGameAddress by_power[5];
+    /* 0x14 */ u16 unused_14[2];
+} OptionGlowChoices;
+
+typedef struct {
+    OptionGlowChoices choices;
+    OptionGlowDisplay displays[5];
+    /* 0x68 */ u16 unused_68[4];
+} OptionGlowLevels;
+
+typedef struct {
+    u16 draw, sprite;
+} OptionGlowFrame;
+
+typedef struct {
+    OptionGlowFrame frames[3];
+    /* 0x0C */ u16 unused_0C[2];
+} OptionGlowCycle;
+
+typedef struct {
+    u16 flags, offset_y, offset_x;
+    u16 reach, hit_x_plus, hit_x_minus;
+    /* 0x0C */ u16 other_0C;
+    /* 0x0E */ u16 unused_0E;
+} LaserSegmentSpawn;
+
+typedef struct {
+    OptionGlowChoices choices;
+    OptionGlowDisplay display;
+    OptionGlowCycle cycles[4][5];
+    LaserSegmentSpawn segments[4][5];
+    /* 0x2A8 */ u16 unused_2A8[4];
+} HyperOptionGlowData;
+
+extern OptionGlowLevels option_glow_levels[3];
+extern HyperOptionGlowData hyper_option_glow;
+
+typedef struct {
     u16 offset_y;
     u16 offset_x;
     u16 draw;

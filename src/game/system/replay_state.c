@@ -379,10 +379,6 @@ extern u8 replay_targets_option_sprites_11[];
 extern u8 replay_targets_option_sprites_12[];
 extern u8 replay_targets_option_sprites_13[];
 extern u8 replay_targets_option_sprites_14[];
-extern u8 replay_targets_option_sprites_15[];
-extern u8 replay_targets_option_sprites_16[];
-extern u8 replay_targets_option_sprites_17[];
-extern u8 replay_targets_option_sprites_18[];
 extern u8 option_power_value_00[];
 extern u8 option_power_value_01[];
 extern u8 option_power_value_02[];
@@ -417,46 +413,6 @@ extern u8 option_power_value_00_05[];
 extern u8 option_power_value_05_05[];
 extern u8 option_strong_param_00_05[];
 extern u8 option_hyper_param_00_05[];
-extern u8 option_power_value_00_08[];
-extern u8 option_power_value_01_08[];
-extern u8 option_power_value_02_08[];
-extern u8 option_power_value_03_08[];
-extern u8 option_power_value_04_08[];
-extern u8 option_power_value_05_08[];
-extern u8 option_power_value_06_08[];
-extern u8 option_power_value_07_08[];
-extern u8 option_power_value_08_08[];
-extern u8 option_power_value_09_08[];
-extern u8 option_strong_param_00_08[];
-extern u8 option_strong_param_01_08[];
-extern u8 option_strong_param_02_08[];
-extern u8 option_strong_param_03_08[];
-extern u8 option_strong_param_04_08[];
-extern u8 replay_blocks_option_params_19[];
-extern u8 replay_blocks_option_params_20[];
-extern u8 replay_blocks_option_params_21[];
-extern u8 replay_blocks_option_params_22[];
-extern u8 option_hyper_param_00_08[];
-extern u8 replay_targets_option_params_b_0[];
-extern u8 replay_targets_option_params_b_1[];
-extern u8 replay_targets_option_params_b_2[];
-extern u8 replay_targets_option_params_b_3[];
-extern u8 replay_targets_option_params_b_4[];
-extern u8 replay_targets_option_params_b_5[];
-extern u8 replay_targets_option_params_b_6[];
-extern u8 replay_targets_option_params_b_7[];
-extern u8 replay_targets_option_params_b_8[];
-extern u8 replay_targets_option_params_b_9[];
-extern u8 replay_targets_option_params_b_10[];
-extern u8 replay_targets_option_params_b_11[];
-extern u8 replay_targets_option_params_b_12[];
-extern u8 replay_targets_option_params_b_13[];
-extern u8 replay_targets_option_params_b_14[];
-extern u8 replay_targets_option_params_b_15[];
-extern u8 replay_targets_option_params_b_16[];
-extern u8 replay_targets_option_params_b_17[];
-extern u8 replay_targets_option_params_b_18[];
-extern u8 replay_targets_option_params_b_19[];
 extern u8 spread_bomb_a_phase1_frames[];
 extern u8 spread_bomb_b_phase1_frames[];
 extern u8 spread_bomb_a_phase2_frames[];
@@ -903,10 +859,10 @@ void *replay_targets_option_sprites[] = {
     replay_targets_option_sprites_12,
     replay_targets_option_sprites_13,
     replay_targets_option_sprites_14,
-    replay_targets_option_sprites_15,
-    replay_targets_option_sprites_16,
-    replay_targets_option_sprites_17,
-    replay_targets_option_sprites_18,
+    (u8 *)&option_glow_levels[0],
+    (u8 *)&option_glow_levels[1],
+    (u8 *)&option_glow_levels[2],
+    (u8 *)&hyper_option_glow,
     option_power_value_00,
     option_power_value_01,
     option_power_value_02,
@@ -947,26 +903,26 @@ void *replay_blocks_option_params[] = {
     option_power_value_05_05,
     option_strong_param_00_05,
     option_hyper_param_00_05,
-    option_power_value_00_08,
-    option_power_value_01_08,
-    option_power_value_02_08,
-    option_power_value_03_08,
-    option_power_value_04_08,
-    option_power_value_05_08,
-    option_power_value_06_08,
-    option_power_value_07_08,
-    option_power_value_08_08,
-    option_power_value_09_08,
-    option_strong_param_00_08,
-    option_strong_param_01_08,
-    option_strong_param_02_08,
-    option_strong_param_03_08,
-    option_strong_param_04_08,
-    replay_blocks_option_params_19,
-    replay_blocks_option_params_20,
-    replay_blocks_option_params_21,
-    replay_blocks_option_params_22,
-    option_hyper_param_00_08,
+    (u8 *)&hyper_option_glow.segments[0][0],
+    (u8 *)&hyper_option_glow.segments[0][1],
+    (u8 *)&hyper_option_glow.segments[0][2],
+    (u8 *)&hyper_option_glow.segments[0][3],
+    (u8 *)&hyper_option_glow.segments[0][4],
+    (u8 *)&hyper_option_glow.segments[1][0],
+    (u8 *)&hyper_option_glow.segments[1][1],
+    (u8 *)&hyper_option_glow.segments[1][2],
+    (u8 *)&hyper_option_glow.segments[1][3],
+    (u8 *)&hyper_option_glow.segments[1][4],
+    (u8 *)&hyper_option_glow.segments[2][0],
+    (u8 *)&hyper_option_glow.segments[2][1],
+    (u8 *)&hyper_option_glow.segments[2][2],
+    (u8 *)&hyper_option_glow.segments[2][3],
+    (u8 *)&hyper_option_glow.segments[2][4],
+    (u8 *)&hyper_option_glow.segments[3][0],
+    (u8 *)&hyper_option_glow.segments[3][1],
+    (u8 *)&hyper_option_glow.segments[3][2],
+    (u8 *)&hyper_option_glow.segments[3][3],
+    (u8 *)&hyper_option_glow.segments[3][4],
 };
 
 s32 replay_block_sizes_option_params[] = {
@@ -979,26 +935,26 @@ s32 replay_block_sizes_option_params[] = {
 };
 
 void *replay_targets_option_params_b[] = {
-    replay_targets_option_params_b_0,
-    replay_targets_option_params_b_1,
-    replay_targets_option_params_b_2,
-    replay_targets_option_params_b_3,
-    replay_targets_option_params_b_4,
-    replay_targets_option_params_b_5,
-    replay_targets_option_params_b_6,
-    replay_targets_option_params_b_7,
-    replay_targets_option_params_b_8,
-    replay_targets_option_params_b_9,
-    replay_targets_option_params_b_10,
-    replay_targets_option_params_b_11,
-    replay_targets_option_params_b_12,
-    replay_targets_option_params_b_13,
-    replay_targets_option_params_b_14,
-    replay_targets_option_params_b_15,
-    replay_targets_option_params_b_16,
-    replay_targets_option_params_b_17,
-    replay_targets_option_params_b_18,
-    replay_targets_option_params_b_19,
+    (u8 *)&hyper_option_glow.cycles[0][0],
+    (u8 *)&hyper_option_glow.cycles[0][1],
+    (u8 *)&hyper_option_glow.cycles[0][2],
+    (u8 *)&hyper_option_glow.cycles[0][3],
+    (u8 *)&hyper_option_glow.cycles[0][4],
+    (u8 *)&hyper_option_glow.cycles[1][0],
+    (u8 *)&hyper_option_glow.cycles[1][1],
+    (u8 *)&hyper_option_glow.cycles[1][2],
+    (u8 *)&hyper_option_glow.cycles[1][3],
+    (u8 *)&hyper_option_glow.cycles[1][4],
+    (u8 *)&hyper_option_glow.cycles[2][0],
+    (u8 *)&hyper_option_glow.cycles[2][1],
+    (u8 *)&hyper_option_glow.cycles[2][2],
+    (u8 *)&hyper_option_glow.cycles[2][3],
+    (u8 *)&hyper_option_glow.cycles[2][4],
+    (u8 *)&hyper_option_glow.cycles[3][0],
+    (u8 *)&hyper_option_glow.cycles[3][1],
+    (u8 *)&hyper_option_glow.cycles[3][2],
+    (u8 *)&hyper_option_glow.cycles[3][3],
+    (u8 *)&hyper_option_glow.cycles[3][4],
 };
 
 void *replay_blocks_bomb[] = {

@@ -912,12 +912,12 @@ void p2_laser_option_glow_hyper(void) {
 }
 
 void laser_option_glow_update() {
-    *(u16 *) (reg_a6 + 2) = reg_d0.h[1];
-    *(u16 *) (reg_a6 + 4) = reg_d0.h[0];
-    if (((PlayerLaserEntity *)reg_a6)->source.glow.laser_power == reg_d1.h[0]) goto next_1;
+    ENTITY(reg_a6)->y.h = reg_d0.h[1];
+    ENTITY(reg_a6)->x.h = reg_d0.h[0];
+    if (((PlayerLaserEntity *)reg_a6)->source.glow.laser_power == reg_d1.h[0]) goto step_animation;
     ((PlayerLaserEntity *)reg_a6)->source.glow.laser_power = reg_d1.h[0];
     reg_d1.h[0] *= 2;
-    reg_tmp.h[1] = *(u16 *) (reg_a6 + 0x1E);
+    reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
     reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_address_lo;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_tmp.h[1] = (reg_d1.h[0]) ? *(u16 *) (reg_a0 + ((s16) reg_d1.h[0] & ~1)) : *(u16 *) reg_a0;
@@ -927,36 +927,36 @@ void laser_option_glow_update() {
     reg_a0 += 2;
     ((PlayerLaserEntity *)reg_a6)->source.glow.frames[1] = *(u16 *) reg_a0;
     reg_a0 += 2;
-    *(u16 *) (reg_a6 + 6) = *(u16 *) reg_a0;
+    ENTITY(reg_a6)->offset_y.h = *(u16 *) reg_a0;
     reg_a0 += 2;
-    *(u16 *) (reg_a6 + 8) = *(u16 *) reg_a0;
+    ENTITY(reg_a6)->offset_x.h = *(u16 *) reg_a0;
     reg_a0 += 2;
-    *(u16 *) (reg_a6 + 0xE) = *(u16 *) reg_a0;
+    ENTITY(reg_a6)->look.h = *(u16 *) reg_a0;
     reg_a0 += 2;
     ((PlayerLaserEntity *)reg_a6)->step.animation.wait = 0;
     ((PlayerLaserEntity *)reg_a6)->frame_offset = ((PlayerLaserEntity *)reg_a6)->cycle.restart_offset;
-next_1:
+step_animation:
     reg_tmp.b[0] = ((PlayerLaserEntity *)reg_a6)->step.animation.wait;
     ((PlayerLaserEntity *)reg_a6)->step.animation.wait -= 1;
-    if ((s32) reg_tmp.b[0] > 0) goto next_2;
+    if ((s32) reg_tmp.b[0] > 0) goto check_bomb;
     ((PlayerLaserEntity *)reg_a6)->step.animation.wait = ((PlayerLaserEntity *)reg_a6)->step.animation.interval;
     reg_d0.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_offset;
     reg_tmp.h[1] = ((PlayerLaserEntity *)reg_a6)->source.glow.frames[0];
     reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->source.glow.frames[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    *(u16 *) (reg_a6 + 0xA) = (reg_d0.h[0]) ? *(u16 *) (reg_a0 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *) reg_a0;
-    *(u16 *) (reg_a6 + 0xC) = (reg_d0.h[0] + 2) ? *(u16 *) (reg_a0 + ((s16) (reg_d0.h[0] + 2) & ~1)) : *(u16 *) reg_a0;
+    ENTITY(reg_a6)->draw.h = (reg_d0.h[0]) ? *(u16 *) (reg_a0 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *) reg_a0;
+    ENTITY(reg_a6)->sprite.h = (reg_d0.h[0] + 2) ? *(u16 *) (reg_a0 + ((s16) (reg_d0.h[0] + 2) & ~1)) : *(u16 *) reg_a0;
     reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_offset;
     ((PlayerLaserEntity *)reg_a6)->frame_offset -= 4;
-    if ((s32) reg_tmp.h[0] >= 4) goto next_2;
+    if ((s32) reg_tmp.h[0] >= 4) goto check_bomb;
     ((PlayerLaserEntity *)reg_a6)->frame_offset = ((PlayerLaserEntity *)reg_a6)->cycle.restart_offset;
-next_2:
-    switch (*(u16 *) (reg_a6 + 0x1A)) { case 0: goto next_3; }
-    if (g_p1_laser_bomb_active == 0) goto next_4;
+check_bomb:
+    switch (ENTITY(reg_a6)->move.h) { case 0: goto check_player_two; }
+    if (g_p1_laser_bomb_active == 0) goto draw_glow;
     return;
-next_3:
+check_player_two:
     if (g_p2_laser_bomb_active != 0) return;
-next_4:
+draw_glow:
     laser_draw_alternating();
 }
 
