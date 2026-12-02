@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "palette.h"
 #include "pad_vibration.h"
 #include "menu_sound.h"
@@ -107,11 +108,6 @@ enum {
 
 
 /* Tables. */
-extern u8 g_menu_wallpapers_1[];
-extern u8 g_menu_wallpapers_3[];
-extern u8 g_menu_wallpapers_5[];
-extern u8 g_menu_wallpapers_7[];
-extern u8 g_menu_wallpapers_9[];
 extern char *g_menu_simulation_items[6];
 extern char *g_menu_simulation_help[6];
 extern char *g_menu_sim_setting_items[6];
@@ -1976,11 +1972,11 @@ char *g_menu_pause_help_c[] = {
 char g_menu_screen_adjust_help[128] = SJIS("方向キーの↑↓←→で／画面位置を調整します。／○ボタンで決定、×ボタンで／キャンセルできます。／SELECTで初期値に戻ります。￥");
 
 Wallpaper g_menu_wallpapers[5] = {
-    { 0x14b5, (void *)g_menu_wallpapers_1 },
-    { 0x14b6, (void *)g_menu_wallpapers_3 },
-    { 0x14b7, (void *)g_menu_wallpapers_5 },
-    { 0x14b8, (void *)g_menu_wallpapers_7 },
-    { 0x14b9, (void *)g_menu_wallpapers_9 },
+    { 0x14b5, g_menu_wallpapers_1 },
+    { 0x14b6, g_menu_wallpapers_3 },
+    { 0x14b7, g_menu_wallpapers_5 },
+    { 0x14b8, g_menu_wallpapers_7 },
+    { 0x14b9, g_menu_wallpapers_9 },
 };
 
 

@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "system.h"
 #include "gfx.h"
 #include "arcade_sprite.h"
@@ -16,8 +17,6 @@
 #include <string.h>
 static u32 boot_phase;
 #endif
-
-extern u16 g_menu_wallpapers_1[];
 
 void layers_reset(void);
 void layers_clear_all(void);

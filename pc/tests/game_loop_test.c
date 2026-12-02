@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "replay_recording.h"
 #include "common.h"
 #include "game_loop.h"
@@ -19,7 +20,7 @@ u8 g_game_mode;
 u16 g_input_p2_previous, g_input_p2_pressed, g_input_p1_previous, g_input_p1_pressed;
 s8 g_arcade_input_port[8];
 u8 text_palette_0[1], text_palette_1[1], text_palette_2[1], text_palette_3[1], text_palette_4[1];
-u16 g_menu_wallpapers_1[1];
+u16 g_menu_wallpapers_1[32];
 
 static Task attract_task;
 static char events[64];

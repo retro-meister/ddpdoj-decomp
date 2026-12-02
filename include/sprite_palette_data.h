@@ -3,6 +3,12 @@
 
 #include "types.h"
 
+extern u16 g_menu_wallpapers_1[32];
+extern u16 g_menu_wallpapers_3[32];
+extern u16 g_menu_wallpapers_5[32];
+extern u16 g_menu_wallpapers_7[32];
+extern u16 g_menu_wallpapers_9[32];
+
 extern u16 stage1_boss_entrance_colors[32];
 extern u16 stage4_boss_mode_colors[32];
 extern u16 stage5_boss_palette_slot_10[32];

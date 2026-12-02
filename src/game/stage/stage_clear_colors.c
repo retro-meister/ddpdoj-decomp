@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "palette.h"
 #include "common.h"
 #include "stage_doors.h"
@@ -5,7 +6,7 @@
 extern StageColorOrder *stage_color_order_by_stage[8];
 typedef struct {
     u32 sprite;
-    u8 *palette;
+    u16 *palette;
 } StageClearColor;
 
 struct StageClearArtTable {
@@ -100,7 +101,7 @@ void stage_clear_colors_update(void) {
         stage_clear_color_table_get();
         reg_d0.h[0] *= 2;
         reg_d0.h[0] += 1;
-        reg_a0 = *(u8 **)STAGE_COLOR_WORD(reg_d0.h[0]);
+        reg_a0 = (u8 *)*(u16 **)STAGE_COLOR_WORD(reg_d0.h[0]);
         reg_d0.h[0] = 0x17;
         sprite_palette_load();
     }
@@ -114,7 +115,7 @@ void stage_clear_colors_update(void) {
             stage_clear_color_table_get();
             reg_d0.h[0] *= 2;
             reg_d0.h[0] += 1;
-            reg_a0 = *(u8 **)STAGE_COLOR_WORD(reg_d0.h[0]);
+            reg_a0 = (u8 *)*(u16 **)STAGE_COLOR_WORD(reg_d0.h[0]);
             reg_d0.h[0] = 0x17;
             sprite_palette_load();
             if (g_stage_colors_remaining == 0) {
@@ -168,11 +169,6 @@ void stage_clear_colors_apply(void) {
     }
 }
 
-extern u8 g_menu_wallpapers_1[];
-extern u8 g_menu_wallpapers_3[];
-extern u8 g_menu_wallpapers_5[];
-extern u8 g_menu_wallpapers_7[];
-extern u8 g_menu_wallpapers_9[];
 
 s8 stage_color_draw_bag[32] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00,
