@@ -23,14 +23,6 @@ typedef struct {
 
 #define LINE(pointer) ((CreditLine *)(pointer))
 
-/* One entry of the script, 10 bytes. */
-typedef struct {
-    /* 0x00 */ u16 delay;         /* frames to wait before this line enters; 0xFFFF ends the script */
-    /* 0x02 */ u16 x;
-    /* 0x04 */ u16 small_font;
-    /* 0x06 */ u16 text[2];
-} CreditScriptLine;
-
 #define SCRIPT_LINE(pointer) ((CreditScriptLine *)(pointer))
 
 /* (the compiler lays these out in reverse) */
@@ -38,7 +30,6 @@ s16 g_ending_started __attribute__((aligned(4)));
 CreditsRoll g_credits_roll __attribute__((aligned(4)));
 
 #if defined(DDPDOJ_BONUS_FEATURES) && !defined(DEATH_LABEL)
-extern u8 g_credits_script[];
 static const struct {
     u16 delay, x, small_font;
     const char *text;
@@ -62,7 +53,7 @@ static CreditScriptLine black_label_credits[shared_staff_lines + extra_staff_lin
 
 static void prepare_black_label_credits(void)
 {
-    const CreditScriptLine *original = SCRIPT_LINE(g_credits_script);
+    const CreditScriptLine *original = g_credits_script.lines;
     CreditScriptLine *line = black_label_credits;
     int i;
     for (i = 0; i < shared_staff_lines; ++i, ++line, ++original) {
@@ -108,14 +99,13 @@ void credits_roll_begin(void)
 
 #ifndef DEATH_LABEL
 s32 sprite_draw_keep();
-extern u8 g_credits_script[];
 extern u8 g_credits_large_font[];
 extern u8 g_credits_small_font[];
 
 void credits_roll_update(void) {
     u32 tmp;
 
-    reg_a4 = GAME_RULE((u8 *)g_credits_script, (u8 *)black_label_credits);
+    reg_a4 = GAME_RULE((u8 *)&g_credits_script, (u8 *)black_label_credits);
     reg_a4 += g_credits_roll.script_offset;
     reg_d0.h[0] = SCRIPT_LINE(reg_a4)->delay;
     if ((s16) reg_d0.h[0] == -1) goto move_lines;

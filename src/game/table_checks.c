@@ -12,7 +12,7 @@
 #include "doll_select.h"
 #include "doll_captions.h"
 
-extern u16 g_credits_script[];
+#include "credits_roll.h"
 extern u16 ending_fade_in_table[];
 extern u16 ending_fade_in_group_0[];
 extern u16 ending_fade_in_group_1[];
@@ -336,19 +336,14 @@ extern u16 name_entry_side_begin_table[32];
 extern u16 name_entry_letter_table[];
 
 #ifdef DEATH_LABEL
-extern u16 g_credits_script_at_158[];
-extern u16 g_credits_script_at_163[];
-extern u16 g_credits_script_at_168[];
-extern u16 death_D_00254778[];
-extern u16 death_D_00254790[];
-extern u16 death_D_002547A0[];
-extern u16 death_D_002547B0[];
-extern u16 death_D_002547C0[];
-extern u16 death_D_0025495A[];
-extern u16 death_D_00254964[];
-extern u16 death_D_0025496E[];
-extern u16 death_D_00254978[];
-extern u16 death_D_00254982[];
+extern char credits_publishing[];
+extern char credits_and[];
+extern char credits_distribution[];
+extern char credits_publisher_by[];
+extern char credits_arika[];
+extern char credits_development_year[];
+extern char credits_developer_by[];
+extern char credits_cave[];
 extern void bullet_type_24_setup(void);
 #endif
 
@@ -1274,144 +1269,144 @@ void checked_pointers_store(void) {
         printf("error! end_fadein_g_tbl4[11]\n");
     }
     STORE_POINTER_DIRECT(ending_fade_in_group_4 + 11, ending_fade_in_09);
-    if (g_credits_script[3] != 0x3) {
+    if (g_credits_script.lines[0].text[0] != 0x3) {
         printf("error! stf_tbl[3]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 3, credits_text_00);
-    if (g_credits_script[8] != 0x8) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[0].text, credits_text_00);
+    if (g_credits_script.lines[1].text[0] != 0x8) {
         printf("error! stf_tbl[8]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 8, credits_text_01);
-    if (g_credits_script[13] != 0xd) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[1].text, credits_text_01);
+    if (g_credits_script.lines[2].text[0] != 0xd) {
         printf("error! stf_tbl[13]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 13, credits_text_02);
-    if (g_credits_script[18] != 0x12) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[2].text, credits_text_02);
+    if (g_credits_script.lines[3].text[0] != 0x12) {
         printf("error! stf_tbl[18]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 18, credits_text_03);
-    if (g_credits_script[23] != 0x17) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[3].text, credits_text_03);
+    if (g_credits_script.lines[4].text[0] != 0x17) {
         printf("error! stf_tbl[23]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 23, credits_text_04);
-    if (g_credits_script[28] != 0x1c) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[4].text, credits_text_04);
+    if (g_credits_script.lines[5].text[0] != 0x1c) {
         printf("error! stf_tbl[28]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 28, credits_text_05);
-    if (g_credits_script[33] != 0x21) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[5].text, credits_text_05);
+    if (g_credits_script.lines[6].text[0] != 0x21) {
         printf("error! stf_tbl[33]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 33, credits_text_04);
-    if (g_credits_script[38] != 0x26) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[6].text, credits_text_04);
+    if (g_credits_script.lines[7].text[0] != 0x26) {
         printf("error! stf_tbl[38]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 38, credits_text_07);
-    if (g_credits_script[43] != 0x2b) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[7].text, credits_text_07);
+    if (g_credits_script.lines[8].text[0] != 0x2b) {
         printf("error! stf_tbl[43]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 43, credits_text_08);
-    if (g_credits_script[48] != 0x30) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[8].text, credits_text_08);
+    if (g_credits_script.lines[9].text[0] != 0x30) {
         printf("error! stf_tbl[48]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 48, credits_text_09);
-    if (g_credits_script[53] != 0x35) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[9].text, credits_text_09);
+    if (g_credits_script.lines[10].text[0] != 0x35) {
         printf("error! stf_tbl[53]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 53, credits_text_10);
-    if (g_credits_script[58] != 0x3a) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[10].text, credits_text_10);
+    if (g_credits_script.lines[11].text[0] != 0x3a) {
         printf("error! stf_tbl[58]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 58, credits_text_11);
-    if (g_credits_script[63] != 0x3f) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[11].text, credits_text_11);
+    if (g_credits_script.lines[12].text[0] != 0x3f) {
         printf("error! stf_tbl[63]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 63, credits_text_12);
-    if (g_credits_script[68] != 0x44) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[12].text, credits_text_12);
+    if (g_credits_script.lines[13].text[0] != 0x44) {
         printf("error! stf_tbl[68]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 68, credits_text_13);
-    if (g_credits_script[73] != 0x49) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[13].text, credits_text_13);
+    if (g_credits_script.lines[14].text[0] != 0x49) {
         printf("error! stf_tbl[73]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 73, credits_text_10);
-    if (g_credits_script[78] != 0x4e) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[14].text, credits_text_10);
+    if (g_credits_script.lines[15].text[0] != 0x4e) {
         printf("error! stf_tbl[78]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 78, credits_text_15);
-    if (g_credits_script[83] != 0x53) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[15].text, credits_text_15);
+    if (g_credits_script.lines[16].text[0] != 0x53) {
         printf("error! stf_tbl[83]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 83, credits_text_16);
-    if (g_credits_script[88] != 0x58) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[16].text, credits_text_16);
+    if (g_credits_script.lines[17].text[0] != 0x58) {
         printf("error! stf_tbl[88]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 88, credits_text_17);
-    if (g_credits_script[93] != 0x5d) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[17].text, credits_text_17);
+    if (g_credits_script.lines[18].text[0] != 0x5d) {
         printf("error! stf_tbl[93]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 93, credits_text_16);
-    if (g_credits_script[98] != 0x62) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[18].text, credits_text_16);
+    if (g_credits_script.lines[19].text[0] != 0x62) {
         printf("error! stf_tbl[98]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 98, credits_text_12);
-    if (g_credits_script[103] != 0x67) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[19].text, credits_text_12);
+    if (g_credits_script.lines[20].text[0] != 0x67) {
         printf("error! stf_tbl[103]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 103, credits_text_20);
-    if (g_credits_script[108] != 0x6c) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[20].text, credits_text_20);
+    if (g_credits_script.lines[21].text[0] != 0x6c) {
         printf("error! stf_tbl[108]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 108, credits_text_12);
-    if (g_credits_script[113] != 0x71) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[21].text, credits_text_12);
+    if (g_credits_script.lines[22].text[0] != 0x71) {
         printf("error! stf_tbl[113]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 113, credits_text_22);
-    if (g_credits_script[118] != 0x76) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[22].text, credits_text_22);
+    if (g_credits_script.lines[23].text[0] != 0x76) {
         printf("error! stf_tbl[118]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 118, credits_text_23);
-    if (g_credits_script[123] != 0x7b) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[23].text, credits_text_23);
+    if (g_credits_script.lines[24].text[0] != 0x7b) {
         printf("error! stf_tbl[123]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 123, credits_text_24);
-    if (g_credits_script[128] != 0x80) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[24].text, credits_text_24);
+    if (g_credits_script.lines[25].text[0] != 0x80) {
         printf("error! stf_tbl[128]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 128, credits_text_25);
-    if (g_credits_script[133] != 0x85) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[25].text, credits_text_25);
+    if (g_credits_script.lines[26].text[0] != 0x85) {
         printf("error! stf_tbl[133]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 133, credits_text_26);
-    if (g_credits_script[138] != 0x8a) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[26].text, credits_text_26);
+    if (g_credits_script.lines[27].text[0] != 0x8a) {
         printf("error! stf_tbl[138]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 138, credits_text_27);
-    if (g_credits_script[143] != 0x8f) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[27].text, credits_text_27);
+    if (g_credits_script.lines[28].text[0] != 0x8f) {
         printf("error! stf_tbl[143]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 143, credits_text_28);
-    if (g_credits_script[148] != 0x94) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[28].text, credits_text_28);
+    if (g_credits_script.lines[29].text[0] != 0x94) {
         printf("error! stf_tbl[148]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 148, credits_text_29);
-    if (g_credits_script[153] != 0x99) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[29].text, credits_text_29);
+    if (g_credits_script.lines[30].text[0] != 0x99) {
         printf("error! stf_tbl[153]\n");
     }
 #ifdef DEATH_LABEL
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 153, credits_text_30);
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 158, g_credits_script_at_158);
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 163, g_credits_script_at_163);
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 168, g_credits_script_at_168);
-    STORE_ARCADE_ADDRESS_DIRECT(death_D_0025495A, death_D_00254778);
-    STORE_ARCADE_ADDRESS_DIRECT(death_D_00254964, death_D_00254790);
-    STORE_ARCADE_ADDRESS_DIRECT(death_D_0025496E, death_D_002547A0);
-    STORE_ARCADE_ADDRESS_DIRECT(death_D_00254978, death_D_002547B0);
-    STORE_ARCADE_ADDRESS_DIRECT(death_D_00254982, death_D_002547C0);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[30].text, credits_text_30);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[31].text, credits_publishing);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[32].text, credits_and);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[33].text, credits_distribution);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[34].text, credits_publisher_by);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[35].text, credits_arika);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[36].text, credits_development_year);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[37].text, credits_developer_by);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[38].text, credits_cave);
 #else
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 153, credits_text_30);
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 158, credits_text_31);
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 163, credits_text_32);
-    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script + 168, credits_text_33);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[30].text, credits_text_30);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[31].text, credits_text_31);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[32].text, credits_text_32);
+    STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[33].text, credits_text_33);
 #endif
     if (scroll_event_routines[0] != 0x0) {
         printf("error! groevent_tbl[0]\n");
