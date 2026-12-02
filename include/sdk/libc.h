@@ -9,8 +9,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* The PS2 SDK uses a 64-bit long, including for decimal conversion. */
+#define ps2_atol atoll
+
 void *memalign(size_t alignment, size_t size);
 #else
+long atol(const char *text);
+#define ps2_atol atol
+
 f32 sinf(f32 x);
 void *memalign(u32 alignment, u32 size);
 void *malloc(u32 size);

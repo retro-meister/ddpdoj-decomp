@@ -239,9 +239,6 @@ s32 password_bits_unpack(void) {
     return 1;
 }
 
-#ifndef DDPDOJ_PC
-s64 atoi();
-#endif
 void password_make(void) {
     u32 save_d0;
     char str[0x28];
@@ -258,7 +255,7 @@ void password_make(void) {
     s32 k;
     s32 bits;
     s32 i1;
-    s32 sum;
+    u32 sum;
     u32 v0;
     u8 shift;
     u32 v3;
@@ -335,9 +332,9 @@ void password_make(void) {
     memcpy(code, rec, 12);
     sum = 0;
     sprintf(str, (const char *)"%02x%02x%02x%02x0", code[3], code[2], code[1], code[0]);
-    sum += atoi(str);
+    sum += (u32)ps2_atol(str);
     sprintf(str, (const char *)"%02x%02x000000000", code[6], code[5]);
-    sum += atoi(str);
+    sum += (u32)ps2_atol(str);
     j = 2;
     bits = 0;
     for (i1 = 0; i1 < 4; i1++, j++) {
@@ -353,7 +350,7 @@ void password_make(void) {
     k = 0;
     for (i2 = 0; i2 < 4; i2++) {
         for (j = 0; j < 8; j++, k++) {
-            if (sum & (1 << k)) {
+            if (sum & (1u << k)) {
                 code[i2] |= 1 << j;
             }
         }
