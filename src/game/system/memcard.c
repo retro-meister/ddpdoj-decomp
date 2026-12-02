@@ -5,7 +5,6 @@
 #include "sdk/libmc.h"
 
 #include "black_label.h"
-s32 sceMcGetInfo(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3, s32 *arg4);
 s32 sprintf(char *buf, const char *format, ...);
 #ifdef DDPDOJ_PC
 #include "pc_replay_storage.h"
@@ -792,21 +791,13 @@ extern s32 g_mc_card_free_kilobytes;
 extern s32 g_mc_card_type;
 
 s32 mc_card_info_wait(s32 arg0) {
-    s32 sceMcSync(s32, s32, s32 *);
-#ifndef DDPDOJ_PC
-    s32 sceMcGetInfo(s32, s32, s32 *, u8 *, s32 *);
-#endif
     s32 result;
     s32 ret;
     s32 tries;
 
     tries = 0;
 retry:
-#ifdef DDPDOJ_PC
     g_mc_info_call_result = sceMcGetInfo(g_mc_port, g_mc_slot, &g_mc_card_type, &g_mc_card_free_kilobytes, &g_mc_card_formatted);
-#else
-    g_mc_info_call_result = sceMcGetInfo(g_mc_port, g_mc_slot, &g_mc_card_type, &(*(u8 *)&g_mc_card_free_kilobytes), &g_mc_card_formatted);
-#endif
     if (g_mc_info_call_result != 0) {
         sceGsSyncV(0);
         sceMcSync(0, 0, &result);
@@ -846,7 +837,6 @@ extern s32 g_mc_poll_error;
 extern s32 g_mc_poll_retries;
 
 void mc_card_present_poll(s32 arg0) {
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
     s32 result;
     s32 error;
 
@@ -1126,8 +1116,6 @@ void mc_task_save_ask(void) {
 extern u8 g_mc_wait;
 
 void mc_task_save_check_card(void) {
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
-    s32 sceMcGetDir(s32 arg0, s32 arg1, char * arg2, s32 arg3, s32 arg4, void *arg5);
     s32 strcmp(const char *a, const char *b);
     s32 result;
     s32 missing;
@@ -1402,11 +1390,9 @@ void mc_task_save_check_card(void) {
     }
 }
 
-s32 sceMcMkdir(s32 arg0, s32 arg1, char * arg2);
 extern u8 g_mc_overwrite_confirmed;
 
 void mc_task_make_directory(void) {
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
     s32 result;
 
     mc_title_draw();
@@ -1692,7 +1678,6 @@ typedef struct {
     char *name[3];
 } NameSet;
 
-s32 sceMcWrite(s32 arg0, void *arg1, s32 arg2);
 #ifndef DDPDOJ_PC
 char *strcpy(char *dst, const char *src);
 #endif
@@ -1717,9 +1702,6 @@ typedef struct {
 extern CardIcon g_mc_icon;
 extern u8 g_mc_game_icon_file[];
 void mc_task_write_game(void) {
-    s32 sceMcOpen(s32 arg0, s32 arg1, char *arg2, s32 arg3);
-    s32 sceMcClose(s32 arg0);
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
     s32 result;
     NameSet names = { "icon1.ico", "icon1.ico", "icon1.ico" };
 
@@ -2004,9 +1986,6 @@ void mc_task_write_game(void) {
 
 extern u8 g_mc_replay_icon_file[];
 void mc_task_write_replay(void) {
-    s32 sceMcOpen(s32 arg0, s32 arg1, char *arg2, s32 arg3);
-    s32 sceMcClose(s32 arg0);
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
     s32 ret;
     s32 result;
     NameSet names = { "icon1.ico", "icon1.ico", "icon1.ico" };
@@ -2532,8 +2511,6 @@ void mc_task_load_ask(void) {
 extern s32 mc_task_load_check_card_state;
 
 void mc_task_load_check_card(void) {
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
-    s32 sceMcGetDir(s32 arg0, s32 arg1, char * arg2, s32 arg3, s32 arg4, void *arg5);
     s32 result;
     s32 error;
 
@@ -2745,10 +2722,6 @@ extern s32 mc_task_read_state;
 extern s32 mc_task_read_state_2;
 
 void mc_task_read(void) {
-    s32 sceMcOpen(s32 arg0, s32 arg1, char * arg2, s32 arg3);
-    s32 sceMcClose(s32 arg0);
-    s32 sceMcRead(s32 arg0, void *arg1, s32 arg2);
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
     s32 result;
     s32 status;
 
@@ -3018,11 +2991,6 @@ void mc_task_read_checked(void) {
 
 
 void mc_read_step(void) {
-    s32 sceMcOpen(s32 arg0, s32 arg1, char * arg2, s32 arg3);
-    s32 sceMcClose(s32 arg0);
-    s32 sceMcRead(s32 arg0, void *arg1, s32 arg2);
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
-    s32 sceMcGetDir(s32 arg0, s32 arg1, char * arg2, s32 arg3, s32 arg4, void *arg5);
     s32 result;
     s32 error;
     s32 status;
@@ -3356,11 +3324,6 @@ found_next_stage:
 #undef SLOT_SESSION_BYTE
 
 void mc_replay_headers_read(void) {
-    s32 sceMcOpen();
-    s32 sceMcClose();
-    s32 sceMcRead();
-    s32 sceMcSync();
-    s32 sceMcGetDir();
     s32 strcmp();
     s32 sp5C;
     s32 ok;
@@ -3770,10 +3733,8 @@ void mc_task_format_ask(void) {
     }
 }
 
-s32 sceMcFormat(s32 arg0, s32 arg1);
 
 void mc_task_format(void) {
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
     s32 result;
 
     mc_title_draw();
@@ -3938,10 +3899,8 @@ void mc_task_unformat_ask(void) {
     }
 }
 
-s32 sceMcUnformat(s32 arg0, s32 arg1);
 
 void mc_task_unformat(void) {
-    s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
     s32 result;
     s32 status;
 
@@ -4013,8 +3972,6 @@ extern u8 mc_task_startup_check_state_7;
 extern u8 g_mc_startup_flags;
 
 void mc_task_startup_check(void) {
-    s32 sceMcSync(s32, s32, s32 *);
-    s32 sceMcGetDir(s32, s32, char *, s32, s32, void *);
     s32 result;
     s32 diff;
     s32 step;
