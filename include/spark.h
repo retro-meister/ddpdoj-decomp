@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_SPARK_H
 #define DDPDOJ_SPARK_H
 
+#include "layout_check.h"
 #include "entity.h"
 #include "game_address.h"
 
@@ -31,11 +32,8 @@ typedef struct {
 
 extern SparkPool g_sparks;
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(Spark) == 0x22, "spark slot stride");
-_Static_assert(offsetof(SparkPool, active_count) == 0x7F8, "spark count follows both players");
-_Static_assert(sizeof(SparkPool) == 0x800, "spark savestate region size");
-#endif
+LAYOUT_ASSERT(sizeof(Spark) == 0x22, "spark slot stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SparkPool, active_count) == 0x7F8, "spark count follows both players");
+LAYOUT_ASSERT(sizeof(SparkPool) == 0x800, "spark savestate region size");
 
 #endif

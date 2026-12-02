@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_EXPLOSION_H
 #define DDPDOJ_EXPLOSION_H
 
+#include "layout_check.h"
 #include "types.h"
 #include "entity.h"
 
@@ -57,10 +58,8 @@ typedef struct {
 
 extern ExplosionPool g_explosion_pool;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(Explosion) == 0x38, "explosion slot stride");
-_Static_assert(sizeof(ExplosionPool) == 0x11C0, "explosion pool savestate size");
-#endif
+LAYOUT_ASSERT(sizeof(Explosion) == 0x38, "explosion slot stride");
+LAYOUT_ASSERT(sizeof(ExplosionPool) == 0x11C0, "explosion pool savestate size");
 
 #define EXPLOSION(pointer) ((Explosion *)(pointer))
 

@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_BULLET_POOL_H
 #define DDPDOJ_BULLET_POOL_H
 
+#include "layout_check.h"
 #include "entity.h"
 
 typedef struct {
@@ -34,15 +35,12 @@ typedef struct {
 
 extern EnemyBulletPool g_enemy_bullets;
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(EnemyBulletSlot) == 0x40, "enemy bullet stride");
-_Static_assert(sizeof(EnemyBulletControls) == 0x10, "bullet control region size");
+LAYOUT_ASSERT(sizeof(EnemyBulletSlot) == 0x40, "enemy bullet stride");
+LAYOUT_ASSERT(sizeof(EnemyBulletControls) == 0x10, "bullet control region size");
 #ifdef DEATH_LABEL
-_Static_assert(offsetof(EnemyBulletPool, sprite_cursor) == 0x10690, "Death Label bullet savestate region");
+LAYOUT_ASSERT(LAYOUT_OFFSET(EnemyBulletPool, sprite_cursor) == 0x10690, "Death Label bullet savestate region");
 #else
-_Static_assert(offsetof(EnemyBulletPool, sprite_cursor) == 0x3490, "Main bullet savestate region");
-#endif
+LAYOUT_ASSERT(LAYOUT_OFFSET(EnemyBulletPool, sprite_cursor) == 0x3490, "Main bullet savestate region");
 #endif
 
 #endif

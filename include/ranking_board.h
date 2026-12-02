@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_RANKING_BOARD_H
 #define DDPDOJ_RANKING_BOARD_H
 
+#include "layout_check.h"
 #include "game_address.h"
 
 enum { RANKING_PLACES = 5 };
@@ -96,9 +97,7 @@ typedef struct {
     /* 0x0E */ u16 unused_0E;
 } RankingScreen;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(RankingScreen) == 16, "ranking screen state size");
-#endif
+LAYOUT_ASSERT(sizeof(RankingScreen) == 16, "ranking screen state size");
 extern RankingScreen g_ranking_screen PS2_SMALL_BSS;
 
 #endif

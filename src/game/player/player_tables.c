@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "ship_exhaust.h"
 #include "ship_burst.h"
 /* Tables of the player ships. */
@@ -556,24 +557,19 @@ BombDisplayTable bomb_display_data PS2_SMALL_DATA = {
     { 0, 0 }, { 0, 0 }, { { 0, 0x06F0 }, { 0, 0x06F1 } },
 };
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-
-_Static_assert(offsetof(ShipBurstSequence, end) == 38 * 4, "ship burst end marker");
-_Static_assert(sizeof(ShipBurstSequence) == 0xA0, "ship burst timeline size");
-_Static_assert(sizeof(ShipBurstPosition) == 10, "ship burst draw position command");
-_Static_assert(sizeof(ShipBurstWallFrame) == 16, "ship burst wall frame step");
-_Static_assert(sizeof(ShipBurstFrame) == 8, "ship burst frame step");
-_Static_assert(sizeof(ShipRollSprite) == 4, "ship roll sprite step");
-_Static_assert(sizeof(ShipRollHitbox) == 4, "ship roll hitbox step");
-_Static_assert(offsetof(SlowExhaustRoll, placement) == 0x48, "slow exhaust placement offset");
-_Static_assert(offsetof(ExhaustBankAnimations, animations) == 0x58, "bank animation offset");
-_Static_assert(sizeof(ExhaustBankAnimations) == 0xC0, "bank animation table size");
-_Static_assert(sizeof(ExhaustFrame) == 4, "exhaust animation frame step");
-_Static_assert(sizeof(ExhaustPlacement) == 6, "exhaust placement size");
-_Static_assert(offsetof(ExhaustPlacement, look) == 4, "exhaust palette and size offset");
-_Static_assert(offsetof(BombDisplayTable, laser_bomb) == 4, "laser bomb selection offset");
-_Static_assert(offsetof(BombDisplayTable, option_frames) == 8, "shared option frame offset");
-_Static_assert(sizeof(BombDisplayTable) == 16, "bomb selection and option frames size");
-
-#endif
+LAYOUT_ASSERT(LAYOUT_OFFSET(ShipBurstSequence, end) == 38 * 4, "ship burst end marker");
+LAYOUT_ASSERT(sizeof(ShipBurstSequence) == 0xA0, "ship burst timeline size");
+LAYOUT_ASSERT(sizeof(ShipBurstPosition) == 10, "ship burst draw position command");
+LAYOUT_ASSERT(sizeof(ShipBurstWallFrame) == 16, "ship burst wall frame step");
+LAYOUT_ASSERT(sizeof(ShipBurstFrame) == 8, "ship burst frame step");
+LAYOUT_ASSERT(sizeof(ShipRollSprite) == 4, "ship roll sprite step");
+LAYOUT_ASSERT(sizeof(ShipRollHitbox) == 4, "ship roll hitbox step");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SlowExhaustRoll, placement) == 0x48, "slow exhaust placement offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ExhaustBankAnimations, animations) == 0x58, "bank animation offset");
+LAYOUT_ASSERT(sizeof(ExhaustBankAnimations) == 0xC0, "bank animation table size");
+LAYOUT_ASSERT(sizeof(ExhaustFrame) == 4, "exhaust animation frame step");
+LAYOUT_ASSERT(sizeof(ExhaustPlacement) == 6, "exhaust placement size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ExhaustPlacement, look) == 4, "exhaust palette and size offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(BombDisplayTable, laser_bomb) == 4, "laser bomb selection offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(BombDisplayTable, option_frames) == 8, "shared option frame offset");
+LAYOUT_ASSERT(sizeof(BombDisplayTable) == 16, "bomb selection and option frames size");

@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "common.h"
@@ -287,11 +288,9 @@ typedef struct {
     /* 0x1A */ u16 unused_1A[3];
 } PickupSpawnTemplate;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(PickupSpawnTemplate) == 0x20, "pickup template stride");
-_Static_assert(offsetof(PickupSpawnTemplate, unused_1A) ==
-               sizeof(Entity) - offsetof(Entity, offset_y), "pickup template copy length");
-#endif
+LAYOUT_ASSERT(sizeof(PickupSpawnTemplate) == 0x20, "pickup template stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PickupSpawnTemplate, unused_1A) ==
+               sizeof(Entity) - LAYOUT_OFFSET(Entity, offset_y), "pickup template copy length");
 
 extern PickupSpawnTemplate pickup_spawn_templates[];
 extern u8 released_pickup_source[];

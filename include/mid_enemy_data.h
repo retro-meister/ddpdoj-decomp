@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_MID_ENEMY_DATA_H
 #define DDPDOJ_MID_ENEMY_DATA_H
 
+#include "layout_check.h"
 #include "ground_enemy_data.h"
 
 typedef struct {
@@ -92,10 +93,8 @@ extern GroundSpriteFrame vertical_tank_turret_frames[4];
 extern GroundSpriteFrame horizontal_tank_turret_frames[4];
 extern GroundSpriteFrame water_flower_direction_frames[32];
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(EnemyDamageTrigger) == 14, "enemy damage trigger stride");
-_Static_assert(sizeof(EnemyPalettePair) == 2, "normal and hit palettes");
-#endif
+LAYOUT_ASSERT(sizeof(EnemyDamageTrigger) == 14, "enemy damage trigger stride");
+LAYOUT_ASSERT(sizeof(EnemyPalettePair) == 2, "normal and hit palettes");
 
 extern PackedGameAddress entity_draw_by_layer_routines[8];
 extern PackedGameAddress entity_keep_by_layer[8];

@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_STAGE_TALLY_H
 #define DDPDOJ_STAGE_TALLY_H
 
+#include "layout_check.h"
 #include "entity.h"
 
 typedef struct {
@@ -54,9 +55,7 @@ typedef struct {
 
 #define CLEAR_BONUS(pointer) ((ClearBonusState *)(pointer))
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(ClearBonusState) == 32, "loop clear bonus state");
-#endif
+LAYOUT_ASSERT(sizeof(ClearBonusState) == 32, "loop clear bonus state");
 
 extern ClearBonusState g_clear_bonus;
 extern Field16 g_stage_clear_flags;

@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_EFFECT_TABLES_H
 #define DDPDOJ_EFFECT_TABLES_H
 
+#include "layout_check.h"
 #include "game_address.h"
 #include "entity.h"
 
@@ -24,10 +25,8 @@ typedef struct {
 
 extern DebrisPool g_debris_pool;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(DebrisSlot) == 0x40, "debris slot stride");
-_Static_assert(sizeof(DebrisPool) == 0x510, "debris pool savestate size");
-#endif
+LAYOUT_ASSERT(sizeof(DebrisSlot) == 0x40, "debris slot stride");
+LAYOUT_ASSERT(sizeof(DebrisPool) == 0x510, "debris pool savestate size");
 
 typedef void (*EffectRoutine)(void);
 
@@ -42,9 +41,7 @@ typedef struct {
     DebrisSpawnParameters spawn;
 } DebrisAnimation;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(DebrisAnimation) == 0x90, "debris animation and spawn parameters");
-#endif
+LAYOUT_ASSERT(sizeof(DebrisAnimation) == 0x90, "debris animation and spawn parameters");
 
 extern DebrisAnimation debris_pattern_0;
 extern DebrisAnimation debris_pattern_1;

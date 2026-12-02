@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_SPARE_ENTITIES_H
 #define DDPDOJ_SPARE_ENTITIES_H
 
+#include "layout_check.h"
 #include "entity.h"
 
 /* A line on screen; the lines live in the spare entity pool, 0x20 bytes each. */
@@ -54,10 +55,8 @@ typedef union {
 
 extern EnemyEntityPools g_enemy_entity_pools;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(ActiveEnemyEntities) == 0x12C0, "two enemy entity banks");
-_Static_assert(sizeof(EnemyEntityPools) == 0x1900, "enemy and spare entity storage");
-_Static_assert(sizeof(SpareEntities) == 1600, "spare Entity pool and ending storage");
-#endif
+LAYOUT_ASSERT(sizeof(ActiveEnemyEntities) == 0x12C0, "two enemy entity banks");
+LAYOUT_ASSERT(sizeof(EnemyEntityPools) == 0x1900, "enemy and spare entity storage");
+LAYOUT_ASSERT(sizeof(SpareEntities) == 1600, "spare Entity pool and ending storage");
 
 #endif

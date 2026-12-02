@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_GROUND_ENEMY_DATA_H
 #define DDPDOJ_GROUND_ENEMY_DATA_H
 
+#include "layout_check.h"
 #include "game_address.h"
 
 typedef struct {
@@ -105,9 +106,7 @@ typedef struct {
 
 extern Stage3MidbossSetup stage3_midboss_setup;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(Stage2MidbossSetup) == 0xA0, "stage two midboss setup size");
-#endif
+LAYOUT_ASSERT(sizeof(Stage2MidbossSetup) == 0xA0, "stage two midboss setup size");
 
 typedef struct {
     GroundEntityInit entities[6];

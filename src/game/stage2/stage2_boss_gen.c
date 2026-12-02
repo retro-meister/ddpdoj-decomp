@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "player.h"
@@ -35,11 +36,8 @@ typedef struct {
     /* 0x16 */ BuildingDamageState damage;
 } BuildingState;
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(BuildingDamageState) == 4, "building initial state size");
-_Static_assert(offsetof(BuildingState, damage) == 0x16, "building initial state destination");
-#endif
+LAYOUT_ASSERT(sizeof(BuildingDamageState) == 4, "building initial state size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(BuildingState, damage) == 0x16, "building initial state destination");
 
 /* What the sliding gun and the wrecker gun share. */
 #define STAGE2_GUN_HEAD \

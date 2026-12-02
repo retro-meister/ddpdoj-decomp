@@ -1,4 +1,5 @@
 /* Bullet types: set-up routines, records and move tables. */
+#include "layout_check.h"
 #include "common.h"
 
 #include "bullet_preset.h"
@@ -221,13 +222,9 @@ u16 g_bullet_quadrant_offsets[288] = {
 s16 g_boss_bullet_slowdown_thresholds[8] = { 188, 189, 200, 188, 1000 };
 #endif
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-
-_Static_assert(sizeof(BulletSpawnPreset) == 0x14, "bullet preset stride");
-_Static_assert(offsetof(BulletSpawnPreset, flags) == 2, "bullet preset pointer target");
-_Static_assert(sizeof(BulletPresetTable) == MAIN_OR_DEATH_LABEL(0x360, 0x390), "bullet preset table size");
-_Static_assert(sizeof(BulletMotionTables) == 0x530, "bullet motion table size");
-_Static_assert(sizeof(BulletDirectionStep) == 12, "bullet heading stride");
-_Static_assert(sizeof(BulletFrameSelection) == 8, "bullet frame selection stride");
-#endif
+LAYOUT_ASSERT(sizeof(BulletSpawnPreset) == 0x14, "bullet preset stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(BulletSpawnPreset, flags) == 2, "bullet preset pointer target");
+LAYOUT_ASSERT(sizeof(BulletPresetTable) == MAIN_OR_DEATH_LABEL(0x360, 0x390), "bullet preset table size");
+LAYOUT_ASSERT(sizeof(BulletMotionTables) == 0x530, "bullet motion table size");
+LAYOUT_ASSERT(sizeof(BulletDirectionStep) == 12, "bullet heading stride");
+LAYOUT_ASSERT(sizeof(BulletFrameSelection) == 8, "bullet frame selection stride");

@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "score_addition.h"
 #include "ground.h"
 #include "bullet_pool.h"
@@ -3214,9 +3215,7 @@ PlayerOptionStorage g_p2_options __attribute__((aligned(16)));
 PlayerShotPool g_player_shots __attribute__((aligned(16)));
 PlayerLaserPool g_p1_laser_entities __attribute__((aligned(16)));
 PlayerLaserPool g_p2_laser_entities __attribute__((aligned(16)));
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(PlayerLaserBeamState) == 32, "laser beam replay span");
-#endif
+LAYOUT_ASSERT(sizeof(PlayerLaserBeamState) == 32, "laser beam replay span");
 PlayerLaserBeamState g_p1_laser_beam;
 PlayerLaserBeamState g_p2_laser_beam;
 LaserImpactState g_p1_laser_impact __attribute__((aligned(16)));
@@ -3224,31 +3223,28 @@ LaserImpactState g_p2_laser_impact __attribute__((aligned(16)));
 PlayerBombPool g_bomb_entities __attribute__((aligned(16)));
 PlayerAfterimageStorage g_player_afterimages __attribute__((aligned(16)));
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(Player) == 98, "ship bytes in a retail replay");
-_Static_assert(sizeof(PlayerShipStorage) == 112, "ship storage stride");
-_Static_assert(sizeof(PlayerBombEntity) == 48, "bomb slot stride");
-_Static_assert(sizeof(PlayerBombPool) == 0x870, "full bomb pool");
-_Static_assert(sizeof(PlayerLaserEntity) == 48, "laser part stride");
-_Static_assert(offsetof(PlayerLaserEntity, source) == 0x28, "laser part source");
-_Static_assert(sizeof(PlayerLaserPool) == 0x600, "complete player laser pool");
-_Static_assert(sizeof(PlayerShotEntity) == 0x30, "player shot stride");
-_Static_assert(offsetof(PlayerShotEntity, velocity_y) == 0x2c, "player shot vertical motion");
-_Static_assert(sizeof(PlayerShotPool) == 0xd80, "both player shot pools");
-_Static_assert(sizeof(PlayerOptionPair) == 100, "player option snapshot size");
-_Static_assert(offsetof(PlayerOptionPair, laser_sprite_offset) == 0x50, "option laser sprite cursor");
-_Static_assert(offsetof(PlayerOptionPair, shadow_sprites) == 0x5c, "option shadow sprites");
-_Static_assert(sizeof(LaserImpactEntity) == 0x20, "laser impact entity size");
-_Static_assert(offsetof(LaserImpactEntity, frames) == 0x12, "laser impact animation address");
-_Static_assert(offsetof(LaserImpactEntity, palette) == 0x1c, "laser impact palette offset");
-_Static_assert(sizeof(MaximumBonus) == 0x10, "maximum bonus size");
-_Static_assert(offsetof(MaximumBonus, value_digits) == 4, "maximum value digits offset");
-_Static_assert(offsetof(MaximumBonus, count) == 12, "maximum count offset");
-_Static_assert(offsetof(PlayerAfterimageStorage, p1_maximum) == 0x10, "player one maximum offset");
-_Static_assert(offsetof(PlayerAfterimageStorage, p2_sprites) == 0x20, "player two sprites offset");
-_Static_assert(offsetof(PlayerAfterimageStorage, p1_sprites) == 0x60, "player one sprites offset");
-_Static_assert(offsetof(PlayerAfterimageStorage, p2_positions) == 0xa0, "player two positions offset");
-_Static_assert(offsetof(PlayerAfterimageStorage, p1_positions) == 0xe0, "player one positions offset");
-_Static_assert(sizeof(PlayerAfterimageStorage) == 0x120, "maximum bonus and afterimages size");
-#endif
+LAYOUT_ASSERT(sizeof(Player) == 98, "ship bytes in a retail replay");
+LAYOUT_ASSERT(sizeof(PlayerShipStorage) == 112, "ship storage stride");
+LAYOUT_ASSERT(sizeof(PlayerBombEntity) == 48, "bomb slot stride");
+LAYOUT_ASSERT(sizeof(PlayerBombPool) == 0x870, "full bomb pool");
+LAYOUT_ASSERT(sizeof(PlayerLaserEntity) == 48, "laser part stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerLaserEntity, source) == 0x28, "laser part source");
+LAYOUT_ASSERT(sizeof(PlayerLaserPool) == 0x600, "complete player laser pool");
+LAYOUT_ASSERT(sizeof(PlayerShotEntity) == 0x30, "player shot stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerShotEntity, velocity_y) == 0x2c, "player shot vertical motion");
+LAYOUT_ASSERT(sizeof(PlayerShotPool) == 0xd80, "both player shot pools");
+LAYOUT_ASSERT(sizeof(PlayerOptionPair) == 100, "player option snapshot size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerOptionPair, laser_sprite_offset) == 0x50, "option laser sprite cursor");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerOptionPair, shadow_sprites) == 0x5c, "option shadow sprites");
+LAYOUT_ASSERT(sizeof(LaserImpactEntity) == 0x20, "laser impact entity size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(LaserImpactEntity, frames) == 0x12, "laser impact animation address");
+LAYOUT_ASSERT(LAYOUT_OFFSET(LaserImpactEntity, palette) == 0x1c, "laser impact palette offset");
+LAYOUT_ASSERT(sizeof(MaximumBonus) == 0x10, "maximum bonus size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(MaximumBonus, value_digits) == 4, "maximum value digits offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(MaximumBonus, count) == 12, "maximum count offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerAfterimageStorage, p1_maximum) == 0x10, "player one maximum offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerAfterimageStorage, p2_sprites) == 0x20, "player two sprites offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerAfterimageStorage, p1_sprites) == 0x60, "player one sprites offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerAfterimageStorage, p2_positions) == 0xa0, "player two positions offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerAfterimageStorage, p1_positions) == 0xe0, "player one positions offset");
+LAYOUT_ASSERT(sizeof(PlayerAfterimageStorage) == 0x120, "maximum bonus and afterimages size");

@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "common.h"
 #include "doll_select.h"
 #include "join_portrait.h"
@@ -5,9 +6,6 @@
 #include "player_palette.h"
 #include "black_label.h"
 #include "entity.h"
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-#endif
 #include "sdk/ps2sdk.h"
 
 #include "arcade_frontend.h"
@@ -673,10 +671,8 @@ typedef struct {
 
 extern JoinSelectPortrait join_select_portraits[2];
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(JoinSelectPortrait) == 0x24, "join portrait size");
-_Static_assert(offsetof(JoinSelectPortrait, frames) == 0x20, "join portrait frame address");
-#endif
+LAYOUT_ASSERT(sizeof(JoinSelectPortrait) == 0x24, "join portrait size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(JoinSelectPortrait, frames) == 0x20, "join portrait frame address");
 
 #define JOIN_PORTRAIT(pointer) ((JoinSelectPortrait *)(pointer))
 

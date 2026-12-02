@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "common.h"
 #include "entity.h"
 #include "stage1_boss.h"
@@ -153,12 +154,9 @@ BossEntranceData stage1_entrance_data = {
     } },
 };
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(BossEntranceFrame) == 0x10, "entrance frame stride");
-_Static_assert(offsetof(BossEntranceData, bullet) == 0x180, "last entrance frame offset");
-_Static_assert(sizeof(BossEntranceData) == 0x1a0, "entrance and bullet setup size");
-#endif
+LAYOUT_ASSERT(sizeof(BossEntranceFrame) == 0x10, "entrance frame stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(BossEntranceData, bullet) == 0x180, "last entrance frame offset");
+LAYOUT_ASSERT(sizeof(BossEntranceData) == 0x1a0, "entrance and bullet setup size");
 
 
 void stage1_boss_draw_body(void)

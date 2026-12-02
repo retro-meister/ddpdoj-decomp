@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_STAGE5_BOSS_H
 #define DDPDOJ_STAGE5_BOSS_H
 
+#include "layout_check.h"
 #include "types.h"
 #include "entity.h"
 #include "enemy.h"
@@ -23,9 +24,7 @@ typedef struct {
     Stage5HornShot right;
 } Stage5HornPair;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(Stage5HornPair) == 0x10, "stage 5 horn muzzle stride");
-#endif
+LAYOUT_ASSERT(sizeof(Stage5HornPair) == 0x10, "stage 5 horn muzzle stride");
 
 extern PackedGameAddress stage5_horn_round_patterns[4];
 extern Stage5HornPair stage5_horn_spread_10[5];
@@ -429,15 +428,13 @@ typedef struct {
 extern Form1RagePreset stage5_loop1_rage_preset;
 extern u32 stage5_loop1_rage_preset_size;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(JetSettings) == 14, "stage 5 jet preset size");
-_Static_assert(sizeof(Form2MouthSettings) == 16, "stage 5 stinger preset size");
-_Static_assert(sizeof(Form3BSettings) == 16, "stage 5 splitting shot preset size");
-_Static_assert(sizeof(Form3CSettings) == 10, "stage 5 mirrored fans preset size");
-_Static_assert(sizeof(Form3DSettings) == 28, "stage 5 accelerating spiral preset size");
-_Static_assert(sizeof(Form3RageSettings) == 30, "stage 5 three volleys preset size");
-_Static_assert(sizeof(Form1RageSettings) == 18, "stage 5 loop1 rage preset size");
-#endif
+LAYOUT_ASSERT(sizeof(JetSettings) == 14, "stage 5 jet preset size");
+LAYOUT_ASSERT(sizeof(Form2MouthSettings) == 16, "stage 5 stinger preset size");
+LAYOUT_ASSERT(sizeof(Form3BSettings) == 16, "stage 5 splitting shot preset size");
+LAYOUT_ASSERT(sizeof(Form3CSettings) == 10, "stage 5 mirrored fans preset size");
+LAYOUT_ASSERT(sizeof(Form3DSettings) == 28, "stage 5 accelerating spiral preset size");
+LAYOUT_ASSERT(sizeof(Form3RageSettings) == 30, "stage 5 three volleys preset size");
+LAYOUT_ASSERT(sizeof(Form1RageSettings) == 18, "stage 5 loop1 rage preset size");
 
 #define ARM_GUNS(pointer) ((ArmGuns *)(pointer))
 #define MOUTH(pointer) ((Mouth *)(pointer))

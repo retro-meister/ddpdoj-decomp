@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_PICKUP_EFFECT_H
 #define DDPDOJ_PICKUP_EFFECT_H
 
+#include "layout_check.h"
 #include "entity.h"
 #include "game_address.h"
 
@@ -77,17 +78,14 @@ typedef struct {
 
 #define COLLECTED_PICKUP(pointer) ((CollectedPickupEntity *)(pointer))
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(PickupAwardVariant) == 16, "pickup award variant stride");
-_Static_assert(sizeof(HyperDriftStep) == 6, "hyper drift step stride");
-_Static_assert(sizeof(HyperDriftPath) == 160, "hyper pickup movement data");
-_Static_assert(sizeof(CollectedPickupEntity) == 16, "collected pickup header size");
-_Static_assert(offsetof(CollectedPickupEntity, animation) == 6, "pickup animation address offset");
-_Static_assert(sizeof(PickupEffectFrame) == 4, "pickup animation frame step");
-_Static_assert(sizeof(PickupEffectOrigin) == 8, "pickup animation first frame offset");
-_Static_assert(sizeof(PickupCollectionAnimation) == 128, "collection animation size");
-_Static_assert(sizeof(PickupBonusAnimation) == 80, "bonus animation size");
-#endif
+LAYOUT_ASSERT(sizeof(PickupAwardVariant) == 16, "pickup award variant stride");
+LAYOUT_ASSERT(sizeof(HyperDriftStep) == 6, "hyper drift step stride");
+LAYOUT_ASSERT(sizeof(HyperDriftPath) == 160, "hyper pickup movement data");
+LAYOUT_ASSERT(sizeof(CollectedPickupEntity) == 16, "collected pickup header size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(CollectedPickupEntity, animation) == 6, "pickup animation address offset");
+LAYOUT_ASSERT(sizeof(PickupEffectFrame) == 4, "pickup animation frame step");
+LAYOUT_ASSERT(sizeof(PickupEffectOrigin) == 8, "pickup animation first frame offset");
+LAYOUT_ASSERT(sizeof(PickupCollectionAnimation) == 128, "collection animation size");
+LAYOUT_ASSERT(sizeof(PickupBonusAnimation) == 80, "bonus animation size");
 
 #endif

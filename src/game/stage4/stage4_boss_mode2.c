@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "common.h"
 #include "entity.h"
 #include "stage4_boss.h"
@@ -769,8 +770,5 @@ u8 stage4_boss_mode_attack_b_table[32] = {
 /* Each volley takes two adjacent words. The second uses target_y for d7. */
 Stage4VolleyData stage4_form2_volley[1] = { { { 1, 2 }, 0x6000, 0x1C00 } };
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(offsetof(Stage4VolleyData, target_y) == 4, "second volley parameter offset");
-_Static_assert(sizeof(Stage4VolleyData) == 8, "volley and target size");
-#endif
+LAYOUT_ASSERT(LAYOUT_OFFSET(Stage4VolleyData, target_y) == 4, "second volley parameter offset");
+LAYOUT_ASSERT(sizeof(Stage4VolleyData) == 8, "volley and target size");

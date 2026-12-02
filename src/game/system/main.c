@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "game_address.h"
 #include "replay_recording.h"
 #include "common.h"
@@ -110,9 +111,7 @@ typedef struct {
     /* 0x12 */ u16 unused_12;
 } PauseInput;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(PauseInput) == 0x14, "pause input snapshot size");
-#endif
+LAYOUT_ASSERT(sizeof(PauseInput) == 0x14, "pause input snapshot size");
 extern PauseInput g_input_before_pause PS2_SMALL_BSS;
 extern s8 g_cd_async_state;
 extern s8 g_cd_async_busy;

@@ -1,4 +1,5 @@
 /* Screen palettes. */
+#include "layout_check.h"
 #include "common.h"
 #include "sprite_palette_data.h"
 
@@ -102,8 +103,5 @@ u16 text_palette_11[16] = {
     0x0D77, 0x0513, 0x00D2, 0x008E, 0x006B, 0x0046, 0x0022, 0x0000,
 };
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(offsetof(SettingsNoticeBackdrop, tiles) == 0x800, "settings notice tile map");
-_Static_assert(sizeof(SettingsNoticeBackdrop) == 0x990, "settings notice backdrop extent");
-#endif
+LAYOUT_ASSERT(LAYOUT_OFFSET(SettingsNoticeBackdrop, tiles) == 0x800, "settings notice tile map");
+LAYOUT_ASSERT(sizeof(SettingsNoticeBackdrop) == 0x990, "settings notice backdrop extent");

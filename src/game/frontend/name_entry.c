@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "ranking_board.h"
 #include "sprite_palette_data.h"
 #include "player.h"
@@ -1323,8 +1324,5 @@ RankingPasswordCode g_ranking_password_code;
 RankingPasswordExpansion g_ranking_password_expansion;
 RankingPasswordSymbols g_ranking_password_symbols;
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(offsetof(RankingPasswordExpansion, text) == 96, "ranking password text follows expanded bits");
-_Static_assert(sizeof(RankingPasswordSymbols) + sizeof(RankingPasswordExpansion) + sizeof(RankingPasswordCode) == 176, "ranking password storage size");
-#endif
+LAYOUT_ASSERT(LAYOUT_OFFSET(RankingPasswordExpansion, text) == 96, "ranking password text follows expanded bits");
+LAYOUT_ASSERT(sizeof(RankingPasswordSymbols) + sizeof(RankingPasswordExpansion) + sizeof(RankingPasswordCode) == 176, "ranking password storage size");

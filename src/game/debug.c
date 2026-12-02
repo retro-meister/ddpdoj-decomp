@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
@@ -732,7 +733,5 @@ u8 g_attract_replay_ready __attribute__((aligned(4)));
 u8 g_attract_picture_ticks __attribute__((aligned(4)));
 #endif
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(DemoInputRun) == 2, "demo input run stride");
-_Static_assert(sizeof(ScriptedDemo) == 16, "demo descriptor stride");
-#endif
+LAYOUT_ASSERT(sizeof(DemoInputRun) == 2, "demo input run stride");
+LAYOUT_ASSERT(sizeof(ScriptedDemo) == 16, "demo descriptor stride");

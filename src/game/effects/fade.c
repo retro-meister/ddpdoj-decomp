@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "common.h"
 #include "fade.h"
 #include "player_tables.h"
@@ -965,14 +966,11 @@ HyperSpeedTable hyper_speed_steps __attribute__((aligned(8))) = {
     },
 };
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(offsetof(HyperSpeedTable, values) == 8, "first hyper speed offset");
-_Static_assert(sizeof(FadeChainEntry) == 0x30, "fade chain entry size");
-_Static_assert(offsetof(FadeChainEntry, next) == 0x2c, "next fade address");
-_Static_assert(sizeof(FadeColorSlot) == 0x70, "palette fade slot stride");
-_Static_assert(sizeof(HyperSpeedTable) == 58, "hyper speed lookup size");
-#endif
+LAYOUT_ASSERT(LAYOUT_OFFSET(HyperSpeedTable, values) == 8, "first hyper speed offset");
+LAYOUT_ASSERT(sizeof(FadeChainEntry) == 0x30, "fade chain entry size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(FadeChainEntry, next) == 0x2c, "next fade address");
+LAYOUT_ASSERT(sizeof(FadeColorSlot) == 0x70, "palette fade slot stride");
+LAYOUT_ASSERT(sizeof(HyperSpeedTable) == 58, "hyper speed lookup size");
 
 /* .sbss (the compiler lays these out in reverse) */
 s32 fades_reset_state;

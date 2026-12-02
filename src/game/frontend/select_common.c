@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "doll_select.h"
 #include "ship_exhaust.h"
 #include "common.h"
@@ -1445,13 +1446,10 @@ DollCaptionFrame doll_caption_frames[3][8] = {
     },
 };
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(DollCaption) == 16, "doll caption stride");
-_Static_assert(offsetof(DollCaption, art) == 6, "doll caption artwork offset");
-_Static_assert(sizeof(DollCaptionChoices) == 16, "caption address table size");
-_Static_assert(sizeof(DollCaptionPages) == 64, "caption page tables per player");
-#endif
+LAYOUT_ASSERT(sizeof(DollCaption) == 16, "doll caption stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(DollCaption, art) == 6, "doll caption artwork offset");
+LAYOUT_ASSERT(sizeof(DollCaptionChoices) == 16, "caption address table size");
+LAYOUT_ASSERT(sizeof(DollCaptionPages) == 64, "caption page tables per player");
 
 DollCaptionChoices doll_preview_choices[2] = {
     { { { 0, 1 }, { 2, 3 }, { 4, 5 } }, { 0, 0 } },
@@ -1503,12 +1501,10 @@ DollCaptionFrame doll_attack_frames[4][8] = {
     },
 };
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(DollPreviewPiece) == 10, "doll attack preview piece stride");
-_Static_assert(offsetof(DollAttackPreviews, p2_single) == 0x38, "second player preview offset");
-_Static_assert(offsetof(DollAttackPreviews, p2_pair) == 0x60, "second player paired preview offset");
-_Static_assert(sizeof(DollAttackPreviews) == 128, "doll attack preview layout");
-#endif
+LAYOUT_ASSERT(sizeof(DollPreviewPiece) == 10, "doll attack preview piece stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(DollAttackPreviews, p2_single) == 0x38, "second player preview offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(DollAttackPreviews, p2_pair) == 0x60, "second player paired preview offset");
+LAYOUT_ASSERT(sizeof(DollAttackPreviews) == 128, "doll attack preview layout");
 
 u16 select_panel_piece_6_draw_table[8] = {
     0x0000, 0x0A7D, 0x0000, 0x0A7A, 0x0000, 0x0A78, 0x0000, 0x0000,

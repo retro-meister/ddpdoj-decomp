@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "score_addition.h"
 #include "player_slot.h"
 #include "spare_entities.h"
@@ -1061,30 +1062,28 @@ typedef struct {
 
 
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(ReplaySnapshot) == 0x5534, "recorded snapshot size");
-_Static_assert(offsetof(ReplayHeader, session) == REPLAY_SESSION_OFFSET, "replay session offset");
-_Static_assert(sizeof(ReplaySession) == 8, "replay session size");
-_Static_assert(offsetof(ReplayHeader, session) == 0x38, "replay session offset");
-_Static_assert(offsetof(ReplayPayload, snapshot) == 0x400, "recorded snapshot offset");
-_Static_assert(offsetof(ReplayPayload, stage_start) == 0x5934, "stage start snapshot offset");
-_Static_assert(offsetof(ReplayPayload, pads) == 0x5CD8, "recorded controller state offset");
-_Static_assert(offsetof(ReplayPayload, inputs) == 0x5D08, "recorded input stream offset");
-_Static_assert(offsetof(ReplaySnapshot, p1_score) == 0x327c, "replay score offset");
-_Static_assert(offsetof(ReplaySnapshot, p2_score_digits) == 0x3292, "replay score digit offset");
-_Static_assert(offsetof(ReplayStageStart, players) == 0xc, "stage start player images");
-_Static_assert(offsetof(ReplayStageStart, score_rows) == 0x1ec, "stage start score row offset");
-_Static_assert(sizeof(ReplayStageStart) == 0x3a4, "stage start snapshot size");
-_Static_assert(sizeof(ReplayPayload) == 0x202e8, "replay payload size");
-_Static_assert(offsetof(ReplayCardFile, checksum) == 0x202e8, "card checksum offset");
-_Static_assert(sizeof(ReplayCardFile) == 0x206ec, "replay card file size");
-_Static_assert(sizeof(ReplayRecording) == 0x202F0, "recording storage size");
-_Static_assert(sizeof(PlayerWeaponLevels) == 8, "shot and option level cursors");
-_Static_assert(offsetof(ReplaySnapshot, weapon_levels) == 0x301C, "replay weapon level cursors");
-_Static_assert(offsetof(ReplaySnapshot, ground_state) == 0x5512, "replay ground state offset");
-_Static_assert(offsetof(ReplaySnapshot, p1_position_trail) == 0x3458, "replay position trail offset");
-_Static_assert(offsetof(ReplaySnapshot, p1_afterimage_positions) == 0x302C, "replay trails follow weapon levels");
-#endif
+LAYOUT_ASSERT(sizeof(ReplaySnapshot) == 0x5534, "recorded snapshot size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplayHeader, session) == REPLAY_SESSION_OFFSET, "replay session offset");
+LAYOUT_ASSERT(sizeof(ReplaySession) == 8, "replay session size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplayHeader, session) == 0x38, "replay session offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplayPayload, snapshot) == 0x400, "recorded snapshot offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplayPayload, stage_start) == 0x5934, "stage start snapshot offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplayPayload, pads) == 0x5CD8, "recorded controller state offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplayPayload, inputs) == 0x5D08, "recorded input stream offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplaySnapshot, p1_score) == 0x327c, "replay score offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplaySnapshot, p2_score_digits) == 0x3292, "replay score digit offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplayStageStart, players) == 0xc, "stage start player images");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplayStageStart, score_rows) == 0x1ec, "stage start score row offset");
+LAYOUT_ASSERT(sizeof(ReplayStageStart) == 0x3a4, "stage start snapshot size");
+LAYOUT_ASSERT(sizeof(ReplayPayload) == 0x202e8, "replay payload size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplayCardFile, checksum) == 0x202e8, "card checksum offset");
+LAYOUT_ASSERT(sizeof(ReplayCardFile) == 0x206ec, "replay card file size");
+LAYOUT_ASSERT(sizeof(ReplayRecording) == 0x202F0, "recording storage size");
+LAYOUT_ASSERT(sizeof(PlayerWeaponLevels) == 8, "shot and option level cursors");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplaySnapshot, weapon_levels) == 0x301C, "replay weapon level cursors");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplaySnapshot, ground_state) == 0x5512, "replay ground state offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplaySnapshot, p1_position_trail) == 0x3458, "replay position trail offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ReplaySnapshot, p1_afterimage_positions) == 0x302C, "replay trails follow weapon levels");
 
 extern u16 g_p2_died_in_hyper;
 extern u16 g_p1_died_in_hyper;

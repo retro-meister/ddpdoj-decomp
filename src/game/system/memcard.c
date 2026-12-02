@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "ranking_board.h"
 #include "menu_wallpaper.h"
 #include "replay_recording.h"
@@ -11,10 +12,7 @@ s32 sprintf(char *buf, const char *format, ...);
 #endif
 #include "sdk/ps2sdk.h"
 #include "pad.h"
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(ReplayCardSlot) == 0x400, "memory card replay slot size");
-#endif
+LAYOUT_ASSERT(sizeof(ReplayCardSlot) == 0x400, "memory card replay slot size");
 
 extern CardDirectoryEntry g_card_directory[];
 
@@ -651,14 +649,12 @@ typedef struct {
 extern SettingsCardBuffer g_mc_save_buf;
 extern SettingsCardBuffer g_save_snapshot;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(SavedRanking) == 0x98, "saved ranking size");
-_Static_assert(offsetof(SavedSettings, button_map) == 0x26C, "saved button mapping offset");
-_Static_assert(offsetof(SavedSettings, stage_ranking_scores) == 0x27C, "saved stage rankings offset");
-_Static_assert(offsetof(SettingsCardFile, checksum) == 0x5A4, "settings checksum offset");
-_Static_assert(sizeof(SettingsCardFile) == 0x9A8, "settings card transfer size");
-_Static_assert(sizeof(SettingsCardBuffer) == 0x9B0, "settings card buffer size");
-#endif
+LAYOUT_ASSERT(sizeof(SavedRanking) == 0x98, "saved ranking size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SavedSettings, button_map) == 0x26C, "saved button mapping offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SavedSettings, stage_ranking_scores) == 0x27C, "saved stage rankings offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SettingsCardFile, checksum) == 0x5A4, "settings checksum offset");
+LAYOUT_ASSERT(sizeof(SettingsCardFile) == 0x9A8, "settings card transfer size");
+LAYOUT_ASSERT(sizeof(SettingsCardBuffer) == 0x9B0, "settings card buffer size");
 
 
 void mc_buffer_checksum_put(void) {

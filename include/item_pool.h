@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_ITEM_POOL_H
 #define DDPDOJ_ITEM_POOL_H
 
+#include "layout_check.h"
 #include "pickup_effect.h"
 
 typedef struct {
@@ -30,10 +31,8 @@ enum {
 
 extern ItemPoolSlot g_item_slots[ITEM_SLOT_COUNT];
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(ItemPoolSlot) == 0x40, "pickup slot stride");
-_Static_assert(offsetof(ItemPoolSlot, entity.y) == sizeof(Field16), "pickup collision start");
-_Static_assert(sizeof(g_item_slots) == 0x640, "pickup savestate size");
-#endif
+LAYOUT_ASSERT(sizeof(ItemPoolSlot) == 0x40, "pickup slot stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ItemPoolSlot, entity.y) == sizeof(Field16), "pickup collision start");
+LAYOUT_ASSERT(sizeof(g_item_slots) == 0x640, "pickup savestate size");
 
 #endif

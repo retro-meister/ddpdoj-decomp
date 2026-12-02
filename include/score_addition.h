@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_SCORE_ADDITION_H
 #define DDPDOJ_SCORE_ADDITION_H
 
+#include "layout_check.h"
 #include "entity.h"
 #include "game_address.h"
 
@@ -34,8 +35,6 @@ typedef union {
 
 extern ScoreAdditionState g_score_addition PS2_SMALL_BSS;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(ScoreAdditionState) == 0x38, "score accumulators and HUD state");
-#endif
+LAYOUT_ASSERT(sizeof(ScoreAdditionState) == 0x38, "score accumulators and HUD state");
 
 #endif

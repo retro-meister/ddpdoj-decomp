@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "common.h"
 #include "black_label.h"
 #include "continue_screen.h"
@@ -812,8 +813,5 @@ store_player_digit:
 
 ContinuePanel g_continue_panels[2];
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(ContinuePanel) == 0x16, "continue panel stride");
-_Static_assert(offsetof(ContinuePanel, countdown_digit) == 0xa, "continue digit address");
-#endif
+LAYOUT_ASSERT(sizeof(ContinuePanel) == 0x16, "continue panel stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ContinuePanel, countdown_digit) == 0xa, "continue digit address");

@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "fade.h"
 #include "player_tables.h"
 #include "spare_entities.h"
@@ -794,11 +795,9 @@ void ending_mode_second_loop_message(void) {
 
 EndingStorage g_ending;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(EndingTextBlackFade) == 16, "ending text fade stride");
-_Static_assert(sizeof(EndingGlyph) == 8, "ending glyph stride");
-_Static_assert(sizeof(EndingSequence) == 0x44, "ending reset span");
-_Static_assert(offsetof(EndingSequence, text_offset) == 0x1c, "text script offset");
-_Static_assert(offsetof(EndingSequence, picture_frame) == 0x40, "picture frame offset");
-_Static_assert(sizeof(EndingStorage) == 0x50, "ending storage size");
-#endif
+LAYOUT_ASSERT(sizeof(EndingTextBlackFade) == 16, "ending text fade stride");
+LAYOUT_ASSERT(sizeof(EndingGlyph) == 8, "ending glyph stride");
+LAYOUT_ASSERT(sizeof(EndingSequence) == 0x44, "ending reset span");
+LAYOUT_ASSERT(LAYOUT_OFFSET(EndingSequence, text_offset) == 0x1c, "text script offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(EndingSequence, picture_frame) == 0x40, "picture frame offset");
+LAYOUT_ASSERT(sizeof(EndingStorage) == 0x50, "ending storage size");

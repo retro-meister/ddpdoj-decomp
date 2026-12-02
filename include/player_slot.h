@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_PLAYER_SLOT_H
 #define DDPDOJ_PLAYER_SLOT_H
 
+#include "layout_check.h"
 #include "types.h"
 
 /* What a player's slot starts from. The start-up fill puts the address of the lives count in. */
@@ -39,10 +40,8 @@ typedef union {
 
 extern PlayerSlotStorage g_player_slots;
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(PlayerSlot) == 0x24, "player game-task slot stride");
-_Static_assert(sizeof(PlayerSlotStorage) == 0x50, "saved player game-task slots");
-#endif
+LAYOUT_ASSERT(sizeof(PlayerSlot) == 0x24, "player game-task slot stride");
+LAYOUT_ASSERT(sizeof(PlayerSlotStorage) == 0x50, "saved player game-task slots");
 
 #define PLAYER_SLOT(p) ((PlayerSlot *)(p))
 

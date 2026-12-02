@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_WRECK_H
 #define DDPDOJ_WRECK_H
 
+#include "layout_check.h"
 #include "entity.h"
 #include "game_address.h"
 
@@ -36,12 +37,9 @@ typedef struct {
 
 extern WreckPool g_wreck_pool;
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(WreckSlot) == 0x30, "wreck slot stride");
-_Static_assert(offsetof(WreckPool, counts) == 0x5A0, "wreck count follows slots");
-_Static_assert(sizeof(WreckPool) == 0x5B0, "wreck savestate extent");
-#endif
+LAYOUT_ASSERT(sizeof(WreckSlot) == 0x30, "wreck slot stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(WreckPool, counts) == 0x5A0, "wreck count follows slots");
+LAYOUT_ASSERT(sizeof(WreckPool) == 0x5B0, "wreck savestate extent");
 
 #define WRECK(pointer) ((WreckSlot *)(pointer))
 #endif

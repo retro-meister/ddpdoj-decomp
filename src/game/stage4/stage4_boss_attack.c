@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
@@ -2080,8 +2081,6 @@ void (*stage4_boss_fire_both_sides_table[2])() = {
     stage4_boss_fire_fixed_fan_a,
     stage4_boss_fire_fixed_fan_b,
 };
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(CutterRadiusPattern) == 16, "cutter radius pattern stride");
-_Static_assert(sizeof(CutterTenFormation) == 32, "ten-cutter formation size");
-_Static_assert(sizeof(CutterThreeFormation) == 8, "three-cutter formation size");
-#endif
+LAYOUT_ASSERT(sizeof(CutterRadiusPattern) == 16, "cutter radius pattern stride");
+LAYOUT_ASSERT(sizeof(CutterTenFormation) == 32, "ten-cutter formation size");
+LAYOUT_ASSERT(sizeof(CutterThreeFormation) == 8, "three-cutter formation size");

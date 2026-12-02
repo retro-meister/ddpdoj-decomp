@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "player_bomb.h"
@@ -2870,9 +2871,7 @@ LogoFadeToBlack g_logo_fade_to_black = {
     { 0 },
 };
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(LogoFadeToBlack) == 32, "logo fade to black size");
-#endif
+LAYOUT_ASSERT(sizeof(LogoFadeToBlack) == 32, "logo fade to black size");
 
 /* .bss (the compiler lays these out in reverse) */
 EnemyBulletPool g_enemy_bullets;

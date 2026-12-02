@@ -1,4 +1,5 @@
 /* Tables of the score display: sprite and text numbers of the counters, gauges and marks. */
+#include "layout_check.h"
 #include "common.h"
 #include "score_tables.h"
 
@@ -54,13 +55,10 @@ MaximumTextData g_maximum_text = { {
     },
 } };
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(offsetof(MaximumTextData, rows.max_level) == 44 * sizeof(u32), "max_level frame offset");
-_Static_assert(offsetof(MaximumTextData, rows.multiplier_units) == 48 * sizeof(u32), "multiplier_units frame offset");
-_Static_assert(offsetof(MaximumTextData, rows.multiplier_tens) == 60 * sizeof(u32), "multiplier_tens frame offset");
-_Static_assert(sizeof(MaximumTextData) == 72 * sizeof(u32), "maximum text size");
-#endif
+LAYOUT_ASSERT(LAYOUT_OFFSET(MaximumTextData, rows.max_level) == 44 * sizeof(u32), "max_level frame offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(MaximumTextData, rows.multiplier_units) == 48 * sizeof(u32), "multiplier_units frame offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(MaximumTextData, rows.multiplier_tens) == 60 * sizeof(u32), "multiplier_tens frame offset");
+LAYOUT_ASSERT(sizeof(MaximumTextData) == 72 * sizeof(u32), "maximum text size");
 
 u16 multiplier_ones_text[12][2] = {
     { 0x4CA, 0xA },

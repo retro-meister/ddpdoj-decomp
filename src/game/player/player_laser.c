@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "player_tables.h"
 #include "black_label.h"
 #include "common.h"
@@ -1389,6 +1390,4 @@ u16 join_doll_types[4] = {
     0x0002, 0x0004, 0x0006, 0x0000,
 };
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(SelectPlayerLayout) == 16, "selection input layout");
-#endif
+LAYOUT_ASSERT(sizeof(SelectPlayerLayout) == 16, "selection input layout");

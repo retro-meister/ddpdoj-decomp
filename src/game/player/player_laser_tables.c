@@ -1,4 +1,5 @@
 /* Tables of the player lasers and of the options that fire them. */
+#include "layout_check.h"
 #include "common.h"
 #include "player_tables.h"
 
@@ -897,11 +898,9 @@ LaserImpactStyle laser_impact_styles[4][5] = {
     },
 };
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(LaserImpactFrame) == 10, "laser impact sprite fields");
-_Static_assert(sizeof(LaserImpactAnimation) == 48, "laser impact animation stride");
-_Static_assert(sizeof(LaserImpactStyle) == 8, "laser impact style stride");
-#endif
+LAYOUT_ASSERT(sizeof(LaserImpactFrame) == 10, "laser impact sprite fields");
+LAYOUT_ASSERT(sizeof(LaserImpactAnimation) == 48, "laser impact animation stride");
+LAYOUT_ASSERT(sizeof(LaserImpactStyle) == 8, "laser impact style stride");
 
 void (*p1_laser_part_routines[20])(void) = {
     p1_laser_segment_a,
@@ -989,11 +988,8 @@ u16 option_hyper_sprite_b_00_05[4] = {
     0x0000, 0x083E, 0x0000, 0x083F,
 };
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-_Static_assert(sizeof(OptionGlowDisplay) == 16, "option glow display stride");
-_Static_assert(sizeof(OptionGlowLevels) == 112, "option glow level table size");
-_Static_assert(offsetof(HyperOptionGlowData, cycles) == 0x28, "option glow animation offset");
-_Static_assert(offsetof(HyperOptionGlowData, segments) == 0x168, "laser segment spawn offset");
-_Static_assert(sizeof(HyperOptionGlowData) == 688, "hyper option glow data size");
-#endif
+LAYOUT_ASSERT(sizeof(OptionGlowDisplay) == 16, "option glow display stride");
+LAYOUT_ASSERT(sizeof(OptionGlowLevels) == 112, "option glow level table size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(HyperOptionGlowData, cycles) == 0x28, "option glow animation offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(HyperOptionGlowData, segments) == 0x168, "laser segment spawn offset");
+LAYOUT_ASSERT(sizeof(HyperOptionGlowData) == 688, "hyper option glow data size");

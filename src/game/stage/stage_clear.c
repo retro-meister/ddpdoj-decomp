@@ -1,3 +1,4 @@
+#include "layout_check.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "sprite_palette_data.h"
@@ -1158,8 +1159,6 @@ u16 g_stage_clear_saved_p2_lives __attribute__((aligned(4)));
 u16 g_stage_clear_saved_p1_lives __attribute__((aligned(4)));
 #endif
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(SevenPaletteFade) == 112, "tally palette fade size");
-_Static_assert(sizeof(TallyWhiteFade) == 112, "tally white fade size");
-_Static_assert(sizeof(TallyBlackFade) == 240, "tally black fade size");
-#endif
+LAYOUT_ASSERT(sizeof(SevenPaletteFade) == 112, "tally palette fade size");
+LAYOUT_ASSERT(sizeof(TallyWhiteFade) == 112, "tally white fade size");
+LAYOUT_ASSERT(sizeof(TallyBlackFade) == 240, "tally black fade size");
