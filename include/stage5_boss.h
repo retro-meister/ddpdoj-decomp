@@ -4,6 +4,34 @@
 #include "types.h"
 #include "entity.h"
 #include "enemy.h"
+#include "ground_enemy_data.h"
+
+typedef struct {
+    GroundShotOffset mounts[6];
+    /* 0x18 */ u8 unused_18[8];
+} Stage5ArmGunMounts;
+
+typedef struct {
+    s16 y;
+    s16 x;
+    s16 speed_adjust;
+    s16 direction_adjust;
+} Stage5HornShot;
+
+typedef struct {
+    Stage5HornShot left;
+    Stage5HornShot right;
+} Stage5HornPair;
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(Stage5HornPair) == 0x10, "stage 5 horn muzzle stride");
+#endif
+
+extern PackedGameAddress stage5_horn_round_patterns[4];
+extern Stage5HornPair stage5_horn_spread_10[5];
+extern Stage5HornPair stage5_horn_spread_12[5];
+extern Stage5HornPair stage5_horn_spread_14[5];
+extern Stage5HornPair stage5_horn_spread_16[5];
 
 /* The stage 5 boss's own part of the enemy state block (reg_a5). */
 typedef struct {

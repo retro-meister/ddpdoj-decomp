@@ -1,5 +1,6 @@
 #include "sprite_palette_data.h"
 #include "bullet_preset.h"
+#include "stage5_boss.h"
 #include "ship_exhaust.h"
 #include "common.h"
 #include "join_portrait.h"
@@ -24,7 +25,6 @@ extern u16 scroll_event_routines[];
 extern u16 scroll_sound_routines[];
 extern u16 stage_map_palettes[];
 extern u16 stage_maps[];
-extern u16 stage5_boss_horn_shot_offsets[];
 
 extern u16 debris_random_patterns[];
 extern u16 spark_spans_by_laser_power[];
@@ -234,10 +234,6 @@ extern u8 name_entry_task_begin_table_2[];
 extern u8 name_entry_task_begin_table_3[];
 extern u16 ending_fade_in_05[];
 extern u16 ending_fade_in_09[];
-extern u16 stage5_boss_horn_shot_offsets_at_6[];
-extern u16 stage5_boss_horn_shot_offsets_at_4[];
-extern u16 stage5_boss_horn_shot_offsets_at_2[];
-extern u16 D_002644E0[];
 extern u16 credits_text_00[];
 extern u16 stage1_scroll_event_lists[];
 extern u16 stage2_scroll_event_lists[];
@@ -2476,24 +2472,24 @@ void checked_pointers_store(void) {
         printf("error! subsel_att_chr_2p_c[8]\n");
     }
     STORE_ARCADE_ADDRESS(doll_attack_previews.p2_pair.pieces[1].frames, doll_attack_frames[3]);
-    if (stage5_boss_horn_shot_offsets[0] != 0x0) {
+    if (stage5_horn_round_patterns[0][0] != 0x0) {
         printf("error! st5b_2_tsuno_sht_ofs_tbl[0]\n");
     }
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE(D_002644E0);
-    stage5_boss_horn_shot_offsets[0] = reg_tmp.h[1];
-    stage5_boss_horn_shot_offsets[1] = reg_tmp.h[0];
-    if (stage5_boss_horn_shot_offsets[2] != 0x2) {
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(stage5_horn_spread_16);
+    stage5_horn_round_patterns[0][0] = reg_tmp.h[1];
+    stage5_horn_round_patterns[0][1] = reg_tmp.h[0];
+    if (stage5_horn_round_patterns[1][0] != 0x2) {
         printf("error! st5b_2_tsuno_sht_ofs_tbl[2]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_horn_shot_offsets + 2, stage5_boss_horn_shot_offsets_at_2);
-    if (stage5_boss_horn_shot_offsets[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(stage5_horn_round_patterns[1], stage5_horn_spread_14);
+    if (stage5_horn_round_patterns[2][0] != 0x4) {
         printf("error! st5b_2_tsuno_sht_ofs_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_horn_shot_offsets + 4, stage5_boss_horn_shot_offsets_at_4);
-    if (stage5_boss_horn_shot_offsets[6] != 0x6) {
+    STORE_ARCADE_ADDRESS(stage5_horn_round_patterns[2], stage5_horn_spread_12);
+    if (stage5_horn_round_patterns[3][0] != 0x6) {
         printf("error! st5b_2_tsuno_sht_ofs_tbl[6]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_horn_shot_offsets + 6, stage5_boss_horn_shot_offsets_at_6);
+    STORE_ARCADE_ADDRESS(stage5_horn_round_patterns[3], stage5_horn_spread_10);
     if (stage5_boss_flash_palettes_a[4] != 0x4) {
         printf("error! st5b_mo1_flush_tbl[4]\n");
     }
