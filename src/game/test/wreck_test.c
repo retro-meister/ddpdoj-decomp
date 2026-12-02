@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "common.h"
 #include "entity.h"
 
@@ -14,14 +15,11 @@ typedef struct {
 
 #define WRECK_TEST(pointer) ((WreckTestState *)(pointer))
 
-void enemy_set_entity_count(s32);
 
 void wreck_test_first(void) {
     enemy_set_entity_count(0);
 }
 
-s32 enemy_set_task_state();                            /* extern */
-s32 enemy_init_entities();                            /* extern */
 extern s32 g_wreck_test_entities[];
 extern s32 g_wreck_test_state;
 

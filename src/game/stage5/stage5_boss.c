@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_pool.h"
 #include "sprite_palette_data.h"
@@ -5,7 +6,6 @@
 #include "black_label.h"
 #include "entity.h"
 
-extern void enemy_set_entity_count(s32);
 
 void stage5_boss_first(void) {
     enemy_set_entity_count(MAIN_OR_DEATH_LABEL(0xF, 18));
@@ -14,8 +14,6 @@ void stage5_boss_first(void) {
 s32 boss_slots_init();
 s32 boss_phase_start();
 s32 boss_part_show();
-s32 enemy_set_task_state();
-s32 enemy_init_entities();
 s32 sprite_palette_load();
 s32 stage5_boss_form1_stop_hits();
 extern u16 stage5_boss_palette_slot_12[32];
@@ -128,7 +126,6 @@ void stage5_boss_start(void) {
 
 s32 enemy_remove();                           /* extern */
 s32 boss_slots_run();                            /* extern */
-s32 enemy_hitbox_debug_draw();                            /* extern */
 s32 stage5_boss_form1_take_damage();                            /* extern */
 s32 stage_clear_to_next_stage();                            /* extern */
 

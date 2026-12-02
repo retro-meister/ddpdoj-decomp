@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
 #include "spare_entities.h"
@@ -89,14 +90,11 @@ void stage3_midboss_fan7(void) {
 
 void stage3_midboss_sides_update();
 
-void enemy_set_entity_count(s32);
 
 void stage3_midboss_first(void) {
     enemy_set_entity_count(6);
 }
 
-s32 enemy_set_task_state();
-s32 enemy_init_entities();
 s32 sprite_palette_load();
 extern u16 stage3_midboss_start_table[];
 extern u16 stage3_midboss_start_table_2[];
@@ -147,7 +145,6 @@ void stage3_midboss_start(void) {
 typedef void (*Fn)();
 
 extern PackedGameAddress stage3_midboss_mode_routines[8];
-s32 enemy_hitbox_debug_draw();
 s32 enemy_remove();
 s32 score_add_no_chain();
 s32 score_add();

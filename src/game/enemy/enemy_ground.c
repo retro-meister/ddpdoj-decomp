@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "player_bomb.h"
@@ -355,7 +356,6 @@ void battleship_shot_random(void) {
     bullet_fire();
 }
 
-extern void enemy_set_entity_count(s32);
 
 void battleship_first(void) {
     enemy_set_entity_count(6);
@@ -1355,7 +1355,6 @@ void stage3_gun_draw_barrel(void) {
     }
 }
 
-void enemy_set_entity_count(s32);
 
 void stage3_gun_b_first(void) {
     enemy_set_entity_count(0);

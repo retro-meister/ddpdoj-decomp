@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "common.h"
 #include "entity.h"
@@ -15,14 +16,11 @@ typedef struct {
 
 #define DEBRIS_TEST(pointer) ((DebrisTestState *)(pointer))
 
-extern void enemy_set_entity_count(s32);
 
 void debris_test_first(void) {
     enemy_set_entity_count(0);
 }
 
-s32 enemy_set_task_state();                            /* extern */
-s32 enemy_init_entities();                            /* extern */
 extern GroundSingleEntityInit g_debris_test_entities;
 extern s32 g_debris_test_state;
 

@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "common.h"
 #include "entity.h"
@@ -221,14 +222,11 @@ void item_init_at_y(void) {
     }
 }
 
-void enemy_set_entity_count(s32 mode);
 
 void item_test_count_0(void) {
     enemy_set_entity_count(0);
 }
 
-s32 enemy_set_task_state();                            /* extern */
-s32 enemy_init_entities();                            /* extern */
 extern GroundSingleEntityInit item_test_begin_table;
 extern s32 item_test_begin_table_2;
 

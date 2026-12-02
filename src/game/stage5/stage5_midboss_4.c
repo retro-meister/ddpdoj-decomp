@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
 #include "bullet_pool.h"
@@ -100,7 +101,6 @@ void stage5_midboss4_wave_beam_draw_burst(void);
 void stage5_midboss4_wave_beam_draw_wave(void);
 
 void stage5_midboss4_arrival_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -202,7 +202,6 @@ draw:
 }
 
 void stage5_midboss4_first(void) {
-    void enemy_set_entity_count(s32 id);
     enemy_set_entity_count(5);
 }
 
@@ -1044,7 +1043,6 @@ over:
 }
 
 void stage5_midboss4_wave_beam_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 

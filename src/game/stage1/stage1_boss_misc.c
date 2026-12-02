@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_preset.h"
 #include "black_label.h"
@@ -7,11 +8,9 @@
 #include "stage1_boss.h"
 
 void stage1_boss_breakable_bullet_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
-s32 enemy_init_entities();
 
 void stage1_boss_breakable_bullet_start(void) {
     reg_a0 = (u8 *)stage1_entrance_data.bullet.entity_words;
@@ -103,7 +102,6 @@ next_2:
 }
 
 void stage1_boss_breakable_bullet_b_first(void) {
-    extern void enemy_set_entity_count(s32 flag);
     enemy_set_entity_count(1);
 }
 
@@ -147,7 +145,6 @@ void stage1_boss_breakable_bullet_b_start(void) {
 }
 
 s32 bullet_fire256_fixed();
-s32 enemy_hitbox_debug_draw();
 s32 entity_draw_with_bullets();
 s32 score_add_no_chain();
 s32 rng_next();
@@ -285,11 +282,9 @@ next_120:
 }
 
 void stage1_boss_shell_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
-s32 enemy_init_entities();                            /* extern */
 extern GroundSingleEntityInit stage1_boss_shell_entities;
 
 void stage1_boss_shell_start(void) {
@@ -439,11 +434,9 @@ next_4:
 }
 
 void stage1_boss_entrance_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
-s32 enemy_path_start();
 s32 sprite_palette_load();
 extern u8 stage1_boss_entrance_start_table[];
 extern GroundSingleEntityInit stage1_boss_entrance_entities;

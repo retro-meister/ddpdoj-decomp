@@ -1,6 +1,8 @@
 #ifndef DDPDOJ_ARCADE_GAMEPLAY_H
 #define DDPDOJ_ARCADE_GAMEPLAY_H
 
+#include "enemy_routines.h"
+
 /* These arcade routines exchange state through the shared reg_a, reg_d,
  * and condition-code variables. Some PS2 callers also load unused arguments. */
 #ifdef DDPDOJ_PC
@@ -25,12 +27,7 @@ void deferred_text_put(void);
 void direction256_to_target_player(ARCADE_REGISTER_ARGS);
 void direction_to_point(void);
 void distance_between(ARCADE_REGISTER_ARGS);
-void enemy_hitbox_debug_draw(void);
-void enemy_init_entities(void);
-void enemy_path_start(void);
-void enemy_path_step(void);
 void enemy_remove(ARCADE_REGISTER_ARGS);
-void enemy_set_task_state(void);
 void enemy_variant_offset_c_get(void);
 void entity_draw_with_bullets(void);
 void entity_draw_with_players(void);

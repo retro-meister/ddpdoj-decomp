@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
 #include "bullet_preset.h"
@@ -9,11 +10,9 @@
 #include "stage4_boss.h"
 
 void stage4_boss_missile_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
-s32 enemy_init_entities();
 extern GroundSingleEntityInit stage4_boss_missile_entities;
 
 void stage4_boss_missile_start(void) {
@@ -131,7 +130,6 @@ block_8:
 }
 
 void stage4_boss_cutter_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(4);
 }
 
@@ -206,7 +204,6 @@ s32 bullet_fire256_fixed();
 s32 bullet_fire256_fast();
 s32 bullet_fire256_2way();
 s32 explosion_spawn();
-s32 enemy_hitbox_debug_draw();
 s32 sfx_explosion_air_small();
 s32 sprite_draw_layer3();
 s32 sprite_draw_with_bullets();

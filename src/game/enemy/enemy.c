@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground.h"
 #include "spare_entities.h"
 #include "player.h"
@@ -16,7 +17,6 @@ void enemy_start(void);
 void spawn_request_alloc();
 void enemy_slot_claim(void);
 void enemy_remove_entities();
-void enemy_init_entities_n(void);
 
 extern u8 g_setting_hitbox_display;
 extern u16 g_attract_demo;

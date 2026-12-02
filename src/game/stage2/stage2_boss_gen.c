@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "player.h"
 #include "player_bomb.h"
@@ -85,7 +86,6 @@ typedef struct {
 #define HANGAR(pointer) ((HangarState *)(pointer))
 
 void stage2_blooming_base_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -259,7 +259,6 @@ block_explos:
 }
 
 void stage2_long_warehouse_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -402,7 +401,6 @@ block_explos:
 }
 
 void stage2_square_warehouse_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -528,7 +526,6 @@ next_2:
 }
 
 void stage2_gymnasium_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
@@ -660,7 +657,6 @@ next_2:
 }
 
 void stage2_sliding_gun_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
@@ -915,7 +911,6 @@ block_38:
 }
 
 void stage2_wrecker_gun_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
@@ -1323,7 +1318,6 @@ block_63:
 }
 
 void stage2_boss_hangar_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 

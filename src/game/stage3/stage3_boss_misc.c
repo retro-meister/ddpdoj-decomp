@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_pool.h"
 #include "player_bomb.h"
@@ -15,7 +16,6 @@ void stage3_boss_lid_bullet_draw(void);
 void breakable_bullet_check(void);
 
 void stage3_boss_drone_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(1);
 }
 
@@ -306,7 +306,6 @@ block_dead:
 }
 
 void stage3_boss_lid_bullet_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 

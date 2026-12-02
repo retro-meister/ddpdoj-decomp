@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
 #include "common.h"
@@ -18,13 +19,11 @@ typedef struct {
 
 #define SPAWNER(pointer) ((SpawnerState *)(pointer))
 
-void enemy_set_entity_count(s32);
 
 void enemy_spawner_first(void) {
     enemy_set_entity_count(0);
 }
 
-s32 enemy_init_entities();
 extern GroundSingleEntityInit g_enemy_spawner_entities;
 
 void enemy_spawner_setup(void) {

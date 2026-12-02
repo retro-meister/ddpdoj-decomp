@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "common.h"
 #include "game_address.h"
@@ -19,14 +20,11 @@ typedef struct {
 
 #define EXPLOSION_TEST(pointer) ((ExplosionTestState *)(pointer))
 
-void enemy_set_entity_count(s32);
 
 void explosion_test_first(void) {
     enemy_set_entity_count(0);
 }
 
-s32 enemy_set_task_state();                            /* extern */
-s32 enemy_init_entities();                            /* extern */
 extern GroundSingleEntityInit g_explosion_test_entities;
 extern s32 g_explosion_test_state;
 

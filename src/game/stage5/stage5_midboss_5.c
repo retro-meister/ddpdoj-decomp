@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "ground_enemy_data.h"
@@ -449,7 +450,6 @@ void stage5_midboss5_move_after_drones();
 void stage5_midboss5_move_after_spin_drones();
 
 void stage5_midboss5_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(4);
 }
 
@@ -1381,7 +1381,6 @@ over:
 }
 
 void stage5_midboss5_small_missile_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -1443,7 +1442,6 @@ draw:
 }
 
 void stage5_midboss5_small_blast_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
@@ -1543,7 +1541,6 @@ move:
 }
 
 void stage5_midboss5_large_missile_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
@@ -1613,7 +1610,6 @@ void stage5_midboss5_missile_explode(void) {
 }
 
 void stage5_midboss5_large_blast_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -1714,7 +1710,6 @@ move:
 }
 
 void stage5_midboss5_drone_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -1966,7 +1961,6 @@ void stage5_midboss5_drone_draw_animated(void) {
 }
 
 void stage5_midboss5_spin_drone_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 

@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground.h"
 #include "ground_enemy_data.h"
 #include "enemy.h"
@@ -21,7 +22,6 @@ typedef struct {
 
 #define MID_TEST(pointer) ((MidTestState *)(pointer))
 
-void enemy_set_entity_count(s32);
 
 void mid_test_count_0(void) {
     enemy_set_entity_count(0);
@@ -29,9 +29,6 @@ void mid_test_count_0(void) {
 
 
 s32 enemy_remove();
-s32 enemy_set_task_state();
-s32 enemy_init_entities();
-s32 enemy_path_start();
 s32 direction_to_target_player();
 extern u16 mid_test_begin_table[];
 extern u16 mid_test_begin_table_2[];
@@ -90,8 +87,6 @@ void mid_test_begin(void) {
 s32 bullet_fire_fast();
 s32 bullet_fire256_double();
 s32 explosion_spawn();
-s32 enemy_hitbox_debug_draw();
-s32 enemy_path_step();
 s32 sfx_explosion_ground_small();
 s32 entity_draw_layer5();
 s32 sprite_draw_layer4();

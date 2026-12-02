@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
 #include "common.h"
@@ -8,9 +9,6 @@
  * it, the map cell under it and that cell's address. The number printers it calls are empty in this build.
  */
 
-void enemy_set_entity_count(s32 arg0);
-s32 enemy_set_task_state();                            /* extern */
-s32 enemy_init_entities();                            /* extern */
 extern GroundSingleEntityInit g_map_cell_test_entities;
 extern s32 g_map_cell_test_state;
 s32 bg_layer_cell_address();

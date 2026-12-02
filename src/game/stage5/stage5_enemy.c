@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_pool.h"
 #include "sprite_palette_data.h"
@@ -252,7 +253,6 @@ loop_1:
 
 
 void stage5_small_turret_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -422,7 +422,6 @@ block_20:
 }
 
 void stage5_bee_hatch_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
@@ -560,7 +559,6 @@ block_4:
 }
 
 void stage5_small_spider_turret_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(1);
 }
 
@@ -734,7 +732,6 @@ void spider_turret_unused(void) {
 }
 
 void stage5_small_spider_head_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -890,7 +887,6 @@ block_8:
 }
 
 void stage5_large_spider_turret_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(1);
 }
 
@@ -1063,7 +1059,6 @@ block_18:
 }
 
 void stage5_large_spider_head_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
@@ -1222,7 +1217,6 @@ block_8:
 }
 
 void stage5_spiderling_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -1436,7 +1430,6 @@ block_26:
 }
 
 void stage5_bee_drone_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -1722,7 +1715,6 @@ block_88:
 }
 
 void stage5_anim_test_a_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -1774,7 +1766,6 @@ void stage5_anim_test_a(void) {
 }
 
 void stage5_anim_test_b_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 

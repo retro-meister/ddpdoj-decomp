@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "entity.h"
 #include "game_address.h"
 #include "sprite_palette_data.h"
@@ -640,7 +641,6 @@ void settings_notice_print_rapid_fire(void) {
 }
 
 
-extern void enemy_set_entity_count(s32);
 
 void enemy_pattern_count_0(void) {
     enemy_set_entity_count(0);

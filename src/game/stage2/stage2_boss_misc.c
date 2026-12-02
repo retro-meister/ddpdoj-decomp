@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_preset.h"
 #include "common.h"
@@ -7,7 +8,6 @@
 #include "stage2_boss.h"
 
 void stage2_boss_shoulder_bullet_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -76,7 +76,6 @@ block_7:
 }
 
 void stage2_boss_spread_bullet_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -143,7 +142,6 @@ block_l1:
 }
 
 void stage2_boss_cannon_shell_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
@@ -223,7 +221,6 @@ block_4:
 }
 
 void stage2_boss_dropped_bomb_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -258,7 +255,6 @@ void stage2_boss_dropped_bomb(void) {
 }
 
 void stage2_boss_ripple_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 

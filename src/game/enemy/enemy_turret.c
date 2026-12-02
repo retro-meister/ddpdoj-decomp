@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "mounted_tank.h"
 #include "common.h"
 #include "black_label.h"
@@ -33,7 +34,6 @@ typedef struct {
 
 #define MOUNTED_TANK(pointer) ((MountedTank *)(pointer))
 
-s32 enemy_init_entities_n();
 extern EnemyPalettePair mounted_tank_a_stage_palettes[];
 extern u8 small_tank_draw_routines[];
 extern u8 small_tank_a_body_sprites[];
@@ -164,7 +164,6 @@ typedef void (*Fn)();
 extern u8 small_tank_a_muzzles[];
 s32 bullet_fire_fast();
 s32 explosion_spawn();
-s32 enemy_hitbox_debug_draw();
 s32 enemy_fire_distance_check();
 s32 sfx_explosion_air_small();
 s32 score_add_no_chain();

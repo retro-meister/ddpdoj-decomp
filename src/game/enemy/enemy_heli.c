@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "common.h"
 #include "arcade_gameplay.h"
@@ -170,7 +171,6 @@ void heli_draw_rotor_and_shadow(void) {
 }
 
 
-extern void enemy_set_entity_count(s32);
 
 void heli_a_first(void) {
     enemy_set_entity_count(0);
@@ -968,7 +968,6 @@ void heli_f(void) {
     }
 }
 
-void enemy_set_entity_count(s32);
 
 void heli_g_first(void) {
     enemy_set_entity_count(0);

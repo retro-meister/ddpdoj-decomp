@@ -1,6 +1,6 @@
+#include "enemy_routines.h"
 #include "common.h"
 
-void enemy_set_entity_count(s32);
 
 void dummy_enemy_first(void) {
     enemy_set_entity_count(0);

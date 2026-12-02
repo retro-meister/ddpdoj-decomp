@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "sprite_palette_data.h"
@@ -30,7 +31,6 @@ u16 stage1_boss_entities[] = {
     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-void enemy_set_entity_count(s32 id);
 
 void stage1_boss_first(void) {
     enemy_set_entity_count(8);
@@ -39,8 +39,6 @@ void stage1_boss_first(void) {
 s32 boss_slots_init();
 s32 boss_phase_start();
 s32 boss_part_show();
-s32 enemy_set_task_state();
-s32 enemy_init_entities();
 s32 sprite_palette_load();
 s32 stage1_boss_damage_init();
 s32 stage1_boss_shield_on();
@@ -127,7 +125,6 @@ void stage1_boss_start(void) {
 
 s32 enemy_remove();                           /* extern */
 s32 boss_slots_run();                            /* extern */
-s32 enemy_hitbox_debug_draw();                            /* extern */
 s32 stage1_boss_damage();                            /* extern */
 s32 bullet_cancel_on_boss_hit();                            /* extern */
 s32 stage_clear_to_next_stage();                            /* extern */

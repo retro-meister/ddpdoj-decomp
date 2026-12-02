@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "ground_enemy_data.h"
@@ -48,7 +49,6 @@ typedef struct {
 #define STAGE2_MIDBOSS(pointer) ((Stage2MidbossState *)(pointer))
 
 extern u16 g_enemies_stopped;
-void enemy_set_entity_count(s32);
 
 void stage2_midboss_first(void) {
     enemy_set_entity_count(2);
@@ -56,9 +56,6 @@ void stage2_midboss_first(void) {
 
 
 s32 fade_in_and_release();
-s32 enemy_set_task_state();
-s32 enemy_init_entities();
-s32 enemy_path_start();
 s32 sfx_heli_start();
 s32 aim256_at_player();
 extern u16 g_direction_sprites_c[];
@@ -146,9 +143,7 @@ s32 bullet_fire256_3way();
 s32 bullet_fire256();
 s32 enemy_anims_spawn_listed_long();
 s32 explosion_spawn();
-s32 enemy_hitbox_debug_draw();
 s32 enemy_remove();
-s32 enemy_path_step();
 s32 enemy_switch_target_player();
 s32 sfx_explosion_extra_1();
 s32 sfx_beam_loop_stop();

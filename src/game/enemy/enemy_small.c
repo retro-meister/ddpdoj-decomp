@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
 #include "black_label.h"
@@ -294,7 +295,6 @@ void enemy_fire_distance_check(void) {
 }
 
 void small_tank_a_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -570,7 +570,6 @@ block_rts:
 }
 
 void small_tank_b_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 
@@ -824,7 +823,6 @@ next_72:
 }
 
 void large_tank_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(1);
 }
 
@@ -1201,7 +1199,6 @@ block_rts:
 }
 
 void hatch_gunner_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(1);
 }
 
@@ -1567,7 +1564,6 @@ void warning_sign_set_frame(void) {
 }
 
 void warning_sign_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0);
 }
 

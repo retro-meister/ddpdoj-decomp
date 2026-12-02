@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
 #include "bullet_pool.h"
@@ -9,7 +10,6 @@
 #include "black_label.h"
 #include "ps2_text.h"
 #include "arcade_gameplay.h"
-void enemy_set_entity_count(u16 count);
 #include "entity.h"
 #include "explosion.h"
 
@@ -151,7 +151,6 @@ extern u8 stage4_lift_start_table_2[];
 extern GroundSingleEntityInit stage4_lift_entities;
 s32 mounted_tank_a_start();
 s32 mounted_tank_b_start();
-s32 enemy_init_entities_n();
 s32 rng_next_unsigned();
 extern LiftTankMount lift_tank_a_mounts[8];
 

@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "text_layer.h"
 #include "black_label.h"
@@ -385,13 +386,9 @@ next_9:
 
 
 void stage1_midboss_first(void) {
-    void enemy_set_entity_count(s32);
     enemy_set_entity_count(0x10);
 }
 
-s32 enemy_set_task_state();
-s32 enemy_init_entities();
-s32 enemy_path_start();
 s32 sprite_palette_load();
 extern u8 stage1_midboss_fade_script_at_11[];
 extern u8 stage1_midboss_fade_script_at_18[];
@@ -432,7 +429,6 @@ s32 bullet_fire256_3way();
 s32 enemy_anims_spawn_listed();
 s32 ground_speeds_request();
 s32 fade_in_and_release();
-s32 enemy_hitbox_debug_draw();
 s32 spawn_request_add();
 s32 enemy_remove();
 s32 sfx_explosion_air_small();
@@ -941,12 +937,9 @@ void stage1_midboss_draw_body(void) {
 }
 
 void stage1_midboss_wreck_first(void) {
-    void enemy_set_entity_count(s32 mode);
     enemy_set_entity_count(0);
 }
 
-s32 enemy_set_task_state();                            /* extern */
-s32 enemy_init_entities();                            /* extern */
 
 void stage1_midboss_wreck_start(void) {
     reg_a0 = (u8 *)&stage1_midboss_wreck_entities;

@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_pool.h"
 #include "fade.h"
@@ -73,15 +74,11 @@ void stage5_midboss3_sweep_start(void);
 void stage5_midboss3_sweep(void);
 void stage5_midboss3_dying(void);
 
-s32 enemy_set_entity_count(s32);
 
-s32 stage5_midboss3_first(void) {
-    return enemy_set_entity_count(3);
+void stage5_midboss3_first(void) {
+    enemy_set_entity_count(3);
 }
 
-s32 enemy_set_task_state();
-s32 enemy_init_entities();
-s32 enemy_path_start();
 s32 sprite_palette_load();
 s32 slowdown_allow_with_boss();
 extern u8 stage5_midboss3_start_table[];
@@ -108,7 +105,6 @@ void stage5_midboss3_start(void) {
 
 
 s32 ground_speeds_request();
-s32 enemy_hitbox_debug_draw();
 s32 enemy_remove();
 s32 sfx_explosion_extra_1();
 s32 sprite_draw_layer1();

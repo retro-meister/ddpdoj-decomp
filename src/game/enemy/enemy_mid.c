@@ -1,3 +1,4 @@
+#include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
 #include "bullet_pool.h"
@@ -302,7 +303,6 @@ typedef struct {
 #include "entity.h"
 #include "explosion.h"
 
-extern void enemy_set_entity_count(s32);
 
 void mid_flyer_a_first(void) {
     enemy_set_entity_count(1);
@@ -1328,7 +1328,6 @@ void mid_flyer_c_fire_pair_b(void)
   reg_d1.h[0] = reg_d6.h[0];
 }
 
-void enemy_set_entity_count(s32);
 
 void mid_flyer_c_first(void) {
     enemy_set_entity_count(1);
