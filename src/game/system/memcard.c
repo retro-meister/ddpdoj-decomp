@@ -1678,9 +1678,6 @@ typedef struct {
     char *name[3];
 } NameSet;
 
-#ifndef DDPDOJ_PC
-char *strcpy(char *dst, const char *src);
-#endif
 extern s32 g_mc_fd;
 typedef struct {
     /* 0x000 */ char magic[4];
@@ -3279,13 +3276,6 @@ void mc_task_replay_list(void) {
 }
 
 
-#ifdef DDPDOJ_PC
-#define SLOT_SESSION_BYTE(field, index) (g_card_replay_slots[index].header.session.field)
-#define REPLAY_SESSION_OFFSET offsetof(ReplayHeader, session)
-#else
-#define SLOT_SESSION_BYTE(field, index) ((&g_card_replay_slots[0].header.session.field)[(index) * sizeof(ReplayCardSlot)])
-#define REPLAY_SESSION_OFFSET ((u32)&((ReplayHeader *)0)->session)
-#endif
 
 s32 replay_slot_infos_next(void) {
     s32 i;
@@ -3316,12 +3306,10 @@ s32 replay_slot_infos_next(void) {
     return 0xFF;
 found_next_stage:
     printf("[%d][%d][%d][%d][%d]-[%d] no[%d]\n",
-           SLOT_SESSION_BYTE(month, i), SLOT_SESSION_BYTE(day, i), SLOT_SESSION_BYTE(hour, i),
-           SLOT_SESSION_BYTE(minute, i), SLOT_SESSION_BYTE(second, i), SLOT_SESSION_BYTE(stage_reached, i), i + 1);
+           g_card_replay_slots[i].header.session.month, g_card_replay_slots[i].header.session.day, g_card_replay_slots[i].header.session.hour,
+           g_card_replay_slots[i].header.session.minute, g_card_replay_slots[i].header.session.second, g_card_replay_slots[i].header.session.stage_reached, i + 1);
     return i + 1;
 }
-#undef REPLAY_SESSION_OFFSET
-#undef SLOT_SESSION_BYTE
 
 void mc_replay_headers_read(void) {
     s32 strcmp();
@@ -4631,21 +4619,15 @@ void mc_save_to_card_ask_message_draw(s32 index) {
 
 
 void mc_no_space_message_draw(s32 arg0) {
-#ifndef DDPDOJ_PC
-#define MC_PROMPT_BUFFER ((char *)(*(s32 *)&g_pad_dma_buf))
-#else
-#define MC_PROMPT_BUFFER g_pad_dma_buf
-#endif
     mc_message_draw(160, g_mc_msg_no_space, 0, 20, 14, (u16)g_mc_message_alpha, 100);
     mc_message_draw(220, g_mc_msg_to_save[arg0], 0, 20, 14, (u16)g_mc_message_alpha, 100);
     mc_message_draw(260, g_mc_msg_needed_space[g_mc_message_variant], 0, 20, 14, (u16)g_mc_message_alpha, 100);
     if (arg0 == 0) {
-        sprintf(MC_PROMPT_BUFFER, SJIS("　　　　 %2d "), g_mc_needed_kilobytes[g_mc_file * 2]);
+        sprintf(g_pad_dma_buf, SJIS("　　　　 %2d "), g_mc_needed_kilobytes[g_mc_file * 2]);
     } else {
-        sprintf(MC_PROMPT_BUFFER, SJIS("　　　　%3d "), g_mc_needed_kilobytes[g_mc_file * 2]);
+        sprintf(g_pad_dma_buf, SJIS("　　　　%3d "), g_mc_needed_kilobytes[g_mc_file * 2]);
     }
-    mc_message_draw(300, MC_PROMPT_BUFFER, 0, 20, 14, (u16)g_mc_message_alpha, 100);
-#undef MC_PROMPT_BUFFER
+    mc_message_draw(300, g_pad_dma_buf, 0, 20, 14, (u16)g_mc_message_alpha, 100);
 }
 
 

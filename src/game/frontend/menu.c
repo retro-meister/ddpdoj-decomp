@@ -7823,9 +7823,6 @@ s32 replay_slots_disc_load(void) {
 }
 
 
-#ifndef DDPDOJ_PC
-extern char *strcpy(char *dst, const char *src);
-#endif
 extern void frame_draw_column(s32 x, s32 y, s32 alpha);
 
 void replay_slot_draw(s32 slot, s32 x, s32 y, s32 alpha, s32 selected, ReplayHeader *info) {

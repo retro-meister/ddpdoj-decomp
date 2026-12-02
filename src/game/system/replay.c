@@ -4,18 +4,6 @@
 #include "common.h"
 #include "player_palette.h"
 #include "pickups.h"
-#ifndef DDPDOJ_PC
-s32 enemies_resume();
-s32 enemies_stop();
-s32 game_screen_teardown();
-s32 music_play_bgm2();
-s32 stage_doors_clear();
-s32 stage_doors_open_request();
-s32 stage_doors_open_requested_check();
-s32 stage_doors_update();
-s32 text_layer_clear();
-s32 text_palette_load();
-#endif
 #ifdef DDPDOJ_PC
 #include "pc_replay_frame.h"
 #include <string.h>
@@ -24,19 +12,16 @@ s32 text_palette_load();
 #include "sdk/ps2sdk.h"
 #include "replay.h"
 
-#ifdef DDPDOJ_PC
 void enemies_resume(void);
 void enemies_stop(void);
 void game_screen_teardown(void);
 void music_play_bgm2(void);
-void replay_header_save(void);
 void stage_doors_clear(void);
 void stage_doors_open_request(void);
 void stage_doors_open_requested_check(void);
 void stage_doors_update(void);
 void text_layer_clear(void);
 void text_palette_load(void);
-#endif
 
 void replay_input_playback_begin();
 
@@ -555,7 +540,6 @@ extern s32 result_menu_update(void);
 extern s8 g_result_menu_step;
 
 void replay_result_menu(void) {
-    extern void game_screen_teardown(void);
     s32 step;
     s32 done;
     u8 *save_a0;
@@ -783,10 +767,6 @@ extern u8 g_replay_taken_over;
 extern u8 g_replay_start_pending;
 
 void replay_playback_begin(void) {
-    extern void text_layer_clear(void);
-    extern void stage_doors_clear(void);
-    extern void text_palette_load(void);
-    extern void replay_header_save(void);
     u32 save_d0;
     u32 save_d1;
     u32 save_d2;
@@ -1086,9 +1066,6 @@ void replay_playback_start(void) {
 extern s8 g_bomb_panel_seen;
 
 void replay_run_begin(void) {
-#ifndef DDPDOJ_PC
-    s32 replay_header_save();
-#endif
     u32 save_d0;
     u32 save_d1;
     u32 save_d2;
@@ -1163,12 +1140,6 @@ extern u8 g_simulation_boss_start;
 extern u8 g_start_rule_rank;
 
 void replay_run_start(void) {
-    extern void enemies_stop(void);
-    extern void enemies_resume(void);
-    extern void stage_doors_open_request(void);
-    extern void stage_doors_open_requested_check(void);
-    extern void stage_doors_update(void);
-    extern void music_play_bgm2(void);
     u32 save_d0;
     u32 save_d1;
     u32 save_d2;
