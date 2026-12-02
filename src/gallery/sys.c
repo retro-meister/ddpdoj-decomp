@@ -1,7 +1,4 @@
 #include "gallery/gallery.h"
-#ifdef DDPDOJ_PC
-#include "game_loop.h"
-#endif
 
 extern u16 gallery_slot_0_state;
 extern u16 gallery_slot_1_state;
@@ -38,7 +35,9 @@ s16 g_tex_clut_palette_32[48] = {
     RGB555(31, 31, 31), RGB555(31, 31, 31), RGB555(31, 31, 31), RGB555(31, 31, 31),
 };
 
-#ifndef DDPDOJ_PC
+#ifdef DDPDOJ_PC
+#include "game_loop.h"
+#else
 static const char g_elf_path_main[0x40] __attribute__((section(".data"))) = "cdrom0:\\SLPS_252.33";
 static const char g_elf_path_don2[0x40] __attribute__((section(".data"))) = "cdrom0:\\DON2.ELF";
 static const char g_elf_path_gallery[0x20] __attribute__((section(".data"))) = "cdrom0:\\GALLERY.ELF";

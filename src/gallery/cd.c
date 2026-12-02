@@ -1,9 +1,5 @@
 #include "gallery/gallery.h"
 
-#ifdef DDPDOJ_PC
-s32 g_cd_io_error;
-#endif
-
 void cd_search_file(const char *value)
 {
     s32 result;
@@ -17,9 +13,11 @@ void cd_search_file(const char *value)
     } while (retry != 0);
 }
 
+#ifdef DDPDOJ_PC
+s32 g_cd_io_error;
+
 void cd_read_sync(void *destination, u32 byteCount, u32 startSector)
 {
-#ifdef DDPDOJ_PC
     sceCdRMode mode = { 0, SCECdSpinNom, SCECdSecS2048, 0 };
     g_cd_file.size = byteCount;
     g_cd_file.lsn = startSector;
@@ -28,7 +26,20 @@ void cd_read_sync(void *destination, u32 byteCount, u32 startSector)
         sceCdSync(0) != 0 || sceCdGetError() != 0) {
         g_cd_io_error = 1;
     }
+}
+
+static inline s32 cd_read_fits(void *destination, s32 byteCount)
+{
+    u32 capacity = destination == g_vram_load_buf ? 0x300000 : sizeof(((GalleryContext *)0)->readBuf);
+    if (byteCount > 0 && (u32)byteCount <= capacity) return 1;
+    g_cd_io_error = 1;
+    return 0;
+}
 #else
+#define cd_read_fits(destination, byteCount) 1
+
+void cd_read_sync(void *destination, u32 byteCount, u32 startSector)
+{
     sceCdRMode readMode;
     s32 error;
 
@@ -54,8 +65,8 @@ void cd_read_sync(void *destination, u32 byteCount, u32 startSector)
         printf("cd4 err[%x]\n", error);
         sceCdBreak();
     }
-#endif
 }
+#endif
 
 void cd_read_async(void *destination, s32 byteCount, u32 startSector)
 {
@@ -84,13 +95,9 @@ void cd_read_async(void *destination, s32 byteCount, u32 startSector)
         break;
 
     case 2:
-#ifdef DDPDOJ_PC
-        if (byteCount <= 0 || (u32)byteCount >
-            (destination == g_vram_load_buf ? 0x300000 : sizeof(((GalleryContext *)0)->readBuf))) {
-            g_cd_io_error = 1;
+        if (!cd_read_fits(destination, byteCount)) {
             break;
         }
-#endif
         g_cd_last_read_size = byteCount;
         readMode.trycount = 0;
         readMode.spindlctrl = SCECdSpinNom;

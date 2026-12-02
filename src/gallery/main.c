@@ -1,10 +1,5 @@
 #include "gallery/gallery.h"
 
-#ifdef DDPDOJ_PC
-#include "gs.h"
-#include "sfx.h"
-#endif
-
 typedef struct {
     u32 archivePosition;
     u32 entryLocation;
@@ -148,6 +143,9 @@ void gallery_main(void)
     gallery_exit_to_elf(0);
 }
 #else
+#include "gs.h"
+#include "sfx.h"
+
 static s32 gallery_begin_frames(void);
 
 static s32 gallery_read_boot_sectors(void *destination, u32 lba, u32 count)
@@ -201,7 +199,7 @@ s32 gallery_boot(void)
     g_sprite_queue_count = 0;
     tex_upload_init_vram();
     font_upload_default_cluts();
-    if (g_cd_io_error || !pc_gs_ok()) {
+    if (gallery_read_failed() || !pc_gs_ok()) {
         gallery_end_frames();
         return 0;
     }
@@ -301,13 +299,13 @@ s32 gallery_run_frame(void)
     if (g_gallery == NULL || g_gallery->exitRequested) {
         return 0;
     }
-    if (g_gallery->assetError || g_cd_io_error || !pc_gs_begin_frame()) {
+    if (gallery_decode_failed() || gallery_read_failed() || !pc_gs_begin_frame()) {
         return -1;
     }
     gallery_update_and_draw();
     pad_update_vibration();
     g_frame_count++;
-    if (g_gallery->assetError || g_cd_io_error || !pc_gs_ok()) {
+    if (gallery_decode_failed() || gallery_read_failed() || !pc_gs_ok()) {
         return -1;
     }
     if (g_gallery->exitRequested) {
@@ -564,11 +562,9 @@ s32 gallery_state_grid(void)
     case 3:
         g_gallery->stepState = 0;
         while (!bmp_upload_texture(&atlasSprite, 0x1788, 0x2788, g_gallery->textureBuffer, 0, 0)) {
-#ifdef DDPDOJ_PC
-            if (g_gallery->assetError) {
+            if (gallery_decode_failed()) {
                 return 0;
             }
-#endif
         }
 
         for (thumbnailIndex = 0; thumbnailIndex < 37; thumbnailIndex++) {

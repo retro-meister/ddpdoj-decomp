@@ -182,9 +182,6 @@ extern u8 *g_pad_port_dst;
 extern u32 g_pad_port_bits;
 extern s8 g_cd_async_state;
 extern s8 g_cd_async_busy;
-#ifdef DDPDOJ_PC
-extern s32 g_cd_io_error;
-#endif
 extern u32 g_cd_total_bytes_read;
 extern s8 g_cd_retry_timer;
 extern void *g_vram_load_buf;
@@ -199,12 +196,18 @@ extern s8 g_image_unlock_flags[0x100];
 
 /* The host reports malformed disc assets to the caller of gallery_run_frame. */
 #ifdef DDPDOJ_PC
+extern s32 g_cd_io_error;
+#define gallery_read_failed() (g_cd_io_error != 0)
+#define gallery_decode_failed() (g_gallery->assetError != 0)
+
 static inline s32 gallery_asset_invalid(s32 invalid)
 {
     if (invalid) g_gallery->assetError = 1;
     return invalid;
 }
 #else
+#define gallery_read_failed() 0
+#define gallery_decode_failed() 0
 #define gallery_asset_invalid(condition) 0
 #endif
 extern CdFileEntry g_data_files[20];
