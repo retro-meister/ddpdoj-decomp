@@ -362,9 +362,7 @@ next_17:
                     tmp_dec = reg_d6.h[0] - 1; reg_d6.h[0] = tmp_dec;
                     if (((s64) ((s64) (tmp_dec & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_17;
             }
-#if defined(DDPDOJ_PC) || defined(DDPDOJ_BONUS_FEATURES)
 pickups_checked:
-#endif
             reg_a6 = (u8 *)g_enemy_entity_pools.active.all;
             reg_d6.h[0] = g_enemy_count;
             reg_d6.h[0] += g_enemy_count_second;

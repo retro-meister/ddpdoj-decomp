@@ -216,14 +216,16 @@ void bg_layer_cell_address(void) {
 }
 
 
+/* The desktop queue reserves a word for the terminator after the last cell. */
+#ifdef DDPDOJ_PC
+enum { DEFERRED_TEXT_SENTINEL_WORDS = 1 };
+#else
+enum { DEFERRED_TEXT_SENTINEL_WORDS = 0 };
+#endif
+
 static inline int deferred_text_queue_full(const u8 *cursor)
 {
-#ifdef DDPDOJ_PC
-    return cursor == (const u8 *)(g_deferred_text + DEFERRED_TEXT_CELLS * 2);
-#else
-    (void)cursor;
-    return 0;
-#endif
+    return DEFERRED_TEXT_SENTINEL_WORDS && cursor == (const u8 *)(g_deferred_text + DEFERRED_TEXT_CELLS * 2);
 }
 
 void deferred_text_put(void) {
@@ -467,11 +469,7 @@ u32 g_layer_b_fraction[2];
 u32 g_deferred_text_row_skip;
 
 /* .bss (the compiler lays these out in reverse) */
-#ifdef DDPDOJ_PC
-u32 g_deferred_text[DEFERRED_TEXT_CELLS * 2 + 1]; /* Final sentinel has its own word. */
-#else
-u32 g_deferred_text[1568];
-#endif
+u32 g_deferred_text[DEFERRED_TEXT_CELLS * 2 + DEFERRED_TEXT_SENTINEL_WORDS];
 u32 g_deferred_text_next[784];
 
 #include "pc_frame_regions.h"

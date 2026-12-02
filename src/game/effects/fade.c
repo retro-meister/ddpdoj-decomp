@@ -654,17 +654,22 @@ return_failure:
 }
 
 
-void fade_release(void)
+static inline int fade_chain_missing(u32 address)
 {
 #ifdef DDPDOJ_PC
-    if (reg_d0.w == 0 || reg_d0.w == (u32)-1) {
-        return;
-    }
+    return address == 0 || address == (u32)-1;
+#else
+    return 0;
 #endif
+}
+
+void fade_release(void)
+{
     u32 saved_data_register = reg_d0.w;
     u8 *saved_address_register = reg_a0;
     FadeChainEntry *entry;
 
+    if (fade_chain_missing(reg_d0.w)) return;
     do {
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_d0.w);
         ((FadeChainEntry *)(ArcadeSavedAddress)reg_a0)->flags = 0;
@@ -680,16 +685,14 @@ void fade_release(void)
 
 
 void fade_is_running(void) {
-#ifdef DDPDOJ_PC
-    if (reg_d0.w == 0 || reg_d0.w == (u32)-1) {
-        cond_flag = 0;
-        return;
-    }
-#endif
     u32 temp_d0;
     u32 temp_d1;
     u8 *temp_a0;
 
+    if (fade_chain_missing(reg_d0.w)) {
+        cond_flag = 0;
+        return;
+    }
     temp_d0 = reg_d0.w;
     temp_d1 = reg_d1.w;
     temp_a0 = reg_a0;
