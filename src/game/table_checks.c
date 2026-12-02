@@ -350,8 +350,6 @@ extern u16 stage4_scroll_event_lists[];
 extern u16 stage5_scroll_event_lists[];
 extern u16 D_0028C680[];
 extern u16 player_exhaust_sprites_01_at_0[];
-extern u8 join_select_p2_table_at_8[16];
-extern u8 join_select_p1_table_at_8[16];
 extern void bullet_type_setup_00(void);
 extern void bullet_type_setup_03(void);
 extern void bullet_type_setup_17(void);
@@ -2379,7 +2377,7 @@ void checked_pointers_store(void) {
     if (join_select_p1_table[8] != 0x8) {
         printf("error! sel_game_tbl_1p[8]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p1_table + 8, ((u16 *)join_select_p1_table_at_8));
+    STORE_ARCADE_ADDRESS(join_select_p1_table + 8, ((u16 *)&g_p1_join_choice));
     if (join_select_p2_table[2] != 0x2) {
         printf("error! sel_game_tbl_2p[2]\n");
     }
@@ -2395,7 +2393,7 @@ void checked_pointers_store(void) {
     if (join_select_p2_table[8] != 0x8) {
         printf("error! sel_game_tbl_2p[8]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p2_table + 8, ((u16 *)join_select_p2_table_at_8));
+    STORE_ARCADE_ADDRESS(join_select_p2_table + 8, ((u16 *)&g_p2_join_choice));
     if (join_portrait_art[0].frames[0] != 0x0) {
         printf("error! sel_win_kyok_tbl[0]\n");
     }

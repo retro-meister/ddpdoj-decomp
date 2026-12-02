@@ -1,4 +1,5 @@
 #include "common.h"
+#include "doll_select.h"
 #include "join_portrait.h"
 #include "player_palette.h"
 #include "black_label.h"
@@ -18,13 +19,11 @@ void join_select_prompt_draw(void);
 void join_select_object_update(void);
 
 extern u16 g_two_player_game;
-extern u8 join_select_p2_table_at_8[];
-extern u8 join_select_p1_table_at_8[];
 
 void join_select_doll_store(void) {
-    reg_a0 = join_select_p1_table_at_8;
+    reg_a0 = (u8 *)&g_p1_join_choice;
     if (*(u8 *)(reg_a5 + 6) == 0) {
-        reg_a0 = join_select_p2_table_at_8;
+        reg_a0 = (u8 *)&g_p2_join_choice;
     }
     reg_d0.b[0] = *reg_a0;
     if (g_two_player_game == 0) {
@@ -36,9 +35,9 @@ void join_select_doll_store(void) {
 void join_select_doll_taken_check(void) {
     s32 d1 = reg_d1.w;
 
-    reg_a0 = (u8 *)join_select_p1_table_at_8;
+    reg_a0 = (u8 *)&g_p1_join_choice;
     if (reg_a5[6] != 0) goto next_1;
-    reg_a0 = (u8 *)join_select_p2_table_at_8;
+    reg_a0 = (u8 *)&g_p2_join_choice;
 next_1:
     reg_d1.b[0] = *reg_a0;
     if (g_two_player_game != 0) goto next_2;
@@ -82,8 +81,6 @@ void join_select_task_begin() {
 
 s32 player_join();
 s32 task_stop_self();
-extern u16 D_0028C11C[];
-extern u16 D_0028C120[];
 
 void join_select_task_finish(void) {
     reg_tmp.h[1] = *(u16 *)(reg_a5 + 8);
@@ -91,12 +88,12 @@ void join_select_task_finish(void) {
     reg_d0.w = 0;
     reg_a4 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d0.b[0] = *(u8 *)(reg_a5 + 0xF);
-    reg_a0 = (u8 *)(D_0028C11C);
+    reg_a0 = (u8 *)(join_ship_types);
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_d1.w = 0;
     reg_d1.b[0] = *(u8 *)(reg_a5 + 0xE);
-    reg_a0 = (u8 *)(D_0028C120);
+    reg_a0 = (u8 *)(join_doll_types);
     reg_d1.h[0] += reg_d1.h[0];
     reg_d1.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_d2.w = 0;
@@ -114,7 +111,7 @@ void player_panel_show_unless_step_4(void);
 void player_panel_show_by_coin_mode(void);
 void join_select_ship_get(void);
 void join_select_doll_next_free(void);
-extern u8 D_002623B0[];
+extern u8 join_cursor_palette[];
 extern u8 g_setting_start_round;
 extern u16 g_p2_continue_count;
 extern u16 g_p1_continue_count;
@@ -264,7 +261,7 @@ block_51:
     }
 #endif
     reg_d0.h[0] = *(u16 *)(reg_a4 + 0x14);
-    reg_a0 = (u8 *)D_002623B0;
+    reg_a0 = (u8 *)join_cursor_palette;
     sprite_palette_load();
     screen_clear_unused();
     reg_d0.w = 0;
@@ -301,8 +298,12 @@ typedef void (*Fn)();
 s32 sfx_confirm();
 s32 sfx_cursor_move();
 s32 sprite_draw_with_ship_select_keep();
-extern u16 D_00251B20[];
-extern u16 D_00251B30[];
+typedef struct {
+    u16 draw;
+    u16 sprite;
+} JoinCursorFrame;
+
+extern JoinCursorFrame join_cursor_frames[2][4];
 extern u16 join_select_ship_step_table[];
 extern u16 g_game_frame;
 
@@ -331,15 +332,15 @@ void join_select_ship_step(void) {
     reg_tmp.h[1] = *(u16 *)(reg_a4 + 0x10);
     reg_tmp.h[0] = *(u16 *)(reg_a4 + 0x12);
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    *(u8 *)(reg_a0 + 1) = (u8) *(u8 *)(reg_a5 + 0xF);
+    ((JoinChoice *)reg_a0)->ship = (u8) *(u8 *)(reg_a5 + 0xF);
     *(u16 *)(reg_a5 + 0x12) -= 1;
     if ((*(u8 *)(reg_a5 + 0x13) == 0) || (reg_d0.h[0] &= 0x70, (reg_d0.h[0] != 0))) {
         sfx_confirm();
         *(u16 *)(reg_a5 + 0x12) = 0x4B0U;
-        if (reg_a0 == join_select_p1_table_at_8) {
-            g_p1_ship_palette_override = (s32) *(u8 *)(reg_a0 + 1);
+        if (reg_a0 == (u8 *)&g_p1_join_choice) {
+            g_p1_ship_palette_override = (s32) ((JoinChoice *)reg_a0)->ship;
         } else {
-            g_p2_ship_palette_override = *(u8 *)(reg_a0 + 1) + 2;
+            g_p2_ship_palette_override = ((JoinChoice *)reg_a0)->ship + 2;
         }
         cond_flag = 1;
         return;
@@ -391,10 +392,10 @@ void join_select_ship_step(void) {
     temp_a1_3 = reg_d0.h[0];
     reg_a2 += temp_a1_3;
     temp_v1 = reg_d1.h[0] + *(u16 *)reg_a2;
-    reg_a2 = (u8 *)(D_00251B20);
+    reg_a2 = (u8 *)join_cursor_frames[0];
     reg_d1.h[0] = temp_v1;
     if (*(u8 *)(reg_a5 + 6) != 0) {
-        reg_a2 = (u8 *)(D_00251B30);
+        reg_a2 = (u8 *)join_cursor_frames[1];
     }
     reg_d0.h[0] = g_game_frame;
     reg_d0.h[0] = (u16) ((s16) reg_d0.h[0] >> 1);
@@ -488,9 +489,9 @@ void join_select_doll_step(void) {
         var_a0 = *(u16 *)reg_a0;
     }
     reg_d1.h[0] += var_a0;
-    reg_a2 = (u8 *)(D_00251B20);
+    reg_a2 = (u8 *)join_cursor_frames[0];
     if (*(u8 *)(reg_a5 + 6) != 0) {
-        reg_a2 = (u8 *)(D_00251B30);
+        reg_a2 = (u8 *)join_cursor_frames[1];
     }
     reg_d0.h[0] = g_game_frame;
     reg_d0.h[0] = (u16) ((s16) reg_d0.h[0] >> 1);
@@ -526,10 +527,10 @@ void join_select_prompt_update(void) {
     }
 }
 
-extern u8 D_00251B40[];
+extern u8 join_blank_prompt[][16];
 
 void join_select_prompt_clear(void) {
-    reg_a0 = D_00251B40;
+    reg_a0 = (u8 *)join_blank_prompt;
     reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
     reg_d1.h[0] = *(u16 *)reg_a4;
     reg_d2.h[0] = 0;
@@ -543,12 +544,12 @@ void credits_get(void);
 void coins_get(void);
 void text_layer_put_hex_digit(void);
 void player_panel_step_get(void);
-extern u8 join_select_prompt_draw_table[];
-extern u8 join_select_prompt_draw_table_2[];
-extern u8 join_select_prompt_draw_table_3[];
-extern u8 D_00251BC0[];
-extern u8 D_00251BE0[];
-extern u8 D_00251C00[];
+extern u8 join_press_start_prompt[][16];
+extern u8 join_free_play_prompt[][16];
+extern u8 join_insert_coin_prompt[][16];
+extern u8 join_insert_coins_prompt[][16];
+extern u8 join_insert_more_coin_prompt[][16];
+extern u8 join_insert_one_more_coin_prompt[][16];
 extern u8 g_setting_chute_type;
 extern u8 g_setting_coin_mode;
 
@@ -577,10 +578,10 @@ next_1:
     }
     goto block_53;
 block_50:
-    reg_a0 = (u8 *)join_select_prompt_draw_table;
+    reg_a0 = (u8 *)join_press_start_prompt;
     goto block_54;
 block_51:
-    reg_a0 = (u8 *)join_select_prompt_draw_table_2;
+    reg_a0 = (u8 *)join_free_play_prompt;
     goto block_54;
 block_53:
     reg_d0.w = 0;
@@ -589,7 +590,7 @@ block_53:
     if (reg_d0.h[0] == 0xC) {
         return;
     }
-    reg_a0 = (u8 *)join_select_prompt_draw_table_3;
+    reg_a0 = (u8 *)join_insert_coin_prompt;
     goto block_54;
 block_52:
     if (*(u8 *)(reg_a5 + 6) == 0) {
@@ -612,7 +613,7 @@ next_4:
         goto next_5;
     }
     reg_d4.h[0] = reg_d0.h[0];
-    reg_a0 = (u8 *)D_00251BC0;
+    reg_a0 = (u8 *)join_insert_coins_prompt;
     reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
     reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
     reg_d2.h[0] = 0;
@@ -633,7 +634,7 @@ next_5:
         goto next_6;
     }
     reg_d4.h[0] = reg_d0.h[0];
-    reg_a0 = (u8 *)D_00251BE0;
+    reg_a0 = (u8 *)join_insert_more_coin_prompt;
     reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
     reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
     reg_d2.h[0] = 0;
@@ -646,7 +647,7 @@ next_5:
     text_layer_put_hex_digit();
     return;
 next_6:
-    reg_a0 = (u8 *)D_00251C00;
+    reg_a0 = (u8 *)join_insert_one_more_coin_prompt;
 block_54:
     reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
     reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
@@ -1033,47 +1034,44 @@ u8 join_select_p2_table[32] = {
     0x08, 0x00, 0x09, 0x00, 0x01, 0x00, 0x19, 0x00, 0x19, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-u16 D_00251B20[8] = {
-    0x0000, 0x1549, 0x0000, 0x154A, 0x0000, 0x154B, 0x0000, 0x154C,
+JoinCursorFrame join_cursor_frames[2][4] = {
+    { { 0x0000, 0x1549 }, { 0x0000, 0x154A }, { 0x0000, 0x154B }, { 0x0000, 0x154C } },
+    { { 0x0000, 0x154D }, { 0x0000, 0x154E }, { 0x0000, 0x154F }, { 0x0000, 0x1550 } },
 };
 
-u16 D_00251B30[8] = {
-    0x0000, 0x154D, 0x0000, 0x154E, 0x0000, 0x154F, 0x0000, 0x1550,
+u8 join_blank_prompt[2][16] = {
+    "              ",
+    "              ",
 };
 
-u8 D_00251B40[32] = {
-    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00,
-    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00,
+u8 join_press_start_prompt[2][16] = {
+    " PRESS START  ",
+    "              ",
 };
 
-u8 join_select_prompt_draw_table[32] = {
-    0x20, 0x50, 0x52, 0x45, 0x53, 0x53, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0x20, 0x20, 0x00, 0x00,
-    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00,
+u8 join_free_play_prompt[2][16] = {
+    "  FREE PLAY   ",
+    "              ",
 };
 
-u8 join_select_prompt_draw_table_2[32] = {
-    0x20, 0x20, 0x46, 0x52, 0x45, 0x45, 0x20, 0x50, 0x4C, 0x41, 0x59, 0x20, 0x20, 0x20, 0x00, 0x00,
-    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00,
+u8 join_insert_coin_prompt[2][16] = {
+    " INSERT COIN  ",
+    "              ",
 };
 
-u8 join_select_prompt_draw_table_3[32] = {
-    0x20, 0x49, 0x4E, 0x53, 0x45, 0x52, 0x54, 0x20, 0x43, 0x4F, 0x49, 0x4E, 0x20, 0x20, 0x00, 0x00,
-    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00,
+u8 join_insert_coins_prompt[2][16] = {
+    " INSERT       ",
+    "   COINS      ",
 };
 
-u8 D_00251BC0[32] = {
-    0x20, 0x49, 0x4E, 0x53, 0x45, 0x52, 0x54, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00,
-    0x20, 0x20, 0x20, 0x43, 0x4F, 0x49, 0x4E, 0x53, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00,
+u8 join_insert_more_coin_prompt[2][16] = {
+    " INSERT       ",
+    "   MORE COIN  ",
 };
 
-u8 D_00251BE0[32] = {
-    0x20, 0x49, 0x4E, 0x53, 0x45, 0x52, 0x54, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00,
-    0x20, 0x20, 0x20, 0x4D, 0x4F, 0x52, 0x45, 0x20, 0x43, 0x4F, 0x49, 0x4E, 0x20, 0x20, 0x00, 0x00,
-};
-
-u8 D_00251C00[32] = {
-    0x20, 0x49, 0x4E, 0x53, 0x45, 0x52, 0x54, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00,
-    0x20, 0x31, 0x20, 0x4D, 0x4F, 0x52, 0x45, 0x20, 0x43, 0x4F, 0x49, 0x4E, 0x20, 0x20, 0x00, 0x00,
+u8 join_insert_one_more_coin_prompt[2][16] = {
+    " INSERT       ",
+    " 1 MORE COIN  ",
 };
 
 u8 join_select_object_update_table[160] = {
@@ -1172,14 +1170,6 @@ u16 join_select_object_defaults_set_table[4] = {
 };
 
 /* .bss (the compiler lays these out in reverse) */
-u8 join_select_p1_table_at_8[16];
-u8 join_select_p2_table_at_8[16];
+JoinChoice g_p1_join_choice;
+JoinChoice g_p2_join_choice;
 JoinSelectPortrait join_select_portraits[2];
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-
-PC_DATA_ALIAS(D_0029BF41, join_select_p1_table_at_8, 0x1);
-PC_DATA_ALIAS(D_0029BF31, join_select_p2_table_at_8, 0x1);
-#endif

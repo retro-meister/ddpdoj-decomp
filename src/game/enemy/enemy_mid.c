@@ -2786,7 +2786,7 @@ void shooter_drone_first(void) {
 
 extern u8 shooter_drone_start_table[];
 extern u8 shooter_drone_start_table_2[];
-extern u8 D_002623B0[];
+extern u8 join_cursor_palette[];
 
 extern void sprite_palette_load(void);
 
@@ -2803,7 +2803,7 @@ void shooter_drone_start(void)
     ENTITY(reg_a6)->y.h = reg_tmp.h[1];
     ENTITY(reg_a6)->x.h = reg_tmp.h[0];
 
-    reg_a0 = D_002623B0;
+    reg_a0 = join_cursor_palette;
     reg_d0.h[0] = 0x16;
     sprite_palette_load();
 }

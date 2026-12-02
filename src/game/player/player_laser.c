@@ -1,5 +1,6 @@
 #include "black_label.h"
 #include "common.h"
+#include "doll_select.h"
 #include "player_palette.h"
 #ifdef DDPDOJ_PC
 #include "arcade_gameplay.h"
@@ -1424,11 +1425,11 @@ u16 ship_select_ship_confirm_table_2[2] = {
     0x0000, 0x0002,
 };
 
-u16 D_0028C11C[2] = {
+u16 join_ship_types[2] = {
     0x0000, 0x0002,
 };
 
-u16 D_0028C120[4] = {
+u16 join_doll_types[4] = {
     0x0002, 0x0004, 0x0006, 0x0000,
 };
 

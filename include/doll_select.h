@@ -20,4 +20,15 @@ extern u16 doll_select_values[4];
 extern u16 doll_select_order_p1[4];
 extern u16 doll_select_order_p2[4];
 
+typedef struct {
+    u8 doll;
+    u8 ship;
+    u8 unused_02[14]; /* 0x02 */
+} JoinChoice;
+
+extern JoinChoice g_p1_join_choice;
+extern JoinChoice g_p2_join_choice;
+extern u16 join_ship_types[];
+extern u16 join_doll_types[];
+
 #endif

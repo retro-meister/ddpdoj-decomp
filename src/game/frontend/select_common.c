@@ -1183,7 +1183,7 @@ void select_side_palette_step_entry(void) {
 }
 
 s32 text_layer_print();
-extern u8 D_00251B40[];
+extern u8 join_blank_prompt[][16];
 extern u8 D_0028C158[];
 extern u8 D_0028C15C[];
 
@@ -1226,7 +1226,7 @@ void select_side_palette_load(void) {
         reg_a4 = (u8 *)D_0028C15C;
     }
     reg_d4.h[0] = temp_a0;
-    reg_a0 = (u8 *)D_00251B40;
+    reg_a0 = (u8 *)join_blank_prompt;
     reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
     reg_d1.h[0] = *(u16 *)reg_a4;
     reg_d2.h[0] = 0;
@@ -1255,9 +1255,9 @@ s32 credits_get();
 s32 coins_get();
 s32 p1_credits_get();
 s32 text_layer_put_hex_digit();
-extern u8 D_00251BC0[];
-extern u8 D_00251BE0[];
-extern u8 D_00251C00[];
+extern u8 join_insert_coins_prompt[][16];
+extern u8 join_insert_more_coin_prompt[][16];
+extern u8 join_insert_one_more_coin_prompt[][16];
 extern u8 g_setting_chute_type;
 extern u8 g_setting_coin_mode;
 
@@ -1300,7 +1300,7 @@ next_9:
 next_10:
     if (reg_d1.h[0] != 0) goto next_11;
     reg_d4.h[0] = reg_d0.h[0];
-    reg_a0 = (u8 *)D_00251BC0;
+    reg_a0 = (u8 *)join_insert_coins_prompt;
     reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
     reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
     reg_d2.h[0] = 0;
@@ -1318,7 +1318,7 @@ next_11:
     if (0 >= (s16) reg_d0.h[0]) goto block_4;
     if ((reg_d0.h[0] & 0xFFFF) == 1) goto next_12;
     reg_d4.h[0] = reg_d0.h[0];
-    reg_a0 = (u8 *)D_00251BE0;
+    reg_a0 = (u8 *)join_insert_more_coin_prompt;
     reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
     reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
     reg_d2.h[0] = 0;
@@ -1332,7 +1332,7 @@ next_11:
     cond_flag = 1;
     return;
 next_12:
-    reg_a0 = (u8 *)D_00251C00;
+    reg_a0 = (u8 *)join_insert_one_more_coin_prompt;
     reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
     reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
     reg_d2.h[0] = 0;

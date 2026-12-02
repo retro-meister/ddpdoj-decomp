@@ -1,4 +1,5 @@
 #include "common.h"
+#include "doll_select.h"
 #include "simulation.h"
 #include "score_cell.h"
 #include "black_label.h"
@@ -1202,40 +1203,32 @@ next_2:
     reg_d7.h[0] = reg_tmp7.h[1];
 }
 
-extern u8 join_select_p2_table_at_8[];
-extern u8 D_0029BF31[];
-extern u8 join_select_p1_table_at_8[];
-extern u8 D_0029BF41[];
 
 void join_select_choices_init(void) {
     u8 *p;
 
-    *(p = D_0029BF41) = 0xFF;
-    join_select_p1_table_at_8[0] = 0xFF;
+    *(p = &g_p1_join_choice.ship) = 0xFF;
+    g_p1_join_choice.doll = 0xFF;
     reg_d5.w = 0;
     reg_d6.h[0] = reg_d0.h[0];
     reg_d7.h[0] = reg_d2.h[0];
     join_select_choice_from_game();
-    if (cond_flag != 0) goto next_1;
+    if (cond_flag != 0) goto initialize_second_player;
     *p = reg_d6.b[0];
-    join_select_p1_table_at_8[0] = reg_d7.b[0];
-next_1:
-    *(p = D_0029BF31) = 0xFF;
-    join_select_p2_table_at_8[0] = 0xFF;
+    g_p1_join_choice.doll = reg_d7.b[0];
+initialize_second_player:
+    *(p = &g_p2_join_choice.ship) = 0xFF;
+    g_p2_join_choice.doll = 0xFF;
     reg_d5.w = 1;
     reg_d6.h[0] = reg_d1.h[0];
     reg_d7.h[0] = reg_d3.h[0];
     join_select_choice_from_game();
-    if (cond_flag != 0) goto next_2;
+    if (cond_flag != 0) goto finish_join_choices;
     *p = reg_d6.b[0];
-    join_select_p2_table_at_8[0] = reg_d7.b[0];
-next_2:
+    g_p2_join_choice.doll = reg_d7.b[0];
+finish_join_choices:
     return;
 }
-
-extern u16 D_0028C11C[];
-extern u16 D_0028C120[];
-
 
 void join_select_choice_from_game(void) {
     u32 save_d0;
@@ -1244,47 +1237,47 @@ void join_select_choice_from_game(void) {
 
     save_d0 = reg_d0.w;
     save_d1 = reg_d1.w;
-    if (reg_d6.h[0] != 0xFF) goto next_3;
-    if (reg_d5.h[0] != 0) goto next_1;
+    if (reg_d6.h[0] != 0xFF) goto lookup_ship_choice;
+    if (reg_d5.h[0] != 0) goto default_second_player;
     reg_d6.h[0] = 0;
     reg_d7.h[0] = 0;
-    goto block_set;
-next_1:
+    goto return_defaults;
+default_second_player:
     reg_d6.h[0] = 1;
     reg_d7.h[0] = 2;
-    goto block_set;
-next_3:
+    goto return_defaults;
+lookup_ship_choice:
     reg_d0.w = 1;
-loop_4:
+check_ship_type:
     reg_d1.h[0] = reg_d0.h[0];
     reg_d1.h[0] += reg_d1.h[0];
-    reg_a0 = (u8 *)D_0028C11C;
+    reg_a0 = (u8 *)join_ship_types;
     reg_d1.h[0] = (reg_d1.h[0]) ? *(u16 *)(reg_a0 + ((s16) reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-    if (reg_d6.h[0] != reg_d1.h[0]) goto next_5;
+    if (reg_d6.h[0] != reg_d1.h[0]) goto previous_ship_type;
     reg_d6.h[0] = reg_d0.h[0];
-    goto next_6;
-next_5:
+    goto lookup_doll_choice;
+previous_ship_type:
     t = --reg_d0.h[0];
-    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_4;
-next_6:
+    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto check_ship_type;
+lookup_doll_choice:
     reg_d0.w = 2;
-loop_7:
+check_doll_type:
     reg_d1.h[0] = reg_d0.h[0];
     reg_d1.h[0] += reg_d1.h[0];
-    reg_a0 = (u8 *)D_0028C120;
+    reg_a0 = (u8 *)join_doll_types;
     reg_d1.h[0] = (reg_d1.h[0]) ? *(u16 *)(reg_a0 + ((s16) reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-    if (reg_d7.h[0] != reg_d1.h[0]) goto next_8;
+    if (reg_d7.h[0] != reg_d1.h[0]) goto previous_doll_type;
     reg_d7.h[0] = reg_d0.h[0];
-    goto next_9;
-next_8:
+    goto finish_lookup;
+previous_doll_type:
     t = --reg_d0.h[0];
-    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_7;
-next_9:
+    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto check_doll_type;
+finish_lookup:
     reg_d1.w = save_d1;
     reg_d0.w = save_d0;
     cond_flag = 0;
     return;
-block_set:
+return_defaults:
     reg_d1.w = save_d1;
     reg_d0.w = save_d0;
     cond_flag = 1;
