@@ -249,8 +249,10 @@ u16 name_entry_cursor_move_table[56] = {
     0x1E80, 0x1B80, 0x1E80, 0x2200, 0x1E80, 0x27C0, 0x1E80, 0x2D80,
 };
 
-u16 password_bits_unpack_table[20] = {
-    0x514D, 0x4166, 0x6F4A, 0x5A57, 0x4642, 0x614E, 0x4353, 0x6547,
-    0x4559, 0x6455, 0x5644, 0x544B, 0x6258, 0x5048, 0x6369, 0x4C52,
-    0x00FF, 0x0000, 0x0000, 0x0000,
+s8 ranking_password_alphabet[40] = {
+    'M', 'Q', 'f', 'A', 'J', 'o', 'W', 'Z',
+    'B', 'F', 'N', 'a', 'S', 'C', 'G', 'e',
+    'Y', 'E', 'U', 'd', 'D', 'V', 'K', 'T',
+    'X', 'b', 'H', 'P', 'i', 'c', 'R', 'L',
+    -1,
 };

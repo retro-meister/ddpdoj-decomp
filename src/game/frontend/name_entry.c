@@ -158,13 +158,35 @@ s32 password_conditions_check(void) {
 }
 
 s32 rand(void);
-extern s8 password_bits_unpack_table[];
-extern s32 password_bits_unpack_state;
-extern u8 password_bits_unpack_buffer[];
-extern u8 D_002BAD63[];
-extern u8 password_bits_unpack_buffer_2[];
-extern u8 D_002BADD0[];
-extern u8 D_002BADF0[];
+extern s8 ranking_password_alphabet[40];
+extern s32 g_ranking_password_alphabet_size;
+
+typedef struct {
+    u8 bits[96];
+    s8 text[30];
+    /* 0x7E */ u8 unused_7E[2];
+} RankingPasswordExpansion;
+
+typedef struct {
+    u8 symbols[20];
+    /* 0x14 */ u8 unused_14[12];
+} RankingPasswordSymbols;
+
+typedef struct {
+    u8 packed[12];
+    /* 0x0C */ u8 unused_0C[4];
+} RankingPasswordCode;
+
+extern RankingPasswordSymbols g_ranking_password_symbols;
+extern RankingPasswordExpansion g_ranking_password_expansion;
+extern RankingPasswordCode g_ranking_password_code;
+
+#ifdef DDPDOJ_PC
+#define ranking_password_text g_ranking_password_expansion.text
+#else
+/* The PS2 store loads the text address directly. */
+extern s8 ranking_password_text[30];
+#endif
 
 s32 password_bits_unpack(void) {
     s32 i;
@@ -173,45 +195,46 @@ s32 password_bits_unpack(void) {
     s32 val;
     u8 ch;
 
-    memset(password_bits_unpack_buffer_2, 0, 0x60);
+    memset(g_ranking_password_expansion.bits, 0, sizeof(g_ranking_password_expansion.bits));
     k = 0;
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 8; j++) {
-            if (D_002BADF0[i] & (1 << j)) {
-                password_bits_unpack_buffer_2[k] = 1;
+            if (g_ranking_password_code.packed[i] & (1 << j)) {
+                g_ranking_password_expansion.bits[k] = 1;
             }
             k++;
         }
     }
-    memset(password_bits_unpack_buffer, 0, 20);
+    memset(g_ranking_password_symbols.symbols, 0, sizeof(g_ranking_password_symbols.symbols));
     k = 0;
     for (i = 0; i < 20; i++) {
         val = 0;
         for (j = 0; j < 5; j++) {
-            if (password_bits_unpack_buffer_2[k] != 0) {
+            /* The final symbol also reads the first four bytes of the previous text. */
+            if (((u8 *)&g_ranking_password_expansion)[k] != 0) {
                 val |= 1 << j;
             }
             k++;
         }
-        password_bits_unpack_buffer[i] = val;
+        g_ranking_password_symbols.symbols[i] = val;
     }
     for (i = 0; i < 4; i++) {
         if ((rand() % 2) != 0) {
-            D_002BAD63[0] |= 1 << (i + 1);
+            g_ranking_password_symbols.symbols[19] |= 1 << (i + 1);
         }
     }
-    password_bits_unpack_state = 0;
-    for (i = 0; password_bits_unpack_table[i] != -1; i++) {
-        password_bits_unpack_state++;
+    g_ranking_password_alphabet_size = 0;
+    for (i = 0; ranking_password_alphabet[i] != -1; i++) {
+        g_ranking_password_alphabet_size++;
     }
-    memset(((s8 *)D_002BADD0), 0, 30);
+    memset(g_ranking_password_expansion.text, 0, sizeof(g_ranking_password_expansion.text));
     for (i = 0; i < 20; i++) {
-        ch = password_bits_unpack_buffer[i];
-        if ((((s32) ch < 0) || ((s32) ch >= password_bits_unpack_state)) ? 1 : 0) {
+        ch = g_ranking_password_symbols.symbols[i];
+        if ((((s32) ch < 0) || ((s32) ch >= g_ranking_password_alphabet_size)) ? 1 : 0) {
             printf((const char *)SJIS("error:変換された文字テーブル参照値が不正です。"));
             return 0;
         }
-        ((s8 *)D_002BADD0)[i] = password_bits_unpack_table[ch];
+        ranking_password_text[i] = ranking_password_alphabet[ch];
     }
     return 1;
 }
@@ -220,7 +243,6 @@ s32 password_bits_unpack(void) {
 s64 atoi();
 s32 sprintf();
 #endif
-extern u8 D_002BADD0[];
 void password_make(void) {
     u32 save_d0;
     char str[0x28];
@@ -355,13 +377,13 @@ void password_make(void) {
         x ^= code[i];
     }
     code[7] = x;
-    memset(D_002BADF0, 0, 12);
-    memcpy(D_002BADF0, code, 12);
+    memset(g_ranking_password_code.packed, 0, 12);
+    memcpy(g_ranking_password_code.packed, code, 12);
     password_bits_unpack();
     if (g_game_mode == 2) {
-        memcpy(g_stored_ranking_messages.places[g_ranking_entry_index], D_002BADD0, 0x1E);
+        memcpy(g_stored_ranking_messages.places[g_ranking_entry_index], g_ranking_password_expansion.text, 0x1E);
     } else {
-        memcpy(g_death_label_ranking_messages.places[g_ranking_entry_index], D_002BADD0, 0x1E);
+        memcpy(g_death_label_ranking_messages.places[g_ranking_entry_index], g_ranking_password_expansion.text, 0x1E);
     }
     reg_d0.w = save_d0;
 }
@@ -1297,13 +1319,12 @@ void name_entry_cursor_move(void) {
 
 /* .bss (the compiler lays these out in reverse) */
 NameEntryState name_entry_state;
-u8 D_002BADF0[16];
-u8 D_002BADD0[32];
-u8 password_bits_unpack_buffer_2[96];
-u8 password_bits_unpack_buffer[32];
+RankingPasswordCode g_ranking_password_code;
+RankingPasswordExpansion g_ranking_password_expansion;
+RankingPasswordSymbols g_ranking_password_symbols;
 
 #ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_002BAD63, password_bits_unpack_buffer, 0x13);
+#include <stddef.h>
+_Static_assert(offsetof(RankingPasswordExpansion, text) == 96, "ranking password text follows expanded bits");
+_Static_assert(sizeof(RankingPasswordSymbols) + sizeof(RankingPasswordExpansion) + sizeof(RankingPasswordCode) == 176, "ranking password storage size");
 #endif

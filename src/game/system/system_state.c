@@ -9,7 +9,7 @@
 #ifndef DEATH_LABEL
 u16 D_0028E4B0;
 #endif
-s32 password_bits_unpack_state;
+s32 g_ranking_password_alphabet_size;
 Reg32 reg_d0;
 Reg32 reg_d1;
 Reg32 reg_d2;
@@ -247,7 +247,7 @@ const PcFrameRegion pc_system_regions[] = {
 #ifndef DEATH_LABEL
     PC_FRAME_REGION(D_0028E4B0),
 #endif
-    PC_FRAME_REGION(password_bits_unpack_state),
+    PC_FRAME_REGION(g_ranking_password_alphabet_size),
     PC_FRAME_REGION(reg_d0),
     PC_FRAME_REGION(reg_d1),
     PC_FRAME_REGION(reg_d2),
