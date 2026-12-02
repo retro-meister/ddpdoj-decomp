@@ -304,12 +304,10 @@ void stage2_boss_mode_second_phase() {
             const u16 offset = SECOND_PHASE(reg_a4)->effect;
             /* The original carries this offset over from the previous phase slot. */
             assert(offset % 4 == 0 && offset / 4 < sizeof(stage2_boss_blast_sounds) / sizeof(stage2_boss_blast_sounds[0]));
-            reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, stage2_boss_blast_sounds, offset);
-#else
-            reg_a0 = (u8 *)stage2_boss_blast_sounds;
-            reg_a0 += SECOND_PHASE(reg_a4)->effect;
-            reg_a0 = *(u8 **)reg_a0;
 #endif
+            reg_a0 = (u8 *)stage2_boss_blast_sounds;
+            reg_a0 += ARCADE_POINTER_OFFSET(SECOND_PHASE(reg_a4)->effect);
+            reg_a0 = (u8 *)*(Fn *)reg_a0;
             reg_call_target = (Fn)(reg_a0);
             reg_call_target();
             SECOND_PHASE(reg_a4)->effect += 4;
@@ -502,13 +500,9 @@ finish_boss_burst:
                 FINAL_EXPLOSION(reg_a4)->effect_timer.t.count -= 1;
                 if ((s32) reg_tmp.b[0] <= 0) {
                     FINAL_EXPLOSION(reg_a4)->effect_timer.t.count = (u8) FINAL_EXPLOSION(reg_a4)->effect_timer.t.reload;
-#ifdef DDPDOJ_PC
-                    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, stage2_boss_blast_sounds, FINAL_EXPLOSION(reg_a4)->effect);
-#else
                     reg_a0 = (u8 *)stage2_boss_blast_sounds;
-                    reg_a0 += FINAL_EXPLOSION(reg_a4)->effect;
-                    reg_a0 = *(u8 **)reg_a0;
-#endif
+                    reg_a0 += ARCADE_POINTER_OFFSET(FINAL_EXPLOSION(reg_a4)->effect);
+                    reg_a0 = (u8 *)*(Fn *)reg_a0;
                     reg_call_target = (Fn)(reg_a0);
                     reg_call_target();
                     FINAL_EXPLOSION(reg_a4)->effect += 4;
@@ -557,13 +551,9 @@ finish_boss_burst:
             FINAL_EXPLOSION(reg_a4)->effect_timer.t.count -= 1;
             if ((s32) reg_tmp.b[0] <= 0) {
                 FINAL_EXPLOSION(reg_a4)->effect_timer.t.count = (u8) FINAL_EXPLOSION(reg_a4)->effect_timer.t.reload;
-#ifdef DDPDOJ_PC
-                reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, stage2_boss_blast_sounds, FINAL_EXPLOSION(reg_a4)->effect);
-#else
                 reg_a0 = (u8 *)stage2_boss_blast_sounds;
-                reg_a0 += FINAL_EXPLOSION(reg_a4)->effect;
-                reg_a0 = *(u8 **)reg_a0;
-#endif
+                reg_a0 += ARCADE_POINTER_OFFSET(FINAL_EXPLOSION(reg_a4)->effect);
+                reg_a0 = (u8 *)*(Fn *)reg_a0;
                 reg_call_target = (Fn)(reg_a0);
                 reg_call_target();
                 FINAL_EXPLOSION(reg_a4)->effect += 4;

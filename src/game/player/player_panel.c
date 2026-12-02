@@ -339,15 +339,9 @@ void player_panel_task(void) {
             *(u16 *)(reg_a5 + 4) = (u16) reg_d0.h[0];
         }
     }
-#ifdef DDPDOJ_PC
-    unsigned step = *(u16 *)(reg_a5 + 4) / 4;
-    reg_a0 = (u8 *)&player_panel_steps[step];
-    reg_call_target = player_panel_steps[step];
-#else
     reg_a0 = (u8 *)player_panel_steps;
-    reg_a0 += *(u16 *)(reg_a5 + 4);
+    reg_a0 += ARCADE_POINTER_OFFSET(*(u16 *)(reg_a5 + 4));
     reg_call_target = *(Fn *)reg_a0;
-#endif
     reg_call_target();
 }
 

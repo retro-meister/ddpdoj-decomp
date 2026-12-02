@@ -24,35 +24,20 @@ s32 entity_draw_keep();                            /* extern */
 s32 option_shot_fire();                            /* extern */
 
 void option_pair_draw(void) {
-#ifdef DDPDOJ_PC
     u8 *first = reg_a6;
+    u8 *second;
+
     option_shot_fire();
     reg_a6 = reg_a0 - 0x2C;
     entity_draw_keep();
-    u8 *second = first + 0x20;
-    reg_a6 = second;
+    reg_a6 = first;
+    reg_a6 += 0x20;
+    second = reg_a6;
     reg_a0 = reg_a3;
     option_shot_fire();
     reg_a6 = reg_a0 - 0x2C;
     entity_draw_keep();
     reg_a6 = second;
-#else
-    s32 temp_s0;
-    s32 temp_s0_2;
-
-    temp_s0 = (s32)reg_a6;
-    option_shot_fire();
-    reg_a6 = (u8 *)(((s32)reg_a0) - 0x2C);
-    entity_draw_keep();
-    reg_a6 = (u8 *)temp_s0;
-    reg_a6 += 0x20;
-    temp_s0_2 = (s32)reg_a6;
-    reg_a0 = (u8 *)(((s32)reg_a3));
-    option_shot_fire();
-    reg_a6 = (u8 *)(((s32)reg_a0) - 0x2C);
-    entity_draw_keep();
-    reg_a6 = (u8 *)temp_s0_2;
-#endif
 }
 
 void sprite_draw_with_player_shadows_keep(void);

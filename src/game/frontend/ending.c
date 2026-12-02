@@ -189,7 +189,7 @@ void picture_change_update(void) {
     reg_d0.h[0] = g_ending.sequence.palette_group;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
-    reg_a0 += ENDING_POINTER_OFFSET(reg_d0.h[0]);
+    reg_a0 += ARCADE_POINTER_OFFSET(reg_d0.h[0]);
     reg_a0 = *(u8 **)reg_a0;
     fade_to_black();
     g_ending.sequence.picture_fade = reg_d0.w;
@@ -211,7 +211,7 @@ start_picture_fade:
     reg_d0.h[0] = g_ending.sequence.palette_group;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
-    reg_a0 += ENDING_POINTER_OFFSET(reg_d0.h[0]);
+    reg_a0 += ARCADE_POINTER_OFFSET(reg_d0.h[0]);
     reg_a0 = *(u8 **)reg_a0;
     fade_in();
     g_ending.sequence.picture_fade = reg_d0.w;
@@ -392,7 +392,7 @@ void ending_text_script_event(void) {
             reg_a0 = (u8 *)ending_common.fades;
             reg_d0.h[0] += reg_d0.h[0];
             reg_d0.h[0] += reg_d0.h[0];
-            reg_a0 += ENDING_POINTER_OFFSET(reg_d0.h[0]);
+            reg_a0 += ARCADE_POINTER_OFFSET(reg_d0.h[0]);
             reg_a0 = *(u8 **)reg_a0;
             fade_to_black();
             g_ending.sequence.text_fade = reg_d0.w;
@@ -565,10 +565,10 @@ void ending_mode_common(void) {
         reg_d0.h[0] = ENDING_STATE->doll;
         reg_d0.h[0] += reg_d0.h[0];
         reg_d0.h[0] += reg_d0.h[0];
-        reg_a0 += ENDING_POINTER_OFFSET(reg_d0.h[0]);
+        reg_a0 += ARCADE_POINTER_OFFSET(reg_d0.h[0]);
         reg_a0 = *(u8 **)reg_a0;
         temp_a0 = ENDING_STATE->page_offset;
-        reg_a0 += ENDING_POINTER_OFFSET(temp_a0);
+        reg_a0 += ARCADE_POINTER_OFFSET(temp_a0);
         reg_d0.w = ENDING_PAGE_WORD(reg_a0);
         if (reg_d0.w == -1U) {
             reg_d0.h[0] = ENDING_STATE->doll;
@@ -613,7 +613,7 @@ void ending_mode_doll_a(void) {
 check_text_phase:
     if (ENDING_STATE->phase != 1) goto check_choice_phase;
     reg_a0 = (u8 *) &ending_loop_choice_pages;
-    reg_a0 += ENDING_POINTER_OFFSET(ENDING_STATE->page_offset);
+    reg_a0 += ARCADE_POINTER_OFFSET(ENDING_STATE->page_offset);
     reg_d0.w = ENDING_PAGE_WORD(reg_a0);
     if (reg_d0.w != -1U) goto advance_dialogue;
     ENDING_STATE->phase = 2;
@@ -718,7 +718,7 @@ void ending_mode_doll_b(void) {
     if (ENDING_STATE->phase == 1) {
         reg_a0 = (u8 *)ending_doll_b.pages;
         temp_a1 = ENDING_STATE->page_offset;
-        reg_a0 += ENDING_POINTER_OFFSET(temp_a1);
+        reg_a0 += ARCADE_POINTER_OFFSET(temp_a1);
         reg_d0.w = ENDING_PAGE_WORD(reg_a0);
         if (reg_d0.w == -1U) {
             *(s8 *)(reg_a5 + 3) = 2;
@@ -746,7 +746,7 @@ void ending_mode_doll_c(void) {
     if (ENDING_STATE->phase == 1) {
         reg_a0 = (u8 *)ending_doll_c.pages;
         temp_a1 = ENDING_STATE->page_offset;
-        reg_a0 += ENDING_POINTER_OFFSET(temp_a1);
+        reg_a0 += ARCADE_POINTER_OFFSET(temp_a1);
         reg_d0.w = ENDING_PAGE_WORD(reg_a0);
         if (reg_d0.w == -1U) {
             *(s8 *)(reg_a5 + 3) = 2;
@@ -776,7 +776,7 @@ void ending_mode_second_loop_message(void) {
     if (ENDING_STATE->phase == 1) {
         reg_a0 = (u8 *)(ending_mode_second_loop_message_table);
         temp_a1 = ENDING_STATE->page_offset;
-        reg_a0 += ENDING_POINTER_OFFSET(temp_a1);
+        reg_a0 += ARCADE_POINTER_OFFSET(temp_a1);
         reg_d0.w = ENDING_PAGE_WORD(reg_a0);
         if (reg_d0.w == -1U) {
             *(s8 *)(reg_a5 + 3) = 2;

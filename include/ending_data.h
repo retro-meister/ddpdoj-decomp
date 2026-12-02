@@ -7,9 +7,6 @@
 
 #define ENDING_PAGE_END ((u8 *)-1)
 
-/* The task stores its page cursor in units of four bytes, on both platforms. */
-#define ENDING_POINTER_OFFSET(bytes) ((bytes) * (sizeof(void *) / 4))
-
 #ifdef DDPDOJ_PC
 static inline u32 ending_page_word(u8 **slot)
 {

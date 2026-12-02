@@ -365,31 +365,22 @@ void enemy_start(void) {
         reg_d7.h[0] -= 0x80;
     }
     temp_s0 = var_a0;
-#ifdef DDPDOJ_PC
-    (temp_s0 ? g_enemy_first_routines_high : g_enemy_first_routines)[reg_d7.h[0]]();
-#else
     if (temp_s0 == 0) {
-        ((Fn)*(u32 *)((u8 *)g_enemy_first_routines + (reg_d7.h[0] * 4)))();
+        g_enemy_first_routines[reg_d7.h[0]]();
     } else {
-        ((Fn)*(u32 *)((u8 *)g_enemy_first_routines_high + (reg_d7.h[0] * 4)))();
+        g_enemy_first_routines_high[reg_d7.h[0]]();
     }
-#endif
     reg_d0.h[0] = *(u16 *)(reg_a5 + 4);
     if (enemy_entities_claim() == 0) {
         reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a6);
         *(u16 *)(reg_a5 + 6) = (u16) reg_tmp.h[1];
         *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[0];
         reg_d7.h[0] *= 2;
-#ifdef DDPDOJ_PC
-        EnemyRoutines *routines = temp_s0 ? g_enemy_routines_high : g_enemy_routines;
-        reg_tmp.w = ARCADE_ADDRESS_ENCODE(routines[reg_d7.h[0] / 2].run);
-#else
         if (temp_s0 == 0) {
-            reg_tmp.w = *(u32 *)((u8 *)&g_enemy_routines[0].run + (reg_d7.h[0] * 4));
+            reg_tmp.w = ARCADE_ADDRESS_ENCODE(*(Fn *)((u8 *)&g_enemy_routines[0].run + reg_d7.h[0] * sizeof(Fn)));
         } else {
-            reg_tmp.w = *(u32 *)((u8 *)&g_enemy_routines_high[0].run + (reg_d7.h[0] * 4));
+            reg_tmp.w = ARCADE_ADDRESS_ENCODE(*(Fn *)((u8 *)&g_enemy_routines_high[0].run + reg_d7.h[0] * sizeof(Fn)));
         }
-#endif
         *(u16 *)(reg_a5 + 0x4C) = (u16) reg_tmp.h[1];
         *(u16 *)(reg_a5 + 0x4E) = (u16) reg_tmp.h[0];
         reg_a0 = g_player1.bytes;
@@ -400,15 +391,11 @@ void enemy_start(void) {
         }
         *(u8 *)(reg_a5 + 2) = (u8) reg_d0.b[0];
         *(s16 *)(reg_a5 + 0x3E) = 0;
-#ifdef DDPDOJ_PC
-        routines[reg_d7.h[0] / 2].start();
-#else
         if (temp_s0 == 0) {
-            ((Fn)*(u32 *)((u8 *)g_enemy_routines + (reg_d7.h[0] * 4)))();
+            ((EnemyRoutines *)((u8 *)g_enemy_routines + reg_d7.h[0] * sizeof(Fn)))->start();
         } else {
-            ((Fn)*(u32 *)((u8 *)g_enemy_routines_high + (reg_d7.h[0] * 4)))();
+            ((EnemyRoutines *)((u8 *)g_enemy_routines_high + reg_d7.h[0] * sizeof(Fn)))->start();
         }
-#endif
         reg_d0.b[0] = *(u8 *)(reg_a5 + 0xC);
         if (reg_d0.b[0] & 1) {
             reg_tmp.h[1] = *(u16 *)(reg_a5 + 6);

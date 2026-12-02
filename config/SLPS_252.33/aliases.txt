@@ -1,4 +1,3 @@
-entity_draw_layer_routines_as_u8_a = 0x269530; // alias of entity_draw_layer_routines
 g_bullet_fire_saved_a0_as_u8_p = 0x28de98; // alias of g_bullet_fire_saved_a0
 reg_save4_a6_as_void_p = 0x28e554; // alias of reg_save4_a6
 g_p2_score_pending_as_u8 = 0x28e718; // alias of g_p2_score_pending

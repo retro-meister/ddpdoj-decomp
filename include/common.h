@@ -85,6 +85,9 @@ typedef uintptr_t ArcadeSavedAddress;
 typedef s32 ArcadeSavedAddress;
 #endif
 
+/* Game cursors advance four bytes per entry in a native pointer table. */
+#define ARCADE_POINTER_OFFSET(bytes) ((bytes) * (sizeof(void *) / 4))
+
 /* Packed game addresses use two 16-bit words, high word first. */
 #ifdef DDPDOJ_PC
 #define ARCADE_ADDRESS_ENCODE(address) pc_arcade_address_encode((uintptr_t)(address))

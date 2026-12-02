@@ -27,12 +27,8 @@ extern ScenerySetup *stage_scenery_setups[5];
 void scenery_reset(void) {
     memset(&g_scenery, 0, sizeof(SceneryState));
     reg_a0 = (u8 *)stage_scenery_setups;
-#ifdef DDPDOJ_PC
-    g_scenery.setups = stage_scenery_setups[g_stage_x4 / 4];
-#else
-    reg_a0 += g_stage_x4;
+    reg_a0 += ARCADE_POINTER_OFFSET(g_stage_x4);
     g_scenery.setups = *(ScenerySetup **)reg_a0;
-#endif
 }
 
 extern u8 g_ground_no_draw;
@@ -105,12 +101,8 @@ loop_1:
     reg_a1 = (u8 *)g_scenery.setups;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
-#ifdef DDPDOJ_PC
-    reg_a1 = (u8 *)g_scenery.setups[reg_d0.h[0] / 4];
-#else
-    reg_a1 += reg_d0.h[0];
-    reg_a1 = *(u8 **)reg_a1;
-#endif
+    reg_a1 += ARCADE_POINTER_OFFSET(reg_d0.h[0]);
+    reg_a1 = (u8 *)*(ScenerySetup *)reg_a1;
     reg_call_target = (Fn)reg_a1;
     reg_call_target();
     reg_d0.w = save_d0;
@@ -365,18 +357,12 @@ void scroll_event_map_loop(void) {
 
 
 void scroll_event_speed(void) {
-#ifdef DDPDOJ_PC
-    reg_a2 = (u8 *)(reg_d6.h[0] != 0 ? &GROUND_TASK(reg_a5)->speed : &GROUND_TASK(reg_a5)->second_speed);
+    reg_a2 = (u8 *)&GROUND_TASK(reg_a5)->second_speed;
+    if (reg_d6.h[0] != 0) {
+        reg_a2 = (u8 *)&GROUND_TASK(reg_a5)->speed;
+    }
     *(u16 *)reg_a2 = *(u16 *)reg_a1;
     reg_a1 += 2;
-#else
-    (*(u16 **)&reg_a2) = &GROUND_TASK((*(s32 *)&reg_a5))->second_speed;
-    if (reg_d6.h[0] != 0) {
-        (*(u16 **)&reg_a2) = &GROUND_TASK((*(s32 *)&reg_a5))->speed;
-    }
-    *(*(u16 **)&reg_a2) = *((u16 *)reg_a1);
-    (*(u16 **)&reg_a1) += 1;
-#endif
 }
 
 

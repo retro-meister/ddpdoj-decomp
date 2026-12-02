@@ -986,23 +986,14 @@ void pickup_spawn_cancel(void) {
     reg_a0 = ((void *)g_pickup_spawn_registers.a0);
 }
 
-#ifdef DDPDOJ_PC
 extern void (*entity_draw_layer_routines[8])(void);
-#else
-extern u8 entity_draw_layer_routines_as_u8_a[];
-#endif
 
 void pickup_spawn_init(void) {
     u8 *save_a1;
 
-#ifdef DDPDOJ_PC
+    reg_a3 = (u8 *)pickup_init_routines;
     g_bullet_count += 1;
-    reg_a3 = pickup_init_routines[reg_d0.h[0] / 4];
-#else
-    reg_a3 = (u8 *)((u8 *)pickup_init_routines);
-    g_bullet_count += 1;
-    reg_a3 = *(u8 **) (((u8 *)pickup_init_routines) + (reg_d0.h[0] & ~3));
-#endif
+    reg_a3 = ARCADE_POINTER_TABLE_AT(u8 *, pickup_init_routines, reg_d0.h[0] & ~3);
     *(u16 *) reg_a0 = reg_d0.h[0];
     *(u16 *) reg_a0 |= 0x8000;
     reg_a0 += 2;
@@ -1077,18 +1068,15 @@ void pickup_spawn_init(void) {
     reg_a0 += 2;
     reg_a0 -= 0x1E;
     save_a1 = reg_a1;
+    reg_a1 = (u8 *)entity_draw_layer_routines;
+    reg_a1 += ARCADE_POINTER_OFFSET(reg_d2.h[0]);
 #ifdef DDPDOJ_PC
-    Fn *layer = &entity_draw_layer_routines[reg_d2.h[0] / 4];
-    reg_a1 = (u8 *)layer;
-    STORE_ARCADE_ADDRESS_DIRECT((u16 *)(reg_a0 + 0x28), *layer);
-    pickup_spawn_init_table[reg_d0.h[0] / 4]();
+    STORE_ARCADE_ADDRESS_DIRECT((u16 *)(reg_a0 + 0x28), *(Fn *)reg_a1);
 #else
-    reg_a1 = (u8 *)entity_draw_layer_routines_as_u8_a;
-    reg_a1 += reg_d2.h[0];
-    *(u16 *) (reg_a0 + 0x28) = *(u16 *) (reg_a1 + 2);
-    *(u16 *) (reg_a0 + 0x2A) = *(u16 *) (reg_a1 + 0);
-    ((Fn) *(u32 *) (((u8 *)pickup_spawn_init_table) + (reg_d0.h[0] & ~3)))();
+    *(u16 *)(reg_a0 + 0x28) = *(u16 *)(reg_a1 + 2);
+    *(u16 *)(reg_a0 + 0x2A) = *(u16 *)reg_a1;
 #endif
+    ARCADE_POINTER_TABLE_AT(Fn, pickup_spawn_init_table, reg_d0.h[0] & ~3)();
     reg_a1 = save_a1;
     reg_d7.w = g_pickup_spawn_registers.d7;
     reg_a0 = g_pickup_spawn_registers.a0;
