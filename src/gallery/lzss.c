@@ -37,15 +37,12 @@ s32 lzss_decompress_step(u8 *dst, u8 *src)
                 g_gallery->srcSize = s;
             }
             g_gallery->chunkLimit = g_gallery->dstSize / 16;
-#ifdef DDPDOJ_PC
-            if (g_gallery->dstSize < 16 || (u32)g_gallery->dstSize > sizeof(g_gallery->decodeBuf) ||
+            if (gallery_asset_invalid(g_gallery->dstSize < 16 || (u32)g_gallery->dstSize > sizeof(g_gallery->decodeBuf) ||
                 g_gallery->flagSize <= 0 || g_gallery->srcSize < 12 ||
                 (u32)g_gallery->srcSize > g_cd_last_read_size ||
-                g_gallery->flagSize > g_gallery->srcSize - 12) {
-                g_gallery->assetError = 1;
+                g_gallery->flagSize > g_gallery->srcSize - 12)) {
                 return 0;
             }
-#endif
             memcpy(g_gallery->flagBuf, src + 0xC, g_gallery->flagSize);
             g_gallery->srcPos = g_gallery->flagSize + 0xC;
             g_gallery->stepState++;
@@ -53,28 +50,21 @@ s32 lzss_decompress_step(u8 *dst, u8 *src)
 
         case 1:
             while (g_gallery->srcPos < g_gallery->srcSize) {
-#ifdef DDPDOJ_PC
-                if (g_gallery->flagBytePos >= g_gallery->flagSize ||
-                    g_gallery->dstPos >= g_gallery->dstSize) {
-                    g_gallery->assetError = 1;
+                if (gallery_asset_invalid(g_gallery->flagBytePos >= g_gallery->flagSize ||
+                    g_gallery->dstPos >= g_gallery->dstSize)) {
                     return 0;
                 }
-#endif
                 if (getBits(1) != 0) {
-#ifdef DDPDOJ_PC
-                    if (g_gallery->srcPos + 1 >= g_gallery->srcSize) {
-                        g_gallery->assetError = 1;
+                    if (gallery_asset_invalid(g_gallery->srcPos + 1 >= g_gallery->srcSize)) {
                         return 0;
                     }
-#endif
                     copyLen = (src[g_gallery->srcPos + 1] & 0x1F) + 3;
                     backOffset = (src[g_gallery->srcPos] << 3) + ((src[g_gallery->srcPos + 1] >> 5) & 7);
-#ifdef DDPDOJ_PC
-                    if (backOffset == 0 || backOffset > g_gallery->dstPos ||
-                        copyLen > g_gallery->dstSize - g_gallery->dstPos) {
-                        g_gallery->assetError = 1;
+                    if (gallery_asset_invalid(backOffset == 0 || backOffset > g_gallery->dstPos ||
+                        copyLen > g_gallery->dstSize - g_gallery->dstPos)) {
                         return 0;
                     }
+#ifdef DDPDOJ_PC
                     /* Overlapping LZSS references repeat the bytes produced by this token. */
                     u8 *out = dst + g_gallery->dstPos;
                     for (s32 i = 0; i < copyLen; i++) {
@@ -98,12 +88,9 @@ s32 lzss_decompress_step(u8 *dst, u8 *src)
                 }
             }
 
-#ifdef DDPDOJ_PC
-            if (g_gallery->dstPos != g_gallery->dstSize) {
-                g_gallery->assetError = 1;
+            if (gallery_asset_invalid(g_gallery->dstPos != g_gallery->dstSize)) {
                 return 0;
             }
-#endif
             return 1;
     }
 

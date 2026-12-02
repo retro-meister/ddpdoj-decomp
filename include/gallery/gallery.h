@@ -195,6 +195,17 @@ extern void *g_dma_gif;
 extern void *g_pad_dma_buf;
 extern u8 g_pad_act_direct[6];
 extern GalleryContext *g_gallery;
+
+/* The host reports malformed disc assets to the caller of gallery_run_frame. */
+#ifdef DDPDOJ_PC
+static inline s32 gallery_asset_invalid(s32 invalid)
+{
+    if (invalid) g_gallery->assetError = 1;
+    return invalid;
+}
+#else
+#define gallery_asset_invalid(condition) 0
+#endif
 extern CdFileEntry g_data_files[20];
 extern sceCdlFILE g_cd_file;
 extern u8 g_gif_buf[2][0x10000];

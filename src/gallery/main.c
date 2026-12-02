@@ -270,8 +270,6 @@ s32 gallery_run_frame(void)
     do {
 #ifndef DDPDOJ_PC
         *T0_COUNT = 0;
-#endif
-#ifndef DDPDOJ_PC
         sceGsSwapDBuffDc(&g_gs_dbuff, g_frame_count);
 #endif
         gallery_init_frame_gs();
