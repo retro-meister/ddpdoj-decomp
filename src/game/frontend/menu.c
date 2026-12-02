@@ -190,6 +190,77 @@ extern char *g_menu_super_replay_help;
 #endif
 extern char *g_menu_load_file_help;
 extern char *g_menu_practice_ranking_text[15];
+
+typedef union {
+    s8 pages[40][MENU_ITEMS_PER_PAGE];
+    s8 bytes[40 * MENU_ITEMS_PER_PAGE];
+    struct {
+        /* 0x00 */ s8 other_00[16];
+        struct {
+            /* 0x00 */ s8 other_00[1];
+            s8 difficulty;
+            s8 ship_stock;
+            s8 extend;
+            s8 vibration;
+            /* 0x05 */ s8 other_05[11];
+        } game;
+        struct {
+            /* 0x00 */ s8 other_00[3];
+            s8 autosave;
+            /* 0x04 */ s8 other_04[1];
+            s8 sound_effect;
+            s8 music_track;
+            /* 0x07 */ s8 other_07[9];
+        } save_load;
+        struct {
+            /* 0x00 */ s8 other_00[1];
+            s8 start_round;
+            s8 hitbox_display;
+            s8 hitbox_bullets;
+            s8 loop_count;
+            union {
+                s8 no_enemy_bullets;
+                s8 twin_boss_speed_limit;
+            } bullets;
+            s8 twin_boss_bullets_halved;
+            /* 0x07 */ s8 other_07[9];
+        } debug;
+        /* 0x40 */ s8 other_40[160];
+        struct {
+            /* 0x00 */ s8 other_00[4];
+            s8 replay_save;
+            /* 0x05 */ s8 other_05[11];
+        } arcade;
+        struct {
+            /* 0x00 */ s8 other_00[1];
+            s8 screen_mode;
+            s8 screen_variant;
+            s8 screen_wide;
+            s8 wallpaper;
+            s8 stage_map;
+            s8 bgm_set;
+            /* 0x07 */ s8 other_07[2];
+            s8 p1_btn_a;
+            s8 p1_btn_b;
+            s8 p1_btn_c;
+            s8 p1_btn_d;
+            s8 p2_btn_a;
+            s8 p2_btn_b;
+            s8 p2_btn_c;
+            s8 p2_btn_d;
+        } system;
+        /* 0x101 */ s8 other_101[111];
+        struct {
+            /* 0x00 */ s8 other_00[1];
+            s8 ship_type;
+            s8 doll_type;
+            /* 0x03 */ s8 other_03[13];
+        } death;
+    } options;
+} MenuItemSelections;
+
+extern MenuItemSelections g_menu_item_indices;
+
 extern s8 g_menu_page_item_counts[32];
 extern char *g_menu_ranking_title;
 extern s8 menu_game_option_adjust_table[8];
@@ -2890,12 +2961,11 @@ extern s32 g_screen_mode;
 extern u8 g_pad_tate_rotate;
 extern u8 g_setting_screen_variant;
 extern u8 g_setting_screen_mode;
-extern s8 g_menu_value_screen_mode[];
 
 void screen_setting_apply(void) {
     s32 value;
 
-    g_setting_screen_mode = g_menu_value_screen_mode[0];
+    g_setting_screen_mode = g_menu_item_indices.options.system.screen_mode;
     if (g_setting_screen_mode == 0) {
         if (g_setting_screen_variant > 3) {
             g_setting_screen_variant = 0;
@@ -2921,7 +2991,6 @@ extern u16 g_pad_vib_timer_p2;
 extern u16 g_pad_vib_timer_p1;
 extern u8 g_pad_vib_state_p2;
 extern u8 g_pad_vib_state_p1;
-extern s8 menu_game_option_adjust_buffer[];
 
 void menu_game_option_adjust(void) {
     s32 sel;
@@ -2932,7 +3001,7 @@ void menu_game_option_adjust(void) {
     sel = g_menu_cursor;
     if (sel < 5) {
         max = menu_game_option_adjust_table[sel];
-        cur = menu_game_option_adjust_buffer[sel];
+        cur = g_menu_item_indices.pages[MENU_PAGE_GAME_OPTION][sel];
         pad = g_pad_repeat[2];
         if (pad & 0x2000) {
             sfx_menu_tick();
@@ -2940,7 +3009,7 @@ void menu_game_option_adjust(void) {
             if (cur >= max) {
                 cur = 0;
             }
-            menu_game_option_adjust_buffer[g_menu_cursor] = cur;
+            g_menu_item_indices.pages[MENU_PAGE_GAME_OPTION][g_menu_cursor] = cur;
             if (g_menu_cursor == 4 && cur == 1) {
                 if (g_pad_repeat[0] != 0) {
                     g_pad_vib_state_p1 = 1;
@@ -2958,7 +3027,7 @@ void menu_game_option_adjust(void) {
             if (cur < 0) {
                 cur = max - 1;
             }
-            menu_game_option_adjust_buffer[g_menu_cursor] = cur;
+            g_menu_item_indices.pages[MENU_PAGE_GAME_OPTION][g_menu_cursor] = cur;
             if (g_menu_cursor == 4 && cur == 1) {
                 if (g_pad_repeat[0] != 0) {
                     g_pad_vib_state_p1 = 1;
@@ -2978,16 +3047,12 @@ extern u8 g_pad_vib_enabled;
 extern u8 g_setting_ship_stock;
 extern u8 g_setting_extend;
 extern u8 g_setting_difficulty;
-extern s8 g_menu_value_difficulty[];
-extern s8 g_menu_value_ship_stock[];
-extern s8 g_menu_value_extend[];
-extern s8 g_menu_value_vibration[];
 
 void menu_game_option_commit(void) {
-    g_setting_difficulty = g_menu_value_difficulty[0];
-    g_setting_ship_stock = g_menu_value_ship_stock[0];
-    g_setting_extend = g_menu_value_extend[0];
-    g_pad_vib_enabled = g_menu_value_vibration[0];
+    g_setting_difficulty = g_menu_item_indices.options.game.difficulty;
+    g_setting_ship_stock = g_menu_item_indices.options.game.ship_stock;
+    g_setting_extend = g_menu_item_indices.options.game.extend;
+    g_pad_vib_enabled = g_menu_item_indices.options.game.vibration;
 }
 
 extern u8 g_p1_btn_map_a;
@@ -3013,71 +3078,50 @@ extern u16 g_setting_wallpaper;
 extern u8 g_setting_ship_stock;
 extern u8 g_setting_extend;
 extern u8 g_setting_difficulty;
-extern u8 g_menu_value_autosave[];
-extern s8 g_menu_value_start_round[];
-extern u8 g_menu_value_hitbox_display[];
-extern u8 g_menu_value_hitbox_bullets[];
-extern s8 g_menu_value_loop_count[];
-extern u8 g_menu_value_debug_5[];
-extern u8 g_menu_value_replay_save[];
-extern s8 g_menu_value_screen_variant[];
-extern u8 g_menu_value_screen_wide[];
-extern u8 g_menu_value_wallpaper[];
-extern u8 g_menu_value_stage_map[];
-extern u8 g_menu_value_bgm_set[];
-extern s8 g_menu_value_p1_btn_a[];
-extern s8 g_menu_value_p1_btn_b[];
-extern s8 g_menu_value_p1_btn_c[];
-extern u8 g_menu_value_p1_btn_d[];
-extern s8 g_menu_value_p2_btn_a[];
-extern s8 g_menu_value_p2_btn_b[];
-extern s8 g_menu_value_p2_btn_c[];
-extern u8 g_menu_value_p2_btn_d[];
 
 #ifdef DEATH_LABEL
 extern u8 g_twin_boss_bullets_halved;
 extern u8 g_twin_boss_bullet_speed_limit;
-extern u8 death_D_00628DC6[];
 #endif
 
 void menu_values_from_settings(void) {
-    ((u8 *)g_menu_value_difficulty)[0] = g_setting_difficulty;
-    ((u8 *)g_menu_value_ship_stock)[0] = g_setting_ship_stock;
-    ((u8 *)g_menu_value_extend)[0] = g_setting_extend;
-    ((u8 *)g_menu_value_vibration)[0] = g_pad_vib_enabled;
-    g_menu_value_autosave[0] = g_setting_autosave;
-    g_menu_value_replay_save[0] = g_setting_replay_save;
-    ((u8 *)g_menu_value_start_round)[0] = g_setting_start_round;
-    g_menu_value_hitbox_display[0] = g_setting_hitbox_display;
-    g_menu_value_hitbox_bullets[0] = g_setting_hitbox_bullets_shown;
-    ((u8 *)g_menu_value_loop_count)[0] = g_setting_loop_count;
+    g_menu_item_indices.options.game.difficulty = g_setting_difficulty;
+    g_menu_item_indices.options.game.ship_stock = g_setting_ship_stock;
+    g_menu_item_indices.options.game.extend = g_setting_extend;
+    g_menu_item_indices.options.game.vibration = g_pad_vib_enabled;
+    g_menu_item_indices.options.save_load.autosave = g_setting_autosave;
+    g_menu_item_indices.options.arcade.replay_save = g_setting_replay_save;
+    g_menu_item_indices.options.debug.start_round = g_setting_start_round;
+    g_menu_item_indices.options.debug.hitbox_display = g_setting_hitbox_display;
+    g_menu_item_indices.options.debug.hitbox_bullets = g_setting_hitbox_bullets_shown;
+    g_menu_item_indices.options.debug.loop_count = g_setting_loop_count;
 #ifdef DEATH_LABEL
-    g_menu_value_debug_5[0] = g_twin_boss_bullet_speed_limit;
-    death_D_00628DC6[0] = g_twin_boss_bullets_halved;
+    g_menu_item_indices.options.debug.bullets.twin_boss_speed_limit = g_twin_boss_bullet_speed_limit;
+    g_menu_item_indices.options.debug.twin_boss_bullets_halved = g_twin_boss_bullets_halved;
 #else
-    g_menu_value_debug_5[0] = g_no_enemy_bullets;
+    g_menu_item_indices.options.debug.bullets.no_enemy_bullets = g_no_enemy_bullets;
 #endif
-    ((u8 *)g_menu_value_screen_mode)[0] = g_setting_screen_mode;
-    ((u8 *)g_menu_value_screen_variant)[0] = g_setting_screen_variant;
-    g_menu_value_screen_wide[0] = g_screen_wide;
-    g_menu_value_wallpaper[0] = (*(u8 *)&g_setting_wallpaper);
-    g_menu_value_stage_map[0] = g_stage_map_enabled;
-    g_menu_value_bgm_set[0] = g_bgm_alternate_set;
-    ((u8 *)g_menu_value_p1_btn_a)[0] = (u8)g_p1_btn_map_a;
-    ((u8 *)g_menu_value_p1_btn_b)[0] = g_p1_btn_map_b;
-    ((u8 *)g_menu_value_p1_btn_c)[0] = g_p1_btn_map_c;
-    g_menu_value_p1_btn_d[0] = g_p1_btn_map_d;
-    ((u8 *)g_menu_value_p2_btn_a)[0] = g_p2_btn_map_a;
-    ((u8 *)g_menu_value_p2_btn_b)[0] = g_p2_btn_map_b;
-    ((u8 *)g_menu_value_p2_btn_c)[0] = g_p2_btn_map_c;
-    g_menu_value_p2_btn_d[0] = g_p2_btn_map_d;
+    g_menu_item_indices.options.system.screen_mode = g_setting_screen_mode;
+    g_menu_item_indices.options.system.screen_variant = g_setting_screen_variant;
+    g_menu_item_indices.options.system.screen_wide = g_screen_wide;
+    g_menu_item_indices.options.system.wallpaper = (*(u8 *)&g_setting_wallpaper);
+    g_menu_item_indices.options.system.stage_map = g_stage_map_enabled;
+    g_menu_item_indices.options.system.bgm_set = g_bgm_alternate_set;
+    g_menu_item_indices.options.system.p1_btn_a = (u8)g_p1_btn_map_a;
+    g_menu_item_indices.options.system.p1_btn_b = g_p1_btn_map_b;
+    g_menu_item_indices.options.system.p1_btn_c = g_p1_btn_map_c;
+    g_menu_item_indices.options.system.p1_btn_d = g_p1_btn_map_d;
+    g_menu_item_indices.options.system.p2_btn_a = g_p2_btn_map_a;
+    g_menu_item_indices.options.system.p2_btn_b = g_p2_btn_map_b;
+    g_menu_item_indices.options.system.p2_btn_c = g_p2_btn_map_c;
+    g_menu_item_indices.options.system.p2_btn_d = g_p2_btn_map_d;
 }
 
 void menu_game_option_defaults(void) {
-    g_menu_value_ship_stock[0] = 0;
-    g_menu_value_extend[0] = 0;
-    g_menu_value_difficulty[0] = 1;
-    g_menu_value_vibration[0] = 0;
+    g_menu_item_indices.options.game.ship_stock = 0;
+    g_menu_item_indices.options.game.extend = 0;
+    g_menu_item_indices.options.game.difficulty = 1;
+    g_menu_item_indices.options.game.vibration = 0;
 }
 
 
@@ -3135,8 +3179,6 @@ extern s32 g_se_volume;
 extern s32 g_se_last_result;
 extern s32 g_menu_card_load_step;
 extern s32 g_menu_card_save_step;
-extern s8 D_0068DC35[];
-extern s8 D_0068DC36[];
 void menu_save_load_step2() {
 #ifndef DDPDOJ_PC
     s32 sfx_menu_confirm();
@@ -3195,31 +3237,30 @@ void menu_save_load_step2() {
         case 5:
             g_se_volume = 0xFF;
             g_se_priority = 0xA;
-            g_se_last_result = D_0068DC35[0] + 1;
+            g_se_last_result = g_menu_item_indices.options.save_load.sound_effect + 1;
             sfx_play_on_channel(g_se_last_result);
             break;
         case 6:
-            g_se_last_result = (s32) D_0068DC36[0];
+            g_se_last_result = (s32) g_menu_item_indices.options.save_load.music_track;
             music_play(g_se_last_result, 1);
             break;
         }
     }
 }
 
-extern s8 menu_save_load_adjust_buffer[];
 
 void menu_save_load_adjust(void) {
     s32 value;
 
     if (g_menu_cursor == 3) {
-        value = menu_save_load_adjust_buffer[g_menu_cursor];
+        value = g_menu_item_indices.pages[MENU_PAGE_SAVE_LOAD][g_menu_cursor];
         if (g_pad_repeat[2] & 0x2000) {
             sfx_menu_tick();
             value++;
             if (value >= 2) {
                 value = 0;
             }
-            menu_save_load_adjust_buffer[g_menu_cursor] = value;
+            g_menu_item_indices.pages[MENU_PAGE_SAVE_LOAD][g_menu_cursor] = value;
             g_setting_autosave = value;
         } else if (g_pad_repeat[2] & 0x8000) {
             sfx_menu_tick();
@@ -3227,7 +3268,7 @@ void menu_save_load_adjust(void) {
             if (value < 0) {
                 value = 1;
             }
-            menu_save_load_adjust_buffer[g_menu_cursor] = value;
+            g_menu_item_indices.pages[MENU_PAGE_SAVE_LOAD][g_menu_cursor] = value;
             g_setting_autosave = value;
         }
     }
@@ -3338,7 +3379,6 @@ void menu_debug_option_step2() {
 }
 
 extern u16 g_unlocked_options;
-extern s8 menu_debug_option_adjust_buffer[];
 
 void menu_debug_option_adjust(void) {
     s32 count;
@@ -3360,41 +3400,38 @@ void menu_debug_option_adjust(void) {
         return;
     }
     count = menu_debug_option_adjust_table[g_menu_cursor];
-    value = menu_debug_option_adjust_buffer[g_menu_cursor];
+    value = g_menu_item_indices.pages[MENU_PAGE_DEBUG_OPTION][g_menu_cursor];
     if (g_pad_repeat[2] & 0x2000) {
         sfx_menu_tick();
         value++;
         if (value >= count) {
             value = 0;
         }
-        menu_debug_option_adjust_buffer[g_menu_cursor] = value;
+        g_menu_item_indices.pages[MENU_PAGE_DEBUG_OPTION][g_menu_cursor] = value;
     } else if (g_pad_repeat[2] & 0x8000) {
         sfx_menu_tick();
         value--;
         if (value < 0) {
             value = count - 1;
         }
-        menu_debug_option_adjust_buffer[g_menu_cursor] = value;
+        g_menu_item_indices.pages[MENU_PAGE_DEBUG_OPTION][g_menu_cursor] = value;
     }
 }
 
-extern s8 g_menu_value_start_round[];
-extern s8 g_menu_value_loop_count[];
 
 #ifdef DEATH_LABEL
 extern u8 g_twin_boss_bullets_halved;
 extern u8 g_twin_boss_bullet_speed_limit;
-extern u8 death_D_00628DC6[];
 #endif
 
 void menu_debug_option_commit(void) {
-    g_setting_start_round = g_menu_value_start_round[0];
-    g_setting_hitbox_display = ((s8 *)g_menu_value_hitbox_display)[0];
-    g_setting_hitbox_bullets_shown = ((s8 *)g_menu_value_hitbox_bullets)[0];
-    g_setting_loop_count = g_menu_value_loop_count[0];
+    g_setting_start_round = g_menu_item_indices.options.debug.start_round;
+    g_setting_hitbox_display = g_menu_item_indices.options.debug.hitbox_display;
+    g_setting_hitbox_bullets_shown = g_menu_item_indices.options.debug.hitbox_bullets;
+    g_setting_loop_count = g_menu_item_indices.options.debug.loop_count;
 #ifdef DEATH_LABEL
-    g_twin_boss_bullet_speed_limit = ((s8 *)g_menu_value_debug_5)[0];
-    g_twin_boss_bullets_halved = ((s8 *)death_D_00628DC6)[0];
+    g_twin_boss_bullet_speed_limit = g_menu_item_indices.options.debug.bullets.twin_boss_speed_limit;
+    g_twin_boss_bullets_halved = g_menu_item_indices.options.debug.twin_boss_bullets_halved;
 #endif
 }
 
@@ -3557,20 +3594,19 @@ void menu_arcade_step4(void) {
 }
 #pragma pop
 
-extern s8 menu_arcade_adjust_buffer[];
 
 void menu_arcade_adjust(void) {
     s32 value;
 
     if (g_menu_cursor == 4) {
-        value = menu_arcade_adjust_buffer[g_menu_cursor];
+        value = g_menu_item_indices.pages[MENU_PAGE_ARCADE][g_menu_cursor];
         if (g_pad_repeat[2] & 0x2000) {
             sfx_menu_tick();
             value++;
             if (value >= 2) {
                 value = 0;
             }
-            menu_arcade_adjust_buffer[g_menu_cursor] = value;
+            g_menu_item_indices.pages[MENU_PAGE_ARCADE][g_menu_cursor] = value;
             g_setting_replay_save = value;
         } else if (g_pad_repeat[2] & 0x8000) {
             sfx_menu_tick();
@@ -3578,7 +3614,7 @@ void menu_arcade_adjust(void) {
             if (value < 0) {
                 value = 1;
             }
-            menu_arcade_adjust_buffer[g_menu_cursor] = value;
+            g_menu_item_indices.pages[MENU_PAGE_ARCADE][g_menu_cursor] = value;
             g_setting_replay_save = value;
         }
     }
@@ -3737,7 +3773,6 @@ void menu_system_option_step3()
     }
 }
 
-extern s8 D_0068DD00[];
 
 void menu_system_option_adjust(void) {
     s32 sel;
@@ -3751,7 +3786,7 @@ void menu_system_option_adjust(void) {
         if (sel == 2 && g_setting_screen_mode != 0) {
             max = menu_system_option_adjust_table_2[sel];
         }
-        cur = D_0068DD00[sel];
+        cur = (&g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE])[sel];
         pad = g_pad_repeat[2];
         if (pad & 0x2000) {
             sfx_menu_tick();
@@ -3759,14 +3794,14 @@ void menu_system_option_adjust(void) {
             if (cur >= max) {
                 cur = 0;
             }
-            D_0068DD00[g_menu_cursor] = cur;
+            (&g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE])[g_menu_cursor] = cur;
         } else if (pad & 0x8000) {
             sfx_menu_tick();
             cur--;
             if (cur < 0) {
                 cur = max - 1;
             }
-            D_0068DD00[g_menu_cursor] = cur;
+            (&g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE])[g_menu_cursor] = cur;
         }
     }
 }
@@ -3775,43 +3810,35 @@ extern u8 D_00271C64[];
 extern u8 g_p1_btn_map_a;
 extern u16 g_setting_wallpaper;
 extern s8 g_display_reset_pending;
-extern s8 g_menu_value_screen_variant[];
-extern s8 g_menu_value_screen_wide_as_s8_a[];
-extern s8 g_menu_value_p1_btn_a[];
-extern s8 g_menu_value_p1_btn_b[];
-extern s8 g_menu_value_p1_btn_c[];
-extern s8 g_menu_value_p2_btn_a[];
-extern s8 g_menu_value_p2_btn_b[];
-extern s8 g_menu_value_p2_btn_c[];
 void menu_system_option_commit(void) {
 #ifndef DDPDOJ_PC
     extern void wallpaper_load(s32, s32);
     s32 temp_a0;
 #endif
 
-    if (g_setting_screen_mode != g_menu_value_screen_mode[0]) {
+    if (g_setting_screen_mode != g_menu_item_indices.options.system.screen_mode) {
         g_setting_screen_variant = 0;
         g_display_reset_pending = 1;
-        g_menu_value_screen_variant[0] = 0;
+        g_menu_item_indices.options.system.screen_variant = 0;
     }
-    if (g_setting_screen_variant != g_menu_value_screen_variant[0]) {
-        g_setting_screen_variant = (u8) g_menu_value_screen_variant[0];
+    if (g_setting_screen_variant != g_menu_item_indices.options.system.screen_variant) {
+        g_setting_screen_variant = (u8) g_menu_item_indices.options.system.screen_variant;
         if (g_setting_screen_mode == 0) {
             g_setting_screen_variant &= 3;
         } else {
             g_setting_screen_variant &= 1;
         }
-        g_menu_value_screen_variant[0] = g_setting_screen_variant;
+        g_menu_item_indices.options.system.screen_variant = g_setting_screen_variant;
         g_display_reset_pending = 1;
     }
-    if (g_screen_wide != g_menu_value_screen_wide_as_s8_a[0]) {
+    if (g_screen_wide != g_menu_item_indices.options.system.screen_wide) {
         g_display_reset_pending = 1;
     }
-    g_screen_wide = (u8) g_menu_value_screen_wide_as_s8_a[0];
-    g_bgm_alternate_set = ((s8 *)g_menu_value_bgm_set)[0];
-    g_stage_map_enabled = ((s8 *)g_menu_value_stage_map)[0];
-    if (g_setting_wallpaper != ((s8 *)g_menu_value_wallpaper)[0]) {
-        g_setting_wallpaper = (u16) (s8)(((s8 *)g_menu_value_wallpaper)[0]);
+    g_screen_wide = (u8) g_menu_item_indices.options.system.screen_wide;
+    g_bgm_alternate_set = g_menu_item_indices.options.system.bgm_set;
+    g_stage_map_enabled = g_menu_item_indices.options.system.stage_map;
+    if (g_setting_wallpaper != g_menu_item_indices.options.system.wallpaper) {
+        g_setting_wallpaper = (u16) (s8)(g_menu_item_indices.options.system.wallpaper);
         if (g_setting_wallpaper != 5) {
 #ifdef DDPDOJ_PC
             menu_wallpaper_load(g_setting_wallpaper);
@@ -3821,43 +3848,39 @@ void menu_system_option_commit(void) {
 #endif
         }
     }
-    g_p1_btn_map_a = g_menu_value_p1_btn_a[0];
-    g_p1_btn_map_b = g_menu_value_p1_btn_b[0];
-    g_p1_btn_map_c = g_menu_value_p1_btn_c[0];
-    g_p1_btn_map_d = ((s8 *)g_menu_value_p1_btn_d)[0];
-    g_p2_btn_map_a = g_menu_value_p2_btn_a[0];
-    g_p2_btn_map_b = g_menu_value_p2_btn_b[0];
-    g_p2_btn_map_c = g_menu_value_p2_btn_c[0];
-    g_p2_btn_map_d = ((s8 *)g_menu_value_p2_btn_d)[0];
+    g_p1_btn_map_a = g_menu_item_indices.options.system.p1_btn_a;
+    g_p1_btn_map_b = g_menu_item_indices.options.system.p1_btn_b;
+    g_p1_btn_map_c = g_menu_item_indices.options.system.p1_btn_c;
+    g_p1_btn_map_d = g_menu_item_indices.options.system.p1_btn_d;
+    g_p2_btn_map_a = g_menu_item_indices.options.system.p2_btn_a;
+    g_p2_btn_map_b = g_menu_item_indices.options.system.p2_btn_b;
+    g_p2_btn_map_c = g_menu_item_indices.options.system.p2_btn_c;
+    g_p2_btn_map_d = g_menu_item_indices.options.system.p2_btn_d;
 }
 
-#ifdef DEATH_LABEL
-extern u8 death_D_00628F01[];
-extern u8 death_D_00628F02[];
-#endif
 
 void menu_system_option_defaults(void) {
     if (g_setting_screen_variant != 0) {
         g_display_reset_pending = 1;
     }
-    g_menu_value_screen_mode[0] = 0;
-    g_menu_value_screen_variant[0] = 0;
+    g_menu_item_indices.options.system.screen_mode = 0;
+    g_menu_item_indices.options.system.screen_variant = 0;
     g_setting_screen_variant = 0;
-    g_menu_value_screen_wide_as_s8_a[0] = 0;
-    ((s8 *)g_menu_value_wallpaper)[0] = 5;
-    ((s8 *)g_menu_value_stage_map)[0] = 1;
-    ((s8 *)g_menu_value_bgm_set)[0] = 0;
-    g_menu_value_p1_btn_a[0] = 7;
-    g_menu_value_p2_btn_a[0] = 7;
-    g_menu_value_p1_btn_b[0] = 6;
-    g_menu_value_p2_btn_b[0] = 6;
-    g_menu_value_p1_btn_c[0] = 5;
-    g_menu_value_p2_btn_c[0] = 5;
-    ((s8 *)g_menu_value_p1_btn_d)[0] = 1;
-    ((s8 *)g_menu_value_p2_btn_d)[0] = 1;
+    g_menu_item_indices.options.system.screen_wide = 0;
+    g_menu_item_indices.options.system.wallpaper = 5;
+    g_menu_item_indices.options.system.stage_map = 1;
+    g_menu_item_indices.options.system.bgm_set = 0;
+    g_menu_item_indices.options.system.p1_btn_a = 7;
+    g_menu_item_indices.options.system.p2_btn_a = 7;
+    g_menu_item_indices.options.system.p1_btn_b = 6;
+    g_menu_item_indices.options.system.p2_btn_b = 6;
+    g_menu_item_indices.options.system.p1_btn_c = 5;
+    g_menu_item_indices.options.system.p2_btn_c = 5;
+    g_menu_item_indices.options.system.p1_btn_d = 1;
+    g_menu_item_indices.options.system.p2_btn_d = 1;
 #ifdef DEATH_LABEL
-    death_D_00628F01[0] = 0;
-    death_D_00628F02[0] = 0;
+    g_menu_item_indices.options.death.ship_type = 0;
+    g_menu_item_indices.options.death.doll_type = 0;
 #endif
 }
 
@@ -3996,14 +4019,13 @@ void menu_launch_when_faded() {
 #endif
 
 #ifdef DEATH_LABEL
-extern s8 death_D_00290C4C;
-extern s8 death_D_00290C74;
-extern s8 death_D_00290CA8;
-extern s32 death_D_00290CE4;
-extern s8 menu_death_option_adjust_buffer[];
+extern s8 g_menu_death_option_cursor;
+extern s8 g_menu_death_option_fade_state;
+extern s8 g_menu_death_option_step;
+extern s32 g_menu_death_option_alpha;
 
 void menu_death_option_page(void) {
-    switch (death_D_00290CA8) {
+    switch (g_menu_death_option_step) {
     case 0:
         menu_death_option_step0();
         break;
@@ -4019,19 +4041,19 @@ void menu_death_option_page(void) {
 }
 
 void menu_death_option_step0(void) {
-    death_D_00290CE4 = 0;
-    death_D_00290CA8++;
+    g_menu_death_option_alpha = 0;
+    g_menu_death_option_step++;
     menu_items_slide_in(0x17);
     g_menu_alpha = 0x40;
-    death_D_00290C4C = 0;
-    death_D_00290C74 = 1;
+    g_menu_death_option_cursor = 0;
+    g_menu_death_option_fade_state = 1;
     g_menu_fade_state = 1;
     g_menu_idle_timer = 0xE10;
 }
 
 void menu_death_option_step1(void) {
     if (menu_items_slide_update(0x17) != 0) {
-        death_D_00290CA8++;
+        g_menu_death_option_step++;
         g_menu_cursor = 1;
         g_menu_alpha = 0x40;
         g_menu_box_fade_state = 1;
@@ -4065,7 +4087,7 @@ void menu_death_option_step2(void) {
     } else if (g_pad_trigger[2] & 0x20) {
         var_a1 = 1;
     }
-    death_D_00290C4C = g_menu_cursor;
+    g_menu_death_option_cursor = g_menu_cursor;
     if (var_a1 != 0) {
         switch (g_menu_cursor) {
         case 1:
@@ -4079,9 +4101,9 @@ void menu_death_option_step2(void) {
             g_menu_alpha = 0x40;
             g_menu_fade_state = 1;
             g_menu_box_fade_state = 2;
-            death_D_00290C74 = 2;
+            g_menu_death_option_fade_state = 2;
             g_menu_page = MENU_PAGE_MAIN;
-            death_D_00290CA8++;
+            g_menu_death_option_step++;
             sfx_menu_confirm();
             break;
         }
@@ -4097,7 +4119,7 @@ void menu_death_option_adjust(void) {
     sel = g_menu_cursor;
     if (sel < 3) {
         max = menu_death_option_adjust_table[sel];
-        cur = menu_death_option_adjust_buffer[sel];
+        cur = g_menu_item_indices.pages[MENU_PAGE_DEATH_OPTION][sel];
         pad = g_pad_repeat[2];
         if (pad & 0x2000) {
             sfx_menu_tick();
@@ -4105,14 +4127,14 @@ void menu_death_option_adjust(void) {
             if (cur >= max) {
                 cur = 0;
             }
-            menu_death_option_adjust_buffer[g_menu_cursor] = cur;
+            g_menu_item_indices.pages[MENU_PAGE_DEATH_OPTION][g_menu_cursor] = cur;
         } else if (pad & 0x8000) {
             sfx_menu_tick();
             cur--;
             if (cur < 0) {
                 cur = max - 1;
             }
-            menu_death_option_adjust_buffer[g_menu_cursor] = cur;
+            g_menu_item_indices.pages[MENU_PAGE_DEATH_OPTION][g_menu_cursor] = cur;
         }
     }
 }
@@ -4372,7 +4394,6 @@ void menu_main_draw(void) {
     }
 }
 
-extern s8 g_menu_item_indices[];
 
 void menu_game_option_draw(void) {
     s32 i;
@@ -4422,7 +4443,7 @@ void menu_game_option_draw(void) {
         }
         glyph_queue_add(x, top, z, 0, 0x80, alpha, 1);
         y = D_00271800[i];
-        index = g_menu_item_indices[0x10 + i];
+        index = g_menu_item_indices.pages[MENU_PAGE_GAME_OPTION][i];
         if (i == 1) {
             reg_a0 = (u8 *)g_menu_difficulty_names[index];
             glyph_queue_add(x, y, z, 0, 0x80, alpha, 1);
@@ -4510,7 +4531,7 @@ void menu_save_load_draw(void) {
         }
         glyph_queue_add(x, top, z, 0, 0x80, alpha, 1);
         y = D_00271800[i];
-        index = g_menu_item_indices[0x20 + i];
+        index = g_menu_item_indices.pages[MENU_PAGE_SAVE_LOAD][i];
         if (i == 3) {
             reg_a0 = (u8 *)D_0028DD18[index];
             glyph_queue_add(x, y + 16, z, 0, 0x80, alpha, 1);
@@ -4581,7 +4602,7 @@ void menu_debug_option_draw(void) {
         }
         glyph_queue_add(x, top, z, 0, 0x80, alpha, 1);
         y = D_00271800[i];
-        index = g_menu_item_indices[0x30 + i];
+        index = g_menu_item_indices.pages[MENU_PAGE_DEBUG_OPTION][i];
         if (i == 1 && (g_unlocked_options & 1)) {
             reg_a0 = (u8 *)menu_debug_option_draw_table[index];
             glyph_queue_add(x, y + 16, z, 0, 0x80, alpha, 1);
@@ -4677,7 +4698,7 @@ void menu_arcade_draw(void) {
         }
         glyph_queue_add(x, top, z, 0, 0x80, alpha, 1);
         y = D_00271800[i];
-        index = g_menu_item_indices[0xE0 + i];
+        index = g_menu_item_indices.pages[MENU_PAGE_ARCADE][i];
         if (i == 4) {
             reg_a0 = (u8 *)D_0028DD18[index];
             glyph_queue_add(x, y + 32, z, 0, 0x80, alpha, 1);
@@ -4742,7 +4763,7 @@ void menu_system_option_draw(void) {
         }
         glyph_queue_add(x, top, z, 0, 0x80, alpha, 1);
         y = D_00271800[i];
-        index = g_menu_item_indices[0xF0 + i];
+        index = g_menu_item_indices.pages[MENU_PAGE_SYSTEM_OPTION][i];
         if (i == 1) {
             reg_a0 = (u8 *)g_menu_lever_set_names[index];
             glyph_queue_add(x, y + 16, z, 0, 0x80, alpha, 1);
@@ -4790,21 +4811,21 @@ void menu_system_option_draw(void) {
             }
         }
         if (i == 9) {
-            glyph = menu_system_option_draw_table_2[g_menu_value_p1_btn_a[0]];
+            glyph = menu_system_option_draw_table_2[g_menu_item_indices.options.system.p1_btn_a];
             text_queue_glyph(x - 22, y - 4, glyph, 20, 32, 32, alpha, z);
-            glyph = menu_system_option_draw_table_2[g_menu_value_p2_btn_a[0]];
+            glyph = menu_system_option_draw_table_2[g_menu_item_indices.options.system.p2_btn_a];
             text_queue_glyph(x - 22, y + 100, glyph, 20, 32, 32, alpha, z);
         }
         if (i == 10) {
-            glyph = menu_system_option_draw_table_2[g_menu_value_p1_btn_b[0]];
+            glyph = menu_system_option_draw_table_2[g_menu_item_indices.options.system.p1_btn_b];
             text_queue_glyph(x - 22, y - 4, glyph, 20, 32, 32, alpha, z);
-            glyph = menu_system_option_draw_table_2[g_menu_value_p2_btn_b[0]];
+            glyph = menu_system_option_draw_table_2[g_menu_item_indices.options.system.p2_btn_b];
             text_queue_glyph(x - 22, y + 100, glyph, 20, 32, 32, alpha, z);
         }
         if (i == 11) {
-            glyph = menu_system_option_draw_table_2[g_menu_value_p1_btn_c[0]];
+            glyph = menu_system_option_draw_table_2[g_menu_item_indices.options.system.p1_btn_c];
             text_queue_glyph(x - 22, y - 4, glyph, 20, 32, 32, alpha, z);
-            glyph = menu_system_option_draw_table_2[g_menu_value_p2_btn_c[0]];
+            glyph = menu_system_option_draw_table_2[g_menu_item_indices.options.system.p2_btn_c];
             text_queue_glyph(x - 22, y + 100, glyph, 20, 32, 32, alpha, z);
         }
     }
@@ -4847,21 +4868,21 @@ void menu_death_option_draw(void) {
     MenuItem *item;
 
     count = g_menu_page_item_counts[MENU_PAGE_DEATH_OPTION];
-    switch (death_D_00290C74) {
+    switch (g_menu_death_option_fade_state) {
     case 0:
         break;
     case 1:
-        death_D_00290CE4 += 4;
-        if (death_D_00290CE4 >= 0x80) {
-            death_D_00290C74 = 0;
-            death_D_00290CE4 = 0x80;
+        g_menu_death_option_alpha += 4;
+        if (g_menu_death_option_alpha >= 0x80) {
+            g_menu_death_option_fade_state = 0;
+            g_menu_death_option_alpha = 0x80;
         }
         break;
     case 2:
-        death_D_00290CE4 -= 4;
-        if (death_D_00290CE4 <= 0) {
-            death_D_00290CE4 = 0;
-            death_D_00290C74 = 0;
+        g_menu_death_option_alpha -= 4;
+        if (g_menu_death_option_alpha <= 0) {
+            g_menu_death_option_alpha = 0;
+            g_menu_death_option_fade_state = 0;
         }
         break;
     }
@@ -4871,7 +4892,7 @@ void menu_death_option_draw(void) {
         if (item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].active == 0) {
             continue;
         }
-        item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].alpha = death_D_00290CE4;
+        item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].alpha = g_menu_death_option_alpha;
         reg_a0 = (u8 *)menu_death_option_draw_table[i];
         x = item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].x;
         alpha = item[MENU_PAGE_DEATH_OPTION * MENU_ITEMS_PER_PAGE].alpha;
@@ -4882,18 +4903,18 @@ void menu_death_option_draw(void) {
         }
         glyph_queue_add(x, top, z, 0, 0x80, alpha, 1);
         y = D_00271800[i];
-        index = g_menu_item_indices[0x170 + i];
+        index = g_menu_item_indices.pages[MENU_PAGE_DEATH_OPTION][i];
         if (i == 1) {
             reg_a0 = (u8 *)menu_death_option_draw_table_3[index];
             glyph_queue_add(x, y + 16, z, 0, 0x80, alpha, 1);
-            if (death_D_00290C4C == 1) {
+            if (g_menu_death_option_cursor == 1) {
                 menu_arrows_draw(x, y + 16, z, 0, 0x80, alpha, 1, 3);
             }
         }
         if (i == 2) {
             reg_a0 = (u8 *)menu_death_option_draw_table_2[index];
             glyph_queue_add(x, y + 16, z, 0, 0x80, alpha, 1);
-            if (death_D_00290C4C == 2) {
+            if (g_menu_death_option_cursor == 2) {
                 menu_arrows_draw(x, y + 16, z, 0, 0x80, alpha, 1, 3);
             }
         }
@@ -5076,7 +5097,7 @@ extern s32 g_menu_left_panel_alpha;
 extern s8 g_replay_slots_state;
 extern s32 g_autosave_step;
 #ifdef DEATH_LABEL
-extern s8 death_D_00290C4C;
+extern s8 g_menu_death_option_cursor;
 #endif
 
 void menu_help_draw(void) {
@@ -5174,7 +5195,7 @@ void menu_help_draw(void) {
         }
 #ifdef DEATH_LABEL
         if (g_menu_page == MENU_PAGE_DEATH_OPTION) {
-            reg_a0 = (u8 *)menu_help_draw_table[death_D_00290C4C];
+            reg_a0 = (u8 *)menu_help_draw_table[g_menu_death_option_cursor];
             menu_message_draw(0x36, 8);
         }
 #endif
@@ -5186,7 +5207,7 @@ void menu_help_draw(void) {
             reg_a0 = (u8 *)g_menu_system_option_help[g_menu_system_option_cursor];
             menu_message_draw(0x36, 8);
             if (g_menu_system_option_cursor == 1) {
-                reg_a0 = (u8 *)g_menu_lever_set_help[g_menu_value_screen_mode[0]];
+                reg_a0 = (u8 *)g_menu_lever_set_help[g_menu_item_indices.options.system.screen_mode];
                 menu_message_draw(0x22, 8);
             }
         }
@@ -5413,10 +5434,10 @@ extern s32 menu_reset_state;
 extern s8 g_menu_replay_chosen;
 
 #ifdef DEATH_LABEL
-extern s32 death_D_00290CE4;
-extern s8 death_D_00290CA8;
-extern s8 death_D_00290C74;
-extern s8 death_D_00290C4C;
+extern s32 g_menu_death_option_alpha;
+extern s8 g_menu_death_option_step;
+extern s8 g_menu_death_option_fade_state;
+extern s8 g_menu_death_option_cursor;
 #endif
 
 void menu_reset() {
@@ -5430,7 +5451,7 @@ void menu_reset() {
     g_menu_ranking_alpha = 0;
     g_menu_alpha_a = 0;
 #ifdef DEATH_LABEL
-    death_D_00290CE4 = 0;
+    g_menu_death_option_alpha = 0;
 #endif
     g_menu_alpha_b = 0;
     g_menu_alpha = 0;
@@ -5446,7 +5467,7 @@ void menu_reset() {
     g_result_notice_step = 0;
     g_menu_launch_step = 0;
 #ifdef DEATH_LABEL
-    death_D_00290CA8 = 0;
+    g_menu_death_option_step = 0;
 #endif
     g_menu_ranking_step = 0;
     g_menu_fade_state = 0;
@@ -5462,7 +5483,7 @@ void menu_reset() {
     g_result_notice_state = 0;
     g_menu_alpha_a_fade_state = 0;
 #ifdef DEATH_LABEL
-    death_D_00290C74 = 0;
+    g_menu_death_option_fade_state = 0;
 #endif
     g_menu_alpha_b_fade_state = 0;
     g_menu_game_option_cursor = 0;
@@ -5473,7 +5494,7 @@ void menu_reset() {
     g_result_notice_unread_flag = 0;
     g_menu_launch_cursor = 0;
 #ifdef DEATH_LABEL
-    death_D_00290C4C = 0;
+    g_menu_death_option_cursor = 0;
 #endif
     g_menu_ranking_cursor = 0;
     g_menu_ranking_state_b = 0;
@@ -5504,7 +5525,7 @@ void menu_items_clear(void) {
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 16; j++) {
             g_menu_items[i][j].active = 0;
-            ((u8 (*)[16])g_menu_item_indices)[i][j] = 0;
+            g_menu_item_indices.pages[i][j] = 0;
         }
     }
     for (j = 0; j < 16; j++) {
@@ -5679,37 +5700,37 @@ void menu_button_assign_input(void) {
     if (g_pad_trigger[0] != 0) {
         for (button = 0; button < 8; button++) {
             if (g_pad_trigger[0] & (1 << button)) {
-                goto found1;
+                goto assign_p1_button;
             }
         }
-        goto next;
-found1:
+        goto check_p2_button;
+assign_p1_button:
         sfx_menu_confirm();
         sel = g_menu_system_option_cursor;
         for (slot = 9; slot < MAIN_OR_DEATH_LABEL(12, 13); slot++) {
-            if (sel != slot && button == g_menu_item_indices[slot + 0xF0]) {
-                g_menu_item_indices[slot + 0xF0] = g_menu_item_indices[sel + 0xF0];
+            if (sel != slot && button == g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE + slot]) {
+                g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE + slot] = g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE + sel];
             }
         }
-        D_0068DD00[sel] = button;
+        (&g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE])[sel] = button;
     }
-next:
+check_p2_button:
     if (g_pad_trigger[1] != 0) {
         for (button = 0; button < 8; button++) {
             if (g_pad_trigger[1] & (1 << button)) {
-                goto found2;
+                goto assign_p2_button;
             }
         }
         return;
-found2:
+assign_p2_button:
         sfx_menu_confirm();
         sel = g_menu_system_option_cursor + 4;
         for (slot = 13; slot < MAIN_OR_DEATH_LABEL(16, 17); slot++) {
-            if (sel != slot && button == g_menu_item_indices[slot + 0xF0]) {
-                g_menu_item_indices[slot + 0xF0] = g_menu_item_indices[sel + 0xF0];
+            if (sel != slot && button == g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE + slot]) {
+                g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE + slot] = g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE + sel];
             }
         }
-        D_0068DD00[sel] = button;
+        (&g_menu_item_indices.bytes[MENU_PAGE_SYSTEM_OPTION * MENU_ITEMS_PER_PAGE])[sel] = button;
     }
 }
 
@@ -6109,25 +6130,25 @@ void pause_menu_update(void) {
         pad = g_pad_repeat[g_pause_player];
         if (pad & 0x8000) {
             sfx_menu_tick();
-            g_menu_value_screen_variant[0]--;
-            g_setting_screen_variant = g_menu_value_screen_variant[0];
+            g_menu_item_indices.options.system.screen_variant--;
+            g_setting_screen_variant = g_menu_item_indices.options.system.screen_variant;
             if (g_setting_screen_mode == 0) {
                 g_setting_screen_variant &= 3;
             } else {
                 g_setting_screen_variant &= 1;
             }
-            g_menu_value_screen_variant[0] = g_setting_screen_variant;
+            g_menu_item_indices.options.system.screen_variant = g_setting_screen_variant;
             g_display_reset_pending = 1;
         } else if (pad & 0x2000) {
             sfx_menu_tick();
-            g_menu_value_screen_variant[0]++;
-            g_setting_screen_variant = g_menu_value_screen_variant[0];
+            g_menu_item_indices.options.system.screen_variant++;
+            g_setting_screen_variant = g_menu_item_indices.options.system.screen_variant;
             if (g_setting_screen_mode == 0) {
                 g_setting_screen_variant &= 3;
             } else {
                 g_setting_screen_variant &= 1;
             }
-            g_menu_value_screen_variant[0] = g_setting_screen_variant;
+            g_menu_item_indices.options.system.screen_variant = g_setting_screen_variant;
             g_display_reset_pending = 1;
         }
         break;
@@ -6707,13 +6728,13 @@ void game_screen_teardown(void) {
 }
 
 void menu_settings_restore(void) {
-    g_setting_difficulty = g_menu_value_difficulty[0];
-    g_setting_ship_stock = g_menu_value_ship_stock[0];
-    g_setting_extend = g_menu_value_extend[0];
-    g_setting_loop_count = g_menu_value_loop_count[0];
-    g_setting_start_round = g_menu_value_start_round[0];
+    g_setting_difficulty = g_menu_item_indices.options.game.difficulty;
+    g_setting_ship_stock = g_menu_item_indices.options.game.ship_stock;
+    g_setting_extend = g_menu_item_indices.options.game.extend;
+    g_setting_loop_count = g_menu_item_indices.options.debug.loop_count;
+    g_setting_start_round = g_menu_item_indices.options.debug.start_round;
 #ifndef DEATH_LABEL
-    printf("restore com setting\n", g_menu_value_extend[0], g_menu_value_ship_stock[0], g_menu_value_difficulty[0]);
+    printf("restore com setting\n", g_menu_item_indices.options.game.extend, g_menu_item_indices.options.game.ship_stock, g_menu_item_indices.options.game.difficulty);
 #endif
 }
 
@@ -7519,7 +7540,7 @@ s32 g_menu_system_option_alpha;
 s32 g_menu_ranking_alpha;
 s32 g_menu_alpha_a;
 #ifdef DEATH_LABEL
-s32 death_D_00290CE4;
+s32 g_menu_death_option_alpha;
 #endif
 s32 g_menu_alpha_b;
 s32 g_menu_alpha;
@@ -7536,7 +7557,7 @@ s8 g_menu_system_option_step __attribute__((aligned(4)));
 s8 g_result_notice_step __attribute__((aligned(4)));
 s8 g_menu_launch_step __attribute__((aligned(4)));
 #ifdef DEATH_LABEL
-s8 death_D_00290CA8 __attribute__((aligned(4)));
+s8 g_menu_death_option_step __attribute__((aligned(4)));
 #endif
 s8 g_menu_ranking_step __attribute__((aligned(4)));
 s8 g_menu_cursor __attribute__((aligned(4)));
@@ -7551,7 +7572,7 @@ s8 g_menu_system_option_fade_state __attribute__((aligned(4)));
 s8 g_result_notice_state __attribute__((aligned(4)));
 s8 g_menu_alpha_a_fade_state __attribute__((aligned(4)));
 #ifdef DEATH_LABEL
-s8 death_D_00290C74 __attribute__((aligned(4)));
+s8 g_menu_death_option_fade_state __attribute__((aligned(4)));
 #endif
 s8 g_menu_alpha_b_fade_state __attribute__((aligned(4)));
 s8 g_menu_main_cursor __attribute__((aligned(4)));
@@ -7563,7 +7584,7 @@ s8 g_menu_system_option_cursor __attribute__((aligned(4)));
 s8 g_result_notice_unread_flag __attribute__((aligned(4)));
 s8 g_menu_launch_cursor __attribute__((aligned(4)));
 #ifdef DEATH_LABEL
-s8 death_D_00290C4C __attribute__((aligned(4)));
+s8 g_menu_death_option_cursor __attribute__((aligned(4)));
 #endif
 s8 g_menu_ranking_cursor __attribute__((aligned(4)));
 s8 g_menu_fade_state __attribute__((aligned(4)));
@@ -10913,93 +10934,18 @@ void simulation_ships_start() {
 /* .bss (the compiler lays these out in reverse) */
 ReplayHeader g_replay_file_headers[10];
 SimulationMenuOptions g_sim_menu_options;
-#ifdef DDPDOJ_PC
-s8 g_menu_item_indices[40 * MENU_ITEMS_PER_PAGE];
-extern s8 menu_game_option_adjust_buffer[16];
-extern s8 menu_save_load_adjust_buffer[16];
-extern s8 menu_debug_option_adjust_buffer[176];
-extern s8 menu_arcade_adjust_buffer[16];
-extern s8 D_0068DD00[17]; /* Includes the second player's fourth binding. */
-#ifdef DEATH_LABEL
-extern s8 menu_death_option_adjust_buffer[272];
-#endif
-#else
-#ifdef DEATH_LABEL
-s8 menu_death_option_adjust_buffer[272];
-#endif
-#ifdef DEATH_LABEL
-u8 g_menu_value_p2_btn_d[112];
-#else
-u8 g_menu_value_p2_btn_d[384];
-#endif
-s8 D_0068DD00[16];
-s8 menu_arcade_adjust_buffer[16];
-s8 menu_debug_option_adjust_buffer[176];
-s8 menu_save_load_adjust_buffer[16];
-s8 menu_game_option_adjust_buffer[16];
-s8 g_menu_item_indices[16];
-#endif
+MenuItemSelections g_menu_item_indices;
 MenuItem g_menu_items[40][MENU_ITEMS_PER_PAGE];
 s32 g_stage_ranking_scores[10][4][5];
 RankingScoreText g_menu_ranking_score_texts;
 SimulationRules g_sim_rules;
 
 #ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(menu_game_option_adjust_buffer, g_menu_item_indices, 0x10);
-PC_DATA_ALIAS(menu_save_load_adjust_buffer, g_menu_item_indices, 0x20);
-PC_DATA_ALIAS(menu_debug_option_adjust_buffer, g_menu_item_indices, 0x30);
-PC_DATA_ALIAS(menu_arcade_adjust_buffer, g_menu_item_indices, 0xe0);
-PC_DATA_ALIAS(D_0068DD00, g_menu_item_indices, 0xf0);
-PC_DATA_ALIAS(g_menu_value_p2_btn_d, g_menu_item_indices, 0x100);
-#ifdef DEATH_LABEL
-PC_DATA_ALIAS(menu_death_option_adjust_buffer, g_menu_item_indices, 0x170);
-#endif
-
-
-
-
-PC_DATA_ALIAS(g_menu_value_screen_mode, D_0068DD00, 0x1);
-PC_DATA_ALIAS(g_menu_value_screen_variant, D_0068DD00, 0x2);
-PC_DATA_ALIAS(g_menu_value_screen_wide, D_0068DD00, 0x3);
-PC_DATA_ALIAS(g_menu_value_screen_wide_as_s8_a, D_0068DD00, 0x3);
-PC_DATA_ALIAS(g_menu_value_wallpaper, D_0068DD00, 0x4);
-PC_DATA_ALIAS(g_menu_value_stage_map, D_0068DD00, 0x5);
-PC_DATA_ALIAS(g_menu_value_bgm_set, D_0068DD00, 0x6);
-PC_DATA_ALIAS(g_menu_value_p1_btn_a, D_0068DD00, 0x9);
-PC_DATA_ALIAS(g_menu_value_p1_btn_b, D_0068DD00, 0xa);
-PC_DATA_ALIAS(g_menu_value_p1_btn_c, D_0068DD00, 0xb);
-PC_DATA_ALIAS(g_menu_value_p1_btn_d, D_0068DD00, 0xc);
-PC_DATA_ALIAS(g_menu_value_p2_btn_a, D_0068DD00, 0xd);
-PC_DATA_ALIAS(g_menu_value_p2_btn_b, D_0068DD00, 0xe);
-PC_DATA_ALIAS(g_menu_value_p2_btn_c, D_0068DD00, 0xf);
-
-
-PC_DATA_ALIAS(g_menu_value_replay_save, menu_arcade_adjust_buffer, 0x4);
-PC_DATA_ALIAS(g_menu_value_start_round, menu_debug_option_adjust_buffer, 0x1);
-PC_DATA_ALIAS(g_menu_value_hitbox_display, menu_debug_option_adjust_buffer, 0x2);
-PC_DATA_ALIAS(g_menu_value_hitbox_bullets, menu_debug_option_adjust_buffer, 0x3);
-PC_DATA_ALIAS(g_menu_value_loop_count, menu_debug_option_adjust_buffer, 0x4);
-PC_DATA_ALIAS(g_menu_value_debug_5, menu_debug_option_adjust_buffer, 0x5);
-PC_DATA_ALIAS(g_menu_value_difficulty, menu_game_option_adjust_buffer, 0x1);
-PC_DATA_ALIAS(g_menu_value_ship_stock, menu_game_option_adjust_buffer, 0x2);
-PC_DATA_ALIAS(g_menu_value_extend, menu_game_option_adjust_buffer, 0x3);
-PC_DATA_ALIAS(g_menu_value_vibration, menu_game_option_adjust_buffer, 0x4);
-PC_DATA_ALIAS(g_menu_value_autosave, menu_save_load_adjust_buffer, 0x3);
-PC_DATA_ALIAS(D_0068DC35, menu_save_load_adjust_buffer, 0x5);
-PC_DATA_ALIAS(D_0068DC36, menu_save_load_adjust_buffer, 0x6);
-
-#ifdef DEATH_LABEL
-PC_DATA_ALIAS(death_D_00628F01, menu_death_option_adjust_buffer, 0x1);
-PC_DATA_ALIAS(death_D_00628F02, menu_death_option_adjust_buffer, 0x2);
-PC_DATA_ALIAS(death_D_00628DC6, menu_debug_option_adjust_buffer, 0x6);
-#endif
-#endif
-
-#ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
+_Static_assert(sizeof(MenuItemSelections) == 40 * MENU_ITEMS_PER_PAGE, "menu selection storage size");
+_Static_assert(offsetof(MenuItemSelections, options.system.p2_btn_d) == 0x100, "fourth player two binding");
+_Static_assert(offsetof(MenuItemSelections, options.death.ship_type) == 0x171, "Death Label ship selection");
 _Static_assert(sizeof(SimPowerOptions) == 12, "simulation power settings copy size");
 _Static_assert(sizeof(SimShipOptions) == 10, "simulation ship settings copy size");
 _Static_assert(sizeof(SimStartOptions) == 22, "simulation start settings copy size");
@@ -11066,7 +11012,7 @@ const PcFrameRegion pc_menu_regions[] = {
     PC_FRAME_REGION(g_menu_ranking_alpha),
     PC_FRAME_REGION(g_menu_alpha_a),
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(death_D_00290CE4),
+    PC_FRAME_REGION(g_menu_death_option_alpha),
 #endif
     PC_FRAME_REGION(g_menu_alpha_b),
     PC_FRAME_REGION(g_menu_alpha),
@@ -11083,7 +11029,7 @@ const PcFrameRegion pc_menu_regions[] = {
     PC_FRAME_REGION(g_result_notice_step),
     PC_FRAME_REGION(g_menu_launch_step),
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(death_D_00290CA8),
+    PC_FRAME_REGION(g_menu_death_option_step),
 #endif
     PC_FRAME_REGION(g_menu_ranking_step),
     PC_FRAME_REGION(g_menu_cursor),
@@ -11098,7 +11044,7 @@ const PcFrameRegion pc_menu_regions[] = {
     PC_FRAME_REGION(g_result_notice_state),
     PC_FRAME_REGION(g_menu_alpha_a_fade_state),
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(death_D_00290C74),
+    PC_FRAME_REGION(g_menu_death_option_fade_state),
 #endif
     PC_FRAME_REGION(g_menu_alpha_b_fade_state),
     PC_FRAME_REGION(g_menu_main_cursor),
@@ -11110,7 +11056,7 @@ const PcFrameRegion pc_menu_regions[] = {
     PC_FRAME_REGION(g_result_notice_unread_flag),
     PC_FRAME_REGION(g_menu_launch_cursor),
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(death_D_00290C4C),
+    PC_FRAME_REGION(g_menu_death_option_cursor),
 #endif
     PC_FRAME_REGION(g_menu_ranking_cursor),
     PC_FRAME_REGION(g_menu_fade_state),
