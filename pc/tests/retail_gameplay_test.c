@@ -4,6 +4,7 @@
 #include "enemy.h"
 #include "fade.h"
 #include "shot_placement.h"
+#include "ship_burst.h"
 #include "stage3_boss.h"
 #include "player_palette.h"
 #include "simulation.h"
@@ -140,6 +141,11 @@ static void check_startup_addresses(void)
     require(relocated_address(player_shield_sprite_tables[0]) == (uintptr_t)player_shield_sprites_00 &&
             relocated_address(player_shield_sprite_tables[1]) == (uintptr_t)player_shield_sprites_01,
             "Relocate both shield sprite tables");
+    require(relocated_address(ship_burst_sequence.frames[24]) == (uintptr_t)ship_burst_wall_start &&
+            relocated_address(ship_burst_sequence.frames[34]) == (uintptr_t)&ship_burst_wall[9] &&
+            relocated_address(ship_burst_sequence.frames[37]) == (uintptr_t)&ship_burst_center[1] &&
+            ship_burst_sequence.end[0] == 0xFFFF && ship_burst_sequence.end[1] == 0xFFFF,
+            "Relocate the wall and final ship explosion frames and preserve the stop marker");
     require(relocated_address(g_explosion_test_labels[0]) == (uintptr_t)g_explosion_test_labels_at_0 &&
             relocated_address(g_explosion_test_labels[1]) == (uintptr_t)g_explosion_test_labels_at_2,
             "Relocate both explosion test pages");

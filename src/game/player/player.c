@@ -1,4 +1,5 @@
 #include "ship_exhaust.h"
+#include "ship_burst.h"
 #include "common.h"
 #include "game_address.h"
 #include "black_label.h"
@@ -2498,7 +2499,6 @@ s32 p1_hyper_gauge_bonus_add();
 s32 p2_hyper_gauge_bonus_add();
 s32 vibration_start_pad1();
 s32 vibration_start_pad2();
-extern u8 D_00255EE0[];
 extern u16 g_p2_continued;
 extern u16 g_p1_continued;
 #ifdef DEATH_LABEL
@@ -2626,7 +2626,7 @@ spawn_powerup:
 start_ship_explosion:
     PLAYER(reg_a6)->flags.h &= 0x2000;
     PLAYER(reg_a6)->flags.b[1] |= 1;
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE(D_00255EE0);
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(ship_burst_sequence.frames);
     PLAYER(reg_a6)->hit_x_plus.h = (u16) reg_tmp.h[1];
     PLAYER(reg_a6)->hit_x_minus.h = (u16) reg_tmp.h[0];
     PLAYER(reg_a6)->input.sh = 6;
@@ -3137,23 +3137,23 @@ void player_draw_entering() {
     reg_tmp.h[1] = *(u16 *)(reg_a2 + 0);
     reg_tmp.h[0] = *(u16 *)(reg_a2 + 2);
     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-loop_1:
+read_burst_command:
     reg_d2.h[1] = *(u16 *)reg_a2;
     reg_a2 += 2;
     reg_d2.h[0] = *(u16 *)reg_a2;
     reg_a2 += 2;
     if ((s32)reg_d2.w < 0) return;
-    if (reg_d2.w == 0) {
+    if (reg_d2.w == SHIP_BURST_POSITION) {
         PLAYER(reg_a6)->burst.h = *(u16 *)reg_a2;
         reg_a2 += 2;
         PLAYER(reg_a6)->burst_reset.h = *(u16 *)reg_a2;
         reg_a2 += 2;
         PLAYER(reg_a6)->gun_flash_count.h = *(u16 *)reg_a2;
         reg_a2 += 2;
-        goto loop_1;
+        goto read_burst_command;
     }
-    if (reg_d2.w == 1) goto block_2;
-    if (reg_d2.w == 2) goto block_1;
+    if (reg_d2.w == SHIP_BURST_WALLS) goto draw_burst_at_walls;
+    if (reg_d2.w == SHIP_BURST_SET_X) goto set_burst_x;
     reg_d1.h[1] = PLAYER(reg_a6)->y.h;
     reg_d1.h[0] = PLAYER(reg_a6)->x.h;
     reg_tmp.h[1] = PLAYER(reg_a6)->burst.h;
@@ -3162,12 +3162,12 @@ loop_1:
     reg_d3.h[0] = PLAYER(reg_a6)->gun_flash_count.h;
     reg_d4.h[0] = PLAYER(reg_a6)->shield_anim_frame.h;
     sprite_draw_with_players_keep();
-    goto loop_1;
-block_1:
+    goto read_burst_command;
+set_burst_x:
     PLAYER(reg_a6)->x.h = *(u16 *)reg_a2;
     reg_a2 += 2;
-    goto loop_1;
-block_2:
+    goto read_burst_command;
+draw_burst_at_walls:
     reg_d2.h[1] = *(u16 *)reg_a2;
     reg_a2 += 2;
     reg_d2.h[0] = *(u16 *)reg_a2;
@@ -3198,7 +3198,7 @@ block_2:
         reg_d4.h[0] = PLAYER(reg_a6)->shield_anim_frame.h;
         sprite_draw_with_players_keep();
     }
-    goto loop_1;
+    goto read_burst_command;
 }
 
 /* .sbss (the compiler lays these out in reverse) */
