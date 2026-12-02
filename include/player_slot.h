@@ -26,8 +26,8 @@ typedef struct {
     /* 0x16 */ u8 player;
     /* 0x17 */ u8 unused_17;
     /* 0x18 */ u16 ship_task[2];
-    /* 0x1C */ u16 other_task_1C[2];
-    /* 0x20 */ u16 other_task_20[2];
+    /* 0x1C */ u16 join_select_task[2];
+    /* 0x20 */ u16 continue_task[2];
 } PlayerSlot;
 
 typedef union {

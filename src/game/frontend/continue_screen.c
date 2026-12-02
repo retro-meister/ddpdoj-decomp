@@ -583,13 +583,16 @@ void continue_panel_step_erase_wide() {
 }
 
 
+LAYOUT_ASSERT(LAYOUT_OFFSET(ContinueTask, player_data) == 8, "continue task player address");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ContinueTask, unread_14) == 0x14, "continue task initialization field");
+
 void continue_count_store(void)
 {
-    *(u16 *)(reg_a5 + 4) = 0x93C;
+    CONTINUE_TASK(reg_a5)->countdown.both = 0x93C;
     reg_tmp.h[1] = ((ContinuePlayer *)reg_a4)->countdown_digit[0];
     reg_tmp.h[0] = ((ContinuePlayer *)reg_a4)->countdown_digit[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d0.b[0] = reg_a5[5];
+    reg_d0.b[0] = CONTINUE_TASK(reg_a5)->countdown.timer.digit;
     *reg_a0 = reg_d0.b[0];
 }
 
@@ -597,18 +600,18 @@ s32 hud_p1_caption_clear_shifted();
 s32 hud_p2_caption_clear_shifted();
 
 void continue_task_begin() {
-    *(s8 *)(reg_a5 + 3) = 1;
+    CONTINUE_TASK(reg_a5)->step = 1;
     reg_a4 = (u8 *)&continue_player1;
-    if (*(u8 *)(reg_a5 + 6) != 0) {
+    if (CONTINUE_TASK(reg_a5)->player != 0) {
         reg_a4 = (u8 *)&continue_player2;
     }
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a4);
-    *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a5 + 0xA) = (u16) reg_tmp.h[0];
-    *(s16 *)(reg_a5 + 0x14) = 1;
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    CONTINUE_TASK(reg_a5)->player_data[0] = (u16) reg_tmp.h[1];
+    CONTINUE_TASK(reg_a5)->player_data[1] = (u16) reg_tmp.h[0];
+    CONTINUE_TASK(reg_a5)->unread_14 = 1;
+    reg_d0.b[0] = CONTINUE_TASK(reg_a5)->player;
     player_panel_show();
-    if (*(u8 *)(reg_a5 + 6) == 0) {
+    if (CONTINUE_TASK(reg_a5)->player == 0) {
         hud_p1_caption_clear_shifted();
     } else {
         hud_p2_caption_clear_shifted();
@@ -618,7 +621,7 @@ void continue_task_begin() {
 
 
 void continue_task_finish(void) {
-    *(s8 *)(reg_a5 + 3) = 2;
+    CONTINUE_TASK(reg_a5)->step = 2;
     continue_count_store();
     continue_task_close_panel();
 }
@@ -626,7 +629,7 @@ void continue_task_finish(void) {
 
 void continue_task_close_panel(void) {
     reg_d1.w = 0;
-    reg_d1.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d1.b[0] = CONTINUE_TASK(reg_a5)->player;
     continue_panel_close();
     task_stop_self();
 }
@@ -663,30 +666,27 @@ extern u8 g_simulation_active;
 
 void continue_task(void) {
 #ifdef DDPDOJ_PC
-    /* A new task can inherit parameters from a prior task in the same slot. */
-    if (reg_a5[3] == 0) {
+    /* A reused task slot has no valid player address until its first update. */
+    if (CONTINUE_TASK(reg_a5)->step != 0)
+#endif
+    {
+        reg_tmp.h[1] = CONTINUE_TASK(reg_a5)->player_data[0];
+        reg_tmp.h[0] = CONTINUE_TASK(reg_a5)->player_data[1];
+        reg_a4 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
+    }
+    if (CONTINUE_TASK(reg_a5)->step == 0) {
         continue_task_begin();
         return;
     }
-#endif
-    reg_tmp.h[1] = *(u16 *) (reg_a5 + 8);
-    reg_tmp.h[0] = *(u16 *) (reg_a5 + 0xA);
-    reg_a4 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-#ifndef DDPDOJ_PC
-    if (reg_a5[3] == 0) {
-        continue_task_begin();
-        return;
-    }
-#endif
-    if (reg_a5[3] == 2) {
+    if (CONTINUE_TASK(reg_a5)->step == 2) {
         continue_task_close_panel();
         return;
     }
-    if (reg_a5[3] == 3) {
+    if (CONTINUE_TASK(reg_a5)->step == 3) {
         continue_task_finish();
         return;
     }
-    if (reg_a5[3] == 4) {
+    if (CONTINUE_TASK(reg_a5)->step == 4) {
         continue_to_game_over();
         return;
     }
@@ -703,10 +703,10 @@ void continue_task(void) {
     if (cond_flag == 0) {
         goto check_small_panel;
     }
-    if (reg_a5[2] != 0) {
+    if (CONTINUE_TASK(reg_a5)->wide_panel != 0) {
         goto show_wide_panel;
     }
-    reg_a5[2] = 1;
+    CONTINUE_TASK(reg_a5)->wide_panel = 1;
     bee_counts_reset();
     continue_count_store();
 show_wide_panel:
@@ -716,18 +716,18 @@ show_wide_panel:
     enemies_stop();
     goto poll_continue_input;
 check_small_panel:
-    if (reg_a5[2] == 0) {
+    if (CONTINUE_TASK(reg_a5)->wide_panel == 0) {
         goto show_small_panel;
     }
-    reg_a5[2] = 0;
+    CONTINUE_TASK(reg_a5)->wide_panel = 0;
     reg_d1.w = 0;
-    reg_d1.b[0] = reg_a5[6];
+    reg_d1.b[0] = CONTINUE_TASK(reg_a5)->player;
     continue_panel_close();
     continue_count_store();
 show_small_panel:
     reg_d0.w = 1;
     reg_d1.w = 0;
-    reg_d1.b[0] = reg_a5[6];
+    reg_d1.b[0] = CONTINUE_TASK(reg_a5)->player;
     continue_panel_step_set();
 poll_continue_input:
     stage_clear_running_check();
@@ -747,20 +747,20 @@ poll_continue_input:
         goto advance_countdown;
     }
     reg_d0.w = 0;
-    reg_d0.b[0] = reg_a5[6];
+    reg_d0.b[0] = CONTINUE_TASK(reg_a5)->player;
     reg_d1.h[0] = 8;
     player_slot_request();
     goto tick_countdown;
 advance_countdown:
-    reg_a5[4] = 0;
+    CONTINUE_TASK(reg_a5)->countdown.timer.frames = 0;
 tick_countdown:
-    reg_a5[4] -= 1;
-    if ((s8) reg_a5[4] >= 0) {
+    CONTINUE_TASK(reg_a5)->countdown.timer.frames -= 1;
+    if ((s8) CONTINUE_TASK(reg_a5)->countdown.timer.frames >= 0) {
         goto refresh_credits;
     }
-    reg_a5[4] = 60;
-    reg_a5[5] -= 1;
-    if ((s8) reg_a5[5] >= 0) {
+    CONTINUE_TASK(reg_a5)->countdown.timer.frames = 60;
+    CONTINUE_TASK(reg_a5)->countdown.timer.digit -= 1;
+    if ((s8) CONTINUE_TASK(reg_a5)->countdown.timer.digit >= 0) {
         goto refresh_credits;
     }
 continue_expired:
@@ -780,16 +780,16 @@ continue_expired:
         goto finish_player_continue;
     }
 start_game_over:
-    reg_a5[3] = 4;
+    CONTINUE_TASK(reg_a5)->step = 4;
     continue_to_game_over();
     return;
 finish_player_continue:
-    reg_a5[3] = 3;
+    CONTINUE_TASK(reg_a5)->step = 3;
     continue_task_finish();
     return;
 refresh_credits:
     reg_d0.w = 0;
-    reg_d0.b[0] = reg_a5[6];
+    reg_d0.b[0] = CONTINUE_TASK(reg_a5)->player;
     credit_display_changed_check();
     if (cond_flag == 0) {
         goto select_digit_panel;
@@ -800,14 +800,14 @@ select_digit_panel:
     if (cond_flag == 0) {
         goto store_player_digit;
     }
-    reg_d0.b[0] = reg_a5[5];
+    reg_d0.b[0] = CONTINUE_TASK(reg_a5)->countdown.timer.digit;
     g_continue_panels[0].countdown_digit = reg_d0.b[0];
     return;
 store_player_digit:
     reg_tmp.h[1] = ((ContinuePlayer *)reg_a4)->countdown_digit[0];
     reg_tmp.h[0] = ((ContinuePlayer *)reg_a4)->countdown_digit[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d0.b[0] = reg_a5[5];
+    reg_d0.b[0] = CONTINUE_TASK(reg_a5)->countdown.timer.digit;
     *reg_a0 = reg_d0.b[0];
 }
 

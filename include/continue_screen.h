@@ -29,6 +29,22 @@ typedef struct {
     u16 digit_frame_offset;
 } ContinuePanel;
 
+typedef struct {
+    u16 state;
+    u8 wide_panel;
+    u8 step;
+    union {
+        u16 both;
+        struct { u8 frames, digit; } timer;
+    } countdown;
+    u8 player;
+    /* 0x07 */ u8 unused_07;
+    PackedGameAddress player_data;
+    /* 0x0C */ u8 other_0C[8];
+    /* 0x14 */ s16 unread_14;
+} ContinueTask;
+
+#define CONTINUE_TASK(pointer) ((ContinueTask *)(pointer))
 extern ContinuePanel g_continue_panels[2];
 extern ContinuePlayer continue_player1;
 extern ContinuePlayer continue_player2;

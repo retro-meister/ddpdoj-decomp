@@ -1,3 +1,4 @@
+#include "continue_screen.h"
 #include "palette.h"
 #include "spare_entities.h"
 #include "bullet_pool.h"
@@ -226,12 +227,12 @@ void player_slots_init(void) {
         PLAYER_SLOT(reg_a6)->lives[1] = ((PlayerStart *)reg_a0)->lives[1];
         PLAYER_SLOT(reg_a6)->ship_task[0] = 0;
         PLAYER_SLOT(reg_a6)->ship_task[1] = 0;
-        PLAYER_SLOT(reg_a6)->other_task_1C[0] = 0;
-        PLAYER_SLOT(reg_a6)->other_task_1C[1] = 0;
+        PLAYER_SLOT(reg_a6)->join_select_task[0] = 0;
+        PLAYER_SLOT(reg_a6)->join_select_task[1] = 0;
         PLAYER_SLOT(reg_a6)->other_04 = 0;
         PLAYER_SLOT(reg_a6)->other_06 = 0;
-        PLAYER_SLOT(reg_a6)->other_task_20[0] = 0;
-        PLAYER_SLOT(reg_a6)->other_task_20[1] = 0;
+        PLAYER_SLOT(reg_a6)->continue_task[0] = 0;
+        PLAYER_SLOT(reg_a6)->continue_task[1] = 0;
         reg_a0 = (u8 *)&player_starts[1];
         reg_a6 += 0x24;
     } while ((s16)(--reg_d7.h[0]) >= 0);
@@ -375,16 +376,16 @@ void player_slot_out_of_ships(void) {
                 g_name_entry_player |= 2;
             }
         }
-        reg_d0.h[0] = 0xD;
+        reg_d0.h[0] = TASK_CONTINUE;
         task_start();
-        PLAYER_SLOT(reg_a6)->other_task_20[0] = (u16) reg_d0.h[1];
-        PLAYER_SLOT(reg_a6)->other_task_20[1] = (u16) reg_d0.h[0];
+        PLAYER_SLOT(reg_a6)->continue_task[0] = (u16) reg_d0.h[1];
+        PLAYER_SLOT(reg_a6)->continue_task[1] = (u16) reg_d0.h[0];
         temp_a0 = PLAYER_SLOT(reg_a6)->player;
-        *(u8 *)(reg_a0 + 6) = temp_a0;
-        reg_d0.h[0] = 0xB;
+        CONTINUE_TASK(reg_a0)->player = temp_a0;
+        reg_d0.h[0] = TASK_JOIN_SELECT;
         task_start();
-        PLAYER_SLOT(reg_a6)->other_task_1C[0] = (u16) reg_d0.h[1];
-        PLAYER_SLOT(reg_a6)->other_task_1C[1] = (u16) reg_d0.h[0];
+        PLAYER_SLOT(reg_a6)->join_select_task[0] = (u16) reg_d0.h[1];
+        PLAYER_SLOT(reg_a6)->join_select_task[1] = (u16) reg_d0.h[0];
         *(u8 *)(reg_a0 + 6) = (u8) PLAYER_SLOT(reg_a6)->player;
     }
     PLAYER_SLOT(reg_a6)->step = 0;
@@ -602,13 +603,13 @@ extern s32 g_misc_task_handle;
 void player_slot_game_over(void) {
     reg_a2 = (u8 *)g_player_slots.pair.players;
     reg_a3 = (u8 *)&g_player_slots.pair.players[1];
-    reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->other_task_1C;
+    reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->join_select_task;
     task_request_stop();
-    reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->other_task_1C;
+    reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->join_select_task;
     task_request_stop();
-    reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->other_task_20;
+    reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->continue_task;
     task_request_stop();
-    reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->other_task_20;
+    reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->continue_task;
     task_request_stop();
     reg_a0 = &(*(u8 *)&g_misc_task_handle);
     task_request_stop();
@@ -644,10 +645,10 @@ void player_slot_set_game_step(void) {
 
 void player_slot_continue_wait(void) {
     g_continue_pending_count += 1;
-    reg_d0.h[1] = PLAYER_SLOT(reg_a6)->other_task_20[0];
-    reg_d0.h[0] = PLAYER_SLOT(reg_a6)->other_task_20[1];
+    reg_d0.h[1] = PLAYER_SLOT(reg_a6)->continue_task[0];
+    reg_d0.h[0] = PLAYER_SLOT(reg_a6)->continue_task[1];
     task_find();
-    *(s8 *)(reg_a0 + 3) = 3;
+    CONTINUE_TASK(reg_a0)->step = 3;
     PLAYER_SLOT(reg_a6)->step = 0;
     PLAYER_SLOT(reg_a6)->other_02 = 0;
 }
@@ -655,14 +656,14 @@ void player_slot_continue_wait(void) {
 void player_slot_clear_task_flags(void) {
     reg_a2 = (u8 *)g_player_slots.pair.players;
     reg_a3 = (u8 *)&g_player_slots.pair.players[1];
-    reg_d0.h[1] = PLAYER_SLOT(reg_a2)->other_task_20[0];
-    reg_d0.h[0] = PLAYER_SLOT(reg_a2)->other_task_20[1];
+    reg_d0.h[1] = PLAYER_SLOT(reg_a2)->continue_task[0];
+    reg_d0.h[0] = PLAYER_SLOT(reg_a2)->continue_task[1];
     task_find();
-    *(s8 *)(reg_a0 + 4) = 0;
-    reg_d0.h[1] = PLAYER_SLOT(reg_a3)->other_task_20[0];
-    reg_d0.h[0] = PLAYER_SLOT(reg_a3)->other_task_20[1];
+    CONTINUE_TASK(reg_a0)->countdown.timer.frames = 0;
+    reg_d0.h[1] = PLAYER_SLOT(reg_a3)->continue_task[0];
+    reg_d0.h[0] = PLAYER_SLOT(reg_a3)->continue_task[1];
     task_find();
-    *(s8 *)(reg_a0 + 4) = 0;
+    CONTINUE_TASK(reg_a0)->countdown.timer.frames = 0;
     PLAYER_SLOT(reg_a6)->step = 0;
     PLAYER_SLOT(reg_a6)->other_02 = 0;
 }
@@ -834,10 +835,10 @@ void game_ships_start(void) {
             p1_score_cells_reset();
         }
     } else {
-        reg_d0.h[0] = 0xB;
+        reg_d0.h[0] = TASK_JOIN_SELECT;
         task_start();
-        PLAYER_SLOT(reg_a2)->other_task_1C[0] = (u16) reg_d0.h[1];
-        PLAYER_SLOT(reg_a2)->other_task_1C[1] = (u16) reg_d0.h[0];
+        PLAYER_SLOT(reg_a2)->join_select_task[0] = (u16) reg_d0.h[1];
+        PLAYER_SLOT(reg_a2)->join_select_task[1] = (u16) reg_d0.h[0];
         *(s8 *)(reg_a0 + 6) = 0;
     }
     reg_d0.h[0] = g_p2_ship_type;
@@ -849,10 +850,10 @@ void game_ships_start(void) {
             p2_score_cells_reset();
         }
     } else {
-        reg_d0.h[0] = 0xB;
+        reg_d0.h[0] = TASK_JOIN_SELECT;
         task_start();
-        PLAYER_SLOT(reg_a3)->other_task_1C[0] = (u16) reg_d0.h[1];
-        PLAYER_SLOT(reg_a3)->other_task_1C[1] = (u16) reg_d0.h[0];
+        PLAYER_SLOT(reg_a3)->join_select_task[0] = (u16) reg_d0.h[1];
+        PLAYER_SLOT(reg_a3)->join_select_task[1] = (u16) reg_d0.h[0];
         *(s8 *)(reg_a0 + 6) = 1;
     }
     score_panel_intro_begin();
@@ -880,13 +881,13 @@ void game_ships_stop(void) {
     task_request_stop();
     reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->ship_task;
     task_request_stop();
-    reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->other_task_1C;
+    reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->join_select_task;
     task_request_stop();
-    reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->other_task_1C;
+    reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->join_select_task;
     task_request_stop();
-    reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->other_task_20;
+    reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->continue_task;
     task_request_stop();
-    reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->other_task_20;
+    reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->continue_task;
     task_request_stop();
 }
 
