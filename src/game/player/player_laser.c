@@ -1252,8 +1252,6 @@ block_4:
     }
 }
 
-extern u16 D_002576C0[];
-
 void laser_impact_start(void) {
     *(u16 *)reg_a0 = 0x8000U;
     reg_a0 += 2;
@@ -1263,16 +1261,16 @@ void laser_impact_start(void) {
     *(u16 *)reg_a0 = (u16) ENTITY(reg_a6)->x.h;
     reg_a0 += 2;
     reg_a0 += 0xA;
-    reg_d3.h[0] = *(u16 *)(reg_a5 + 0x22);
+    reg_d3.h[0] = PLAYER(reg_a5)->laser_power.h;
     reg_d3.h[0] *= 4;
     if (*(u8 *)reg_a5 & 1) {
         reg_d3.h[0] += 0x78;
-    } else if (*(u16 *)(reg_a5 + 0x5A) != 2) {
+    } else if (PLAYER(reg_a5)->power_style.h != 2) {
         reg_d3.h[0] += 0x50;
-    } else if (*(u16 *)(reg_a5 + 0x58) != 0) {
+    } else if (PLAYER(reg_a5)->ship_type.h != 0) {
         reg_d3.h[0] += 0x28;
     }
-    reg_a1 = (u8 *)(D_002576C0);
+    reg_a1 = (u8 *)laser_impact_styles;
     reg_a1 += reg_d3.h[0];
     reg_d0.h[1] = *(u16 *)reg_a1;
     reg_a1 += 2;

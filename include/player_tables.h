@@ -3,6 +3,28 @@
 
 #include "game_address.h"
 
+typedef struct {
+    u16 offset_y;
+    u16 offset_x;
+    u16 draw;
+    u16 sprite;
+    u16 look;
+} LaserImpactFrame;
+
+typedef struct {
+    LaserImpactFrame frames[4];
+    /* 0x28 */ u16 unused_28[4];
+} LaserImpactAnimation;
+
+typedef struct {
+    u16 first_frame_offset_hi;
+    u16 first_frame_offset_lo;
+    PackedGameAddress frames;
+} LaserImpactStyle;
+
+extern LaserImpactAnimation laser_impact_animations[16];
+extern LaserImpactStyle laser_impact_styles[4][5];
+
 extern PackedGameAddress player_ship_sprite_tables[];
 extern PackedGameAddress player_ship_hitbox_tables[];
 extern PackedGameAddress player_ship_shadow_tables[];
