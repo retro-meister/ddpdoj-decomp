@@ -1,5 +1,3 @@
-D_00251AB0_as_u16_a = 0x251ab0; // alias of D_00251AB0
-D_00251AC0_as_u16_a = 0x251ac0; // alias of D_00251AC0
 entity_draw_layer_routines_as_u8_a = 0x269530; // alias of entity_draw_layer_routines
 g_menu_wallpapers_as_Pair_a = 0x271c60; // alias of g_menu_wallpapers
 g_menu_wallpapers_as_s32_a = 0x271c60; // alias of g_menu_wallpapers

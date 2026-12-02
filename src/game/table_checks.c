@@ -327,10 +327,6 @@ extern void music_play_bgm5(void);
 extern void music_play_bgm6(void);
 extern void music_play_bgm7(void);
 extern void music_play_bgm8(void);
-extern u16 D_00251AB0_as_u16_a[];
-extern u16 D_00251AB4[];
-extern u16 D_00251AC0_as_u16_a[];
-extern u16 D_00251AC4[];
 extern u16 D_002526D2[];
 extern u16 D_002526F2[];
 extern u16 D_00252702[];
@@ -2241,22 +2237,22 @@ void checked_pointers_store(void) {
         printf("error! dollsel_data_2p[3]\n");
     }
     STORE_ARCADE_ADDRESS(doll_select_p2.pressed, input_get_p2_pressed);
-    if (D_00251AB0_as_u16_a[1] != 0x1) {
+    if (ship_select_sides[0].held[0] != 0x1) {
         printf("error! figsel_data_1p[1]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251AB0_as_u16_a + 1, input_get_p1_held);
-    if (D_00251AB4[1] != 0x3) {
+    STORE_ARCADE_ADDRESS(ship_select_sides[0].held, input_get_p1_held);
+    if (ship_select_sides[0].pressed[0] != 0x3) {
         printf("error! figsel_data_1p[3]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251AB4 + 1, input_get_p1_pressed);
-    if (D_00251AC0_as_u16_a[1] != 0x1) {
+    STORE_ARCADE_ADDRESS(ship_select_sides[0].pressed, input_get_p1_pressed);
+    if (ship_select_sides[1].held[0] != 0x1) {
         printf("error! figsel_data_2p[1]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251AC0_as_u16_a + 1, input_get_p2_held);
-    if (D_00251AC4[1] != 0x3) {
+    STORE_ARCADE_ADDRESS(ship_select_sides[1].held, input_get_p2_held);
+    if (ship_select_sides[1].pressed[0] != 0x3) {
         printf("error! figsel_data_2p[3]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251AC4 + 1, input_get_p2_pressed);
+    STORE_ARCADE_ADDRESS(ship_select_sides[1].pressed, input_get_p2_pressed);
     if (join_select_p1_table[2] != 0x2) {
         printf("error! sel_game_tbl_1p[2]\n");
     }

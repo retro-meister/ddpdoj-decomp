@@ -1,3 +1,4 @@
+#include "doll_select.h"
 #include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
@@ -12,10 +13,10 @@
 s32 color_at_brightness();
 s32 sprite_palette_load();
 s32 velocity_from_dir256();
-extern u8 D_0028DF0C;
+extern u8 g_ship_select_pulse_finished;
 extern u8 ship_select_palette_pulse_state;
 extern u16 ship_select_palette_pulse_buffer[];
-extern u16 D_0029BDC0[];
+extern u16 g_ship_select_pulse_source[];
 extern u8 g_ship_select_state[];
 
 void ship_select_palette_pulse(void) {
@@ -51,15 +52,15 @@ void ship_select_palette_pulse(void) {
     s_a4 = reg_a4;
     s_a5 = reg_a5;
     s_a6 = reg_a6;
-    if (D_0028DF0C != 0) goto block_exit;
+    if (g_ship_select_pulse_finished != 0) goto restore_registers;
     reg_a6 = (u8 *)g_ship_select_state;
-    if (ENTITY(reg_a6)->flags.sb[0] >= 6) goto block_set;
-    if (*(s8 *)(reg_a6 + 0x70) < 6) goto next_1;
-block_set:
-    D_0028DF0C = 1;
-    goto block_exit;
-next_1:
-    reg_a0 = (u8 *)D_0029BDC0;
+    if (ENTITY(reg_a6)->flags.sb[0] >= 6) goto finish_pulse;
+    if (*(s8 *)(reg_a6 + 0x70) < 6) goto pulse_active;
+finish_pulse:
+    g_ship_select_pulse_finished = 1;
+    goto restore_registers;
+pulse_active:
+    reg_a0 = (u8 *)g_ship_select_pulse_source;
     reg_d1.w = 0;
     reg_a1 = (u8 *)ship_select_palette_pulse_buffer;
     reg_d0.h[0] = 0x50;
@@ -70,7 +71,7 @@ next_1:
     reg_d6.h[0] -= reg_d2.h[0];
     reg_d7.w = 0x1F;
     reg_d6.h[0] >>= 6;
-loop_2:
+adjust_next_color:
     reg_d0.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_d1.h[0] = reg_d6.h[0];
@@ -79,11 +80,11 @@ loop_2:
     reg_a1 += 2;
     t = reg_d7.h[0] - 1;
     reg_d7.h[0] = t;
-    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_2;
+    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto adjust_next_color;
     reg_a0 = (u8 *)ship_select_palette_pulse_buffer;
     reg_d0.h[0] = 0xB;
     sprite_palette_load();
-block_exit:
+restore_registers:
     reg_d0.w = s_d0;
     reg_d1.w = s_d1;
     reg_d2.w = s_d2;
@@ -109,19 +110,6 @@ s32 text_palette_load();
 s32 join_select_objects_clear();
 s32 slowdown_reset();
 extern u8 settings_notice_fade_palettes_at_18[];
-extern u8 D_00260930[];
-extern u8 D_00260970[];
-extern u8 D_002609B0[];
-extern u8 D_002609F0[];
-extern u8 D_00260A30[];
-extern u8 D_00260CB0[];
-extern u8 D_00260CF0[];
-extern u8 D_00260D30[];
-extern u8 D_00260D70[];
-extern u8 D_00260DB0[];
-extern u8 D_00260DF0[];
-extern u8 D_00260E30[];
-extern u8 D_00260E70[];
 extern u8 g_default_text_palette[];
 extern s16 D_0028DF14;
 extern s16 D_0028DF18;
@@ -141,7 +129,7 @@ void ship_select_task_begin(void) {
     g_replay_buffer_state = 2;
     slowdown_reset();
     D_0028DF14 = 0;
-    D_0028DF0C = 0;
+    g_ship_select_pulse_finished = 0;
     reg_a0 = (u8 *)g_ship_select_state;
     reg_d0.h[0] = 0x6F;
     do {
@@ -193,43 +181,43 @@ void ship_select_task_begin(void) {
     reg_a0 = (u8 *)settings_notice_fade_palettes_at_18;
     reg_d0.w = 2;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260930;
+    reg_a0 = (u8 *)ship_select_opening_palettes[0];
     reg_d0.w = 0x18;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260970;
+    reg_a0 = (u8 *)ship_select_opening_palettes[1];
     reg_d0.w = 0x19;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_002609B0;
+    reg_a0 = (u8 *)ship_select_opening_palettes[2];
     reg_d0.w = 0x1B;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_002609F0;
+    reg_a0 = (u8 *)ship_select_opening_palettes[3];
     reg_d0.w = 0x1A;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260A30;
+    reg_a0 = (u8 *)ship_select_opening_palettes[4];
     reg_d0.w = 0x1C;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260CB0;
+    reg_a0 = (u8 *)ship_select_panel_palettes[0];
     reg_d0.w = 0x12;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260D70;
+    reg_a0 = (u8 *)ship_select_panel_palettes[3];
     reg_d0.w = 0x13;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260E70;
+    reg_a0 = (u8 *)ship_select_panel_palettes[7];
     reg_d0.w = 0x14;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260DB0;
+    reg_a0 = (u8 *)ship_select_panel_palettes[4];
     reg_d0.w = 0x10;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260CF0;
+    reg_a0 = (u8 *)ship_select_panel_palettes[1];
     reg_d0.w = 0x15;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260E30;
+    reg_a0 = (u8 *)ship_select_panel_palettes[6];
     reg_d0.w = 0x16;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260DF0;
+    reg_a0 = (u8 *)ship_select_panel_palettes[5];
     reg_d0.w = 0x17;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260D30;
+    reg_a0 = (u8 *)ship_select_panel_palettes[2];
     reg_d0.w = 0x11;
     sprite_palette_load();
     reg_d0.h[0] = TASK_GAME;
@@ -237,8 +225,8 @@ void ship_select_task_begin(void) {
     *(s16 *)(reg_a0 + 4) = 0;
     music_play_bgm1();
     voice_select();
-    reg_a0 = (u8 *)D_00260CB0;
-    reg_a1 = (u8 *)(D_0029BDC0);
+    reg_a0 = (u8 *)ship_select_panel_palettes[0];
+    reg_a1 = (u8 *)(g_ship_select_pulse_source);
     *(u16 *)reg_a1 = *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_a1 += 2;
@@ -681,43 +669,43 @@ void select_step2_task_begin(void) {
     reg_a0 = (u8 *)settings_notice_fade_palettes_at_18;
     reg_d0.w = 2;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260930;
+    reg_a0 = (u8 *)ship_select_opening_palettes[0];
     reg_d0.w = 0x18;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260970;
+    reg_a0 = (u8 *)ship_select_opening_palettes[1];
     reg_d0.w = 0x19;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_002609B0;
+    reg_a0 = (u8 *)ship_select_opening_palettes[2];
     reg_d0.w = 0x1B;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_002609F0;
+    reg_a0 = (u8 *)ship_select_opening_palettes[3];
     reg_d0.w = 0x1A;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260A30;
+    reg_a0 = (u8 *)ship_select_opening_palettes[4];
     reg_d0.w = 0x1C;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260CB0;
+    reg_a0 = (u8 *)ship_select_panel_palettes[0];
     reg_d0.w = 0x12;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260D70;
+    reg_a0 = (u8 *)ship_select_panel_palettes[3];
     reg_d0.w = 0x13;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260E70;
+    reg_a0 = (u8 *)ship_select_panel_palettes[7];
     reg_d0.w = 0x14;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260DB0;
+    reg_a0 = (u8 *)ship_select_panel_palettes[4];
     reg_d0.w = 0x10;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260CF0;
+    reg_a0 = (u8 *)ship_select_panel_palettes[1];
     reg_d0.w = 0x15;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260E30;
+    reg_a0 = (u8 *)ship_select_panel_palettes[6];
     reg_d0.w = 0x16;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260DF0;
+    reg_a0 = (u8 *)ship_select_panel_palettes[5];
     reg_d0.w = 0x17;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260D30;
+    reg_a0 = (u8 *)ship_select_panel_palettes[2];
     reg_d0.w = 0x11;
     sprite_palette_load();
     if (g_replay_mode == 1) {
@@ -801,11 +789,11 @@ s32 death_D_0029048C;
 s16 D_0028DF18 __attribute__((aligned(4)));
 s16 D_0028DF14 __attribute__((aligned(4)));
 u8 ship_select_palette_pulse_state __attribute__((aligned(4)));
-u8 D_0028DF0C __attribute__((aligned(4)));
+u8 g_ship_select_pulse_finished __attribute__((aligned(4)));
 
 /* .bss (the compiler lays these out in reverse) */
 u8 g_ship_select_state[224];
-u16 D_0029BDC0[32];
+u16 g_ship_select_pulse_source[32];
 u16 ship_select_palette_pulse_buffer[32];
 
 #ifdef DDPDOJ_PC
@@ -813,12 +801,12 @@ u16 ship_select_palette_pulse_buffer[32];
 
 const PcFrameRegion pc_ship_select_regions[] = {
     PC_FRAME_REGION(g_ship_select_state),
-    PC_FRAME_REGION(D_0029BDC0),
+    PC_FRAME_REGION(g_ship_select_pulse_source),
     PC_FRAME_REGION(ship_select_palette_pulse_buffer),
     PC_FRAME_REGION(D_0028DF18),
     PC_FRAME_REGION(D_0028DF14),
     PC_FRAME_REGION(ship_select_palette_pulse_state),
-    PC_FRAME_REGION(D_0028DF0C),
+    PC_FRAME_REGION(g_ship_select_pulse_finished),
 #ifdef DDPDOJ_BONUS_FEATURES
     PC_FRAME_REGION(g_black_label_single_loop),
     PC_FRAME_REGION(round_select_delay),

@@ -145,19 +145,6 @@ void weapon_level_data_set(u8 *arg0) {
 }
 
 s32 sprite_palette_load();
-extern u8 D_00251AB0[];
-extern u8 D_00251AC0[];
-extern u8 D_002609F0[];
-extern u8 D_00260A30[];
-extern u8 ship_select_ship_begin_table[];
-extern u8 ship_select_ship_begin_table_2[];
-extern u8 ship_select_ship_begin_table_3[];
-extern u8 ship_select_ship_begin_table_4[];
-extern u8 ship_select_ship_begin_table_5[];
-extern u8 ship_select_ship_begin_table_6[];
-extern u8 ship_select_ship_begin_table_7[];
-extern u8 ship_select_ship_begin_table_8[];
-extern u8 ship_select_ship_begin_table_9[];
 extern u16 g_input_p2_previous;
 extern u16 g_input_p2_pressed;
 extern u16 g_input_p1_previous;
@@ -165,9 +152,9 @@ extern u16 g_input_p1_pressed;
 
 void ship_select_ship_begin(void) {
     ENTITY(reg_a6)->y.sh = 0;
-    reg_a4 = (u8 *)D_00251AC0;
+    reg_a4 = (u8 *)&ship_select_sides[1];
     if (reg_d7.h[0] != 0) {
-        reg_a4 = (u8 *)D_00251AB0;
+        reg_a4 = (u8 *)&ship_select_sides[0];
         ENTITY(reg_a6)->y.sh = 0;
     }
     reg_d0.h[0] = 0x1E40;
@@ -206,37 +193,37 @@ void ship_select_ship_begin(void) {
     *(s16 *)(reg_a6 + 0x50) = 0;
     *(s16 *)(reg_a6 + 0x52) = 0;
     *(s16 *)(reg_a6 + 0x54) = 0;
-    reg_a0 = (u8 *)ship_select_ship_begin_table_9;
+    reg_a0 = (u8 *)ship_select_preview_palettes[8];
     reg_d0.w = 0x18;
     sprite_palette_load();
-    reg_a0 = (u8 *)ship_select_ship_begin_table_8;
+    reg_a0 = (u8 *)ship_select_preview_palettes[7];
     reg_d0.w = 0x19;
     sprite_palette_load();
-    reg_a0 = (u8 *)ship_select_ship_begin_table_7;
+    reg_a0 = (u8 *)ship_select_preview_palettes[6];
     reg_d0.w = 0x1B;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_002609F0;
+    reg_a0 = (u8 *)ship_select_opening_palettes[3];
     reg_d0.w = 0x1A;
     sprite_palette_load();
-    reg_a0 = (u8 *)D_00260A30;
+    reg_a0 = (u8 *)ship_select_opening_palettes[4];
     reg_d0.w = 0x1C;
     sprite_palette_load();
-    reg_a0 = (u8 *)ship_select_ship_begin_table;
+    reg_a0 = (u8 *)ship_select_preview_palettes[0];
     reg_d0.w = 0x1D;
     sprite_palette_load();
-    reg_a0 = (u8 *)ship_select_ship_begin_table_2;
+    reg_a0 = (u8 *)ship_select_preview_palettes[1];
     reg_d0.w = 0x1E;
     sprite_palette_load();
-    reg_a0 = (u8 *)ship_select_ship_begin_table_3;
+    reg_a0 = (u8 *)ship_select_preview_palettes[2];
     reg_d0.w = 0xC;
     sprite_palette_load();
-    reg_a0 = (u8 *)ship_select_ship_begin_table_4;
+    reg_a0 = (u8 *)ship_select_preview_palettes[3];
     reg_d0.w = 0xD;
     sprite_palette_load();
-    reg_a0 = (u8 *)ship_select_ship_begin_table_5;
+    reg_a0 = (u8 *)ship_select_preview_palettes[4];
     reg_d0.w = 0xE;
     sprite_palette_load();
-    reg_a0 = (u8 *)ship_select_ship_begin_table_6;
+    reg_a0 = (u8 *)ship_select_preview_palettes[5];
     reg_d0.w = 0xF;
     sprite_palette_load();
     ENTITY(reg_a6)->flags.sb[0] = 1;
@@ -271,7 +258,7 @@ void ship_select_ship_confirm(void) {
     }
     reg_d1.h[0] = *(u16 *)(reg_a6 + 2);
     ship_palettes_load();
-    temp_a0 = *(u16 *)(reg_a4 + 0xA);
+    temp_a0 = ((SelectPlayerLayout *)reg_a4)->text_x;
     reg_d1.h[0] = temp_a0;
     reg_d0.h[0] = 8;
     reg_a0 = (u8 *)(ship_select_ship_confirm_table);
@@ -301,12 +288,12 @@ void ship_select_ship_update(void) {
     u8 temp_v1;
     u8 temp_v1_2;
 
-    reg_a4 = (u8 *)D_00251AC0;
+    reg_a4 = (u8 *)&ship_select_sides[1];
     if (reg_d7.h[0] != 0) {
-        reg_a4 = (u8 *)D_00251AB0;
+        reg_a4 = (u8 *)&ship_select_sides[0];
     }
-    reg_tmp.h[1] = *(u16 *)(reg_a4 + 6);
-    reg_tmp.h[0] = *(u16 *)(reg_a4 + 8);
+    reg_tmp.h[1] = ((SelectPlayerLayout *)reg_a4)->pressed[0];
+    reg_tmp.h[0] = ((SelectPlayerLayout *)reg_a4)->pressed[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_call_target_as_u8_p = reg_a0;
     ((Fn)reg_call_target_as_u8_p)();
@@ -1408,12 +1395,9 @@ void laser_impacts_update(void) {
     }
 }
 
-u8 D_00251AB0[16] = {
-    0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00, 0x00, 0x50, 0x00, 0x12, 0x00, 0x00,
-};
-
-u8 D_00251AC0[16] = {
-    0x00, 0x01, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00, 0x00, 0x1C, 0x00, 0x12, 0x00, 0x00,
+SelectPlayerLayout ship_select_sides[2] = {
+    { 0, { 1, 2 }, { 3, 4 }, 0x5000, 0x1200, 0 },
+    { 0x100, { 1, 2 }, { 3, 4 }, 0x1C00, 0x1200, 0 },
 };
 
 u16 ship_select_ship_confirm_table[8] = {
@@ -1433,11 +1417,5 @@ u16 join_doll_types[4] = {
 };
 
 #ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_00251AB0_as_u16_a, D_00251AB0, 0x0);
-PC_DATA_ALIAS(D_00251AB4, D_00251AB0, 0x4);
-
-PC_DATA_ALIAS(D_00251AC0_as_u16_a, D_00251AC0, 0x0);
-PC_DATA_ALIAS(D_00251AC4, D_00251AC0, 0x4);
+_Static_assert(sizeof(SelectPlayerLayout) == 16, "selection input layout");
 #endif
