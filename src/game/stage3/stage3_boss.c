@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "black_label.h"
 #include "common.h"
 #include "fade.h"
@@ -34,9 +35,6 @@ extern s32 g_boss_hp_unit;
 extern u8 g_boss_present;
 extern u8 g_boss_present_b1;
 extern u16 g_loop;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
 
 void stage3_boss_start(void) {
     reg_a0 = (u8 *)stage3_boss_start_table_3;
@@ -83,10 +81,10 @@ void stage3_boss_start(void) {
     reg_a0 = reg_a5 + 0x16;
     g_boss_hp = (u8 *)(reg_a0);
     stage3_boss_parts_flags_init();
-    g_bullet_limit_raised_1[0] = 1;
-    g_bullet_limit_raised_2[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
+    g_enemy_bullets.saved.control.limit_raised_2 = 1;
     if (g_loop != 0) {
-        ((s16 *)g_bullet_limit_raised_3)[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_3 = 1;
     }
 }
 

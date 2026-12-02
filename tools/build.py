@@ -50,7 +50,9 @@ def target_defines(target_name, source, bonus_features=False):
         text = (ROOT / source).read_text(encoding="utf-8")
     except OSError:
         return ()
-    return (f"-D{DEATH_DEFINE}",) if DEATH_DEFINE in text else ()
+    # The enemy bullet pool has a different capacity in each executable.
+    uses_variant = DEATH_DEFINE in text or '#include "bullet_pool.h"' in text
+    return (f"-D{DEATH_DEFINE}",) if uses_variant else ()
 
 
 def draft_defines(target_name):

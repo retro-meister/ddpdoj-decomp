@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "ground_enemy_data.h"
 #include "fade.h"
 #include "black_label.h"
@@ -459,7 +460,6 @@ extern u8 stage5_midboss5_start_table_4[];
 extern u8 stage5_midboss5_start_table_5[];
 extern u16 g_enemy_signal_4;
 extern u16 g_enemy_signal_3;
-extern s16 g_bullet_limit_raised_1[];
 extern u16 g_side_scroll_x[];
 
 void stage5_midboss5_start(void) {
@@ -473,7 +473,7 @@ void stage5_midboss5_start(void) {
     ENTITY(reg_a6)->x.h = reg_tmp.h[0];
     reg_d0.h[0] = g_side_scroll_x[0];
     ENTITY(reg_a6)->x.h -= reg_d0.h[0];
-    g_bullet_limit_raised_1[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
     g_enemy_signal_3 = 1;
     g_enemy_signal_4 = 1;
     reg_d0.h[0] = 0x12;

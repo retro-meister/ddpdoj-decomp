@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "player_bomb.h"
 #include "fade.h"
 #include "bullet_preset.h"
@@ -30,31 +31,22 @@ extern u8 g_slowdown_setting;
 extern u8 g_boss_present_b1;
 extern u16 g_loop;
 extern u16 g_stage;
-extern u16 g_bullets_alive[];
-extern u8 g_bullets[];
 #ifdef DEATH_LABEL
 extern s16 bullets_update_table[];
 extern s16 bullets_update_table_2[];
 #endif
 
-#ifdef DDPDOJ_PC
-extern u8 *D_00299770[];
-#define BULLET_SPRITE_CURSOR D_00299770[0]
-#else
-#define BULLET_SPRITE_CURSOR (*(u8 **)(g_bullets + MAIN_OR_DEATH_LABEL(0x3490, 0x10690)))
-#endif
-
 void bullets_update(void) {
     bullets_cancel_update();
-    ((s16 *)g_bullets_alive)[0] = 0;
+    g_enemy_bullets.saved.control.alive = 0;
     reg_a4 = (u8 *)SPRITE_QUEUE_BASE(bullets2);
     reg_a0 = (u8 *)SPRITE_QUEUE_BASE(bullets);
     bullets_update_state = (u8 *)(reg_a4);
     reg_a0 += g_sprite_bullets_used;
-    BULLET_SPRITE_CURSOR = reg_a0;
+    g_enemy_bullets.sprite_cursor = reg_a0;
     bullets_update_loop();
     reg_d1.w = (u32) SPRITE_QUEUE_BASE(bullets);
-    reg_d0.w = (u32) BULLET_SPRITE_CURSOR;
+    reg_d0.w = (u32) g_enemy_bullets.sprite_cursor;
     reg_d0.w -= reg_d1.w;
     reg_a4 = (u8 *)((u32)reg_a4 - (u32)bullets_update_state);
     reg_tmp.w = (u32) reg_a4;
@@ -105,21 +97,9 @@ extern u16 g_enemy_signal_2;
 extern u8 g_twin_boss_bullet_speed_limit;
 extern u8 g_death_boss_form;
 #endif
-extern u16 g_bullets_alive[];
-extern u16 D_00299762[];
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
-extern u16 g_bullets_clear_request[];
-extern u8 *D_00299770[];
 extern u16 g_side_scroll_step[];
 
-#define SLOT_PHASE MAIN_OR_DEATH_LABEL(D_00299762[0], *(u16 *)(g_bullets + 0x10682))
-#ifdef DDPDOJ_PC
-#define SLOT_CURSOR BULLET_SPRITE_CURSOR
-#else
-#define SLOT_CURSOR MAIN_OR_DEATH_LABEL(D_00299770[0], *(u8 **)(g_bullets + 0x10690))
-#endif
+
 
 void bullets_update_loop(void) {
     u8 *var_a0;
@@ -231,16 +211,16 @@ void bullets_update_loop(void) {
     u8 *var_a1_2;
 
 
-    reg_a6 = g_bullets;
+    reg_a6 = (u8 *)g_enemy_bullets.saved.slots;
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x45, 0x15D);
     reg_d6.h[0] = g_side_scroll_step[0];
-    if (((u16 *)g_bullet_limit_raised_1)[0] != 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_1 != 0) {
         reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x6D, 0x225);
-        if (((u16 *)g_bullet_limit_raised_2)[0] != 0) {
+        if (g_enemy_bullets.saved.control.limit_raised_2 != 0) {
             reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x9F, 0x31F);
-            if (g_bullet_limit_raised_3[0] != 0) {
+            if (g_enemy_bullets.saved.control.limit_raised_3 != 0) {
                 reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0xBD, 0x3B5);
-                if (g_bullets_clear_request[0] != 0) {
+                if (g_enemy_bullets.saved.control.clear_request != 0) {
                     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0xD1, 0x419);
                 }
             }
@@ -271,7 +251,7 @@ loop_10:
     if ((s16)reg_d2.h[0] >= 0) {
         goto block_9;
     }
-    g_bullets_alive[0] += 1;
+    g_enemy_bullets.saved.control.alive += 1;
     reg_d1.h[0] = *(u16 *)g_bomb_entities.bytes;
     if ((s16)(reg_d1.h[0] |= (s16)g_boss_present_as_u16) < 0) {
         goto L_bom_bui;
@@ -284,7 +264,7 @@ block_12:
         goto L_not_plain;
     }
     reg_d0.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_d0.h[0] = ((EnemyBulletSlot *)reg_a6)->velocity_x.h;
     reg_d0.h[0] -= reg_d6.h[0];
     ENTITY(reg_a6)->x.h += reg_d0.h[0];
     ENTITY(reg_a6)->y.h += reg_d0.h[1];
@@ -347,8 +327,8 @@ block_12:
     *(*(u16 **)&reg_a4) = ENTITY(reg_a6)->attr.h;
     (*(u16 **)&reg_a4) += 1;
     bullet_sprite_emit_end();
-    reg_tmp.h[1] = *(u16 *)(reg_a6 + 0x22);
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_tmp.h[1] = ((EnemyBulletSlot *)reg_a6)->motion_case[0];
+    reg_tmp.h[0] = ((EnemyBulletSlot *)reg_a6)->motion_case[1];
     goto block_44;
 
 block_16:
@@ -377,7 +357,7 @@ L_not_plain:
     reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
     bullet_velocity_from_dir256();
     ENTITY(reg_a6)->misc.h = reg_d2.h[0];
-    *(u16 *)(reg_a6 + 0x20) = reg_d3.h[0];
+    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = reg_d3.h[0];
     reg_d0.w = 0x3F;
     reg_d0.h[0] &= ENTITY(reg_a6)->flags.h;
     reg_a0 = (u8 *)g_bullet_move_addresses;
@@ -392,9 +372,9 @@ L_not_plain:
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_call_target = (void (*)())reg_a0;
     reg_call_target();
-    SLOT_PHASE += 1;
-    if (SLOT_PHASE == 3) {
-        SLOT_PHASE = 0;
+    g_enemy_bullets.saved.control.motion_phase += 1;
+    if (g_enemy_bullets.saved.control.motion_phase == 3) {
+        g_enemy_bullets.saved.control.motion_phase = 0;
     }
     reg_a6 += 0x40;
     if ((s16)(--reg_d7.h[0]) >= 0) {
@@ -441,8 +421,8 @@ L_0012A4B0:
     if ((ENTITY(reg_a6)->flags.b[1]) & 0x40) {
         goto block_33;
     }
-    reg_tmp.h[1] = *(u16 *)(reg_a6 + 0x22);
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_tmp.h[1] = ((EnemyBulletSlot *)reg_a6)->motion_case[0];
+    reg_tmp.h[0] = ((EnemyBulletSlot *)reg_a6)->motion_case[1];
     goto block_44;
 
 L_0012A5DC:
@@ -468,7 +448,7 @@ L_0012A5DC:
 
 L_0012A68C:
     reg_d0.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_d0.h[0] = ((EnemyBulletSlot *)reg_a6)->velocity_x.h;
     ENTITY(reg_a6)->x.h += reg_d0.h[0];
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_tmp.h[0];
@@ -510,7 +490,7 @@ block_33:
         ENTITY(reg_a6)->offset_x.h = (u16)var_a1_2;
         ENTITY(reg_a6)->hit_x_minus.h = 0x10U;
         ENTITY(reg_a6)->misc.h = (u16)((s16)ENTITY(reg_a6)->misc.h >> 1);
-        *(u16 *)(reg_a6 + 0x20) = (u16)((s16)*(u16 *)(reg_a6 + 0x20) >> 1);
+        ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16)((s16)((EnemyBulletSlot *)reg_a6)->velocity_x.h >> 1);
     }
     reg_tmp.h[1] = ENTITY(reg_a6)->draw.h;
     reg_tmp.h[0] = ENTITY(reg_a6)->sprite.h;
@@ -981,7 +961,7 @@ block_44:
 block_143:
                                 *(u8 *)(reg_a6 + 0x35) |= 8;
                                 ENTITY(reg_a6)->misc.h = (u16) *(u16 *)(reg_a6 + 0x30);
-                                *(u16 *)(reg_a6 + 0x20) = (u16) *(u16 *)(reg_a6 + 0x32);
+                                ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) *(u16 *)(reg_a6 + 0x32);
 block_144:
                                 reg_a6 += 0x40;
                                 if ((s16)(--reg_d7.h[0]) >= 0) {
@@ -1085,7 +1065,7 @@ L_clr_block_143:
 block_166:
                                 *(u8 *)(reg_a6 + 0x35) |= 8;
                                 ENTITY(reg_a6)->misc.h = (u16) *(u16 *)(reg_a6 + 0x30);
-                                *(u16 *)(reg_a6 + 0x20) = (u16) *(u16 *)(reg_a6 + 0x32);
+                                ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) *(u16 *)(reg_a6 + 0x32);
 block_167:
                                 reg_a6 += 0x40;
                                 if ((s16)(--reg_d7.h[0]) >= 0) {
@@ -1175,7 +1155,7 @@ L_clr_block_166:
                                 }
                                 *(u8 *)(reg_a6 + 0x35) = (u8) (temp_a1_7 | 8);
                                 ENTITY(reg_a6)->misc.h = (u16) *(u16 *)(reg_a6 + 0x30);
-                                *(u16 *)(reg_a6 + 0x20) = (u16) *(u16 *)(reg_a6 + 0x32);
+                                ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) *(u16 *)(reg_a6 + 0x32);
                                 reg_a6 += 0x40;
                                 if ((s16)(--reg_d7.h[0]) >= 0) {
                                     goto loop_10;
@@ -1216,7 +1196,7 @@ block_202:
                                         reg_d0.b[0] = ENTITY(reg_a6)->move.b.speed;
                                         bullet_velocity_from_dir256();
                                         ENTITY(reg_a6)->misc.h = (u16) reg_d2.h[0];
-                                        *(u16 *)(reg_a6 + 0x20) = (u16) reg_d3.h[0];
+                                        ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) reg_d3.h[0];
                                         reg_tmp.w = 0x14;
                                         reg_tmp1.h[1] = ENTITY(reg_a6)->draw.h;
                                         reg_tmp1.h[0] = ENTITY(reg_a6)->sprite.h;
@@ -1302,7 +1282,7 @@ block_202:
                                 return;
                             case 27:                /* switch 1 */
                                 (*(u16 **)&reg_a4) -= 6;
-                                reg_a0 = SLOT_CURSOR;
+                                reg_a0 = g_enemy_bullets.sprite_cursor;
                                 reg_a2 = (u8 *)((u16 *)reg_a4);
                                 *(u16 *)(reg_a0 + 0) = *(u16 *)reg_a2;
                                 reg_a2 += 2;
@@ -1323,7 +1303,7 @@ block_202:
                                 reg_a2 += 2;
                                 reg_a0 += 2;
                                 reg_a1 -= 4;
-                                SLOT_CURSOR = reg_a0;
+                                g_enemy_bullets.sprite_cursor = reg_a0;
                                 reg_tmp.h[1] = *(u16 *)reg_a1;
                                 reg_tmp.h[0] = *(u16 *)(reg_a1 + 2);
                                 reg_tmp.w += 1;
@@ -1393,7 +1373,7 @@ block_202:
                                             break;
                                         }
                                         ENTITY(reg_a6)->misc.h = (u16) reg_d2.h[0];
-                                        *(u16 *)(reg_a6 + 0x20) = (u16) reg_d3.h[0];
+                                        ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) reg_d3.h[0];
                                     }
                                 }
                                 reg_a6 += 0x40;
@@ -1478,7 +1458,7 @@ block_202:
                                         reg_d2.w = (u32) ((s32) reg_d2.w >> 1);
                                         reg_d3.w = (u32) ((s32) reg_d3.w >> 1);
                                         ENTITY(reg_a6)->misc.h = reg_d2.h[0];
-                                        *(u16 *)(reg_a6 + 0x20) = reg_d3.h[0];
+                                        ((EnemyBulletSlot *)reg_a6)->velocity_x.h = reg_d3.h[0];
                                         goto block_262;
                                     }
                                     if ((s32) reg_d0.h[0] > 0x6E00) {
@@ -1492,7 +1472,7 @@ block_261:
                                         reg_d2.h[0] = (u16) ((s16) reg_d2.h[0] >> 1);
                                         reg_d3.h[0] = (u16) ((s16) reg_d3.h[0] >> 1);
                                         ENTITY(reg_a6)->misc.h = reg_d2.h[0];
-                                        *(u16 *)(reg_a6 + 0x20) = reg_d3.h[0];
+                                        ((EnemyBulletSlot *)reg_a6)->velocity_x.h = reg_d3.h[0];
 block_262:
                                         reg_tmp.w = 0x14;
                                         reg_tmp1.h[1] = ENTITY(reg_a6)->draw.h;
@@ -1569,7 +1549,7 @@ block_262:
                                         reg_d0.h[0] = *(u16 *)(reg_a6 + 0x30);
                                         ENTITY(reg_a6)->misc.h += reg_d0.h[0];
                                         reg_d0.h[0] = *(u16 *)(reg_a6 + 0x32);
-                                        *(u16 *)(reg_a6 + 0x20) += reg_d0.h[0];
+                                        ((EnemyBulletSlot *)reg_a6)->velocity_x.h += reg_d0.h[0];
                                     }
                                 }
                                 reg_a6 += 0x40;
@@ -1604,7 +1584,7 @@ block_262:
                                         reg_d0.h[0] = *(u16 *)(reg_a6 + 0x30);
                                         ENTITY(reg_a6)->misc.h += reg_d0.h[0];
                                         reg_d0.h[0] = *(u16 *)(reg_a6 + 0x32);
-                                        *(u16 *)(reg_a6 + 0x20) += reg_d0.h[0];
+                                        ((EnemyBulletSlot *)reg_a6)->velocity_x.h += reg_d0.h[0];
                                     }
                                 }
                                 reg_a6 += 0x40;
@@ -1663,7 +1643,7 @@ block_262:
                                     reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
                                     bullet_velocity_from_dir256();
                                     ENTITY(reg_a6)->misc.h = (u16) reg_d2.h[0];
-                                    *(u16 *)(reg_a6 + 0x20) = (u16) reg_d3.h[0];
+                                    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) reg_d3.h[0];
                                 }
                                 reg_a6 += 0x40;
                                 if ((s16)(--reg_d7.h[0]) >= 0) {
@@ -1723,7 +1703,7 @@ block_262:
                                         reg_d0.b[0] = ENTITY(reg_a6)->move.b.speed;
                                         bullet_velocity_from_dir256();
                                         ENTITY(reg_a6)->misc.h = reg_d2.h[0];
-                                        *(u16 *)(reg_a6 + 0x20) = reg_d3.h[0];
+                                        ((EnemyBulletSlot *)reg_a6)->velocity_x.h = reg_d3.h[0];
                                         goto block_315;
                                     }
                                     if ((s32) reg_d0.h[0] > 0x6E00) {
@@ -1737,7 +1717,7 @@ block_314:
                                         reg_d0.b[0] = ENTITY(reg_a6)->move.b.speed;
                                         bullet_velocity_from_dir256();
                                         ENTITY(reg_a6)->misc.h = reg_d2.h[0];
-                                        *(u16 *)(reg_a6 + 0x20) = reg_d3.h[0];
+                                        ((EnemyBulletSlot *)reg_a6)->velocity_x.h = reg_d3.h[0];
 block_315:
                                         reg_tmp.w = 0x14;
                                         reg_tmp1.h[1] = ENTITY(reg_a6)->draw.h;
@@ -2100,7 +2080,7 @@ void bullet_move_and_emit(void) {
 
 void bullet_move_type_00(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
@@ -2113,13 +2093,13 @@ void bullet_move_type_00(void) {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x208;
     reg_tmp.w = 0;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_01(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
@@ -2132,14 +2112,14 @@ void bullet_move_type_01(void) {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x210;
     reg_tmp.w = 1;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 
 void bullet_move_type_02(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
@@ -2149,8 +2129,8 @@ void bullet_move_type_02(void) {
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
     *(s16 *)(reg_a6 + 0x26) = 0x101;
     reg_tmp.w = 2;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     bullet_look_set_small_by_dir();
 }
 
@@ -2158,55 +2138,55 @@ void bullet_move_type_02(void) {
 void bullet_move_type_03(void) {
     bullet_turn_into_star();
     ENTITY(reg_a6)->misc.h = (u16) *(u16 *)(reg_a6 + 0x30);
-    *(u16 *)(reg_a6 + 0x20) = (u16) *(u16 *)(reg_a6 + 0x32);
+    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) *(u16 *)(reg_a6 + 0x32);
     reg_tmp.w = 0x19E;
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
     reg_tmp.w = 3;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_04(void) {
     bullet_turn_into_star();
     ENTITY(reg_a6)->misc.h = (u16) *(u16 *)(reg_a6 + 0x30);
-    *(u16 *)(reg_a6 + 0x20) = (u16) *(u16 *)(reg_a6 + 0x32);
+    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) *(u16 *)(reg_a6 + 0x32);
     reg_tmp.w = 0x1A2;
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
     reg_tmp.w = 4;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_05(void) {
     bullet_turn_into_star();
     ENTITY(reg_a6)->misc.h = (u16) *(u16 *)(reg_a6 + 0x30);
-    *(u16 *)(reg_a6 + 0x20) = (u16) *(u16 *)(reg_a6 + 0x32);
+    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) *(u16 *)(reg_a6 + 0x32);
     reg_tmp.w = 0x1A6;
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
     reg_tmp.w = 5;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_06(void) {
     bullet_turn_into_star();
     ENTITY(reg_a6)->misc.h = (u16) *(u16 *)(reg_a6 + 0x30);
-    *(u16 *)(reg_a6 + 0x20) = (u16) *(u16 *)(reg_a6 + 0x32);
+    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = (u16) *(u16 *)(reg_a6 + 0x32);
     reg_tmp.w = 0x1AA;
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
     reg_tmp.w = 6;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 
 void bullet_move_type_07(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
@@ -2215,15 +2195,15 @@ void bullet_move_type_07(void) {
     ENTITY(reg_a6)->hit_x_minus.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->hp.sh = 0x101;
     reg_tmp.w = 7;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     reg_a0 = (u8 *)g_bullet_motion.tall_directions;
     bullet_look_set_tall();
 }
 
 void bullet_move_and_emit_small(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
@@ -2241,9 +2221,9 @@ void bullet_turn_into_star(void) {
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
     *(u16 *)(reg_a6 + 0x30) = (u16) ENTITY(reg_a6)->misc.h;
-    *(u16 *)(reg_a6 + 0x32) = (u16) *(u16 *)(reg_a6 + 0x20);
+    *(u16 *)(reg_a6 + 0x32) = (u16) ((EnemyBulletSlot *)reg_a6)->velocity_x.h;
     ENTITY(reg_a6)->misc.h = 0U;
-    *(u16 *)(reg_a6 + 0x20) = 0U;
+    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = 0U;
 }
 
 
@@ -2257,8 +2237,8 @@ void bullet_move_type_08(void) {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x410;
     reg_tmp.w = 8;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_09(void) {
@@ -2267,8 +2247,8 @@ void bullet_move_type_09(void) {
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
     reg_tmp.w = 9;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_10(void) {
@@ -2277,8 +2257,8 @@ void bullet_move_type_10(void) {
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
     reg_tmp.w = 0xA;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_11(void) {
@@ -2291,8 +2271,8 @@ void bullet_move_type_11(void) {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x410;
     reg_tmp.w = 0xB;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_12(void) {
@@ -2301,8 +2281,8 @@ void bullet_move_type_12(void) {
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
     reg_tmp.w = 0xC;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_13(void) {
@@ -2311,13 +2291,13 @@ void bullet_move_type_13(void) {
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
     reg_tmp.w = 0xD;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_16(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
@@ -2327,8 +2307,8 @@ void bullet_move_type_16(void) {
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
     *(s16 *)(reg_a6 + 0x26) = 0x101;
     reg_tmp.w = 0x10;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     *(s8 *)(reg_a6 + 0x29) = 0;
     *(s16 *)(reg_a6 + 0x2A) = 1;
     bullet_look_set_small_by_dir();
@@ -2336,7 +2316,7 @@ void bullet_move_type_16(void) {
 
 void bullet_move_type_17(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
@@ -2346,8 +2326,8 @@ void bullet_move_type_17(void) {
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
     *(s16 *)(reg_a6 + 0x26) = 0x101;
     reg_tmp.w = 0x11;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     *(s8 *)(reg_a6 + 0x29) = 0;
     *(s16 *)(reg_a6 + 0x2A) = 1;
     *(s16 *)(reg_a6 + 0x2C) = 4;
@@ -2356,7 +2336,7 @@ void bullet_move_type_17(void) {
 
 void bullet_move_type_18(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
@@ -2366,8 +2346,8 @@ void bullet_move_type_18(void) {
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
     *(s16 *)(reg_a6 + 0x26) = 0x101;
     reg_tmp.w = 0x12;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     *(s8 *)(reg_a6 + 0x29) = 0;
     *(s16 *)(reg_a6 + 0x2A) = 1;
     *(s16 *)(reg_a6 + 0x2C) = 4;
@@ -2385,17 +2365,17 @@ void bullet_move_type_19(void) {
     ENTITY(reg_a6)->look.sh = 0x410;
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
     *(u16 *)(reg_a6 + 0x30) = (u16) ENTITY(reg_a6)->misc.h;
-    *(u16 *)(reg_a6 + 0x32) = (u16) *(u16 *)(reg_a6 + 0x20);
+    *(u16 *)(reg_a6 + 0x32) = (u16) ((EnemyBulletSlot *)reg_a6)->velocity_x.h;
     ENTITY(reg_a6)->misc.h = 0U;
-    *(u16 *)(reg_a6 + 0x20) = 0U;
+    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = 0U;
     reg_tmp.w = 0x13;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_20(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
@@ -2408,14 +2388,14 @@ void bullet_move_type_20(void) {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x210;
     reg_tmp.w = 0x14;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 
 void bullet_move_type_21(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
@@ -2425,8 +2405,8 @@ void bullet_move_type_21(void) {
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
     *(s16 *)(reg_a6 + 0x26) = 0x101;
     reg_tmp.w = 0x15;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     bullet_look_set_small_by_dir();
 }
 
@@ -2441,12 +2421,12 @@ void bullet_move_type_22(void) {
     ENTITY(reg_a6)->look.sh = 0x410;
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
     *(u16 *)(reg_a6 + 0x30) = (u16) ENTITY(reg_a6)->misc.h;
-    *(u16 *)(reg_a6 + 0x32) = (u16) *(u16 *)(reg_a6 + 0x20);
+    *(u16 *)(reg_a6 + 0x32) = (u16) ((EnemyBulletSlot *)reg_a6)->velocity_x.h;
     ENTITY(reg_a6)->misc.h = 0U;
-    *(u16 *)(reg_a6 + 0x20) = 0U;
+    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = 0U;
     reg_tmp.w = 0x16;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_23(void) {
@@ -2459,8 +2439,8 @@ void bullet_move_type_23(void) {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x410;
     reg_tmp.w = 0x17;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_24(void) {
@@ -2474,19 +2454,19 @@ void bullet_move_type_24(void) {
     ENTITY(reg_a6)->look.sh = 0x410;
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
     *(u16 *)(reg_a6 + 0x30) = (u16) ENTITY(reg_a6)->misc.h;
-    *(u16 *)(reg_a6 + 0x32) = (u16) *(u16 *)(reg_a6 + 0x20);
+    *(u16 *)(reg_a6 + 0x32) = (u16) ((EnemyBulletSlot *)reg_a6)->velocity_x.h;
     ENTITY(reg_a6)->misc.h = 0U;
-    *(u16 *)(reg_a6 + 0x20) = 0U;
+    ((EnemyBulletSlot *)reg_a6)->velocity_x.h = 0U;
     reg_tmp.w = 0x18;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_25(void) {
     *(s16 *)(reg_a6 + 0x2C) = 1;
     reg_tmp.w = 0x19;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
     reg_tmp.w = 0x283;
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
@@ -2501,7 +2481,7 @@ void bullet_move_type_25(void) {
 
 void bullet_move_type_26(void) {
     reg_d1.w = 0;
-    reg_d1.h[0] = D_00299762[0];
+    reg_d1.h[0] = g_enemy_bullets.saved.control.motion_phase;
     reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
@@ -2510,8 +2490,8 @@ void bullet_move_type_26(void) {
     ENTITY(reg_a6)->hit_x_minus.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->hp.sh = 0x101;
     reg_tmp.w = 0x1A;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     reg_a0 = (u8 *)g_bullet_motion.small_directions;
     bullet_look_set_small();
 }
@@ -2535,16 +2515,16 @@ void bullet_move_type_27(void) {
         ENTITY(reg_a6)->sprite.h = reg_tmp1.h[0];
     } while ((s16)(--reg_d0.h[0]) >= 0);
     reg_tmp.w = 0x1B;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     *(s16 *)(reg_a6 + 0x30) = 0x20;
 }
 
 void bullet_move_type_28(void) {
     *(s16 *)(reg_a6 + 0x28) = 0x1410;
     reg_tmp.w = 0x1C;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
     reg_tmp.w = 0x283;
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
@@ -2559,8 +2539,8 @@ void bullet_move_type_28(void) {
 void bullet_move_type_29(void) {
     *(s16 *)(reg_a6 + 0x2C) = 1;
     reg_tmp.w = 0x1D;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
     reg_tmp.w = 0x283;
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
@@ -2583,8 +2563,8 @@ void bullet_move_type_30() {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x410;
     reg_tmp.w = 0x1E;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     reg_d0.w = 0;
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.speed;
     reg_d1.w = 0;
@@ -2607,8 +2587,8 @@ void bullet_move_type_31() {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x410;
     reg_tmp.w = 0x1F;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     reg_d0.w = 0;
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.speed;
     reg_d1.w = 0;
@@ -2632,8 +2612,8 @@ void bullet_move_type_32(void) {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x410;
     reg_tmp.w = 0x20;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_33(void) {
@@ -2645,15 +2625,15 @@ void bullet_move_type_33(void) {
     *(s16 *)(reg_a6 + 0x2C) = 0x14;
     *(s16 *)(reg_a6 + 0x2E) = 0x101;
     reg_tmp.w = 0x21;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
 }
 
 void bullet_move_type_34(void) {
     *(s16 *)(reg_a6 + 0x2C) = 1;
     reg_tmp.w = 0x22;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
     reg_tmp.w = 0x283;
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
@@ -2669,8 +2649,8 @@ void bullet_move_type_34(void) {
 void bullet_move_type_35(void) {
     bullet_turn_into_star();
     reg_tmp.w = 0x23;
-    *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = (u16) reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = (u16) reg_tmp.h[0];
     reg_tmp.w = 0x1A6;
     ENTITY(reg_a6)->draw.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->sprite.h = (u16) reg_tmp.h[0];
@@ -2706,8 +2686,8 @@ void bullet_look_set_small_by_dir(void) {
 void bullet_type_24_setup(void) {
     *(u16 *)(reg_a6 + 0x28) = 0x1410;
     reg_tmp.w = 0x24;
-    *(u16 *)(reg_a6 + 0x22) = reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x24) = reg_tmp.h[0];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[0] = reg_tmp.h[1];
+    ((EnemyBulletSlot *)reg_a6)->motion_case[1] = reg_tmp.h[0];
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
     reg_tmp.w = 0x283;
     ENTITY(reg_a6)->draw.h = reg_tmp.h[1];
@@ -2897,28 +2877,9 @@ _Static_assert(sizeof(LogoFadeToBlack) == 32, "logo fade to black size");
 #endif
 
 /* .bss (the compiler lays these out in reverse) */
-u8 *D_00299770[4];
-#ifdef DEATH_LABEL
-u8 g_bullets[67216];
-#else
-u8 g_bullets[13456];
-#endif
+EnemyBulletPool g_enemy_bullets;
 
 /* .sbss (the compiler lays these out in reverse) */
 u16 g_logo_display_phase __attribute__((aligned(4)));
 u16 g_logo_hold_frames;
 u32 g_logo_fade_handle;
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(g_bullets_alive, g_bullets, MAIN_OR_DEATH_LABEL(0x3480, 0x10680));
-PC_DATA_ALIAS(D_00299762, g_bullets, MAIN_OR_DEATH_LABEL(0x3482, 0x10682));
-PC_DATA_ALIAS(g_bullet_cancel, g_bullets, MAIN_OR_DEATH_LABEL(0x3484, 0x10684));
-PC_DATA_ALIAS(g_bullet_cancel_kind, g_bullets, MAIN_OR_DEATH_LABEL(0x3486, 0x10686));
-PC_DATA_ALIAS(g_bullet_limit_raised_1, g_bullets, MAIN_OR_DEATH_LABEL(0x3488, 0x10688));
-PC_DATA_ALIAS(g_bullet_limit_raised_2, g_bullets, MAIN_OR_DEATH_LABEL(0x348a, 0x1068a));
-PC_DATA_ALIAS(g_bullet_limit_raised_3, g_bullets, MAIN_OR_DEATH_LABEL(0x348c, 0x1068c));
-PC_DATA_ALIAS(g_bullet_limit_raised_3_as_s16_a, g_bullets, MAIN_OR_DEATH_LABEL(0x348c, 0x1068c));
-PC_DATA_ALIAS(g_bullets_clear_request, g_bullets, MAIN_OR_DEATH_LABEL(0x348e, 0x1068e));
-#endif

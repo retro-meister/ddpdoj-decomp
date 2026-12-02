@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "fade.h"
 #include "common.h"
 #include "arcade_gameplay.h"
@@ -207,7 +208,6 @@ void stage5_midboss4_first(void) {
 extern u8 stage5_midboss4_start_table[];
 extern u8 stage5_midboss4_start_table_2[8];
 extern u16 g_enemy_signal_1;
-extern s16 g_bullet_limit_raised_1[];
 
 void stage5_midboss4_start() {
     u16 temp_a1;
@@ -221,7 +221,7 @@ void stage5_midboss4_start() {
     reg_d0.h[0] = 2;
     enemy_set_task_state();
     g_enemy_signal_1 = 1;
-    g_bullet_limit_raised_1[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
 }
 
 s32 ground_speeds_request();

@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "common.h"
 #include "black_label.h"
 #include "entity.h"
@@ -45,8 +46,6 @@ extern u16 g_loop;
 extern u16 g_true_last_boss;
 extern u16 g_stage_x4;
 extern u16 g_stage_x2;
-extern u16 g_bullets_alive[];
-extern s16 g_bullet_limit_raised_2[];
 
 #ifdef DDPDOJ_BONUS_FEATURES
 s16 g_boss_shake_y, g_boss_shake_x;
@@ -108,7 +107,7 @@ void slowdown_update(void) {
     }
 #endif
     if ((u16)g_slowdown_off != 0) return;
-    reg_d0.h[0] = g_bullets_alive[0];
+    reg_d0.h[0] = g_enemy_bullets.saved.control.alive;
     if (g_enemy_count_second == 0) goto next_5;
     if ((u16)g_slowdown_boss_allowed == 0) return;
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -136,7 +135,7 @@ next_8:
     reg_d2.h[0] = g_stage_x4;
     tbl += reg_d2.h[0] & ~1;
     reg_d1.h[0] += *(s16 *) (tbl + 0);
-    if (((u16 *)g_bullet_limit_raised_2)[0] == 0) goto next_10;
+    if (g_enemy_bullets.saved.control.limit_raised_2 == 0) goto next_10;
     reg_d1.h[0] += *(s16 *) (tbl + 2);
 next_10:
     reg_d2.h[0] = g_p1_hyper_active;

@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "stage4_boss.h"
 #include "sprite_palette_data.h"
 #include "player.h"
@@ -643,7 +644,6 @@ extern u8 stage4_heavy_cannon_start_table_4[];
 extern u16 g_enemy_signal_2;
 extern u16 g_enemy_signal_0;
 extern u16 g_rank_6_16;
-extern s16 g_bullet_limit_raised_1[];
 
 void stage4_heavy_cannon_start(void) {
 
@@ -663,7 +663,7 @@ void stage4_heavy_cannon_start(void) {
         reg_a0 = stage4_heavy_cannon_start_table;
         reg_d0.h[0] = 0xF;
         g_enemy_signal_2 = 1;
-        g_bullet_limit_raised_1[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
         sprite_palette_load();
         reg_a0 = stage4_heavy_cannon_start_table_2;
         reg_d0.h[0] = 0x10;

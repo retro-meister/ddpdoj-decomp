@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "player.h"
 #include "player_bomb.h"
 #include "bullet_preset.h"
@@ -1728,18 +1729,11 @@ void bullet_slot_reset(void) {
     *(u16 *)(reg_a6 + 2) = 0xFFFF;
 }
 
-extern u8 g_bullets[];
 
-extern u8 *D_00299770[];
 
 void bullets_clear(void) {
-#ifdef DDPDOJ_PC
-    memset(g_bullets, 0, MAIN_OR_DEATH_LABEL(0x3490, 0x10690));
-    D_00299770[0] = NULL;
-#else
-    memset(g_bullets, 0, MAIN_OR_DEATH_LABEL(0x3494, 0x10694));
-#endif
-    reg_a0 = g_bullets + 2;
+    memset(&g_enemy_bullets, 0, sizeof(g_enemy_bullets.saved) + sizeof(g_enemy_bullets.sprite_cursor));
+    reg_a0 = (u8 *)&g_enemy_bullets.saved.slots[0].entity.y;
     reg_d0.h[0] = MAIN_OR_DEATH_LABEL(0xD1, 0x419);
     do {
         *(u16 *)reg_a0 = 0xFFFF;
@@ -1907,10 +1901,6 @@ extern u16 g_hyper_bullet_speed;
 extern u8 g_no_enemy_bullets;
 extern u16 g_bullet_speed_bonus;
 extern u16 g_bullets_blocked;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
-extern u16 g_bullets_clear_request[];
 #ifdef DEATH_LABEL
 extern u16 g_attract_demo;
 extern u8 g_twin_boss_bullet_speed_limit;
@@ -1939,21 +1929,21 @@ void bullet_spawn(void) {
         goto next_3;
     }
 next_1:
-    reg_a0 = (u8 *)g_bullets;
+    reg_a0 = (u8 *)g_enemy_bullets.saved.slots;
     reg_d7.w = MAIN_OR_DEATH_LABEL(0xD, 0x45);
-    if (((u16 *)g_bullet_limit_raised_1)[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_1 == 0) {
         goto loop_2;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x15, 0x6D);
-    if (((u16 *)g_bullet_limit_raised_2)[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_2 == 0) {
         goto loop_2;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x1F, 0x9F);
-    if (g_bullet_limit_raised_3[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_3 == 0) {
         goto loop_2;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x25, 0xBD);
-    if (g_bullets_clear_request[0] == 0) {
+    if (g_enemy_bullets.saved.control.clear_request == 0) {
         goto loop_2;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x29, 0xD1);
@@ -2284,21 +2274,21 @@ void bullet_spawn256(void) {
         goto next_3;
     }
 next_1:
-    reg_a0 = (u8 *)g_bullets;
+    reg_a0 = (u8 *)g_enemy_bullets.saved.slots;
     reg_d7.w = MAIN_OR_DEATH_LABEL(0xD, 0x45);
-    if (((u16 *)g_bullet_limit_raised_1)[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_1 == 0) {
         goto loop_2;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x15, 0x6D);
-    if (((u16 *)g_bullet_limit_raised_2)[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_2 == 0) {
         goto loop_2;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x1F, 0x9F);
-    if (g_bullet_limit_raised_3[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_3 == 0) {
         goto loop_2;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x25, 0xBD);
-    if (g_bullets_clear_request[0] == 0) {
+    if (g_enemy_bullets.saved.control.clear_request == 0) {
         goto loop_2;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x29, 0xD1);
@@ -2528,7 +2518,6 @@ void bullet_type_setup_31(void) {
     reg_a1 = (u8 *)g_bullet_spawn_saved_a1;
 }
 
-extern u16 g_bullet_cancel[];
 
 #ifdef DEATH_LABEL
 s32 bullet_cancel_to_pickup();
@@ -2537,35 +2526,35 @@ s32 bullet_cancel_to_pickup();
 void bullets_cancel_update(void) {
     u32 t;
 
-    if (g_bullet_cancel[0] == 0) {
+    if (g_enemy_bullets.saved.control.cancel_frames == 0) {
         return;
     }
-    reg_d0.h[0] = *(u16 *)(g_bullets + MAIN_OR_DEATH_LABEL(0x3486, 0x10686));
+    reg_d0.h[0] = g_enemy_bullets.saved.control.cancel_kind;
     if ((s16) reg_d0.h[0] < 0) {
         goto next_3;
     }
-    reg_a6 = (u8 *)g_bullets;
+    reg_a6 = (u8 *)g_enemy_bullets.saved.slots;
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x45, 0x15D);
-    if (((u16 *)g_bullet_limit_raised_1)[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_1 == 0) {
         goto loop_1;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x6D, 0x225);
-    if (((u16 *)g_bullet_limit_raised_2)[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_2 == 0) {
         goto loop_1;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x9F, 0x31F);
-    if (g_bullet_limit_raised_3[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_3 == 0) {
         goto loop_1;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0xBD, 0x3B5);
-    if (g_bullets_clear_request[0] == 0) {
+    if (g_enemy_bullets.saved.control.clear_request == 0) {
         goto loop_1;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0xD1, 0x419);
 loop_1:
     if (0 > (s64) *(s8 *) (reg_a6 + 1)) {
         g_bullet_spawn_saved_d7 = reg_d7.w;
-        reg_d0.h[0] = *(u16 *)(g_bullets + MAIN_OR_DEATH_LABEL(0x3486, 0x10686));
+        reg_d0.h[0] = g_enemy_bullets.saved.control.cancel_kind;
         MAIN_OR_DEATH_LABEL(pickup_spawn_here, bullet_cancel_to_pickup)();
         reg_d7.w = g_bullet_spawn_saved_d7;
         bullet_slot_reset();
@@ -2576,22 +2565,22 @@ loop_1:
     }
     return;
 next_3:
-    reg_a6 = (u8 *)g_bullets;
+    reg_a6 = (u8 *)g_enemy_bullets.saved.slots;
     reg_d2.w = 0x40;
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x45, 0x15D);
-    if (((u16 *)g_bullet_limit_raised_1)[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_1 == 0) {
         goto loop_4;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x6D, 0x225);
-    if (((u16 *)g_bullet_limit_raised_2)[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_2 == 0) {
         goto loop_4;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x9F, 0x31F);
-    if (g_bullet_limit_raised_3[0] == 0) {
+    if (g_enemy_bullets.saved.control.limit_raised_3 == 0) {
         goto loop_4;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0xBD, 0x3B5);
-    if (g_bullets_clear_request[0] == 0) {
+    if (g_enemy_bullets.saved.control.clear_request == 0) {
         goto loop_4;
     }
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0xD1, 0x419);

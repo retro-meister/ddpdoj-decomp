@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "enemy_animation.h"
 #include "replay.h"
 #include "common.h"
@@ -1119,7 +1120,6 @@ s32 rank_update();
 extern u8 g_stage_load_state;
 extern u16 g_game_frame;
 extern u8 g_replay_save_prompt_active;
-extern s16 g_bullet_limit_raised_1[];
 
 void game_task(void) {
     u8 t;
@@ -1146,7 +1146,7 @@ void game_task(void) {
         rank_update();
         continue_panels_update();
         if (g_loop != 0) {
-            g_bullet_limit_raised_1[0] = 1;
+            g_enemy_bullets.saved.control.limit_raised_1 = 1;
         }
     }
     return;

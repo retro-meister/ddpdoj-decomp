@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "player_bomb.h"
 #include "common.h"
 #include "mid_enemy_data.h"
@@ -799,8 +800,6 @@ void mid_flyer_b_first(void) {
 extern u16 g_direction_sprites_d[];
 extern s8 mid_flyer_b_start_table[];
 extern u16 g_rank_7_16;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
 
 void mid_flyer_b_start(void) {
     (*(s8 **)&reg_a0) = (s8 *)mid_flyer_b_damage_setup.entities;
@@ -857,8 +856,8 @@ void mid_flyer_b_start(void) {
         MID_FLYER_B(reg_a5)->palette = (s8) *((s8 *)reg_a0);
         (*(s8 **)&reg_a0) += 1;
         MID_FLYER_B(reg_a5)->hit_palette = (s8) *((s8 *)reg_a0);
-        g_bullet_limit_raised_1[0] = 1;
-        g_bullet_limit_raised_2[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
+        g_enemy_bullets.saved.control.limit_raised_2 = 1;
         (*(s8 **)&reg_a0) += 1;
     }
 }

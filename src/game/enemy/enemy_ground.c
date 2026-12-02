@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "player_bomb.h"
 #include "ground_enemy_data.h"
 #include "common.h"
@@ -1434,7 +1435,6 @@ s32 rng_next_unsigned();
 extern u16 g_enemy_signal_2;
 extern u16 g_enemy_signal_1;
 extern u16 g_enemy_signal_0;
-extern s16 g_bullet_limit_raised_1[];
 
 void stage3_large_gun_start(void) {
     reg_a0 = (u8 *)stage3_large_gun_entities.entities;
@@ -1444,7 +1444,7 @@ void stage3_large_gun_start(void) {
     enemy_set_task_state();
     enemy_path_start();
     if (enemy_move_end_requested == 0) {
-        g_bullet_limit_raised_1[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
         reg_d0.h[0] = g_scroll_line;
         STAGE3_LARGE_GUN(reg_a5)->start_line = (u16) reg_d0.h[0];
         if (reg_d0.h[0] == 0x48) {
@@ -2451,7 +2451,7 @@ void battleship_b_start() {
     reg_a0 = (u8 *)battleship_b_initial_state;
     reg_d0.w = 0x11;
     enemy_set_task_state();
-    g_bullet_limit_raised_1[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
     g_slowdown_boss_allowed = 1;
 }
 

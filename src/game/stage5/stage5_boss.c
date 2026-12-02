@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "sprite_palette_data.h"
 #include "common.h"
 #include "black_label.h"
@@ -34,9 +35,6 @@ extern u32 stage5_boss_start_value;
 extern u8 g_game_mode;
 extern u16 g_stage5_boss_all_forms;
 extern u16 g_loop;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
 
 void stage5_boss_start(void) {
     reg_a0 = stage5_boss_start_table_2;
@@ -121,9 +119,9 @@ void stage5_boss_start(void) {
     reg_d0.h[0] = 0xF;
     reg_a0 = stage5_boss_flash_palettes_b_at_18;
     sprite_palette_load();
-    g_bullet_limit_raised_1[0] = 1;
-    g_bullet_limit_raised_2[0] = 1;
-    ((s16 *)g_bullet_limit_raised_3)[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
+    g_enemy_bullets.saved.control.limit_raised_2 = 1;
+    g_enemy_bullets.saved.control.limit_raised_3 = 1;
     stage5_boss_form1_stop_hits();
 }
 

@@ -6,11 +6,7 @@
 #include "scroll_events.h"
 #include <stdbool.h>
 
-#ifdef DEATH_LABEL
-#define PC_BULLET_POOL_BYTES 0x10690
-#else
-#define PC_BULLET_POOL_BYTES 0x3490
-#endif
+#include "bullet_pool.h"
 
 typedef struct {
     ScrollEventsState scroll_events;
@@ -28,7 +24,7 @@ typedef struct {
     u16 debris_counts[8];
     u32 debris_spawn;
     u8 placement[32];
-    u8 bullets[PC_BULLET_POOL_BYTES];
+    SavedEnemyBullets bullets;
     u16 request_end, enemy_count, second_count, occupied;
     s16 small_enemy_flag, small_enemy_counter, unread_counter;
 } PcCombatPools;

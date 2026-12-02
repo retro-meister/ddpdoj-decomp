@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "fade.h"
 #include "explosion.h"
 #include "sprite_palette_data.h"
@@ -85,7 +86,6 @@ s32 slowdown_allow_with_boss();
 extern u8 stage5_midboss3_start_table[];
 extern u8 stage5_midboss3_start_table_2[];
 extern u16 g_enemy_signal_2;
-extern s16 g_bullet_limit_raised_1[];
 extern s8 enemy_move_end_requested;
 
 void stage5_midboss3_start(void) {
@@ -97,7 +97,7 @@ void stage5_midboss3_start(void) {
     enemy_path_start();
     if (enemy_move_end_requested == 0) {
         reg_d0.h[0] = 0x10;
-        g_bullet_limit_raised_1[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
         g_enemy_signal_2 = 1;
         reg_a0 = (u8 *)stage5_midboss3_sprite_colors;
         sprite_palette_load();

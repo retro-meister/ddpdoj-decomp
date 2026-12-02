@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "ground_enemy_data.h"
 #include "fade.h"
 #include "player.h"
@@ -64,8 +65,6 @@ extern u8 stage2_midboss_start_table[];
 extern u16 g_enemy_signal_0;
 extern u16 g_loop;
 extern u16 g_stage;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
 extern s8 enemy_move_end_requested;
 
 void stage2_midboss_start(void) {
@@ -129,9 +128,9 @@ void stage2_midboss_start(void) {
         fade_in_and_release();
         g_enemy_signal_0 = 1;
         sfx_heli_start();
-        g_bullet_limit_raised_1[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
         if (g_loop != 0) {
-            g_bullet_limit_raised_2[0] = 1;
+            g_enemy_bullets.saved.control.limit_raised_2 = 1;
         }
     }
 }

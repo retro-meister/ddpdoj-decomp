@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "black_label.h"
 #include "common.h"
 #include "direction_vector.h"
@@ -53,14 +54,12 @@ extern u8 *reg_save_a2;
 extern u8 *reg_save_a1;
 extern ArcadeSavedAddress reg_save_a0;
 extern u8 g_boss_present_b1;
-extern u16 g_bullet_cancel[];
-extern u16 g_bullet_cancel_kind[];
 
 void bullet_cancel_with_flags(void) {
     bullet_cancel_hyper_active();
     if (cond_flag == 0) {
-        g_bullet_cancel[0] = 1;
-        g_bullet_cancel_kind[0] = 0xFFFF;
+        g_enemy_bullets.saved.control.cancel_frames = 1;
+        g_enemy_bullets.saved.control.cancel_kind = 0xFFFF;
         if (g_boss_present_b1 & 2) {
             bullet_cancel_skip();
             return;
@@ -89,8 +88,8 @@ void bullet_cancel_with_flags(void) {
 void bullet_cancel_with_flags_plain(void) {
     bullet_cancel_hyper_active();
     if (cond_flag == 0) {
-        ((s16 *)g_bullet_cancel_kind)[0] = 0;
-        ((s16 *)g_bullet_cancel)[0] = 1;
+        g_enemy_bullets.saved.control.cancel_kind = 0;
+        g_enemy_bullets.saved.control.cancel_frames = 1;
         if (g_boss_present_b1 & 2) {
             bullet_cancel_skip();
             return;
@@ -156,13 +155,12 @@ s32 score_add_p2();
 extern ArcadeSavedAddress reg_save_a4;
 extern ArcadeSavedAddress reg_save_a3;
 extern ArcadeSavedAddress reg_save_a0;
-extern u8 g_bullets[];
 
 void bullets_cancel_sweep(void) {
     u16 *var_a0;
-    var_a0 = (u16 *)(((u16 *)g_bullets));
+    var_a0 = (u16 *)g_enemy_bullets.saved.slots;
     reg_d2.w = 0;
-    reg_a2 = (u8 *)(((u16 *)g_bullets));
+    reg_a2 = (u8 *)g_enemy_bullets.saved.slots;
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0xD1, 0x419);
     do {
         reg_d0.h[0] = *(u16 *)reg_a2;

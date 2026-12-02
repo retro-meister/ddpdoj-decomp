@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "sprite_palette_data.h"
 #include "player.h"
 #include "fade.h"
@@ -112,10 +113,6 @@ extern u16 g_players_hidden;
 extern u8 g_stage_jump_state;
 extern u8 g_stage_clear_screen_shown;
 extern u8 g_replay_buffer_state;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
-extern u16 g_bullets_clear_request[];
 
 #ifdef DEATH_LABEL
 extern u16 g_p2_lives;
@@ -137,12 +134,12 @@ void stage_clear_task_begin(void) {
     g_stage_clear_flags.b[1] |= 1;
     g_stage_clear_flags.b[1] |= 8;
     stage_doors_clear();
-    g_bullet_limit_raised_1[0] = 0;
+    g_enemy_bullets.saved.control.limit_raised_1 = 0;
     g_stage_clear_running = 1;
-    g_bullet_limit_raised_2[0] = 0;
+    g_enemy_bullets.saved.control.limit_raised_2 = 0;
     g_discard_hyper_pickups = 1;
-    ((s16 *)g_bullet_limit_raised_3)[0] = 0;
-    ((s16 *)g_bullets_clear_request)[0] = 0;
+    g_enemy_bullets.saved.control.limit_raised_3 = 0;
+    g_enemy_bullets.saved.control.clear_request = 0;
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active) {
         slowdown_reset();

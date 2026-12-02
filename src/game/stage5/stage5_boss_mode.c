@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
@@ -886,10 +887,6 @@ s32 boss_animation_start();
 s32 music_play_bgm9();
 s32 stage5_boss_form3_take_hits();
 extern u16 g_true_last_boss;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
-extern u16 g_bullets_clear_request[];
 
 #ifdef DEATH_LABEL
 extern u8 g_twin_boss_second[];
@@ -944,10 +941,10 @@ void stage5_boss_mode_form2_to_form3() {
             stage5_boss_shield_off();
             stage5_boss_form3_take_hits();
             stage5_boss_start_damage();
-            ((u16 *)g_bullet_limit_raised_1)[0] = 1;
-            ((u16 *)g_bullet_limit_raised_2)[0] = 1;
-            g_bullet_limit_raised_3[0] = 1;
-            g_bullets_clear_request[0] = 1;
+            g_enemy_bullets.saved.control.limit_raised_1 = 1;
+            g_enemy_bullets.saved.control.limit_raised_2 = 1;
+            g_enemy_bullets.saved.control.limit_raised_3 = 1;
+            g_enemy_bullets.saved.control.clear_request = 1;
             slowdown_turn_off();
             music_play_bgm9();
         }

@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "player_bomb.h"
 #include "common.h"
 #include "black_label.h"
@@ -1308,13 +1309,12 @@ void p2_bomb_panel_draw(void) {
     p2_bomb_stock_draw();
 }
 
-extern u8 g_bullets[];
 
 void bullets_hold_timer_tick(void) {
-    if (*(u16 *)(g_bullets + MAIN_OR_DEATH_LABEL(0x3484, 0x10684)) != 0) {
-        *(u16 *)(g_bullets + MAIN_OR_DEATH_LABEL(0x3484, 0x10684)) -= 1;
-        if (*(u16 *)(g_bullets + MAIN_OR_DEATH_LABEL(0x3484, 0x10684)) == 0) {
-            *(u16 *)(g_bullets + MAIN_OR_DEATH_LABEL(0x3486, 0x10686)) = 0;
+    if (g_enemy_bullets.saved.control.cancel_frames != 0) {
+        g_enemy_bullets.saved.control.cancel_frames -= 1;
+        if (g_enemy_bullets.saved.control.cancel_frames == 0) {
+            g_enemy_bullets.saved.control.cancel_kind = 0;
         }
     }
 }

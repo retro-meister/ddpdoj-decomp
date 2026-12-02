@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "sprite_palette_data.h"
 #include "common.h"
 #include "black_label.h"
@@ -58,9 +59,6 @@ extern s32 g_boss_hp_unit;
 extern u8 g_boss_present;
 extern u8 g_boss_present_b1;
 extern u16 g_loop;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
 extern u16 g_side_scroll_x[];
 
 void stage1_boss_start(void) {
@@ -122,10 +120,10 @@ void stage1_boss_start(void) {
     stage1_boss_damage_init();
     stage1_boss_shield_on();
     stage1_boss_parts_disable();
-    g_bullet_limit_raised_1[0] = 1;
-    g_bullet_limit_raised_2[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
+    g_enemy_bullets.saved.control.limit_raised_2 = 1;
     if (g_loop != 0) {
-        ((s16 *)g_bullet_limit_raised_3)[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_3 = 1;
     }
 }
 

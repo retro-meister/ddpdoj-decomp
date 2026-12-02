@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "player_bomb.h"
 #include "common.h"
 #include "arcade_gameplay.h"
@@ -394,8 +395,6 @@ block_10:
 
 s32 pickup_spawn_here();
 extern u8 g_boss_present;
-extern u16 g_bullet_cancel[];
-extern u16 g_bullet_cancel_kind[];
 
 void breakable_bullet_check(void) {
     u32 temp_v1;
@@ -420,8 +419,8 @@ block_5:
         goto block_9;
     }
 block_6:
-    if (g_bullet_cancel[0] != 0) {
-        reg_d0.h[0] = g_bullet_cancel_kind[0];
+    if (g_enemy_bullets.saved.control.cancel_frames != 0) {
+        reg_d0.h[0] = g_enemy_bullets.saved.control.cancel_kind;
         if ((s16) reg_d0.h[0] < 0) {
             *reg_a6 = 0x80;
         } else {

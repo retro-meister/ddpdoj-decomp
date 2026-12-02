@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "sprite_palette_data.h"
 #include "black_label.h"
 #include "common.h"
@@ -225,7 +226,6 @@ void stage5_small_turret_first(void) {
 
 extern u8 stage5_small_turret_start_table[];
 extern u8 stage5_small_turret_start_table_2[];
-extern s16 g_bullet_limit_raised_1[];
 extern s8 enemy_move_end_requested;
 
 void stage5_small_turret_start(void)
@@ -240,7 +240,7 @@ void stage5_small_turret_start(void)
 
     if (enemy_move_end_requested == 0) {
         ENTITY(reg_a6)->attr.b.palette = SMALL_TURRET(reg_a5)->palette;
-        g_bullet_limit_raised_1[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
     }
 }
 
@@ -534,7 +534,6 @@ void stage5_small_spider_turret_first(void) {
 
 extern u8 stage5_small_spider_turret_start_table[];
 extern u8 stage5_small_spider_turret_start_table_2[];
-extern s16 g_bullet_limit_raised_2[];
 
 void stage5_small_spider_turret_start(void) {
     reg_a0 = stage5_small_spider_turret_start_table_2;
@@ -548,8 +547,8 @@ void stage5_small_spider_turret_start(void) {
             ENTITY(reg_a6)->attr.sb.flip = 0x40;
             SPIDER_TURRET(reg_a5)->mirrored = 1;
         }
-        g_bullet_limit_raised_1[0] = 1;
-        g_bullet_limit_raised_2[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
+        g_enemy_bullets.saved.control.limit_raised_2 = 1;
         ENTITY(reg_a6)->attr.b.palette = (u8) SPIDER_TURRET(reg_a5)->palette;
         rng_next_unsigned();
         SPIDER_TURRET(reg_a5)->fire_dir = (u8) reg_d0.b[0];
@@ -725,8 +724,8 @@ void stage5_small_spider_head_start(void) {
     SMALL_SPIDER_HEAD(reg_a5)->mirrored = 1;
 next_1:
     ENTITY(reg_a6)->attr.b.palette = SMALL_SPIDER_HEAD(reg_a5)->palette;
-    g_bullet_limit_raised_1[0] = 1;
-    g_bullet_limit_raised_2[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
+    g_enemy_bullets.saved.control.limit_raised_2 = 1;
     reg_a0 = (u8 *)(&(*(s16 *)&g_enemy_signal_4));
     if ((s32) g_scroll_line < 0x260) goto next_2;
     reg_a0 = (u8 *)(&(*(s16 *)&g_enemy_signal_6.h));
@@ -878,8 +877,8 @@ void stage5_large_spider_turret_start(void) {
             ENTITY(reg_a6)->attr.sb.flip = 0x40;
             SPIDER_TURRET(reg_a5)->mirrored = 1;
         }
-        g_bullet_limit_raised_1[0] = 1;
-        g_bullet_limit_raised_2[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
+        g_enemy_bullets.saved.control.limit_raised_2 = 1;
         ENTITY(reg_a6)->attr.b.palette = (u8) SPIDER_TURRET(reg_a5)->palette;
         rng_next_unsigned();
         SPIDER_TURRET(reg_a5)->fire_dir = (u8) reg_d0.b[0];
@@ -1054,8 +1053,8 @@ void stage5_large_spider_head_start(void) {
     LARGE_SPIDER_HEAD(reg_a5)->mirrored = 1;
 next_1:
     ENTITY(reg_a6)->attr.b.palette = LARGE_SPIDER_HEAD(reg_a5)->palette;
-    g_bullet_limit_raised_1[0] = 1;
-    g_bullet_limit_raised_2[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
+    g_enemy_bullets.saved.control.limit_raised_2 = 1;
     g_enemy_signal_5 = 1;
     reg_a0 = (u8 *)(&(*(s16 *)&g_enemy_signal_5));
     if ((s32) g_scroll_line < 0x280) goto next_2;

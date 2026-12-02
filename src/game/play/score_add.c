@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "score_hud.h"
 #include "player_bomb.h"
 #include "text_layer.h"
@@ -1949,8 +1950,6 @@ void p1_hyper_gauge_hold_full(void) {
 }
 
 extern u16 pending_hyper_cancel_frames[];
-extern u16 g_bullet_cancel[];
-extern u16 g_bullet_cancel_kind[];
 
 void p1_hyper_gauge_check_full(void) {
     u32 save_d0;
@@ -1981,12 +1980,12 @@ next_2:
         reg_d0.h[0] = g_p1_hyper_items_pending;
         reg_d0.h[0] -= 1;
         reg_d0.h[0] += reg_d0.h[0];
-        g_bullet_cancel[0] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
+        g_enemy_bullets.saved.control.cancel_frames = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
         reg_d0.w = 0x20;
         if ((g_p1_hyper_items_pending & 0xFFFF) == 5) {
             reg_d0.w = 0x2C;
         }
-        g_bullet_cancel_kind[0] = reg_d0.h[0];
+        g_enemy_bullets.saved.control.cancel_kind = reg_d0.h[0];
     }
     return;
 next_3:
@@ -2041,12 +2040,12 @@ next_2:
         reg_d0.h[0] = g_p2_hyper_items_pending;
         reg_d0.h[0] -= 1;
         reg_d0.h[0] += reg_d0.h[0];
-        g_bullet_cancel[0] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
+        g_enemy_bullets.saved.control.cancel_frames = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
         reg_d0.w = 0x30;
         if ((g_p2_hyper_items_pending & 0xFFFF) == 5) {
             reg_d0.w = 0x3C;
         }
-        g_bullet_cancel_kind[0] = reg_d0.h[0];
+        g_enemy_bullets.saved.control.cancel_kind = reg_d0.h[0];
     }
     return;
 next_3:

@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "common.h"
 #include "task.h"
 #include "credits_roll.h"
@@ -299,12 +300,10 @@ void rng_next_pair_large_d1(void)
     reg_d1.h[0] = (u16)rng_pair_values_large_second[table_index];
 }
 
-extern u16 g_bullet_cancel[];
-extern u16 g_bullet_cancel_kind[];
 
 void bullet_cancel_hyper_active(void) {
     cond_flag = 0;
-    if ((g_bullet_cancel[0] != 0) && ((s32) g_bullet_cancel_kind[0] >= 0x20) && ((s32) g_bullet_cancel_kind[0] < 0x3D)) {
+    if ((g_enemy_bullets.saved.control.cancel_frames != 0) && ((s32) g_enemy_bullets.saved.control.cancel_kind >= 0x20) && ((s32) g_enemy_bullets.saved.control.cancel_kind < 0x3D)) {
         cond_flag = 1;
     }
 }
@@ -313,8 +312,8 @@ s32 bullet_cancel_credit_players();
 void bullet_cancel_for_alive_players(void) {
     bullet_cancel_hyper_active();
     if (cond_flag == 0) {
-        g_bullet_cancel[0] = 1;
-        g_bullet_cancel_kind[0] = 0xFFFF;
+        g_enemy_bullets.saved.control.cancel_frames = 1;
+        g_enemy_bullets.saved.control.cancel_kind = 0xFFFF;
         bullet_cancel_credit_players();
     }
 }
@@ -341,8 +340,8 @@ extern u8 g_boss_present_b1;
 void bullet_cancel_by_player1(void) {
     bullet_cancel_hyper_active();
     if (cond_flag == 0) {
-        g_bullet_cancel[0] = 1;
-        g_bullet_cancel_kind[0] = 0xFFFF;
+        g_enemy_bullets.saved.control.cancel_frames = 1;
+        g_enemy_bullets.saved.control.cancel_kind = 0xFFFF;
         if (g_boss_present_b1 & 2) {
             bullet_cancel_skip();
             return;
@@ -370,8 +369,8 @@ void bullet_cancel_by_player1(void) {
 void bullet_cancel_by_player2(void) {
     bullet_cancel_hyper_active();
     if (cond_flag == 0) {
-        g_bullet_cancel[0] = 1;
-        g_bullet_cancel_kind[0] = 0xFFFF;
+        g_enemy_bullets.saved.control.cancel_frames = 1;
+        g_enemy_bullets.saved.control.cancel_kind = 0xFFFF;
         if (g_boss_present_b1 & 2) {
             bullet_cancel_skip();
             return;
@@ -399,16 +398,16 @@ void bullet_cancel_by_player2(void) {
 void bullet_cancel_begin(void) {
     bullet_cancel_hyper_active();
     if (cond_flag == 0) {
-        g_bullet_cancel[0] = 1;
-        g_bullet_cancel_kind[0] = 0xFFFF;
+        g_enemy_bullets.saved.control.cancel_frames = 1;
+        g_enemy_bullets.saved.control.cancel_kind = 0xFFFF;
     }
 }
 
 void bullet_cancel_on_boss_hit(void) {
     bullet_cancel_hyper_active();
     if (cond_flag == 0) {
-        g_bullet_cancel[0] = 1;
-        g_bullet_cancel_kind[0] = 0xFFFF;
+        g_enemy_bullets.saved.control.cancel_frames = 1;
+        g_enemy_bullets.saved.control.cancel_kind = 0xFFFF;
         bullet_cancel_skip();
     }
 }

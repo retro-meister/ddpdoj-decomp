@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "player.h"
 #include "player_bomb.h"
 #include "black_label.h"
@@ -255,11 +256,6 @@ extern u16 g_enemy_count_second;
 extern u16 g_enemy_count;
 extern u16 g_two_player_game;
 extern u16 g_bullet_count;
-extern u8 g_bullets[];
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
-extern u16 g_bullets_clear_request[];
 extern u8 g_pickups[3080];
 #ifdef DEATH_LABEL
 extern u16 g_attract_demo;
@@ -1113,15 +1109,15 @@ end_155:
             tmp_dec = reg_d7.h[0] - 1; reg_d7.h[0] = tmp_dec;
             if (((s64) ((s64) (tmp_dec & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_150;
 start_160:
-            reg_a5 = (u8 *)(g_bullets + 2);
+            reg_a5 = (u8 *)&g_enemy_bullets.saved.slots[0].entity.y;
             reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x45, 0x15D);
-            if (((u16 *)g_bullet_limit_raised_1)[0] == 0) goto loop_160;
+            if (g_enemy_bullets.saved.control.limit_raised_1 == 0) goto loop_160;
             reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x6D, 0x225);
-            if (((u16 *)g_bullet_limit_raised_2)[0] == 0) goto loop_160;
+            if (g_enemy_bullets.saved.control.limit_raised_2 == 0) goto loop_160;
             reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x9F, 0x31F);
-            if (g_bullet_limit_raised_3[0] == 0) goto loop_160;
+            if (g_enemy_bullets.saved.control.limit_raised_3 == 0) goto loop_160;
             reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0xBD, 0x3B5);
-            if (g_bullets_clear_request[0] == 0) goto loop_160;
+            if (g_enemy_bullets.saved.control.clear_request == 0) goto loop_160;
             reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0xD1, 0x419);
 loop_160:
             reg_d0.h[0] = *(u16 *)reg_a5;
@@ -1193,15 +1189,15 @@ void player_vs_bullets(void) {
     reg_d3.h[0] = reg_d2.h[0];
     reg_d2.h[0] += ENTITY(reg_a4)->hit_x_plus.h;
     reg_d3.h[0] -= ENTITY(reg_a4)->hit_x_minus.h;
-    reg_a6 = (u8 *)g_bullets + 2;
+    reg_a6 = (u8 *)&g_enemy_bullets.saved.slots[0].entity.y;
     reg_d6.h[0] = MAIN_OR_DEATH_LABEL(6, 34);
-    if (((u16 *)g_bullet_limit_raised_1)[0] == 0) goto loop_5;
+    if (g_enemy_bullets.saved.control.limit_raised_1 == 0) goto loop_5;
     reg_d6.h[0] = MAIN_OR_DEATH_LABEL(0xA, 54);
-    if (((u16 *)g_bullet_limit_raised_2)[0] == 0) goto loop_5;
+    if (g_enemy_bullets.saved.control.limit_raised_2 == 0) goto loop_5;
     reg_d6.h[0] = MAIN_OR_DEATH_LABEL(0xF, 79);
-    if (g_bullet_limit_raised_3[0] == 0) goto loop_5;
+    if (g_enemy_bullets.saved.control.limit_raised_3 == 0) goto loop_5;
     reg_d6.h[0] = MAIN_OR_DEATH_LABEL(0x12, 94);
-    if (g_bullets_clear_request[0] == 0) goto loop_5;
+    if (g_enemy_bullets.saved.control.clear_request == 0) goto loop_5;
     reg_d6.h[0] = MAIN_OR_DEATH_LABEL(0x14, 104);
 loop_5:
     bullet_hits_player_check();
@@ -1252,7 +1248,6 @@ void laser_collisions() {
 }
 
 extern u16 g_laser_damage_suppressed;
-extern u16 g_bullet_cancel[];
 
 void laser_vs_enemies(void) {
     ((PlayerLaserBeam *)reg_a1)->flags.b[1] &= 0xEF;
@@ -1275,7 +1270,7 @@ void laser_vs_enemies(void) {
     reg_d3.h[0] -= *(u16 *) reg_a0;
     reg_a0 += 2;
     if (g_hyper_hit_scratch == 0) goto scan_first_pool;
-    if (g_bullet_cancel[0] != 0) goto scan_first_pool;
+    if (g_enemy_bullets.saved.control.cancel_frames != 0) goto scan_first_pool;
     reg_d5.h[0] = ((PlayerLaserBeam *)reg_a1)->base_damage;
     reg_d4.h[0] = reg_d5.h[0];
     reg_d4.h[0] >>= 2;
@@ -1325,7 +1320,7 @@ check_enemy:
     if (ENTITY(reg_a5)->hp.sh < 0) goto advance_enemy;
     reg_d5.h[0] = ((PlayerLaserBeam *)reg_a1)->damage;
     if (g_hyper_hit_scratch == 0) goto check_extra_damage;
-    if (g_bullet_cancel[0] != 0) goto check_nearest;
+    if (g_enemy_bullets.saved.control.cancel_frames != 0) goto check_nearest;
 check_extra_damage:
     if (((PlayerLaserBeam *)reg_a1)->power_style_offset == 0) goto check_nearest;
     if (!(ENTITY(reg_a5)->flags.b[1] & 2)) goto check_nearest;
@@ -1368,7 +1363,7 @@ extern u8 g_boss_present_b1;
 void laser_vs_enemies_second(void) {
     reg_a1 = reg_a2;
     if (g_hyper_hit_scratch == 0 || GAME_RULE(0, (s16)g_true_last_boss < 0)) goto scan_second_pool;
-    if (g_bullet_cancel[0] == 0) goto scale_hyper_damage;
+    if (g_enemy_bullets.saved.control.cancel_frames == 0) goto scale_hyper_damage;
     ((PlayerLaserBeam *)reg_a1)->damage = 0;
     goto scan_second_pool;
 scale_hyper_damage:

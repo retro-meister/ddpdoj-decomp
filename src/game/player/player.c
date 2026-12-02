@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "score_hud.h"
 #include "player_bomb.h"
 #include "replay_recording.h"
@@ -1678,8 +1679,6 @@ extern u16 g_p2_combo_at_bomb;
 extern u16 g_p1_combo_at_bomb;
 extern u16 g_scroll_line;
 extern u16 g_two_player_game;
-extern u16 g_bullet_cancel[];
-extern u16 g_bullet_cancel_kind[];
 extern u16 g_side_scroll_step[];
 
 void player_update(void) {
@@ -1914,8 +1913,8 @@ block_13:
                 reg_d6.h[0] -= 1;
                 reg_d6.h[0] *= 2;
                 reg_d6.h[0] = (reg_d6.h[0] != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)reg_d6.h[0] & ~1)) : *(u16 *)reg_a1;
-                g_bullet_cancel[0] += 8;
-                g_bullet_cancel_kind[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a3 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a3;
+                g_enemy_bullets.saved.control.cancel_frames += 8;
+                g_enemy_bullets.saved.control.cancel_kind = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a3 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a3;
                 reg_call_target = (Fn)(reg_a0);
                 reg_call_target();
                 *(s16 *)reg_a2 = 1;

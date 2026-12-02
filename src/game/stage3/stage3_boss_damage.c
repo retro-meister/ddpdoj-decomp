@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "common.h"
 #include "entity.h"
 #include "stage3_boss.h"
@@ -16,9 +17,6 @@ s32 active_players_mask();
 extern u8 g_game_mode;
 extern s32 g_boss_score;
 extern u16 g_damage_blink_counter;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
 
 #define W(o) (*(u16 *)(reg_a6 + (o)))
 #define B(o) (*(u8 *)(reg_a6 + (o)))
@@ -136,9 +134,9 @@ block_check:
     stage3_boss_hit_mark();
     stage3_boss_hit_mark_once();
     B(0x8D) = 1;
-    ((u16 *)g_bullet_limit_raised_1)[0] = 1;
-    ((u16 *)g_bullet_limit_raised_2)[0] = 1;
-    g_bullet_limit_raised_3[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
+    g_enemy_bullets.saved.control.limit_raised_2 = 1;
+    g_enemy_bullets.saved.control.limit_raised_3 = 1;
     bullet_cancel_on_boss_hit();
 block_tail:
     stage3_boss_time_limit();

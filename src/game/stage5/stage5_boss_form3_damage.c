@@ -1,3 +1,4 @@
+#include "bullet_pool.h"
 #include "player_bomb.h"
 #include "common.h"
 #include "black_label.h"
@@ -36,10 +37,6 @@ s32 bullet_cancel_on_boss_hit();
 extern s32 g_boss_score;
 extern u16 g_bullets_blocked;
 extern u16 g_damage_blink_counter;
-extern s16 g_bullet_limit_raised_1[];
-extern s16 g_bullet_limit_raised_2[];
-extern u16 g_bullet_limit_raised_3[];
-extern u16 g_bullets_clear_request[];
 
 void stage5_boss_form3_take_damage(void) {
 #ifdef DEATH_LABEL
@@ -186,10 +183,10 @@ next_10:
         boss_phase_start();
         stage5_boss_shield_on();
         STAGE5_DAMAGE(reg_a6)->form3_second_phase = 1;
-        g_bullet_limit_raised_1[0] = 1;
-        g_bullet_limit_raised_2[0] = 1;
-        ((s16 *)g_bullet_limit_raised_3)[0] = 1;
-        ((s16 *)g_bullets_clear_request)[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
+        g_enemy_bullets.saved.control.limit_raised_2 = 1;
+        g_enemy_bullets.saved.control.limit_raised_3 = 1;
+        g_enemy_bullets.saved.control.clear_request = 1;
         bullet_cancel_on_boss_hit();
     }
     if (STAGE5_DAMAGE(reg_a6)->form3_second_phase < 2) {
@@ -207,10 +204,10 @@ next_10:
         boss_phase_start();
         stage5_boss_shield_on();
         STAGE5_DAMAGE(reg_a6)->form3_second_phase = 2;
-        g_bullet_limit_raised_1[0] = 1;
-        g_bullet_limit_raised_2[0] = 1;
-        ((s16 *)g_bullet_limit_raised_3)[0] = 1;
-        ((s16 *)g_bullets_clear_request)[0] = 1;
+        g_enemy_bullets.saved.control.limit_raised_1 = 1;
+        g_enemy_bullets.saved.control.limit_raised_2 = 1;
+        g_enemy_bullets.saved.control.limit_raised_3 = 1;
+        g_enemy_bullets.saved.control.clear_request = 1;
         bullet_cancel_on_boss_hit();
     }
 #else
@@ -231,10 +228,10 @@ next_10:
     boss_phase_start();
     stage5_boss_shield_on();
     STAGE5_DAMAGE(reg_a6)->form3_second_phase = 1;
-    g_bullet_limit_raised_1[0] = 1;
-    g_bullet_limit_raised_2[0] = 1;
-    ((s16 *)g_bullet_limit_raised_3)[0] = 1;
-    ((s16 *)g_bullets_clear_request)[0] = 1;
+    g_enemy_bullets.saved.control.limit_raised_1 = 1;
+    g_enemy_bullets.saved.control.limit_raised_2 = 1;
+    g_enemy_bullets.saved.control.limit_raised_3 = 1;
+    g_enemy_bullets.saved.control.clear_request = 1;
     bullet_cancel_on_boss_hit();
 #endif
 next_11:
