@@ -8,22 +8,28 @@
 #include "common.h"
 #include "black_label.h"
 #include "ps2_text.h"
-#ifndef DDPDOJ_PC
-void enemy_set_entity_count(s32 mode);
-#endif
 #include "arcade_gameplay.h"
-#ifdef DDPDOJ_PC
 void enemy_set_entity_count(u16 count);
-#endif
 #include "entity.h"
 #include "explosion.h"
 
-struct D002637f0Record {
-    u16 w0[10];
-    u32 retail_text_address;
-    u16 w2[4];
-};
-extern struct D002637f0Record stage4_lift_start_value;
+typedef struct {
+    s16 y, x;
+    u16 move;
+} LiftTankMount;
+
+typedef union {
+    struct {
+        LiftTankMount first[3];
+        s16 fourth_y;
+        u32 retail_text_address;
+        LiftTankMount fifth;
+        /* 0x1E */ u16 unused_1E;
+    } relocated;
+    LiftTankMount mounts[5];
+} LiftTankMounts;
+
+extern LiftTankMounts lift_tank_b_mounts;
 
 void heavy_cannon_target_pick_a(void);
 void heavy_cannon_target_pick_b(void);
@@ -37,9 +43,6 @@ void heavy_cannon_part2_remove(void);
 
 
 void stage4_gate_first(void) {
-#ifndef DDPDOJ_PC
-    void enemy_set_entity_count(s32);
-#endif
     enemy_set_entity_count(1);
 }
 
@@ -138,9 +141,6 @@ block_5:
 }
 
 void stage4_lift_first(void) {
-#ifndef DDPDOJ_PC
-    void enemy_set_entity_count(s32 id);
-#endif
     enemy_set_entity_count(10);
 }
 
@@ -153,7 +153,7 @@ s32 mounted_tank_a_start();
 s32 mounted_tank_b_start();
 s32 enemy_init_entities_n();
 s32 rng_next_unsigned();
-extern u8 stage4_lift_start_table[];
+extern LiftTankMount lift_tank_a_mounts[8];
 
 void stage4_lift_start(void) {
     reg_a0 = (u8 *)stage4_lift_start_table_3;
@@ -177,7 +177,7 @@ void stage4_lift_start(void) {
     }
     reg_d7.w = 4;
     reg_a0 = (u8 *)mounted_tank_b_start;
-    reg_a3 = (u8 *)((u8 *)&stage4_lift_start_value);
+    reg_a3 = (u8 *)lift_tank_b_mounts.mounts;
     reg_d0.b[0] = ENTITY(reg_a6)->misc.b.draw_layer;
     if ((s8) reg_d0.b[0] < 0) {
         ENTITY(reg_a6)->misc.b.draw_layer = (u8) ~(s8) ENTITY(reg_a6)->misc.b.draw_layer;
@@ -195,14 +195,14 @@ void stage4_lift_start(void) {
         ENTITY(reg_a6)[10].flags.sh = 0;
         reg_d7.w = 1;
         reg_a0 = (u8 *)mounted_tank_a_start;
-        reg_a3 = (u8 *)stage4_lift_start_table;
+        reg_a3 = (u8 *)lift_tank_a_mounts;
     }
     reg_a6 += 0x20;
     do {
         reg_call_target = (Fn)(reg_a0);
         reg_call_target();
         reg_a6 += 0x40;
-        reg_a3 += 6;
+        reg_a3 += sizeof(LiftTankMount);
     } while ((s16)(--reg_d7.h[0]) >= 0);
 }
 
@@ -625,16 +625,8 @@ void heavy_cannon_part_explode() {
     EXPLOSION(reg_a0)->delay = 8;
 }
 
-s32 stage4_heavy_cannon_first(void) {
-#ifndef DDPDOJ_PC
-    s32 enemy_set_entity_count(s32 id);
-#endif
-#ifdef DDPDOJ_PC
+void stage4_heavy_cannon_first(void) {
     enemy_set_entity_count(2);
-    return 0;
-#else
-    return enemy_set_entity_count(2);
-#endif
 }
 
 extern u8 stage4_heavy_cannon_start_table[];
@@ -1225,9 +1217,6 @@ block_st:
 }
 
 void stage4_heavy_cannon_casing_first(void) {
-#ifndef DDPDOJ_PC
-    void enemy_set_entity_count(s32);
-#endif
     enemy_set_entity_count(0);
 }
 
@@ -2678,9 +2667,6 @@ block_rts:
 }
 
 void stage4_tachyon_particle_first(void) {
-#ifndef DDPDOJ_PC
-    void enemy_set_entity_count(s32);
-#endif
     enemy_set_entity_count(0);
 }
 
@@ -2869,16 +2855,17 @@ GroundTwoEntityInit stage4_gate_entities = {
     },
 };
 
-struct D002637f0Record stage4_lift_start_value = {
-    { 0x1000, 0xF980, 0x0010, 0x0600, 0xFA00, 0x0010, 0xFC00, 0xF900, 0x0010, 0x0B00 },
-    PS2_TEXT_ADDRESS(0),
-    { 0xFF40, 0x0080, 0x0010, 0x0000 },
+LiftTankMounts lift_tank_b_mounts = {
+    {
+        {{0x1000, -0x680, 0x10}, {0x600, -0x600, 0x10}, {-0x400, -0x700, 0x10}},
+        0xB00, PS2_TEXT_ADDRESS(0), {-0xC0, 0x80, 0x10},
+    }
 };
 
-u8 stage4_lift_start_table[48] = {
-    0x00, 0x0E, 0x00, 0x02, 0x30, 0x00, 0x80, 0xFF, 0x00, 0x03, 0x30, 0x00, 0x00, 0x10, 0x80, 0x02,
-    0x30, 0x00, 0x00, 0x06, 0x00, 0x02, 0x30, 0x00, 0x00, 0xFC, 0x00, 0x03, 0x30, 0x00, 0x00, 0x0B,
-    0x00, 0xFC, 0x30, 0x00, 0x40, 0xFF, 0x80, 0xFB, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+LiftTankMount lift_tank_a_mounts[8] = {
+    {0xE00, 0x200, 0x30}, {-0x80, 0x300, 0x30},
+    {0x1000, 0x280, 0x30}, {0x600, 0x200, 0x30}, {-0x400, 0x300, 0x30},
+    {0xB00, -0x400, 0x30}, {-0xC0, -0x480, 0x30},
 };
 
 u8 stage4_lift_start_table_2[32] = {
