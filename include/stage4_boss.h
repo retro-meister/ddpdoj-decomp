@@ -5,6 +5,37 @@
 #include "entity.h"
 #include "enemy.h"
 
+typedef struct {
+    s8 turn;
+    u8 count;
+    s8 radii[9];
+    /* 0x0B */ u8 unused_0B[5];
+} CutterRadiusPattern;
+
+typedef struct { s8 radius; u8 look; } CutterPlacement;
+
+typedef struct {
+    s8 turn;
+    u8 count;
+    CutterPlacement cutters[10];
+    /* 0x16 */ u8 unused_16[10];
+} CutterTenFormation;
+
+typedef struct {
+    s8 turn;
+    u8 count;
+    CutterPlacement cutters[3];
+} CutterThreeFormation;
+
+extern PackedGameAddress stage4_cutter_radius_choices[8];
+extern CutterRadiusPattern stage4_nine_cutters_forward;
+extern CutterRadiusPattern stage4_nine_cutters_reverse;
+extern CutterRadiusPattern stage4_eight_cutters_forward;
+extern CutterRadiusPattern stage4_eight_cutters_reverse;
+extern PackedGameAddress stage4_cutter_formation_choices[];
+extern CutterTenFormation stage4_ten_cutter_formation;
+extern CutterThreeFormation stage4_three_cutter_formation[];
+
 /* The stage 4 boss's own part of the enemy state block (reg_a5). */
 typedef struct {
     /* 0x00 */ u8 common[0x16];

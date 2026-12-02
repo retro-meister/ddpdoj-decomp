@@ -8,7 +8,7 @@
 extern void (*stage4_boss_right_spinner_routines[16])();
 extern void (*stage4_boss_spinner_arms_table[4])();
 extern void (*stage4_boss_left_spinner_routines[16])();
-extern void (*stage4_boss_fire_cutter_bay_b_table_2[8])();
+extern void (*stage4_cutter_bay_volleys[8])();
 extern void (*stage4_boss_fire_both_sides_table[])();
 
 void stage4_boss_fire_basic_start(void);
@@ -123,8 +123,9 @@ void stage4_boss_left_spinner_turn_back(void)
     }
 }
 
-extern u16 D_0026EBF0[];
-extern u8 D_0026EC60[];
+typedef struct { u16 y, x; } SpinnerMuzzleOffset;
+extern SpinnerMuzzleOffset stage4_spinner_muzzle_offsets[28];
+extern u8 stage4_spinner_firing_angles[];
 
 void stage4_boss_spinner_muzzle(void) {
     u8 temp_a1;
@@ -133,9 +134,9 @@ void stage4_boss_spinner_muzzle(void) {
         reg_d0.h[0] -= 0x18;
     }
     reg_d1.w = 0;
-    temp_a1 = *(D_0026EC60 + reg_d0.h[0]);
+    temp_a1 = *(stage4_spinner_firing_angles + reg_d0.h[0]);
     reg_d0.h[0] += reg_d0.h[0];
-    reg_a0 = (u8 *)(D_0026EBF0);
+    reg_a0 = (u8 *)(stage4_spinner_muzzle_offsets);
     reg_d1.b[0] = temp_a1;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d3.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
@@ -163,9 +164,9 @@ void stage4_boss_fire_basic(void) {
         reg_d0.h[0] = ENTITY(reg_a6)[6].offset_y.h;
         t = reg_d0.h[0];
         reg_d1.w = 0;
-        reg_d1.b[0] = D_0026EC60[t];
+        reg_d1.b[0] = stage4_spinner_firing_angles[t];
         reg_d0.h[0] = t + t;
-        reg_a0 = (u8 *)(D_0026EBF0);
+        reg_a0 = (u8 *)(stage4_spinner_muzzle_offsets);
         reg_d0.h[0] += reg_d0.h[0];
         reg_d3.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
         reg_d3.h[0] = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
@@ -1452,7 +1453,6 @@ void stage4_boss_fire_cutters_start(void) {
     stage4_boss_fire_cutters();
 }
 
-extern u8 D_0026ED10[];
 extern u16 g_enemy_signal_e;
 
 void stage4_boss_fire_cutters(void) {
@@ -1464,7 +1464,7 @@ void stage4_boss_fire_cutters(void) {
         CUTTERS(reg_a4)->wait.t.count = (u8) (temp_v1 - 1);
         if ((s8) CUTTERS(reg_a4)->wait.t.count == 0) {
             rng_next_unsigned();
-            reg_a3 = (u8 *)D_0026ED10;
+            reg_a3 = (u8 *)stage4_cutter_radius_choices;
             reg_d0.h[0] &= 7;
             reg_d0.h[0] += reg_d0.h[0];
             reg_d0.h[0] += reg_d0.h[0];
@@ -1522,24 +1522,15 @@ void stage4_boss_fire_cutters_b_start(void)
     stage4_boss_fire_cutters_b();
 }
 
-extern u8 D_0028DC68[];
 
-#ifdef DDPDOJ_PC
 void stage4_boss_fire_cutters_b(void)
-#else
-void stage4_boss_fire_cutters_b(arg1)
-    u8 *arg1;
-#endif
 {
     u8 *var_a0;
     u8 *var_a1;
-#ifndef DDPDOJ_PC
-    var_a1 = (u8 *)(arg1);
-#endif
     var_a0 = (u8 *)(reg_a4);
-    (*(u8 *)((u8 *)(var_a0) + (3))) -= 1;
+    CUTTERS_B(var_a0)->wait.t.count -= 1;
     if ((s8) CUTTERS_B(reg_a4)->wait.t.count == 0) {
-        reg_a3 = (u8 *)D_0028DC68;
+        reg_a3 = (u8 *)stage4_cutter_formation_choices;
         reg_tmp.h[1] = *(u16 *)reg_a3;
         reg_tmp.h[0] = *(u16 *)(reg_a3 + 2);
         reg_a3 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -1585,12 +1576,8 @@ void stage4_boss_fire_cutter_bay_b_start(void) {
     stage4_boss_fire_cutter_bay_b();
 }
 
-extern u8 stage4_boss_fire_cutter_bay_b_table[];
+extern SpinnerMuzzleOffset stage4_cutter_bay_muzzles[4];
 s32 enemy_switch_target_player();
-extern u16 D_0026ED98[];
-#ifndef DDPDOJ_PC
-extern u8 D_0026EDA8[];
-#endif
 
 void stage4_boss_fire_cutter_bay_b(void) {
     u16 *t1;
@@ -1609,7 +1596,7 @@ void stage4_boss_fire_cutter_bay_b(void) {
             if ((s32) reg_tmp.b[0] <= 0) {
                 CUTTER_BAY_B(reg_a4)->wait.t.count = (u8) CUTTER_BAY_B(reg_a4)->wait.t.reload;
                 CUTTER_BAY_B(reg_a4)->burst.t.count = (u8) CUTTER_BAY_B(reg_a4)->burst.t.reload;
-                reg_a0 = (u8 *)stage4_boss_fire_cutter_bay_b_table;
+                reg_a0 = (u8 *)stage4_cutter_bay_muzzles;
                 reg_a0 += CUTTER_BAY_B(reg_a4)->muzzle;
                 reg_d0.h[0] = ENTITY(reg_a6)[1].y.h;
                 reg_d1.h[0] = ENTITY(reg_a6)[1].x.h;
@@ -1621,10 +1608,10 @@ void stage4_boss_fire_cutter_bay_b(void) {
                 rng_next();
                 CUTTER_BAY_B(reg_a4)->aim += reg_d0.b[0];
                 CUTTER_BAY_B(reg_a4)->speed = 0U;
-                goto next_1;
+                goto check_burst_timer;
             }
         } else {
-next_1:
+check_burst_timer:
             reg_tmp.b[0] = CUTTER_BAY_B(reg_a4)->shot.t.count;
             CUTTER_BAY_B(reg_a4)->shot.t.count -= 1;
             if ((s32) reg_tmp.b[0] <= 0) {
@@ -1638,7 +1625,7 @@ next_1:
                 reg_d0.h[1] = t5;
                 reg_d0.h[0] = 0x13;
                 reg_d1.b[0] = CUTTER_BAY_B(reg_a4)->aim;
-                reg_a0 = (u8 *)stage4_boss_fire_cutter_bay_b_table;
+                reg_a0 = (u8 *)stage4_cutter_bay_muzzles;
                 reg_a0 += CUTTER_BAY_B(reg_a4)->muzzle;
                 reg_d2.h[1] = ENTITY(reg_a6)[1].y.h;
                 reg_d2.h[0] = ENTITY(reg_a6)[1].x.h;
@@ -1647,11 +1634,7 @@ next_1:
                 reg_d4.w = 0;
                 reg_tmp.h[0] = CUTTER_BAY_B(reg_a4)->muzzle;
                 reg_tmp.h[0] += STAGE4_EXTRA(reg_a6)->bay_b_round;
-#ifdef DDPDOJ_PC
-                stage4_boss_fire_cutter_bay_b_table_2[reg_tmp.h[0] / 4]();
-#else
-                ((Fn)*(u32 *)((u8 *)((u8 *)stage4_boss_fire_cutter_bay_b_table_2) + (reg_tmp.h[0] & ~3)))();
-#endif
+                (*(Fn *)((u8 *)stage4_cutter_bay_volleys + (reg_tmp.h[0] & ~3) * (sizeof(Fn) / 4)))();
                 CUTTER_BAY_B(reg_a4)->burst.t.count -= 1;
                 if ((s8) CUTTER_BAY_B(reg_a4)->burst.t.count == 0) {
                     CUTTER_BAY_B(reg_a4)->muzzle += 4;
@@ -1687,13 +1670,9 @@ next_1:
                 aim256_at_player();
                 CUTTER_BAY_B(reg_a4)->aim = (u8) reg_d1.b[0];
             }
-            reg_a3 = (u8 *)(D_0026ED98);
-#ifdef DDPDOJ_PC
-            reg_a2 = (u8 *)&stage4_boss_fire_cutter_bay_b_table_2[2 + STAGE4_EXTRA(reg_a6)->bay_b_round / 4];
-#else
-            reg_a2 = (u8 *)D_0026EDA8;
-            reg_a2 += STAGE4_EXTRA(reg_a6)->bay_b_round;
-#endif
+            reg_a3 = (u8 *)&stage4_cutter_bay_muzzles[2];
+            reg_a2 = (u8 *)&stage4_cutter_bay_volleys[2];
+            reg_a2 += STAGE4_EXTRA(reg_a6)->bay_b_round * (sizeof(Fn) / 4);
             reg_d7.w = 1;
             do {
                 reg_d0.w = 0;
@@ -1995,17 +1974,17 @@ u8 stage4_boss_fire_center_hatch_table_2[16] = {
     0x80, 0x07, 0xC0, 0x01, 0x80, 0x03, 0xC0, 0x01, 0xC0, 0xFF, 0xC0, 0x01, 0xC0, 0xFB, 0xC0, 0x01,
 };
 
-u16 D_0026EBF0[56] = {
-    0x0740, 0x0000, 0x0740, 0x0140, 0x0700, 0x0280, 0x0600, 0x0380,
-    0x0500, 0x0440, 0x03C0, 0x04C0, 0x0200, 0x0500, 0x0080, 0x04C0,
-    0xFF40, 0x04C0, 0xFE00, 0x0400, 0xFCC0, 0x02C0, 0xFC40, 0x0140,
-    0xFC00, 0x0000, 0xFC00, 0xFE40, 0xFCC0, 0xFCC0, 0xFE00, 0xFC00,
-    0xFF40, 0xFB40, 0x0080, 0xFB40, 0x0200, 0xFB00, 0x0200, 0xFAC0,
-    0x0380, 0xFB40, 0x0500, 0xFB80, 0x0640, 0xFC40, 0x0700, 0xFD80,
-    0x0740, 0xFE80, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+SpinnerMuzzleOffset stage4_spinner_muzzle_offsets[28] = {
+    { 0x0740, 0x0000 }, { 0x0740, 0x0140 }, { 0x0700, 0x0280 }, { 0x0600, 0x0380 },
+    { 0x0500, 0x0440 }, { 0x03C0, 0x04C0 }, { 0x0200, 0x0500 }, { 0x0080, 0x04C0 },
+    { 0xFF40, 0x04C0 }, { 0xFE00, 0x0400 }, { 0xFCC0, 0x02C0 }, { 0xFC40, 0x0140 },
+    { 0xFC00, 0x0000 }, { 0xFC00, 0xFE40 }, { 0xFCC0, 0xFCC0 }, { 0xFE00, 0xFC00 },
+    { 0xFF40, 0xFB40 }, { 0x0080, 0xFB40 }, { 0x0200, 0xFB00 }, { 0x0200, 0xFAC0 },
+    { 0x0380, 0xFB40 }, { 0x0500, 0xFB80 }, { 0x0640, 0xFC40 }, { 0x0700, 0xFD80 },
+    { 0x0740, 0xFE80 }, { 0x0000, 0x0000 }, { 0x0000, 0x0000 }, { 0x0000, 0x0000 },
 };
 
-u8 D_0026EC60[32] = {
+u8 stage4_spinner_firing_angles[32] = {
     0x00, 0x08, 0x14, 0x20, 0x28, 0x30, 0x34, 0x40, 0x48, 0x50, 0x62, 0x72, 0x80, 0x8E, 0x9E, 0xB0,
     0xB8, 0xC0, 0xCC, 0xD0, 0xD8, 0xE0, 0xEC, 0xF8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
@@ -2055,37 +2034,25 @@ void (*stage4_boss_left_spinner_routines[16])() = {
     stage4_boss_left_spinner_sweep,
 };
 
-u8 D_0026ED10[32] = {
-    0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00, 0x05, 0x00, 0x06, 0x00, 0x07, 0x00,
-    0x08, 0x00, 0x09, 0x00, 0x0A, 0x00, 0x0B, 0x00, 0x0C, 0x00, 0x0D, 0x00, 0x0E, 0x00, 0x0F, 0x00,
+PackedGameAddress stage4_cutter_radius_choices[8] = {
+    { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 }, { 10, 11 }, { 12, 13 }, { 14, 15 },
 };
 
-u16 D_0026ED30[8] = {
-    0x090E, 0xF000, 0x55E0, 0x3545, 0x9BAB, 0x008B, 0x0000, 0x0000,
+CutterRadiusPattern stage4_nine_cutters_forward = { 14, 9, { 0, -16, -32, 85, 69, 53, -85, -101, -117 } };
+
+CutterRadiusPattern stage4_nine_cutters_reverse = { -14, 9, { 0, 16, 32, 85, 101, 117, -85, -69, -53 } };
+
+CutterRadiusPattern stage4_eight_cutters_forward = { 14, 8, { 0, 32, 64, 96, -128, -96, -64, -32 } };
+
+CutterRadiusPattern stage4_eight_cutters_reverse = { -14, 8, { 0, 32, 64, 96, -128, -96, -64, -32 } };
+
+CutterTenFormation stage4_ten_cutter_formation = { 14, 10, { { 0, 0x00 }, { -16, 0x01 }, { -32, 0x02 }, { -48, 0x03 }, { -128, 0x04 }, { 112, 0x05 }, { 96, 0x06 }, { 80, 0x07 }, { -24, 0x70 }, { 104, 0x71 } } };
+
+SpinnerMuzzleOffset stage4_cutter_bay_muzzles[4] = {
+    { 0xF640, 0xF980 }, { 0xF640, 0x0680 }, { 0xFE00, 0xF980 }, { 0xFE00, 0x0680 },
 };
 
-u16 D_0026ED40[8] = {
-    0x09F2, 0x1000, 0x5520, 0x7565, 0xBBAB, 0x00CB, 0x0000, 0x0000,
-};
-
-u16 D_0026ED50[8] = {
-    0x080E, 0x2000, 0x6040, 0xA080, 0xE0C0, 0x0000, 0x0000, 0x0000,
-};
-
-u16 D_0026ED60[8] = {
-    0x08F2, 0x2000, 0x6040, 0xA080, 0xE0C0, 0x0000, 0x0000, 0x0000,
-};
-
-u16 D_0026ED70[16] = {
-    0x0A0E, 0x0000, 0x01F0, 0x02E0, 0x03D0, 0x0480, 0x0570, 0x0660,
-    0x0750, 0x70E8, 0x7168, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-};
-
-u8 stage4_boss_fire_cutter_bay_b_table[16] = {
-    0x40, 0xF6, 0x80, 0xF9, 0x40, 0xF6, 0x80, 0x06, 0x00, 0xFE, 0x80, 0xF9, 0x00, 0xFE, 0x80, 0x06,
-};
-
-void (*stage4_boss_fire_cutter_bay_b_table_2[8])() = {
+void (*stage4_cutter_bay_volleys[8])() = {
     stage4_boss_fire_fixed_1,
     stage4_boss_fire_fixed_1,
     stage4_boss_fire_fixed_2way,
@@ -2108,25 +2075,16 @@ s32 stage4_boss_left_spinner_rounds_table[1] = {
     0x00689880,
 };
 
-u8 D_0028DC68[4] = {
-    0x00, 0x00, 0x01, 0x00,
-};
+PackedGameAddress stage4_cutter_formation_choices[2] = { { 0, 1 }, { 0, 1 } };
 
-u16 D_0028DC6C[2] = {
-    0x0000, 0x0001,
-};
-
-u16 D_0028DC70[4] = {
-    0x03F6, 0x0400, 0x0455, 0x04AB,
-};
+CutterThreeFormation stage4_three_cutter_formation[1] = {{ -10, 3, { { 0, 0x04 }, { 85, 0x04 }, { -85, 0x04 } } }};
 
 void (*stage4_boss_fire_both_sides_table[2])() = {
     stage4_boss_fire_fixed_fan_a,
     stage4_boss_fire_fixed_fan_b,
 };
-
 #ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_0026ED98, stage4_boss_fire_cutter_bay_b_table, 0x8);
+_Static_assert(sizeof(CutterRadiusPattern) == 16, "cutter radius pattern stride");
+_Static_assert(sizeof(CutterTenFormation) == 32, "ten-cutter formation size");
+_Static_assert(sizeof(CutterThreeFormation) == 8, "three-cutter formation size");
 #endif

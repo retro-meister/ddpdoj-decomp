@@ -11,14 +11,12 @@
 #include "player.h"
 #include "entity.h"
 #include "stage_doors.h"
+#include "stage4_boss.h"
 #include "sdk/ps2sdk.h"
 #include "continue_screen.h"
 #include "debug_views.h"
 #include "player_slot.h"
 
-extern u16 D_0026ED10[];
-extern u16 D_0028DC68[];
-extern u16 D_0028DC6C[];
 
 
 #ifndef DDPDOJ_PC
@@ -244,12 +242,6 @@ extern u16 stage1_boss_palette[32];
 extern u8 stage4_boss_enter_flash_at_4[];
 extern u8 stage4_boss_enter_flash_at_11[];
 extern u8 stage4_boss_enter_flash_at_18[];
-extern u16 D_0026ED30[];
-extern u16 D_0026ED40[];
-extern u16 D_0026ED50[];
-extern u16 D_0026ED60[];
-extern u16 D_0026ED70[];
-extern u16 D_0028DC70[];
 
 
 void startup_pointers_store_b(void) {
@@ -265,20 +257,16 @@ void startup_pointers_store_b(void) {
     STORE_ARCADE_ADDRESS(stage1_boss_enter_flash + 18, stage1_boss_entrance_colors);
     STORE_ARCADE_ADDRESS(stage1_boss_enter_flash + 25, stage1_boss_entrance_colors);
     STORE_ARCADE_ADDRESS(stage1_boss_enter_flash + 32, stage_sprite_colors_1f);
-    STORE_ARCADE_ADDRESS(((u16 *)D_0026ED10), D_0026ED30);
-    STORE_ARCADE_ADDRESS(D_0026ED10 + 2, D_0026ED40);
-    STORE_ARCADE_ADDRESS(D_0026ED10 + 4, D_0026ED50);
-    STORE_ARCADE_ADDRESS(D_0026ED10 + 6, D_0026ED60);
-    STORE_ARCADE_ADDRESS(D_0026ED10 + 8, D_0026ED30);
-    STORE_ARCADE_ADDRESS(D_0026ED10 + 10, D_0026ED40);
-    STORE_ARCADE_ADDRESS(D_0026ED10 + 12, D_0026ED50);
-    STORE_ARCADE_ADDRESS(D_0026ED10 + 14, D_0026ED60);
-    STORE_ARCADE_ADDRESS(((u16 *)D_0028DC68), D_0026ED70);
-#ifdef DDPDOJ_PC
-    STORE_ARCADE_ADDRESS(D_0028DC6C, D_0028DC70);
-#else
-    STORE_ARCADE_ADDRESS(D_0028DC68 + 2, D_0028DC70);
-#endif
+    STORE_ARCADE_ADDRESS(stage4_cutter_radius_choices[0], &stage4_nine_cutters_forward);
+    STORE_ARCADE_ADDRESS(stage4_cutter_radius_choices[1], &stage4_nine_cutters_reverse);
+    STORE_ARCADE_ADDRESS(stage4_cutter_radius_choices[2], &stage4_eight_cutters_forward);
+    STORE_ARCADE_ADDRESS(stage4_cutter_radius_choices[3], &stage4_eight_cutters_reverse);
+    STORE_ARCADE_ADDRESS(stage4_cutter_radius_choices[4], &stage4_nine_cutters_forward);
+    STORE_ARCADE_ADDRESS(stage4_cutter_radius_choices[5], &stage4_nine_cutters_reverse);
+    STORE_ARCADE_ADDRESS(stage4_cutter_radius_choices[6], &stage4_eight_cutters_forward);
+    STORE_ARCADE_ADDRESS(stage4_cutter_radius_choices[7], &stage4_eight_cutters_reverse);
+    STORE_ARCADE_ADDRESS(stage4_cutter_formation_choices[0], &stage4_ten_cutter_formation);
+    STORE_ARCADE_ADDRESS(stage4_cutter_formation_choices[1], stage4_three_cutter_formation);
     STORE_ARCADE_ADDRESS(stage4_boss_flash_palettes + 4, boss_flash_restore_colors);
     STORE_ARCADE_ADDRESS(stage4_boss_flash_palettes + 11, stage4_boss_flash_palettes_at_11);
     STORE_ARCADE_ADDRESS(stage4_boss_fade_palettes + 3, boss_destruction_glow_colors);
