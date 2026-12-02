@@ -1560,9 +1560,6 @@ void player_displays_reset(void) {
 }
 
 s32 sprite_draw_with_player_shadows();
-extern u8 player_ship_sprite_tables[];
-extern u16 player_ship_hitbox_tables[];
-extern u16 player_ship_shadow_tables[];
 extern u8 g_game_frame_ran;
 extern u16 g_select_screen_active;
 extern u16 g_frame_mod2;
@@ -2952,8 +2949,6 @@ extern u16 player_shield_start_sprites[];
 extern u16 player_draw_table[];
 extern u16 player_shield_palettes[];
 extern PackedGameAddress player_shield_sprite_tables[];
-extern u16 player_exhaust_sprite_tables[];
-extern u16 player_exhaust_slow_sprite_tables[];
 extern u8 g_setting_hitbox_display;
 
 void player_draw(void) {

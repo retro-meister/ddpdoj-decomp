@@ -1,7 +1,32 @@
 #ifndef DDPDOJ_PLAYER_TABLES_H
 #define DDPDOJ_PLAYER_TABLES_H
 
-#include "types.h"
+#include "game_address.h"
+
+extern PackedGameAddress player_ship_sprite_tables[];
+extern PackedGameAddress player_ship_hitbox_tables[];
+extern PackedGameAddress player_ship_shadow_tables[];
+extern PackedGameAddress player_exhaust_sprite_tables[];
+extern PackedGameAddress player_exhaust_slow_sprite_tables[];
+
+enum { SHIP_LEVEL_ROLL = 8, SHIP_ROLL_COUNT = 17 };
+
+typedef struct {
+    u16 sprite_hi;
+    u16 sprite_lo;
+} ShipRollSprite;
+
+typedef struct {
+    u16 hit_x_plus;
+    u16 hit_x_minus;
+} ShipRollHitbox;
+
+extern ShipRollSprite player_ship_sprites_00[];
+extern ShipRollSprite player_ship_sprites_01[];
+extern ShipRollHitbox player_ship_hitboxes_00[];
+extern ShipRollHitbox player_ship_hitboxes_01[];
+extern ShipRollSprite player_ship_shadows_00[];
+extern ShipRollSprite player_ship_shadows_01[];
 
 typedef struct {
     /* 0x00 */ u16 unused_00[3];

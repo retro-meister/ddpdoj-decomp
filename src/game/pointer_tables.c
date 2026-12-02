@@ -27,7 +27,6 @@ extern u16 option_shot_lists_4[];
 extern u16 option_style_params[];
 extern u16 option_strong_params[];
 extern u16 option_hyper_params[];
-extern u16 player_ship_sprite_tables[];
 
 extern u16 stage3_midboss_table[];
 extern u16 stage3_midboss_flash_palettes[];
@@ -2640,12 +2639,6 @@ extern u16 player_laser_levels_2[];
 extern u16 player_laser_levels_3[];
 extern u16 player_laser_levels_4[];
 extern u16 player_laser_levels_5[];
-extern u16 player_ship_sprites_00[];
-extern u16 player_ship_sprites_01[];
-extern u16 player_ship_hitboxes_00[];
-extern u16 player_ship_hitboxes_01[];
-extern u16 player_ship_shadows_00[];
-extern u16 player_ship_shadows_01[];
 extern u16 ship0_shot_list_1_00[];
 extern u16 ship0_shot_list_2_00[];
 extern u16 ship0_shot_list_3_00[];
@@ -2788,11 +2781,7 @@ extern u16 D_0028C930[];
 extern u16 D_0028C938[];
 extern u16 D_0028C940[];
 
-extern u16 player_ship_hitbox_tables[];
-extern u16 player_ship_shadow_tables[];
 extern PackedGameAddress player_shield_sprite_tables[];
-extern u16 player_exhaust_sprite_tables[];
-extern u16 player_exhaust_slow_sprite_tables[];
 
 void player_tables_init(void) {
     STORE_ARCADE_ADDRESS(((u16 *)player_weapon_tables), player_shot_levels_0);
@@ -2819,12 +2808,12 @@ void player_tables_init(void) {
     STORE_ARCADE_ADDRESS(player_laser_levels_5 + 14, (u32)player_laser_levels_3 + 8);
 #endif
     /* Roll offsets range from -0x20 to +0x20 around the neutral entry. */
-    STORE_ARCADE_ADDRESS(((u16 *)player_ship_sprite_tables), player_ship_sprites_00 + 16);
-    STORE_ARCADE_ADDRESS(player_ship_sprite_tables + 2, player_ship_sprites_01 + 16);
-    STORE_ARCADE_ADDRESS(player_ship_hitbox_tables, player_ship_hitboxes_00 + 16);
-    STORE_ARCADE_ADDRESS(player_ship_hitbox_tables + 2, player_ship_hitboxes_01 + 16);
-    STORE_ARCADE_ADDRESS(player_ship_shadow_tables, player_ship_shadows_00 + 16);
-    STORE_ARCADE_ADDRESS(player_ship_shadow_tables + 2, player_ship_shadows_01 + 16);
+    STORE_ARCADE_ADDRESS(player_ship_sprite_tables[0], &player_ship_sprites_00[SHIP_LEVEL_ROLL]);
+    STORE_ARCADE_ADDRESS(player_ship_sprite_tables[1], &player_ship_sprites_01[SHIP_LEVEL_ROLL]);
+    STORE_ARCADE_ADDRESS(player_ship_hitbox_tables[0], &player_ship_hitboxes_00[SHIP_LEVEL_ROLL]);
+    STORE_ARCADE_ADDRESS(player_ship_hitbox_tables[1], &player_ship_hitboxes_01[SHIP_LEVEL_ROLL]);
+    STORE_ARCADE_ADDRESS(player_ship_shadow_tables[0], &player_ship_shadows_00[SHIP_LEVEL_ROLL]);
+    STORE_ARCADE_ADDRESS(player_ship_shadow_tables[1], &player_ship_shadows_01[SHIP_LEVEL_ROLL]);
     STORE_ARCADE_ADDRESS(((u16 *)ship0_shot_lists_1), ship0_shot_list_1_00);
     STORE_ARCADE_ADDRESS(ship0_shot_lists_1 + 2, ship0_shot_list_1_01);
     STORE_ARCADE_ADDRESS(ship0_shot_lists_1 + 4, ship0_shot_list_1_02);
@@ -2923,8 +2912,8 @@ void player_tables_init(void) {
     STORE_ARCADE_ADDRESS(ship0_shot_list_3_05 + 8, ship0_shot_list_3_05_04);
     STORE_ARCADE_ADDRESS(player_shield_sprite_tables[0], player_shield_sprites_00);
     STORE_ARCADE_ADDRESS(player_shield_sprite_tables[1], player_shield_sprites_01);
-    STORE_ARCADE_ADDRESS(player_exhaust_sprite_tables, player_exhaust_sprites_00);
-    STORE_ARCADE_ADDRESS(player_exhaust_sprite_tables + 2, player_exhaust_sprites_01);
+    STORE_ARCADE_ADDRESS(player_exhaust_sprite_tables[0], player_exhaust_sprites_00);
+    STORE_ARCADE_ADDRESS(player_exhaust_sprite_tables[1], player_exhaust_sprites_01);
     STORE_ARCADE_ADDRESS(player_shield_sprites_01 + 8, player_shield_sprites_01_04);
     STORE_ARCADE_ADDRESS(player_shield_sprites_01 + 10, player_shield_sprites_01_05);
     STORE_ARCADE_ADDRESS(player_shield_sprites_01 + 12, player_shield_sprites_01_06);
@@ -2959,8 +2948,8 @@ void player_tables_init(void) {
     STORE_ARCADE_ADDRESS(player_exhaust_sprites_01 + 12, player_exhaust_sprites_01_06);
     STORE_ARCADE_ADDRESS(player_exhaust_sprites_01 + 14, player_exhaust_sprites_01_07);
     STORE_ARCADE_ADDRESS(player_exhaust_sprites_01 + 16, player_exhaust_sprites_01_08);
-    STORE_ARCADE_ADDRESS(player_exhaust_slow_sprite_tables, player_exhaust_slow_sprites_00);
-    STORE_ARCADE_ADDRESS(player_exhaust_slow_sprite_tables + 2, player_exhaust_slow_sprites_01);
+    STORE_ARCADE_ADDRESS(player_exhaust_slow_sprite_tables[0], player_exhaust_slow_sprites_00);
+    STORE_ARCADE_ADDRESS(player_exhaust_slow_sprite_tables[1], player_exhaust_slow_sprites_01);
     STORE_ARCADE_ADDRESS(player_exhaust_sprites_01 + 24, player_exhaust_sprites_01_12);
     STORE_ARCADE_ADDRESS(player_exhaust_sprites_01 + 26, player_exhaust_sprites_01_13);
     STORE_ARCADE_ADDRESS(player_exhaust_sprites_01 + 28, player_exhaust_sprites_01_14);
