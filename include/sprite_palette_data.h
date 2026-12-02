@@ -28,4 +28,12 @@ extern u16 stage2_midboss_sprite_colors[3][32];
 extern u16 stage1_midboss_sprite_colors[4][32];
 extern u16 maximum_level_text_colors[2][32];
 
+typedef struct {
+    u16 colors[32];
+    /* 0x040 */ u8 unused_040[0x7c0];
+    u32 tiles[14][7];
+    /* 0x988 */ u8 unused_988[8];
+} SettingsNoticeBackdrop;
+extern SettingsNoticeBackdrop settings_notice_backdrop;
+
 #endif

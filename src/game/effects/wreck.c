@@ -68,7 +68,6 @@ extern u8 settings_notice_fade_palettes_at_11[];
 extern u8 settings_notice_fade_palettes_at_4[];
 extern u16 logo_fade_colors[];
 extern u16 startup_fade_colors[];
-extern struct D002687b0Record D_002687B0;
 extern u16 D_00269750[];
 extern u16 D_00269780[];
 extern u16 D_002697B0[];
@@ -193,7 +192,7 @@ void startup_pointers_store_a(void) {
     STORE_ARCADE_ADDRESS(settings_notice_fade_palettes + 4, ((u16 *)settings_notice_fade_palettes_at_4));
     STORE_ARCADE_ADDRESS(settings_notice_fade_palettes + 11, ((u16 *)settings_notice_fade_palettes_at_11));
     STORE_ARCADE_ADDRESS(settings_notice_fade_palettes + 18, ((u16 *)settings_notice_fade_palettes_at_18));
-    STORE_ARCADE_ADDRESS(settings_notice_fade_palettes + 25, ((u16 *)&D_002687B0));
+    STORE_ARCADE_ADDRESS(settings_notice_fade_palettes + 25, settings_notice_backdrop.colors);
     STORE_ARCADE_ADDRESS(ranking_entry_fade.runs[0].palette, ranking_sprite_colors_00);
     STORE_ARCADE_ADDRESS(ranking_entry_fade.runs[1].palette, ranking_sprite_colors_01);
     STORE_ARCADE_ADDRESS(ranking_entry_fade.runs[2].palette, ranking_sprite_colors_04);

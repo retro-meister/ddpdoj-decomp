@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "text_layer.h"
 #include "common.h"
 #include "black_label.h"
@@ -163,7 +164,6 @@ void enemy_remove_entry(void);
 void layers_reset(void);
 void bg_scroll_reset(void);
 void bg_layer_clear(void);
-extern u32 D_00268FB0[];
 
 void settings_notice_layers_setup(void) {
     u32 t1;
@@ -172,13 +172,13 @@ void settings_notice_layers_setup(void) {
     bg_layer_clear();
     layers_reset();
     reg_tmp.w = 0;
-    reg_a1 = (u8 *)D_00268FB0;
+    reg_a1 = (u8 *)settings_notice_backdrop.tiles;
     reg_d6.w = 0xD;
     do {
         reg_a2 = (u8 *)((u32 *)g_bg_layer.rows);
         reg_a2 += reg_tmp.w;
         reg_d7.w = 6;
-    loop_1:
+    copy_notice_column:
         reg_d4.w = *(u32 *)reg_a1;
         reg_a1 += 4;
         reg_d4.h[1] += 0xC00;
@@ -186,7 +186,7 @@ void settings_notice_layers_setup(void) {
         reg_a2 += 0x100;
         t1 = reg_d7.h[0] - 1;
         reg_d7.h[0] = t1;
-        if (((s64)((s64)(u16)t1 << 0x30) >> 0x30) >= 0) goto loop_1;
+        if (((s64)((s64)(u16)t1 << 0x30) >> 0x30) >= 0) goto copy_notice_column;
         reg_tmp.w += 4;
         reg_tmp.h[0] = reg_tmp.b[0];
     } while ((s16)(--reg_d6.h[0]) >= 0);
@@ -283,41 +283,59 @@ loop_1:
 s32 fade_in();
 s32 fade_release();
 s32 fade_is_running();
-extern u8 *D_0028DF48;
-extern u8 *D_0028DF4C;
-extern u8 *D_0028DF50;
-extern u8 *D_0028DF54;
-extern u8 *D_0028DF58;
-extern u8 *D_0028DF5C;
-extern u8 *D_0028DF60;
-extern u32 D_0028DF64;
-extern u32 D_0028DF68;
-extern u32 D_0028DF6C;
-extern u32 D_0028DF70;
-extern u32 D_0028DF74;
-extern u32 D_0028DF78;
-extern u32 D_0028DF7C;
-extern u32 D_0028DF80;
+typedef struct {
+    u8 *a6, *a5, *a4, *a3, *a2, *a1, *a0;
+    u32 d7, d6, d5, d4, d3, d2, d1, d0;
+} NoticeSavedRegisters;
+
+#ifdef DDPDOJ_PC
+#define NOTICE_REGISTER_SECTION
+#else
+#define NOTICE_REGISTER_SECTION __attribute__((section(".sbss"), aligned(4)))
+#endif
+extern NoticeSavedRegisters settings_notice_registers NOTICE_REGISTER_SECTION;
 extern u32 g_settings_notice_fade;
 extern u16 g_settings_notice_shown;
 extern u8 g_settings_notice_fade_flags;
 
+static inline void settings_notice_save_registers(void) {
+    settings_notice_registers.d0 = reg_d0.w;
+    settings_notice_registers.d1 = reg_d1.w;
+    settings_notice_registers.d2 = reg_d2.w;
+    settings_notice_registers.d3 = reg_d3.w;
+    settings_notice_registers.d4 = reg_d4.w;
+    settings_notice_registers.d5 = reg_d5.w;
+    settings_notice_registers.d6 = reg_d6.w;
+    settings_notice_registers.d7 = reg_d7.w;
+    settings_notice_registers.a0 = reg_a0;
+    settings_notice_registers.a1 = reg_a1;
+    settings_notice_registers.a2 = reg_a2;
+    settings_notice_registers.a3 = reg_a3;
+    settings_notice_registers.a4 = reg_a4;
+    settings_notice_registers.a5 = reg_a5;
+    settings_notice_registers.a6 = reg_a6;
+}
+
+static inline void settings_notice_restore_registers(void) {
+    reg_d0.w = settings_notice_registers.d0;
+    reg_d1.w = settings_notice_registers.d1;
+    reg_d2.w = settings_notice_registers.d2;
+    reg_d3.w = settings_notice_registers.d3;
+    reg_d4.w = settings_notice_registers.d4;
+    reg_d5.w = settings_notice_registers.d5;
+    reg_d6.w = settings_notice_registers.d6;
+    reg_d7.w = settings_notice_registers.d7;
+    reg_a0 = settings_notice_registers.a0;
+    reg_a1 = settings_notice_registers.a1;
+    reg_a2 = settings_notice_registers.a2;
+    reg_a3 = settings_notice_registers.a3;
+    reg_a4 = settings_notice_registers.a4;
+    reg_a5 = settings_notice_registers.a5;
+    reg_a6 = settings_notice_registers.a6;
+}
+
 void settings_notice_update_with_fade_in(void) {
-    D_0028DF80 = reg_d0.w;
-    D_0028DF7C = reg_d1.w;
-    D_0028DF78 = reg_d2.w;
-    D_0028DF74 = reg_d3.w;
-    D_0028DF70 = reg_d4.w;
-    D_0028DF6C = reg_d5.w;
-    D_0028DF68 = reg_d6.w;
-    D_0028DF64 = reg_d7.w;
-    D_0028DF60 = (u8 *)(reg_a0);
-    D_0028DF5C = reg_a1;
-    D_0028DF58 = reg_a2;
-    D_0028DF54 = reg_a3;
-    D_0028DF50 = reg_a4;
-    D_0028DF4C = reg_a5;
-    D_0028DF48 = reg_a6;
+    settings_notice_save_registers();
     if (!(g_settings_notice_fade_flags & 1)) {
         g_settings_notice_fade_flags |= 1;
         reg_a0 = (u8 *)settings_notice_fade_palettes;
@@ -343,7 +361,6 @@ void settings_notice_update_with_fade_in(void) {
 }
 
 s32 palette_bank_a_load();
-extern u8 D_002687B0[];
 extern u16 settings_notice_fade_palettes_at_4[32];
 extern u16 settings_notice_fade_palettes_at_11[32];
 
@@ -375,7 +392,7 @@ void black_label_title_init(void) {
     unsigned int i;
     for (i = 0; i < 3; ++i) settings_notice_extend_texts[i] = extend_points[i][0];
     for (i = 0; i < 32; ++i) {
-        ((u16 *)D_002687B0)[i] = background[i];
+        settings_notice_backdrop.colors[i] = background[i];
         settings_notice_fade_palettes_at_4[i] = lettering[i];
         settings_notice_fade_palettes_at_11[i] = emblem[i];
     }
@@ -385,87 +402,31 @@ void black_label_title_init(void) {
 extern u16 g_settings_notice_loaded;
 
 void settings_notice_draw_static(void) {
-    D_0028DF80 = reg_d0.w;
-    D_0028DF7C = reg_d1.w;
-    D_0028DF78 = reg_d2.w;
-    D_0028DF74 = reg_d3.w;
-    D_0028DF70 = reg_d4.w;
-    D_0028DF6C = reg_d5.w;
-    D_0028DF68 = reg_d6.w;
-    D_0028DF64 = reg_d7.w;
-    D_0028DF60 = (u8 *)(reg_a0);
-    D_0028DF5C = reg_a1;
-    D_0028DF58 = reg_a2;
-    D_0028DF54 = reg_a3;
-    D_0028DF50 = reg_a4;
-    D_0028DF4C = reg_a5;
-    D_0028DF48 = reg_a6;
+    settings_notice_save_registers();
     if (g_settings_notice_loaded != 0) {
         settings_notice_draw();
         return;
     }
     reg_d0.h[0] = 0;
     g_settings_notice_loaded = 1;
-    reg_a0 = (u8 *)D_002687B0;
+    reg_a0 = (u8 *)settings_notice_backdrop.colors;
     palette_bank_a_load();
     settings_notice_palettes_load();
     settings_notice_draw();
 }
 
 void settings_notice_graphics_load(void) {
-    D_0028DF80 = reg_d0.w;
-    D_0028DF7C = reg_d1.w;
-    D_0028DF78 = reg_d2.w;
-    D_0028DF74 = reg_d3.w;
-    D_0028DF70 = reg_d4.w;
-    D_0028DF6C = reg_d5.w;
-    D_0028DF68 = reg_d6.w;
-    D_0028DF64 = reg_d7.w;
-    D_0028DF60 = reg_a0;
-    D_0028DF5C = reg_a1;
-    D_0028DF58 = reg_a2;
-    D_0028DF54 = reg_a3;
-    D_0028DF50 = reg_a4;
-    D_0028DF4C = reg_a5;
-    D_0028DF48 = reg_a6;
-    reg_a0 = (u8 *)D_002687B0;
+    settings_notice_save_registers();
+    reg_a0 = (u8 *)settings_notice_backdrop.colors;
     reg_d0.h[0] = 0;
     palette_bank_a_load();
     settings_notice_palettes_load();
-    reg_d0.w = D_0028DF80;
-    reg_d1.w = D_0028DF7C;
-    reg_d2.w = D_0028DF78;
-    reg_d3.w = D_0028DF74;
-    reg_d4.w = D_0028DF70;
-    reg_d5.w = D_0028DF6C;
-    reg_d6.w = D_0028DF68;
-    reg_d7.w = D_0028DF64;
-    reg_a0 = (u8 *)D_0028DF60;
-    reg_a1 = (u8 *)D_0028DF5C;
-    reg_a2 = (u8 *)D_0028DF58;
-    reg_a3 = (u8 *)D_0028DF54;
-    reg_a4 = (u8 *)D_0028DF50;
-    reg_a5 = (u8 *)D_0028DF4C;
-    reg_a6 = (u8 *)D_0028DF48;
+    settings_notice_restore_registers();
 }
 
 #ifndef DEATH_LABEL
 void settings_notice_update_timed(void) {
-    D_0028DF80 = reg_d0.w;
-    D_0028DF7C = reg_d1.w;
-    D_0028DF78 = reg_d2.w;
-    D_0028DF74 = reg_d3.w;
-    D_0028DF70 = reg_d4.w;
-    D_0028DF6C = reg_d5.w;
-    D_0028DF68 = reg_d6.w;
-    D_0028DF64 = reg_d7.w;
-    D_0028DF60 = (u8 *)(reg_a0);
-    D_0028DF5C = reg_a1;
-    D_0028DF58 = reg_a2;
-    D_0028DF54 = reg_a3;
-    D_0028DF50 = reg_a4;
-    D_0028DF4C = reg_a5;
-    D_0028DF48 = reg_a6;
+    settings_notice_save_registers();
     if (g_settings_notice_loaded != 0) {
         settings_notice_update_until_fade_out();
         return;
@@ -473,7 +434,7 @@ void settings_notice_update_timed(void) {
     reg_d0.h[0] = 0;
     g_settings_notice_loaded = 1;
     g_settings_notice_time = 0x258;
-    reg_a0 = (u8 *)D_002687B0;
+    reg_a0 = (u8 *)settings_notice_backdrop.colors;
     palette_bank_a_load();
     settings_notice_palettes_load();
     settings_notice_draw();
@@ -525,21 +486,7 @@ void settings_notice_draw(void) {
 }
 
 void settings_notice_return_running(void) {
-    reg_d0.w = D_0028DF80;
-    reg_d1.w = D_0028DF7C;
-    reg_d2.w = D_0028DF78;
-    reg_d3.w = D_0028DF74;
-    reg_d4.w = D_0028DF70;
-    reg_d5.w = D_0028DF6C;
-    reg_d6.w = D_0028DF68;
-    reg_d7.w = D_0028DF64;
-    reg_a0 = (u8 *)D_0028DF60;
-    reg_a1 = (u8 *)D_0028DF5C;
-    reg_a2 = (u8 *)D_0028DF58;
-    reg_a3 = (u8 *)D_0028DF54;
-    reg_a4 = (u8 *)D_0028DF50;
-    reg_a5 = (u8 *)D_0028DF4C;
-    reg_a6 = (u8 *)D_0028DF48;
+    settings_notice_restore_registers();
     cond_flag = 1;
 }
 
@@ -551,21 +498,7 @@ void settings_notice_return_running(void) {
 
 
 void settings_notice_return_finished(void) {
-    reg_d0.w = D_0028DF80;
-    reg_d1.w = D_0028DF7C;
-    reg_d2.w = D_0028DF78;
-    reg_d3.w = D_0028DF74;
-    reg_d4.w = D_0028DF70;
-    reg_d5.w = D_0028DF6C;
-    reg_d6.w = D_0028DF68;
-    reg_d7.w = D_0028DF64;
-    reg_a0 = D_0028DF60;
-    reg_a1 = D_0028DF5C;
-    reg_a2 = D_0028DF58;
-    reg_a3 = D_0028DF54;
-    reg_a4 = D_0028DF50;
-    reg_a5 = D_0028DF4C;
-    reg_a6 = D_0028DF48;
+    settings_notice_restore_registers();
     cond_flag = 0;
 }
 
@@ -727,22 +660,7 @@ void enemy_remove_entry(void) {
     enemy_remove();
 }
 
-/* .sbss (the compiler lays these out in reverse) */
-u32 D_0028DF80;
-u32 D_0028DF7C;
-u32 D_0028DF78;
-u32 D_0028DF74;
-u32 D_0028DF70;
-u32 D_0028DF6C;
-u32 D_0028DF68;
-u32 D_0028DF64;
-u8 *D_0028DF60;
-u8 *D_0028DF5C;
-u8 *D_0028DF58;
-u8 *D_0028DF54;
-u8 *D_0028DF50;
-u8 *D_0028DF4C;
-u8 *D_0028DF48;
+NoticeSavedRegisters settings_notice_registers NOTICE_REGISTER_SECTION;
 
 #ifdef DEATH_LABEL
 char *settings_notice_rapid_fire_texts[2] = {

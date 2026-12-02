@@ -5735,7 +5735,6 @@ D_00266338 = 0x26bc68;
 rng_pair_values_large_second = 0x26c002;
 rng_pair_values_medium_second = 0x26c102;
 rng_pair_values_small_second = 0x26c202;
-D_00268FB0 = 0x26eab0;
 D_002693CA = 0x26eeca;
 D_002693D8 = 0x26eed8;
 D_00269708 = 0x26f208;
