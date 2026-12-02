@@ -561,7 +561,6 @@ s32 p1_bee_value_update();
 s32 p2_bee_value_update();
 s32 bee_collected();
 s32 sfx_bee_pickup();
-extern u8 *reg_call_target_as_u8_p;
 
 void score_pickup_bee(void) {
 #ifndef DDPDOJ_PC
@@ -611,8 +610,8 @@ next_4:
     reg_tmp.h[1] = *(u16 *)(reg_a6 + 0x28);
     reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x2A);
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     return;
 next_5:
     ENTITY(reg_a6)->y.h -= 0x60;

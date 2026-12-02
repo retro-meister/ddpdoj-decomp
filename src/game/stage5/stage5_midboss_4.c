@@ -513,7 +513,6 @@ next_speed:
 
 s32 target_player_get();
 extern u16 stage5_midboss4_move_to_player_table[];
-extern u16 *reg_a4_as_u16_p;
 
 void stage5_midboss4_move_to_player(arg0)
     u16 arg0;
@@ -569,13 +568,13 @@ start_beams:
         }
     }
     ENTITY(reg_a6)->move.b.speed = 0x32U;
-    reg_a4_as_u16_p = stage5_midboss4_move_to_player_table;
+    reg_a4 = (u8 *)stage5_midboss4_move_to_player_table;
 next_speed:
-    reg_d1.h[0] = *reg_a4_as_u16_p;
-    reg_a4_as_u16_p += 1;
+    reg_d1.h[0] = *(u16 *)reg_a4;
+    reg_a4 += sizeof(u16);
     if ((s16) reg_d1.h[0] != -1) {
-        reg_d2.h[0] = *reg_a4_as_u16_p;
-        reg_a4_as_u16_p += 1;
+        reg_d2.h[0] = *(u16 *)reg_a4;
+        reg_a4 += sizeof(u16);
         if ((s16) reg_d1.h[0] >= (s16) reg_d0.h[0]) {
             ENTITY(reg_a6)->move.b.speed = (u8) reg_d2.b[0];
         } else {

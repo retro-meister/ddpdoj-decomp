@@ -200,16 +200,6 @@ CoinSlot g_coin_slot_1[1];
 CoinSlot g_coin_slot_2[1];
 s32 coin_input_unused_word;
 
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-
-
-PC_DATA_ALIAS(reg_a0_as_s8_p, reg_a0, 0x0);
-PC_DATA_ALIAS(reg_a4_as_u16_p, reg_a4, 0x0);
-PC_DATA_ALIAS(reg_call_target_as_fn, reg_call_target, 0x0);
-PC_DATA_ALIAS(reg_call_target_as_u8_p, reg_call_target, 0x0);
-#endif
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"

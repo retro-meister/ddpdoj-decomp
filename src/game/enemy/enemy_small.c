@@ -142,7 +142,6 @@ void small_tank_wreck(void) {
 }
 
 typedef void (*Fn)(void);
-extern u8 *reg_call_target_as_u8_p;
 
 void small_tank_smoke(void) {
     reg_d2.w = 0;
@@ -158,8 +157,8 @@ void small_tank_smoke(void) {
     reg_tmp.h[1] = SMALL_TANK(reg_a5)->draw_turret[0];
     reg_tmp.h[0] = SMALL_TANK(reg_a5)->draw_turret[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
 }
 
 

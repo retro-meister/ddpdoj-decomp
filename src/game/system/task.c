@@ -103,7 +103,6 @@ void task_reset_all(void) {
 
 #ifndef DDPDOJ_PC
 typedef void (*Fn)();
-extern u32 reg_call_target_as_u32;
 #endif
 
 void task_run_all(void) {
@@ -131,8 +130,8 @@ void task_run_all(void) {
 #else
             reg_tmp.h[1] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
             reg_tmp.h[0] = (((reg_d1.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((reg_d1.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
-            reg_call_target_as_u32 = reg_tmp.w;
-            ((Fn)reg_call_target_as_u32)();
+            reg_call_target = ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w);
+            reg_call_target();
 #endif
             reg_d0.w = remaining;
             reg_a5 = (u8 *)(task);

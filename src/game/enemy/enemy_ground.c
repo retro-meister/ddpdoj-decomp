@@ -2611,7 +2611,6 @@ void battleship_b_next_salvo(void) {
 }
 
 typedef void (*Fn)(void);
-extern u8 *reg_call_target_as_u8_p;
 
 void battleship_b_fire(void) {
     reg_d0.h[0] = BATTLESHIP_B(reg_a5)->fire_step;
@@ -2627,8 +2626,8 @@ void battleship_b_fire(void) {
     reg_a0 += reg_d0.h[0];
     reg_tmp.h[1] = *(u16 *)reg_a0;
     reg_tmp.h[0] = *(u16 *)(reg_a0 + 2);
-    reg_call_target_as_u8_p = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w);
+    reg_call_target();
 }
 
 
@@ -3072,8 +3071,8 @@ void battleship_c_fire(void) {
     reg_a0 += reg_d0.h[0];
     reg_tmp.h[1] = *(u16 *)reg_a0;
     reg_tmp.h[0] = *(u16 *)(reg_a0 + 2);
-    reg_call_target_as_u8_p = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w);
+    reg_call_target();
 }
 
 
@@ -3154,9 +3153,7 @@ typedef void (*Fn)();
 #endif
 
 s32 sfx_explosion_air_medium();
-#ifndef DDPDOJ_PC
-extern u32 reg_call_target_as_u32;
-#endif
+
 
 void wing_gunner(void) {
     u16 temp_a1;
@@ -3226,12 +3223,8 @@ block_11:
                     reg_d0.h[0] *= 4;
                     reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
                     reg_tmp.h[0] = (((reg_d0.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((reg_d0.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
-#ifdef DDPDOJ_PC
-                    ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w)();
-#else
-                    reg_call_target_as_u32 = reg_tmp.w;
-                    ((Fn)reg_call_target_as_u32)();
-#endif
+                    reg_call_target = ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w);
+                    reg_call_target();
                     WING_GUNNER(reg_a5)->shots_fired += 1;
                     reg_d0.w = 4;
                     reg_d1.w = 3;

@@ -81,7 +81,6 @@ s32 entity_advance256();
 extern u16 g_frame_mod8;
 extern u16 g_frame_mod2;
 extern u16 g_game_frame;
-extern u8 *reg_call_target_as_u8_p;
 
 void debris_update_loop(void) {
     u32 cnt;
@@ -186,8 +185,8 @@ next_set:
     reg_d0.h[0] = ((DebrisSlot *)reg_a6)->layer_offset;
     reg_a0 += reg_d0.h[0] * (sizeof(EffectRoutine) / 4);
     reg_a0 = *(u8 **)reg_a0;
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn) reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     reg_a6 += sizeof(DebrisSlot);
     cnt = reg_d7.h[0] - 1;
     reg_d7.h[0] = cnt;
@@ -201,8 +200,8 @@ next_8:
     reg_d0.h[0] = ((DebrisSlot *)reg_a6)->layer_offset;
     reg_a0 += reg_d0.h[0] * (sizeof(EffectRoutine) / 4);
     reg_a0 = *(u8 **)reg_a0;
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn) reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
 next_9:
     reg_a6 += sizeof(DebrisSlot);
     cnt = reg_d7.h[0] - 1;

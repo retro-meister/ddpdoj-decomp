@@ -36,7 +36,6 @@ void scenery_reset(void) {
 }
 
 extern u8 g_ground_no_draw;
-extern u8 *reg_call_target_as_u8_p;
 
 void scenery_run(void) {
     u32 temp_s0;
@@ -51,9 +50,9 @@ void scenery_run(void) {
                 reg_tmp.h[1] = SCENERY(reg_a6)->routine[0];
                 reg_tmp.h[0] = SCENERY(reg_a6)->routine[1];
                 reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-                reg_call_target_as_u8_p = reg_a1;
+                reg_call_target = (Fn)reg_a1;
                 temp_s0 = reg_d7.w;
-                ((Fn)reg_call_target_as_u8_p)();
+                reg_call_target();
                 reg_d7.w = temp_s0;
             }
             reg_a6 += sizeof(Scenery);

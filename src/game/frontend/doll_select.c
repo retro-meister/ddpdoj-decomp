@@ -103,7 +103,6 @@ s32 select_panel_piece_5_draw();
 s32 select_panel_piece_6_draw();
 s32 select_other_side_piece_draw();
 s32 select_panel_piece_9_draw();
-extern u8 *reg_call_target_as_u8_p;
 
 void doll_select_input(void) {
     u8 *temp_s0;
@@ -123,8 +122,8 @@ void doll_select_input(void) {
     reg_tmp.h[1] = *(u16 *)(reg_a4 + 6);
     reg_tmp.h[0] = *(u16 *)(reg_a4 + 8);
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     if (reg_d0.w & 4) {
         sfx_cursor_move();
         SHIP_SELECT_PANEL(reg_a6)->restart_caption.sh = 1;

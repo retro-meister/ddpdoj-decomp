@@ -123,7 +123,6 @@ extern u16 g_stage;
 extern u8 g_replay_taken_over;
 extern u8 g_replay_mode;
 extern u8 g_simulation_active;
-extern u8 *reg_call_target_as_u8_p;
 
 void join_select_task(void) {
     u8 state;
@@ -226,8 +225,8 @@ block_51:
     reg_tmp.h[1] = *(u16 *)(reg_a4 + 4);
     reg_tmp.h[0] = *(u16 *)(reg_a4 + 6);
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     if (!(reg_d0.w & 0x8000)) {
         goto block_52;
     }
@@ -238,8 +237,8 @@ block_51:
     reg_tmp.h[1] = *(u16 *)(reg_a4 + 0xC);
     reg_tmp.h[0] = *(u16 *)(reg_a4 + 0xE);
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     if (cond_flag != 0) {
         goto block_52;
     }
@@ -316,8 +315,8 @@ void join_select_ship_step(void) {
     reg_tmp.h[1] = *(u16 *)(reg_a4 + 8);
     reg_tmp.h[0] = *(u16 *)(reg_a4 + 0xA);
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     if (reg_d0.w & 4) {
         *(u8 *)(reg_a5 + 0xF) -= 1;
         *(s8 *)(reg_a5 + 0xC) = 1;
@@ -429,8 +428,8 @@ void join_select_doll_step(void) {
     reg_tmp.h[1] = *(u16 *)(reg_a4 + 8);
     reg_tmp.h[0] = *(u16 *)(reg_a4 + 0xA);
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     reg_d7.w = 0;
     reg_d7.b[0] = *(u8 *)(reg_a5 + 0xE);
     reg_d6.h[0] = reg_d7.h[0];

@@ -239,7 +239,6 @@ typedef void (*Fn)();
 
 extern u16 g_enemy_count_second;
 extern u16 g_enemy_count;
-extern u8 *reg_call_target_as_u8_p;
 
 void enemies_run(void) {
     u32 temp_s0;
@@ -259,9 +258,9 @@ void enemies_run(void) {
             reg_tmp.h[1] = *(u16 *)(reg_a5 + 0x4C);
             reg_tmp.h[0] = *(u16 *)(reg_a5 + 0x4E);
             reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-            reg_call_target_as_u8_p = reg_a1;
+            reg_call_target = (Fn)reg_a1;
             temp_s0 = reg_d6.w;
-            ((Fn)reg_call_target_as_u8_p)();
+            reg_call_target();
             reg_d6.w = temp_s0;
             reg_d0.h[0] = *(u16 *)(reg_a5 + 4);
             reg_d0.h[0] += 1;
@@ -833,7 +832,6 @@ enemies_stopped:
     reg_d3.w = 0;
 }
 
-extern s8 *reg_a0_as_s8_p;
 
 void enemy_path_loop(void) {
     reg_d0.w = 0;
@@ -852,7 +850,7 @@ void enemy_path_draw_layer(void) {
 
 void enemy_path_ground_hits(void)
 {
-    reg_d0.b[0] = *reg_a0_as_s8_p++;
+    reg_d0.b[0] = *(s8 *)reg_a0++;
     reg_d0.b[0] -= 1;
 
     if (reg_d0.b[0] == 0) {
@@ -865,8 +863,8 @@ void enemy_path_ground_hits(void)
 
 void enemy_path_air_hits(void)
 {
-    reg_d0.b[0] = (u8)*reg_a0_as_s8_p;
-    reg_a0_as_s8_p += 1;
+    reg_d0.b[0] = *(s8 *)reg_a0;
+    reg_a0 += 1;
     reg_d0.b[0] -= 1;
 
     if (reg_d0.b[0] == 0) {

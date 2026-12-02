@@ -598,9 +598,7 @@ extern u32 ending_mode_doll_a_table_3;
 extern u8 *ending_mode_doll_a_table_4[2];
 void input_get_p1_pressed();
 void input_get_p2_pressed();
-#ifndef DDPDOJ_PC
-extern u32 reg_call_target_as_u32;
-#endif
+
 
 
 void ending_mode_doll_a(void) {
@@ -638,24 +636,16 @@ check_choice_phase:
     if (ENDING_STATE->phase != 2) goto check_fade_phase;
     reg_tmp.h[1] = ENDING_STATE->read_pressed[0];
     reg_tmp.h[0] = ENDING_STATE->read_pressed[1];
-#ifdef DDPDOJ_PC
-    ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w)();
-#else
-    reg_call_target_as_u32 = reg_tmp.w;
-    ((Fn) reg_call_target_as_u32)();
-#endif
+    reg_call_target = ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w);
+    reg_call_target();
     if (!(reg_d0.h[0] & 4)) goto check_second_direction;
     g_ending.sequence.loop_choice += 1;
     sfx_cursor_move();
 check_second_direction:
     reg_tmp.h[1] = ENDING_STATE->read_pressed[0];
     reg_tmp.h[0] = ENDING_STATE->read_pressed[1];
-#ifdef DDPDOJ_PC
-    ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w)();
-#else
-    reg_call_target_as_u32 = reg_tmp.w;
-    ((Fn) reg_call_target_as_u32)();
-#endif
+    reg_call_target = ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w);
+    reg_call_target();
     if (!(reg_d0.h[0] & 8)) goto check_confirmation;
     g_ending.sequence.loop_choice += 1;
     sfx_cursor_move();
@@ -663,12 +653,8 @@ check_confirmation:
     g_ending.sequence.loop_choice &= 1;
     reg_tmp.h[1] = ENDING_STATE->read_pressed[0];
     reg_tmp.h[0] = ENDING_STATE->read_pressed[1];
-#ifdef DDPDOJ_PC
-    ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w)();
-#else
-    reg_call_target_as_u32 = reg_tmp.w;
-    ((Fn) reg_call_target_as_u32)();
-#endif
+    reg_call_target = ARCADE_ADDRESS_DECODE(Fn, reg_tmp.w);
+    reg_call_target();
     reg_d0.h[0] &= 0x70;
     if (reg_d0.h[0] == 0) goto tick_choice_timer;
 confirm_choice:

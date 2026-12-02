@@ -219,7 +219,6 @@ extern u16 g_enemy_signal_9;
 extern u16 g_enemy_signal_8;
 extern Field16 g_enemy_signal_6;
 extern u16 g_enemies_stopped;
-extern u16 *reg_a4_as_u16_p;
 
 void stage4_boss_cutter(void) {
     if (GAME_RULE(0, g_enemy_signal_e == 2 && ENTITY(reg_a6)[1].attr.b.flip == 0xFF)) goto next_5;
@@ -329,11 +328,13 @@ next_150:
     reg_d3.h[0] = ENTITY(reg_a6)->offset_x.h;
     distance_between();
     ENTITY(reg_a6)->move.b.speed = 0x40;
-    reg_a4_as_u16_p = (u16 *)stage4_boss_cutter_table_2;
+    reg_a4 = (u8 *)stage4_boss_cutter_table_2;
 loop_160:
-    reg_d1.h[0] = *reg_a4_as_u16_p++;
+    reg_d1.h[0] = *(u16 *)reg_a4;
+    reg_a4 += sizeof(u16);
     if ((s16) reg_d1.h[0] == -1) goto next_170;
-    reg_d2.h[0] = *reg_a4_as_u16_p++;
+    reg_d2.h[0] = *(u16 *)reg_a4;
+    reg_a4 += sizeof(u16);
     if ((s16) reg_d1.h[0] < (s16) reg_d0.h[0]) goto loop_160;
     ENTITY(reg_a6)->move.b.speed = reg_d2.b[0];
 next_170:

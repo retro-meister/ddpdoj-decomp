@@ -215,7 +215,6 @@ extern u16 g_p2_hyper_active;
 extern u16 g_p1_hyper_active;
 extern u16 g_enemies_stopped;
 extern u16 g_true_last_boss;
-extern u8 *reg_call_target_as_u8_p;
 
 void boss_slots_run(void) {
     u32 temp_s0;
@@ -247,9 +246,9 @@ void boss_slots_run(void) {
                 reg_tmp.h[1] = ((BossPartDraw *)temp_s1)->draw_address[0];
                 reg_tmp.h[0] = ((BossPartDraw *)temp_s1)->draw_address[1];
                 reg_a3 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-                reg_call_target_as_u8_p = reg_a3;
+                reg_call_target = (Fn)reg_a3;
                 temp_s0 = reg_d7.w;
-                ((Fn)reg_call_target_as_u8_p)();
+                reg_call_target();
                 reg_a4 = temp_s1;
                 reg_d7.w = temp_s0;
             }

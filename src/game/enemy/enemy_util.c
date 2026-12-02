@@ -8,7 +8,6 @@ void ground_step_unused(void) {
 }
 
 typedef void (*Fn)(void);
-extern u8 *reg_call_target_as_u8_p;
 
 void enemy_variant_offset_a_get(void) {
     reg_d0.h[0] = ENTITY(reg_a6)->misc.h;
@@ -17,8 +16,8 @@ void enemy_variant_offset_a_get(void) {
     reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
 }
 
 
@@ -29,8 +28,8 @@ void enemy_variant_offset_b_get(void) {
     reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
 }
 
 
@@ -41,8 +40,8 @@ void enemy_variant_offset_c_get(void) {
     reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
 }
 
 
@@ -269,7 +268,6 @@ next_5:
 #pragma push
 #pragma opt_propagation off
 extern u8 g_ground_no_draw;
-extern void (*reg_call_target_as_fn)(void);
 
 void scenery_draw(void (*callback)(void))
 {
@@ -283,8 +281,8 @@ void scenery_draw(void (*callback)(void))
         reg_d2.h[0] = state[9];
         reg_d4.w = 0;
         reg_d4.h[0] = state[6];
-        reg_call_target_as_fn = callback;
-        reg_call_target_as_fn();
+        reg_call_target = callback;
+        reg_call_target();
     }
 }
 #pragma pop

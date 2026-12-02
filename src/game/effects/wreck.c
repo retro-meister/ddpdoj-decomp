@@ -756,7 +756,6 @@ void wrecks_update(void) {
 
 typedef void (*Fn)(void);
 
-extern u8 *reg_call_target_as_u8_p;
 
 void wrecks_update_loop(void) {
     u32 t1;
@@ -795,8 +794,8 @@ draw_wreck:
     reg_d0.w = 0;
     reg_d0.b[0] = WRECK(reg_a6)->animation.draw_layer;
     reg_a0 = *(u8 **)(reg_a4 + reg_d0.h[0] * (sizeof(void *) / 4));
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn)reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     reg_a6 += sizeof(WreckSlot);
     t1 = reg_d7.h[0] - 1;
     reg_d7.h[0] = t1;

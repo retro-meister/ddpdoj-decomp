@@ -659,7 +659,6 @@ s32 enemies_stop();
 s32 game_both_players_out_check();
 extern u8 g_setting_continue;
 extern u8 g_simulation_active;
-extern u8 *reg_call_target_as_u8_p;
 
 void continue_task(void) {
 #ifdef DDPDOJ_PC
@@ -737,8 +736,8 @@ poll_continue_input:
     reg_tmp.h[1] = ((ContinuePlayer *)reg_a4)->pressed[0];
     reg_tmp.h[0] = ((ContinuePlayer *)reg_a4)->pressed[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn) reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     if (((reg_d0.h[0] &= 0x70) & 0xFFFF) == 0) {
         goto tick_countdown;
     }
@@ -767,8 +766,8 @@ continue_expired:
     reg_tmp.h[1] = ((ContinuePlayer *)reg_a4)->reset_discount[0];
     reg_tmp.h[0] = ((ContinuePlayer *)reg_a4)->reset_discount[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_call_target_as_u8_p = reg_a0;
-    ((Fn) reg_call_target_as_u8_p)();
+    reg_call_target = (Fn)reg_a0;
+    reg_call_target();
     if (g_simulation_active != 0) {
         goto start_game_over;
     }
