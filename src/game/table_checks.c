@@ -21,8 +21,6 @@
 #include "effect_tables.h"
 extern u16 spark_spans_by_laser_power[];
 extern u16 spark_setup_laser[];
-extern u16 join_select_p1_table[];
-extern u16 join_select_p2_table[];
 extern u16 stage5_boss_flash_palettes_a[];
 extern u16 stage5_boss_flash_palettes_b[];
 extern u16 stage5_boss_flash_palettes_c[];
@@ -2201,38 +2199,38 @@ void checked_pointers_store(void) {
         printf("error! figsel_data_2p[3]\n");
     }
     STORE_ARCADE_ADDRESS(ship_select_sides[1].pressed, input_get_p2_pressed);
-    if (join_select_p1_table[2] != 0x2) {
+    if (join_select_p1_table.held[0] != 0x2) {
         printf("error! sel_game_tbl_1p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p1_table + 2, input_get_p1_held);
-    if (join_select_p1_table[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(join_select_p1_table.held, input_get_p1_held);
+    if (join_select_p1_table.pressed[0] != 0x4) {
         printf("error! sel_game_tbl_1p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p1_table + 4, input_get_p1_pressed);
-    if (join_select_p1_table[6] != 0x6) {
+    STORE_ARCADE_ADDRESS(join_select_p1_table.pressed, input_get_p1_pressed);
+    if (join_select_p1_table.spend_credit[0] != 0x6) {
         printf("error! sel_game_tbl_1p[6]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p1_table + 6, p1_credit_spend_one);
-    if (join_select_p1_table[8] != 0x8) {
+    STORE_ARCADE_ADDRESS(join_select_p1_table.spend_credit, p1_credit_spend_one);
+    if (join_select_p1_table.choice[0] != 0x8) {
         printf("error! sel_game_tbl_1p[8]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p1_table + 8, ((u16 *)&g_p1_join_choice));
-    if (join_select_p2_table[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(join_select_p1_table.choice, ((u16 *)&g_p1_join_choice));
+    if (join_select_p2_table.held[0] != 0x2) {
         printf("error! sel_game_tbl_2p[2]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p2_table + 2, input_get_p2_held);
-    if (join_select_p2_table[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(join_select_p2_table.held, input_get_p2_held);
+    if (join_select_p2_table.pressed[0] != 0x4) {
         printf("error! sel_game_tbl_2p[4]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p2_table + 4, input_get_p2_pressed);
-    if (join_select_p2_table[6] != 0x6) {
+    STORE_ARCADE_ADDRESS(join_select_p2_table.pressed, input_get_p2_pressed);
+    if (join_select_p2_table.spend_credit[0] != 0x6) {
         printf("error! sel_game_tbl_2p[6]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p2_table + 6, p2_credit_spend_one);
-    if (join_select_p2_table[8] != 0x8) {
+    STORE_ARCADE_ADDRESS(join_select_p2_table.spend_credit, p2_credit_spend_one);
+    if (join_select_p2_table.choice[0] != 0x8) {
         printf("error! sel_game_tbl_2p[8]\n");
     }
-    STORE_ARCADE_ADDRESS(join_select_p2_table + 8, ((u16 *)&g_p2_join_choice));
+    STORE_ARCADE_ADDRESS(join_select_p2_table.choice, ((u16 *)&g_p2_join_choice));
     if (join_portrait_art[0].frames[0] != 0x0) {
         printf("error! sel_win_kyok_tbl[0]\n");
     }

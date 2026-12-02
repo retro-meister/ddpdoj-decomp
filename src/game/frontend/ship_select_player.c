@@ -54,14 +54,12 @@ next_3:
 
 s32 p1_bomb_stock_draw_empty();
 s32 p2_bomb_stock_draw_empty();
-extern u8 join_select_p1_table[];
-extern u8 join_select_p2_table[];
 
 void join_select_task_begin() {
     *(s8 *)(reg_a5 + 3) = 1;
-    reg_a4 = join_select_p1_table;
+    reg_a4 = (u8 *)&join_select_p1_table;
     if (*(u8 *)(reg_a5 + 6) != 0) {
-        reg_a4 = join_select_p2_table;
+        reg_a4 = (u8 *)&join_select_p2_table;
     }
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a4);
     *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[1];
@@ -221,8 +219,8 @@ block_51:
             goto block_52;
         }
     }
-    reg_tmp.h[1] = *(u16 *)(reg_a4 + 4);
-    reg_tmp.h[0] = *(u16 *)(reg_a4 + 6);
+    reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->held[0];
+    reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->held[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_call_target = (Fn)reg_a0;
     reg_call_target();
@@ -233,8 +231,8 @@ block_51:
     if (cond_flag != 0) {
         goto block_52;
     }
-    reg_tmp.h[1] = *(u16 *)(reg_a4 + 0xC);
-    reg_tmp.h[0] = *(u16 *)(reg_a4 + 0xE);
+    reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->spend_credit[0];
+    reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->spend_credit[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_call_target = (Fn)reg_a0;
     reg_call_target();
@@ -258,7 +256,7 @@ block_51:
         }
     }
 #endif
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 0x14);
+    reg_d0.h[0] = ((JoinSelectSide *)reg_a4)->cursor_palette;
     reg_a0 = (u8 *)join_cursor_palette;
     sprite_palette_load();
     screen_clear_unused();
@@ -308,8 +306,8 @@ void join_select_ship_step(void) {
     u32 temp_a1;
     u32 temp_a1_2;
 
-    reg_tmp.h[1] = *(u16 *)(reg_a4 + 8);
-    reg_tmp.h[0] = *(u16 *)(reg_a4 + 0xA);
+    reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->pressed[0];
+    reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->pressed[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_call_target = (Fn)reg_a0;
     reg_call_target();
@@ -324,8 +322,8 @@ void join_select_ship_step(void) {
         sfx_cursor_move();
     }
     *(u8 *)(reg_a5 + 0xF) &= 1;
-    reg_tmp.h[1] = *(u16 *)(reg_a4 + 0x10);
-    reg_tmp.h[0] = *(u16 *)(reg_a4 + 0x12);
+    reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->choice[0];
+    reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->choice[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     ((JoinChoice *)reg_a0)->ship = (u8) *(u8 *)(reg_a5 + 0xF);
     *(u16 *)(reg_a5 + 0x12) -= 1;
@@ -348,7 +346,7 @@ void join_select_ship_step(void) {
     reg_d4.w = 0;
     reg_d3.h[0] = 0x630;
     reg_d7.w = reg_d1.w;
-    reg_d4.h[0] = *(u16 *)(reg_a4 + 0x14);
+    reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->cursor_palette;
     sprite_draw_with_ship_select_keep();
     if (*(u8 *)(reg_a5 + 6) == 0) {
         temp_a1 = reg_d1.w;
@@ -356,13 +354,13 @@ void join_select_ship_step(void) {
         reg_d2.w = 0x1553;
         reg_d3.h[0] = 0x410;
         reg_d4.w = 0;
-        reg_d4.h[0] = *(u16 *)(reg_a4 + 0x16);
+        reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->ship_label_palettes[0];
         sprite_draw_with_ship_select_keep();
         reg_d2.w = 0x1554;
         reg_d4.w = 0;
         reg_d3.h[0] = 0x410;
         reg_d1.w += 0x600;
-        reg_d4.h[0] = *(u16 *)(reg_a4 + 0x18);
+        reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->ship_label_palettes[1];
         sprite_draw_with_ship_select_keep();
     } else {
         temp_a1_2 = reg_d1.w;
@@ -370,13 +368,13 @@ void join_select_ship_step(void) {
         reg_d2.w = 0x1555;
         reg_d3.h[0] = 0x410;
         reg_d4.w = 0;
-        reg_d4.h[0] = *(u16 *)(reg_a4 + 0x16);
+        reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->ship_label_palettes[0];
         sprite_draw_with_ship_select_keep();
         reg_d2.w = 0x1556;
         reg_d4.w = 0;
         reg_d3.h[0] = 0x410;
         reg_d1.w += 0x600;
-        reg_d4.h[0] = *(u16 *)(reg_a4 + 0x18);
+        reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->ship_label_palettes[1];
         sprite_draw_with_ship_select_keep();
     }
     reg_d0.w = 0;
@@ -401,7 +399,7 @@ void join_select_ship_step(void) {
     reg_d2.h[0] = (((reg_d0.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a2 + ((s16)((reg_d0.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a2;
     reg_d4.w = 0;
     reg_d3.h[0] = 0x618;
-    reg_d4.h[0] = *(u16 *)(reg_a4 + 0x14);
+    reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->cursor_palette;
     sprite_draw_with_ship_select_keep();
     reg_d0.w = 0;
     cond_flag = 0;
@@ -421,8 +419,8 @@ void join_select_doll_step(void) {
         }
         *(u8 *)(reg_a5 + 0xE) = (u8) reg_d7.b[0];
     }
-    reg_tmp.h[1] = *(u16 *)(reg_a4 + 8);
-    reg_tmp.h[0] = *(u16 *)(reg_a4 + 0xA);
+    reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->pressed[0];
+    reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->pressed[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_call_target = (Fn)reg_a0;
     reg_call_target();
@@ -453,8 +451,8 @@ void join_select_doll_step(void) {
         sfx_cursor_move();
     }
     *(u8 *)(reg_a5 + 0xE) = (u8) reg_d7.b[0];
-    reg_tmp.h[1] = *(u16 *)(reg_a4 + 0x10);
-    reg_tmp.h[0] = *(u16 *)(reg_a4 + 0x12);
+    reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->choice[0];
+    reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->choice[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     *(u8 *)reg_a0 = *(u8 *)(reg_a5 + 0xE);
     *(u16 *)(reg_a5 + 0x12) -= 1;
@@ -471,7 +469,7 @@ void join_select_doll_step(void) {
     reg_d4.w = 0;
     reg_d3.h[0] = 0x648;
     reg_d7.w = reg_d1.w;
-    reg_d4.h[0] = *(u16 *)(reg_a4 + 0x14);
+    reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->cursor_palette;
     sprite_draw_with_ship_select_keep();
     reg_d0.w = 0;
     reg_d1.w = reg_d7.w;
@@ -497,7 +495,7 @@ void join_select_doll_step(void) {
     reg_d2.h[0] = (((reg_d0.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a2 + ((s16)((reg_d0.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a2;
     reg_d4.w = 0;
     reg_d3.h[0] = 0x618;
-    reg_d4.h[0] = *(u16 *)(reg_a4 + 0x14);
+    reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->cursor_palette;
     sprite_draw_with_ship_select_keep();
     join_select_doll_store();
     if (0 <= (s16)(reg_d0.h[0])) {
@@ -509,7 +507,7 @@ void join_select_doll_step(void) {
         reg_d2.w = 0x1557;
         reg_d3.h[0] = 0x618;
         reg_d4.w = 0;
-        reg_d4.h[0] = *(u16 *)(reg_a4 + 0x14);
+        reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->cursor_palette;
         sprite_draw_with_ship_select_keep();
     }
 }
@@ -526,8 +524,8 @@ extern u8 join_blank_prompt[][16];
 
 void join_select_prompt_clear(void) {
     reg_a0 = (u8 *)join_blank_prompt;
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
-    reg_d1.h[0] = *(u16 *)reg_a4;
+    reg_d0.h[0] = ((JoinSelectSide *)reg_a4)->prompt_x;
+    reg_d1.h[0] = ((JoinSelectSide *)reg_a4)->prompt_y;
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_a0 += 0x10;
@@ -609,15 +607,15 @@ next_4:
     }
     reg_d4.h[0] = reg_d0.h[0];
     reg_a0 = (u8 *)join_insert_coins_prompt;
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
-    reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
+    reg_d0.h[0] = ((JoinSelectSide *)reg_a4)->prompt_x;
+    reg_d1.h[0] = ((JoinSelectSide *)reg_a4)->prompt_y;
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_a0 += 0x10;
     reg_d1.h[0] -= 1;
     text_layer_print();
     reg_d0.h[0] = 1;
-    reg_d0.h[0] += *(u16 *)(reg_a4 + 2);
+    reg_d0.h[0] += ((JoinSelectSide *)reg_a4)->prompt_x;
     text_layer_put_hex_digit();
     return;
 next_5:
@@ -630,22 +628,22 @@ next_5:
     }
     reg_d4.h[0] = reg_d0.h[0];
     reg_a0 = (u8 *)join_insert_more_coin_prompt;
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
-    reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
+    reg_d0.h[0] = ((JoinSelectSide *)reg_a4)->prompt_x;
+    reg_d1.h[0] = ((JoinSelectSide *)reg_a4)->prompt_y;
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_a0 += 0x10;
     reg_d1.h[0] -= 1;
     text_layer_print();
     reg_d0.h[0] = 1;
-    reg_d0.h[0] += *(u16 *)(reg_a4 + 2);
+    reg_d0.h[0] += ((JoinSelectSide *)reg_a4)->prompt_x;
     text_layer_put_hex_digit();
     return;
 next_6:
     reg_a0 = (u8 *)join_insert_one_more_coin_prompt;
 block_54:
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
-    reg_d1.h[0] = *(u16 *)(reg_a4 + 0);
+    reg_d0.h[0] = ((JoinSelectSide *)reg_a4)->prompt_x;
+    reg_d1.h[0] = ((JoinSelectSide *)reg_a4)->prompt_y;
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_a0 += 0x10;
@@ -1021,14 +1019,17 @@ check_final_frame:
     }
 }
 
-u8 join_select_p1_table[32] = {
-    0x37, 0x00, 0x00, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00, 0x05, 0x00, 0x06, 0x00, 0x07, 0x00,
-    0x08, 0x00, 0x09, 0x00, 0x00, 0x00, 0x19, 0x00, 0x19, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+LAYOUT_ASSERT(sizeof(JoinSelectSide) == 0x20, "join selection side size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(JoinSelectSide, choice) == 0x10, "join selection choice address");
+
+JoinSelectSide join_select_p1_table = {
+    0x37, 0, { POINTER_SLOT(2) }, { POINTER_SLOT(4) },
+    { POINTER_SLOT(6) }, { POINTER_SLOT(8) }, 0, { 0x19, 0x19 }, { 0 },
 };
 
-u8 join_select_p2_table[32] = {
-    0x37, 0x00, 0x0E, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00, 0x05, 0x00, 0x06, 0x00, 0x07, 0x00,
-    0x08, 0x00, 0x09, 0x00, 0x01, 0x00, 0x19, 0x00, 0x19, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+JoinSelectSide join_select_p2_table = {
+    0x37, 0x0E, { POINTER_SLOT(2) }, { POINTER_SLOT(4) },
+    { POINTER_SLOT(6) }, { POINTER_SLOT(8) }, 1, { 0x19, 0x19 }, { 0 },
 };
 
 JoinCursorFrame join_cursor_frames[2][4] = {

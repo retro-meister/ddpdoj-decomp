@@ -2,6 +2,7 @@
 #define DDPDOJ_DOLL_SELECT_H
 
 #include "entity.h"
+#include "game_address.h"
 
 /* Input callbacks and text placement for one side of a selection screen. */
 typedef struct {
@@ -78,6 +79,18 @@ typedef struct {
     u8 ship;
     u8 unused_02[14]; /* 0x02 */
 } JoinChoice;
+
+typedef struct {
+    u16 prompt_y, prompt_x;
+    PackedGameAddress held, pressed;
+    PackedGameAddress spend_credit;
+    PackedGameAddress choice;
+    u16 cursor_palette;
+    u16 ship_label_palettes[2];
+    /* 0x1A */ u16 unused_1A[3];
+} JoinSelectSide;
+
+extern JoinSelectSide join_select_p1_table, join_select_p2_table;
 
 extern JoinChoice g_p1_join_choice;
 extern JoinChoice g_p2_join_choice;
