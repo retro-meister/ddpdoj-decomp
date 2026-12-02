@@ -464,9 +464,9 @@ void score_value_add(void) {
     bcd_add_registers((u32 *)reg_a1, (u32 *)reg_a0);
 }
 
-extern u16 D_0026B898[];
-extern u16 D_0026B8A8[];
-extern u16 D_0026B8B8[];
+extern u16 hyper_stock_gain_adjustment[];
+extern u16 stage_laser_gauge_gain[];
+extern u16 stage_active_hyper_gauge_gain[];
 extern u16 g_p1_hyper_items;
 extern u16 g_p1_hyper_gauge;
 extern u16 g_stage_x2;
@@ -492,7 +492,7 @@ void p1_combo_timer_add(void) {
     if ((s16) reg_d1.h[0] < 0) {
         goto block_rts;
     }
-    reg_a0 = (u8 *)D_0026B8A8;
+    reg_a0 = (u8 *)stage_laser_gauge_gain;
     reg_d0.h[0] = g_stage_x2;
     idx = reg_d0.h[0];
     reg_a0 += idx;
@@ -500,12 +500,12 @@ void p1_combo_timer_add(void) {
     reg_d2.h[0] = g_p1_hyper_items;
     if (g_p1_hyper_active != 0) {
         reg_d0.h[0] = g_stage_x2;
-        reg_a0 = (u8 *)D_0026B8B8;
+        reg_a0 = (u8 *)stage_active_hyper_gauge_gain;
         reg_a0 += idx;
         reg_d0.h[0] = *(u16 *)reg_a0;
     } else {
         reg_d2.h[0] += reg_d2.h[0];
-        reg_a0 = (u8 *)D_0026B898;
+        reg_a0 = (u8 *)hyper_stock_gain_adjustment;
         switch (reg_d2.h[0]) {
         case 0:
             goto skip_1;
@@ -552,7 +552,7 @@ void p2_combo_timer_add(void) {
     if ((s16) reg_d1.h[0] < 0) {
         goto block_rts;
     }
-    reg_a0 = (u8 *)D_0026B8A8;
+    reg_a0 = (u8 *)stage_laser_gauge_gain;
     reg_d0.h[0] = g_stage_x2;
     idx = reg_d0.h[0];
     reg_a0 += idx;
@@ -560,12 +560,12 @@ void p2_combo_timer_add(void) {
     reg_d2.h[0] = g_p2_hyper_items;
     if (g_p2_hyper_active != 0) {
         reg_d0.h[0] = g_stage_x2;
-        reg_a0 = (u8 *)D_0026B8B8;
+        reg_a0 = (u8 *)stage_active_hyper_gauge_gain;
         reg_a0 += idx;
         reg_d0.h[0] = *(u16 *)reg_a0;
     } else {
         reg_d2.h[0] += reg_d2.h[0];
-        reg_a0 = (u8 *)D_0026B898;
+        reg_a0 = (u8 *)hyper_stock_gain_adjustment;
         switch (reg_d2.h[0]) {
         case 0:
             goto skip_1;
@@ -1701,13 +1701,13 @@ void p1_hyper_effect_draw_first(void) {
     }
 }
 
-extern u8 D_0026B8D0[];
+extern u32 hyper_effect_sprites[];
 extern u16 g_p1_hyper_effect_frame;
 
 void p1_hyper_effect_draw(void) {
     if (g_p1_hyper_effect_frame != 0) {
         reg_d0.h[0] = g_p1_hyper_effect_frame;
-        reg_a0 = D_0026B8D0;
+        reg_a0 = (u8 *)hyper_effect_sprites;
         g_p1_hyper_effect_sprite = *(u32 *)(reg_a0 + reg_d0.h[0]);
         if (g_player1.record.ship.flags.sh < 0) {
             reg_d1.h[1] = g_player1.record.ship.y.h;
@@ -1753,7 +1753,7 @@ extern u16 g_p2_hyper_effect_frame;
 void p2_hyper_effect_draw(void) {
     if (g_p2_hyper_effect_frame != 0) {
         reg_d0.h[0] = g_p2_hyper_effect_frame;
-        reg_a0 = D_0026B8D0;
+        reg_a0 = (u8 *)hyper_effect_sprites;
         g_p2_hyper_effect_sprite = *(u32 *)(reg_a0 + reg_d0.h[0]);
         if (g_player2.record.ship.flags.sh < 0) {
             reg_d1.h[1] = g_player2.record.ship.y.h;
@@ -2403,22 +2403,20 @@ void p2_hyper_gauge_bonus_add(void)
     }
 }
 
-u16 D_0026B898[7] = {
+u16 hyper_stock_gain_adjustment[7] = {
     0x0000, 0xFFFF, 0x0000, 0x0001, 0x0002, 0x0003, 0x0000,
 };
 
-u16 D_0026B8A8[7] = {
+u16 stage_laser_gauge_gain[7] = {
     0x0002, 0x0002, 0x0003, 0x0002, 0x0002, 0x0000, 0x0000,
 };
 
-u16 D_0026B8B8[7] = {
+u16 stage_active_hyper_gauge_gain[7] = {
     0x0001, 0x0001, 0x0001, 0x0001, 0x0001, 0x0000, 0x0000,
 };
 
-u8 D_0026B8D0[80] = {
-    0x00, 0x00, 0x00, 0x00, 0x09, 0x0A, 0x00, 0x00, 0x08, 0x0A, 0x00, 0x00, 0x07, 0x0A, 0x00, 0x00,
-    0x06, 0x0A, 0x00, 0x00, 0x05, 0x0A, 0x00, 0x00, 0x04, 0x0A, 0x00, 0x00, 0xF4, 0x09, 0x00, 0x00,
-    0xF5, 0x09, 0x00, 0x00, 0xF6, 0x09, 0x00, 0x00, 0xF7, 0x09, 0x00, 0x00, 0xF8, 0x09, 0x00, 0x00,
-    0xF9, 0x09, 0x00, 0x00, 0xFA, 0x09, 0x00, 0x00, 0xFB, 0x09, 0x00, 0x00, 0xFC, 0x09, 0x00, 0x00,
-    0xFD, 0x09, 0x00, 0x00, 0xFE, 0x09, 0x00, 0x00, 0xFF, 0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+u32 hyper_effect_sprites[20] = {
+    0, 0x0A09, 0x0A08, 0x0A07, 0x0A06, 0x0A05, 0x0A04, 0x09F4,
+    0x09F5, 0x09F6, 0x09F7, 0x09F8, 0x09F9, 0x09FA, 0x09FB, 0x09FC,
+    0x09FD, 0x09FE, 0x09FF, 0,
 };
