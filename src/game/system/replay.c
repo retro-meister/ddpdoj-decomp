@@ -876,7 +876,7 @@ s32 ship_palettes_load();
 extern void gfx_draw_color_box(s32 x, s32 y, s32 w, s32 h, s32 depth, s32 alpha, s32 r, s32 g, s32 b);
 extern void replay_header_apply(void);
 s32 replay_text_layer_load();
-extern u8 D_0028DEF8;
+extern u8 g_attract_replay_ready;
 extern u16 g_players_hidden;
 extern u8 g_setting_loop_count;
 extern u8 g_setting_start_round;
@@ -1036,7 +1036,7 @@ void replay_playback_start(void) {
                 g_replay_begin_pending = 1;
                 step = 0xC8;
 #ifndef DEATH_LABEL
-                D_0028DEF8 = 1;
+                g_attract_replay_ready = 1;
 #endif
                 printf((const char *)"replay play start!!\n", g_scroll_line);
             }
@@ -1052,7 +1052,7 @@ void replay_playback_start(void) {
                     g_replay_start_pending = 0;
                     g_replay_begin_pending = 1;
 #ifndef DEATH_LABEL
-                    D_0028DEF8 = 1;
+                    g_attract_replay_ready = 1;
 #endif
                     enemies_resume();
                     step += 1;

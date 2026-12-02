@@ -787,7 +787,7 @@ extern u8 g_simulation_active;
 
 #if defined(DEATH_LABEL) || defined(DDPDOJ_BONUS_FEATURES)
 extern u16 g_attract_demo;
-extern u16 D_0028E810;
+#include "debug_views.h"
 #endif
 
 void player_spawn(void) {
@@ -872,7 +872,7 @@ next_30:
 #if defined(DEATH_LABEL) || defined(DDPDOJ_BONUS_FEATURES)
     if (GAME_RULE(MAIN_OR_DEATH_LABEL(0, g_attract_demo), g_attract_demo)) {
         reg_d1.w = 0;
-        reg_d1.h[0] = GAME_RULE(D_0028E810, black_label_demo_power());
+        reg_d1.h[0] = GAME_RULE(g_scripted_demo.power, black_label_demo_power());
         PLAYER(reg_a6)->shot_power.h = reg_d1.h[0];
         PLAYER(reg_a6)->laser_power.h = reg_d1.h[0];
         reg_d0.h[0] = PLAYER(reg_a6)->power_style.h;

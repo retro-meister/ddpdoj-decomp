@@ -81,7 +81,7 @@ extern u8 text_palette_1[];
 extern u8 text_palette_2[];
 extern u8 text_palette_3[];
 extern u8 text_palette_4[];
-extern u8 D_0028DF08;
+extern u8 g_attract_replay_phase;
 #ifdef DEATH_LABEL
 extern u8 g_game_mode;
 #endif
@@ -311,7 +311,7 @@ loop_15:
     }
     slowdown_update();
 #ifndef DEATH_LABEL
-    if ((g_attract_demo != 0) && ((s32) D_0028DF08 < 4)) {
+    if ((g_attract_demo != 0) && ((s32) g_attract_replay_phase < 4)) {
         text_layer_clear_edge_top();
         text_layer_clear_edge_bottom();
     }

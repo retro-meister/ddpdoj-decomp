@@ -46,22 +46,17 @@ DebugListView debug_list_views[34] = {
     { 0x0017, 0x001D, 0x0030, { 3, 4 }, 1, 0x0000, "    tagZAN:" },
 };
 
-DebugTableView debug_table_views[3] = {
-    { { 0, 0, 2, 0 }, { 4, 5 }, 0x0030, 0x0000 },
-    { { 1, 2, 4, 4 }, { 4, 5 }, 0x0030, 0x0800 },
-    { { 2, 0, 6, 8 }, { 4, 5 }, 0x0030, 0x1000 },
+ScriptedDemo scripted_demos[3] = {
+    { 0, 0, 2, 0, { 4, 5 }, { 0x0030, 0x0000 } },
+    { 1, 2, 4, 4, { 4, 5 }, { 0x0030, 0x0800 } },
+    { 2, 0, 6, 8, { 4, 5 }, { 0x0030, 0x1000 } },
 };
 
-#if defined(DEATH_LABEL) && !defined(DDPDOJ_PC)
-extern u8 attract_demos_0[];
-extern u8 attract_demos_1[];
-extern u8 attract_demos_2[];
-
-/* The demo of each stage. */
-u8 *attract_demos[3] = {
-    attract_demos_0,
-    attract_demos_1,
-    attract_demos_2,
+#ifdef DEATH_LABEL
+static ScriptedDemo *attract_demos[3] = {
+    &scripted_demos[0],
+    &scripted_demos[1],
+    &scripted_demos[2],
 };
 #endif
 
@@ -86,10 +81,10 @@ void game_flow_debug_clear(void) {
     game_flow_debug_clear_state = reg_d0.h[0];
 }
 
-extern u16 g_debug_number[];
+extern s16 ending_state_clear_buffer_2[];
 
 void debug_number_get(void) {
-    *(u16 *)&reg_d0 = g_debug_number[0];
+    *(u16 *)&reg_d0 = ((u16 *)ending_state_clear_buffer_2)[1];
 }
 
 extern s16 g_ending_started;
@@ -105,49 +100,29 @@ void ending_state_clear(void) {
     game_flow_debug_clear();
 }
 
-extern u32 D_0028E7F8;
-extern u8 *D_0028E7FC;
-extern u16 D_0028E800;
-extern u16 D_0028E804;
-extern s16 attract_demo_state_clear_state;
-extern u16 D_0028E80C;
-extern u16 D_0028E810;
-extern u16 D_0028E814;
-extern u16 D_0028E818;
-extern u16 D_0028E81C;
-extern u16 D_0028E820;
-extern u16 D_0028E824;
-extern u16 D_0028E828;
 
 void attract_demo_state_clear(void) {
-    D_0028E7F8 = 0;
-    D_0028E7FC = NULL;
-    D_0028E800 = 0;
-    D_0028E804 = 0;
-    attract_demo_state_clear_state = 0;
-    D_0028E80C = 0;
-    D_0028E810 = 0;
-    D_0028E814 = 0;
-    D_0028E818 = 0;
-    D_0028E81C = 0;
-    D_0028E820 = 0;
-    D_0028E824 = 0;
-    D_0028E828 = 0;
+    g_scripted_demo.unread_00 = 0;
+    g_scripted_demo.runs = NULL;
+    g_scripted_demo.input_offset = 0;
+    g_scripted_demo.frames_left.h = 0;
+    g_scripted_demo.input.h = 0;
+    g_scripted_demo.input_phase = 0;
+    g_scripted_demo.power = 0;
+    g_scripted_demo.power_style = 0;
+    g_scripted_demo.ship = 0;
+    g_scripted_demo.picture_offset = 0;
+    g_scripted_demo.play_frames = 0;
+    g_scripted_demo.opening_frames = 0;
+    g_scripted_demo.phase = 0;
 }
 
 #ifdef DEATH_LABEL
 s32 stage_doors_clear();
 s32 text_palette_load();
-extern u8 death_D_0026EE20[];
+extern u16 attract_picture_palette[];
 extern u16 g_attract_demo_stage;
 extern u16 g_attract_demo;
-extern u32 D_0028E7F8;
-extern u8 *D_0028E7FC;
-extern u16 D_0028E810;
-extern u16 D_0028E814;
-extern u16 D_0028E818;
-extern u16 D_0028E820;
-extern u16 D_0028E824;
 
 void attract_demo_begin(void) {
     u32 save_d0;
@@ -183,40 +158,35 @@ void attract_demo_begin(void) {
     save_a6 = reg_a6;
     g_attract_demo = 1;
     attract_demo_state_clear();
-    D_0028E824 = 0x10;
-    D_0028E820 = 0x960;
-#ifdef DDPDOJ_PC
+    g_scripted_demo.opening_frames = 0x10;
+    g_scripted_demo.play_frames = 0x960;
+    reg_a0 = (u8 *)attract_demos;
     reg_d2.h[0] = g_attract_demo_stage;
-    reg_a0 = (u8 *)&debug_table_views[reg_d2.h[0]];
-#else
-    reg_a0 = (u8 *) attract_demos;
-    reg_d2.h[0] = g_attract_demo_stage;
-    reg_tmp.w = (u32)attract_demos[reg_d2.h[0]];
-    reg_a0 = (u8 *) reg_tmp.w;
-#endif
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(attract_demos[reg_d2.h[0]]);
+    reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d7.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
-    D_0028E818 = *(u16 *)reg_a0;
+    g_scripted_demo.ship = *(u16 *)reg_a0;
     reg_a0 += 2;
-    D_0028E814 = *(u16 *)reg_a0;
+    g_scripted_demo.power_style = *(u16 *)reg_a0;
     reg_a0 += 2;
-    D_0028E810 = *(u16 *)reg_a0;
+    g_scripted_demo.power = *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_tmp.h[1] = *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_tmp.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
-    D_0028E7FC = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
+    g_scripted_demo.runs = ARCADE_ADDRESS_DECODE(const DemoInputRun *, reg_tmp.w);
     reg_tmp.h[1] = *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_tmp.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
-    D_0028E7F8 = reg_tmp.w;
+    g_scripted_demo.unread_00 = reg_tmp.w;
     reg_d0.h[0] = TASK_GAME;
     task_start();
     *(u16 *)(reg_a0 + 4) = reg_d7.h[0];
     stage_doors_clear();
-    reg_a0 = death_D_0026EE20;
+    reg_a0 = (u8 *)attract_picture_palette;
     reg_d0.h[0] = 0xC;
     text_palette_load();
     reg_d0.w = save_d0;
@@ -236,10 +206,10 @@ void attract_demo_begin(void) {
     reg_a6 = save_a6;
 }
 #else
-extern u8 D_0028DEF8;
+extern u8 g_attract_replay_ready;
 extern u16 g_attract_picture_frame;
-extern u16 D_0028DF00;
-extern u8 D_0028DF08;
+extern u16 g_attract_play_frames;
+extern u8 g_attract_replay_phase;
 extern u16 g_attract_demo;
 extern s8 g_menu_pad;
 
@@ -291,15 +261,15 @@ u8 black_label_demo_input(void) {
 #endif
 
 void attract_demo_begin(void) {
-    D_0028DF08 = 0;
-    D_0028DF00 = 0x960;
+    g_attract_replay_phase = 0;
+    g_attract_play_frames = 0x960;
     g_attract_picture_frame = 0;
     g_attract_demo = 1;
-    D_0028DEF8 = 1;
+    g_attract_replay_ready = 1;
     g_menu_pad = 0;
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active) {
-        D_0028DF08 = 4;
+        g_attract_replay_phase = 4;
         demo_input_index = 0;
         demo_input_ticks = 0;
         demo_buttons = 0;
@@ -378,12 +348,12 @@ s32 menu_settings_restore();
 s32 replay_disc_headers_load();
 s32 replay_disc_file_load();
 extern u16 attract_picture_palette[];
-extern u8 attract_demo_start_state;
-extern u8 D_0028DEF8;
+extern u8 g_attract_picture_ticks;
+extern u8 g_attract_replay_ready;
 extern u16 g_attract_picture_frame;
-extern u16 D_0028DF00;
-extern u8 attract_demo_start_state_2;
-extern u8 D_0028DF08;
+extern u16 g_attract_play_frames;
+extern u8 g_attract_replay_slot;
+extern u8 g_attract_replay_phase;
 extern u16 g_attract_demo;
 extern u8 g_replay_buffer_state;
 extern u8 g_replay_mode;
@@ -424,7 +394,7 @@ static void black_label_demo_step(void) {
         reg_d4.w = 1;
         ship_select_apply();
     }
-    if (!demo_wait && --D_0028DF00 == 0) {
+    if (!demo_wait && --g_attract_play_frames == 0) {
         bg_scroll_reset();
         bg_layer_clear();
         layers_reset();
@@ -477,20 +447,20 @@ void attract_demo_start(void) {
         goto restore_registers;
     }
 #endif
-    temp_a1 = D_0028DF08;
+    temp_a1 = g_attract_replay_phase;
     cond_flag = 1;
-    attract_demo_start_state += 1;
+    g_attract_picture_ticks += 1;
     switch (temp_a1) {                              /* irregular */
     case 0:
-        D_0028DF08 = temp_a1 + 1;
+        g_attract_replay_phase = temp_a1 + 1;
         replay_disc_headers_load(4, temp_a1, 1);
         reg_a0 = (u8 *)attract_picture_palette;
         reg_d0.h[0] = 0xC;
         text_palette_load();
         /* fallthrough */
     case 1:
-        if (replay_disc_file_load(attract_demo_start_state_2) != 0) {
-            D_0028DF08 += 1;
+        if (replay_disc_file_load(g_attract_replay_slot) != 0) {
+            g_attract_replay_phase += 1;
             memcpy(&g_recorded_replay, &g_replay_file_loaded, sizeof(ReplayPayload));
             delta_encode(((u8 *)&g_recorded_replay.payload.snapshot));
             replay_file_pointers_decode(&g_recorded_replay);
@@ -509,17 +479,17 @@ void attract_demo_start(void) {
         }
         break;
     case 2:
-        if (D_0028DEF8 != 0) {
-            D_0028DF08 = temp_a1 + 1;
+        if (g_attract_replay_ready != 0) {
+            g_attract_replay_phase = temp_a1 + 1;
         }
         break;
     case 3:
-        D_0028DF08 = temp_a1 + 1;
+        g_attract_replay_phase = temp_a1 + 1;
         break;
     case 4:
-        D_0028DF00 -= 1;
-        if (D_0028DF00 == 0) {
-            D_0028DF08 = 0;
+        g_attract_play_frames -= 1;
+        if (g_attract_play_frames == 0) {
+            g_attract_replay_phase = 0;
             cond_flag = 0;
             g_attract_demo = 0;
             g_replay_mode = 0;
@@ -528,16 +498,16 @@ void attract_demo_start(void) {
             bg_layer_clear();
             layers_reset();
             menu_settings_restore();
-            attract_demo_start_state_2 += 1;
-            if ((s32) attract_demo_start_state_2 >= 3) {
-                attract_demo_start_state_2 = 0;
+            g_attract_replay_slot += 1;
+            if ((s32) g_attract_replay_slot >= 3) {
+                g_attract_replay_slot = 0;
             }
         }
         break;
     }
-    if ((s32) D_0028DF08 > 0) {
+    if ((s32) g_attract_replay_phase > 0) {
         attract_picture_draw();
-        reg_d0.h[0] = (u16) attract_demo_start_state;
+        reg_d0.h[0] = (u16) g_attract_picture_ticks;
         if ((reg_d0.h[0] &= 1) == 0) {
             g_attract_picture_frame += 4;
             g_attract_picture_frame &= 0xF;
@@ -565,11 +535,6 @@ restore_registers:
 
 #ifdef DEATH_LABEL
 void frame_counters_reset(void);
-extern u8 *D_0028E7FC;
-extern u16 D_0028E800;
-extern u16 D_0028E804;
-extern u16 D_0028E80C;
-extern u8 death_D_00291195;
 
 void scripted_input_apply(void) {
     u32 save_d6;
@@ -584,26 +549,26 @@ void scripted_input_apply(void) {
     reg_d6.h[0] = reg_d0.h[0];
     reg_d0.h[0] &= 0xFF;
     reg_d6.h[0] &= 0xFF00;
-    if (D_0028E80C != 0) {
-        reg_d7.h[0] = D_0028E800;
+    if (g_scripted_demo.input_phase != 0) {
+        reg_d7.h[0] = g_scripted_demo.input_offset;
         if (reg_d7.h[0] == 0x800) {
             reg_d0.h[0] = 0;
-        } else if (D_0028E80C == 1) {
-            D_0028E80C = 2;
+        } else if (g_scripted_demo.input_phase == 1) {
+            g_scripted_demo.input_phase = 2;
             frame_counters_reset();
             reg_d0.b[0] = 0;
         } else {
-            reg_d0.b[0] = death_D_00291195;
-            D_0028E804 -= 1;
-            if (!(0 < (s16) D_0028E804)) {
-                reg_a0 = D_0028E7FC;
-                reg_a0 += D_0028E800;
+            reg_d0.b[0] = g_scripted_demo.input.b[1];
+            g_scripted_demo.frames_left.h -= 1;
+            if (!(0 < (s16) g_scripted_demo.frames_left.h)) {
+                reg_a0 = (u8 *)g_scripted_demo.runs;
+                reg_a0 += g_scripted_demo.input_offset;
                 reg_d7.w = 0;
-                reg_d7.b[0] = *(s8 *)reg_a0;
-                D_0028E804 = reg_d7.h[0];
-                reg_d0.b[0] = *(s8 *)(reg_a0 + 1);
-                D_0028E800 += 2;
-                death_D_00291195 = reg_d0.b[0];
+                reg_d7.b[0] = *(s8 *)&((DemoInputRun *)reg_a0)->frames;
+                g_scripted_demo.frames_left.h = reg_d7.h[0];
+                reg_d0.b[0] = *(s8 *)&((DemoInputRun *)reg_a0)->buttons;
+                g_scripted_demo.input_offset += sizeof(DemoInputRun);
+                g_scripted_demo.input.b[1] = reg_d0.b[0];
             }
         }
     }
@@ -619,19 +584,10 @@ void scripted_input_apply(void) {
 void ship_select_apply(void);
 void stage_doors_open_request(void);
 void stage_doors_update(void);
-extern u8 death_D_0026FDA0[];
 extern u8 g_game_frame_ran;
 extern u16 g_attract_demo_stage;
 extern u16 g_attract_demo;
 extern u16 g_game_frame;
-extern u16 D_0028E814;
-extern u16 D_0028E818;
-extern u16 D_0028E81C;
-extern u16 D_0028E820;
-extern u16 D_0028E824;
-extern u16 D_0028E828;
-extern u8 death_D_00291191;
-extern u8 death_D_00291195;
 
 void attract_demo_start(void) {
     void layers_reset(void);
@@ -670,8 +626,8 @@ void attract_demo_start(void) {
     save_a5 = reg_a5;
     save_a6 = reg_a6;
     stage_doors_update();
-    reg_a0 = death_D_0026FDA0;
-    reg_a0 += D_0028E81C;
+    reg_a0 = (u8 *)attract_picture_frames;
+    reg_a0 += g_scripted_demo.picture_offset;
     reg_d4.w = *(u32 *)reg_a0;
     reg_d0.h[0] = 0x88;
     reg_d1.h[0] = 0;
@@ -680,43 +636,43 @@ void attract_demo_start(void) {
     deferred_text_put();
     reg_d0.h[0] = g_game_frame;
     if ((reg_d0.h[0] &= 1) == 0) {
-        D_0028E81C += 4;
-        D_0028E81C &= 0xF;
+        g_scripted_demo.picture_offset += 4;
+        g_scripted_demo.picture_offset &= 0xF;
     }
-    if (D_0028E828 == 0) {
-        D_0028E824 -= 1;
-        if (D_0028E824 != 0) {
+    if (g_scripted_demo.phase == 0) {
+        g_scripted_demo.opening_frames -= 1;
+        if (g_scripted_demo.opening_frames != 0) {
             goto check_end;
         }
-        D_0028E828 = 2;
-        death_D_00291191 = 1;
+        g_scripted_demo.phase = 2;
+        g_scripted_demo.frames_left.b[1] = 1;
         reg_d0.w = 0;
-        reg_a0 = D_0028E7FC;
-        reg_a0 += D_0028E800;
-        reg_d0.b[0] = *(s8 *)reg_a0;
-        D_0028E804 = reg_d0.h[0];
-        death_D_00291195 = *(s8 *)(reg_a0 + 1);
-        D_0028E800 += 2;
+        reg_a0 = (u8 *)g_scripted_demo.runs;
+        reg_a0 += g_scripted_demo.input_offset;
+        reg_d0.b[0] = *(s8 *)&((DemoInputRun *)reg_a0)->frames;
+        g_scripted_demo.frames_left.h = reg_d0.h[0];
+        g_scripted_demo.input.b[1] = *(s8 *)&((DemoInputRun *)reg_a0)->buttons;
+        g_scripted_demo.input_offset += sizeof(DemoInputRun);
         frame_counters_reset();
         g_game_frame_ran = 0;
         stage_doors_open_request();
         reg_d0.w = 0;
         reg_d1.w = 0;
-        reg_d0.h[0] = D_0028E818;
-        reg_d1.h[0] = D_0028E814;
+        reg_d0.h[0] = g_scripted_demo.ship;
+        reg_d1.h[0] = g_scripted_demo.power_style;
         reg_d2.h[0] = 0xFF;
         reg_d3.h[0] = 0xFF;
         reg_d4.w = 1;
         ship_select_apply();
     }
-    if ((D_0028E828 == 2) && (g_game_frame_ran != 0)) {
-        D_0028E80C = 1;
-        D_0028E828 = 1;
+    if ((g_scripted_demo.phase == 2) && (g_game_frame_ran != 0)) {
+        g_scripted_demo.input_phase = 1;
+        g_scripted_demo.phase = 1;
     }
 check_end:
-    if (D_0028E828 == 1) {
-        D_0028E820 -= 1;
-        if (D_0028E820 == 0) {
+    if (g_scripted_demo.phase == 1) {
+        g_scripted_demo.play_frames -= 1;
+        if (g_scripted_demo.play_frames == 0) {
             bg_scroll_reset();
             bg_layer_clear();
             layers_reset();
@@ -742,7 +698,7 @@ check_end:
     return;
 finished:
     g_attract_demo_stage += 1;
-    D_0028E80C = 0;
+    g_scripted_demo.input_phase = 0;
     if ((s16) g_attract_demo_stage >= 3) {
         g_attract_demo_stage = 0;
     }
@@ -768,18 +724,15 @@ finished:
 
 /* .sbss (the compiler lays these out in reverse) */
 #ifndef DEATH_LABEL
-u8 D_0028DF08 __attribute__((aligned(4)));
-u8 attract_demo_start_state_2 __attribute__((aligned(4)));
-u16 D_0028DF00 __attribute__((aligned(4)));
+u8 g_attract_replay_phase __attribute__((aligned(4)));
+u8 g_attract_replay_slot __attribute__((aligned(4)));
+u16 g_attract_play_frames __attribute__((aligned(4)));
 u16 g_attract_picture_frame __attribute__((aligned(4)));
-u8 D_0028DEF8 __attribute__((aligned(4)));
-u8 attract_demo_start_state __attribute__((aligned(4)));
+u8 g_attract_replay_ready __attribute__((aligned(4)));
+u8 g_attract_picture_ticks __attribute__((aligned(4)));
 #endif
 
 #ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-#ifdef DEATH_LABEL
-PC_DATA_ALIAS(death_D_0026FDA0, attract_picture_frames, 0x0);
-#endif
+_Static_assert(sizeof(DemoInputRun) == 2, "demo input run stride");
+_Static_assert(sizeof(ScriptedDemo) == 16, "demo descriptor stride");
 #endif

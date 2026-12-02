@@ -11,7 +11,7 @@
 u8 *reg_a0;
 Reg32 reg_d0;
 s8 g_cd_async_state, g_cd_async_busy, g_stage_load_finished;
-u8 g_stage_load_state, g_paused, g_disc_notice_kind, D_0028DF08, g_game_frame_ran;
+u8 g_stage_load_state, g_paused, g_disc_notice_kind, g_attract_replay_phase, g_game_frame_ran;
 u16 g_attract_demo, g_stage;
 #ifdef DEATH_LABEL
 u8 g_game_mode;
