@@ -17,7 +17,7 @@ u16 g_attract_demo, g_stage;
 u8 g_game_mode;
 #endif
 u16 g_input_p2_previous, g_input_p2_pressed, g_input_p1_previous, g_input_p1_pressed;
-s8 g_arcade_input_port[4], D_0028E249[4];
+s8 g_arcade_input_port[8];
 u8 text_palette_0[1], text_palette_1[1], text_palette_2[1], text_palette_3[1], text_palette_4[1];
 u16 g_menu_wallpapers_1[1];
 
@@ -131,6 +131,7 @@ void pause_update(void) {
     if (unpause) {
         g_paused = 0;
         g_input_p1_pressed = 0;
+        g_arcade_input_port[0] = g_arcade_input_port[1] = 0;
     }
 }
 
@@ -176,6 +177,8 @@ int main(void) {
 
     g_attract_demo = 1;
     g_input_p1_pressed = 0x4000;
+    g_arcade_input_port[0] = 0x24;
+    g_arcade_input_port[1] = 0x51;
     g_stage_load_finished = 1;
     game_run_frame();
     check_events(running_frame);
@@ -186,6 +189,7 @@ int main(void) {
     unpause = true;
     game_run_frame();
     check_events(paused_frame);
+    require(g_arcade_input_port[0] == 0x24 && g_arcade_input_port[1] == 0x51, "Unpause must restore both arcade ports");
     require(g_input_p1_pressed == 0x4000, "Unpause must restore the input snapshot");
     game_run_frame();
     check_events(running_frame);

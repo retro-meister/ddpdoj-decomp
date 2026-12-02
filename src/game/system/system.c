@@ -482,25 +482,18 @@ void pad_update(void)
 }
 
 s32 input_clear();                            /* extern */
-extern s8 D_0028E249[];
-extern s8 D_0028E24A[];
-extern s8 D_0028E24B[];
-extern s8 pad_mask_game_inputs_buffer[];
-extern s8 D_0028E24D[];
-extern s8 D_0028E24E[];
-extern s8 D_0028E24F[];
 extern u8 g_pad_input_locked;
 
 void pad_mask_game_inputs(void) {
     if (g_pad_input_locked != 0) {
         g_arcade_input_port[0] = -1;
-        D_0028E249[0] = -1;
-        D_0028E24A[0] = -1;
-        D_0028E24B[0] = -1;
-        pad_mask_game_inputs_buffer[0] = -1;
-        D_0028E24D[0] = -1;
-        D_0028E24E[0] = -1;
-        D_0028E24F[0] = -1;
+        g_arcade_input_port[1] = -1;
+        g_arcade_input_port[2] = -1;
+        g_arcade_input_port[3] = -1;
+        g_arcade_input_port[4] = -1;
+        g_arcade_input_port[5] = -1;
+        g_arcade_input_port[6] = -1;
+        g_arcade_input_port[7] = -1;
         input_clear();
     }
 }

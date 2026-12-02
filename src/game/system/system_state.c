@@ -176,8 +176,7 @@ u8 g_session_stage_reached __attribute__((aligned(4)));
 u8 g_stage_select_unlocked __attribute__((aligned(4)));
 s8 g_display_offset_x __attribute__((aligned(4)));
 s8 g_display_offset_y;
-s8 pad_mask_game_inputs_buffer[4];
-s8 g_arcade_input_port[4] __attribute__((aligned(8)));
+s8 g_arcade_input_port[8] __attribute__((aligned(8)));
 s16 scroll_shadow_reset_state_2 __attribute__((aligned(4)));
 s16 scroll_shadow_reset_state __attribute__((aligned(4)));
 s16 g_bg_scroll_x __attribute__((aligned(4)));
@@ -224,12 +223,6 @@ PC_DATA_ALIAS(g_p2_btn_map_c, pc_button_mappings, 6);
 PC_DATA_ALIAS(g_p2_btn_map_d, pc_button_mappings, 7);
 
 
-PC_DATA_ALIAS(D_0028E249, g_arcade_input_port, 0x1);
-PC_DATA_ALIAS(D_0028E24A, g_arcade_input_port, 0x2);
-PC_DATA_ALIAS(D_0028E24B, g_arcade_input_port, 0x3);
-PC_DATA_ALIAS(D_0028E24D, pad_mask_game_inputs_buffer, 0x1);
-PC_DATA_ALIAS(D_0028E24E, pad_mask_game_inputs_buffer, 0x2);
-PC_DATA_ALIAS(D_0028E24F, pad_mask_game_inputs_buffer, 0x3);
 PC_DATA_ALIAS(reg_a0_as_s8_p, reg_a0, 0x0);
 PC_DATA_ALIAS(reg_a4_as_u16_p, reg_a4, 0x0);
 PC_DATA_ALIAS(reg_call_target_as_fn, reg_call_target, 0x0);
@@ -380,8 +373,8 @@ const PcFrameRegion pc_system_regions[] = {
     PC_FRAME_REGION(g_stage_select_unlocked),
     PC_FRAME_REGION(g_display_offset_x),
     PC_FRAME_REGION(g_display_offset_y),
-    PC_FRAME_REGION(pad_mask_game_inputs_buffer),
-    PC_FRAME_REGION(g_arcade_input_port),
+    PC_FRAME_REGION_BYTES(g_arcade_input_port + 4, 4),
+    PC_FRAME_REGION_BYTES(g_arcade_input_port, 4),
     PC_FRAME_REGION(scroll_shadow_reset_state_2),
     PC_FRAME_REGION(scroll_shadow_reset_state),
     PC_FRAME_REGION(g_bg_scroll_x),

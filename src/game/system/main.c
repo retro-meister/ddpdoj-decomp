@@ -90,19 +90,32 @@ extern u16 g_input_p2_pressed;
 extern u16 g_input_p1_previous;
 extern u16 g_input_p1_pressed;
 extern s8 g_arcade_input_port[];
-extern s8 D_0028E249[];
 extern u8 g_stage_load_state;
 extern u8 g_paused;
 extern u8 g_game_frame_ran;
 extern u8 g_disc_notice_kind;
 extern u16 g_attract_demo;
 extern u16 g_stage;
-extern s8 D_0028E9A4;
-extern s8 D_0028E9A5;
-extern u16 D_0028E9A8;
-extern u16 D_0028E9AC;
-extern u16 D_0028E9B0;
-extern u16 D_0028E9B4;
+typedef struct {
+    s8 port[2];
+    /* 0x02 */ u16 unused_02;
+    u16 p2_pressed;
+    /* 0x06 */ u16 unused_06;
+    u16 p1_pressed;
+    /* 0x0A */ u16 unused_0A;
+    u16 p2_previous;
+    /* 0x0E */ u16 unused_0E;
+    u16 p1_previous;
+    /* 0x12 */ u16 unused_12;
+} PauseInput;
+
+#ifdef DDPDOJ_PC
+#define PAUSE_INPUT_SECTION
+_Static_assert(sizeof(PauseInput) == 0x14, "pause input snapshot size");
+#else
+#define PAUSE_INPUT_SECTION __attribute__((section(".sbss"), aligned(4)))
+#endif
+extern PauseInput g_input_before_pause PAUSE_INPUT_SECTION;
 extern s8 g_cd_async_state;
 extern s8 g_cd_async_busy;
 extern s8 g_stage_load_finished;
@@ -284,12 +297,12 @@ loop_15:
         pause_update();
         if (g_paused == 0) {
             t1 = 1;
-            g_input_p1_previous = D_0028E9B4;
-            g_input_p2_previous = D_0028E9B0;
-            g_input_p1_pressed = D_0028E9AC;
-            g_input_p2_pressed = D_0028E9A8;
-            g_arcade_input_port[0] = D_0028E9A4;
-            D_0028E249[0] = D_0028E9A5;
+            g_input_p1_previous = g_input_before_pause.p1_previous;
+            g_input_p2_previous = g_input_before_pause.p2_previous;
+            g_input_p1_pressed = g_input_before_pause.p1_pressed;
+            g_input_p2_pressed = g_input_before_pause.p2_pressed;
+            g_arcade_input_port[0] = g_input_before_pause.port[0];
+            g_arcade_input_port[1] = g_input_before_pause.port[1];
         }
     } else {
         task_run_all();
@@ -302,12 +315,12 @@ loop_15:
         t2 = 1;
     }
     if ((g_paused == 0) && (t1 == 0)) {
-        D_0028E9B4 = g_input_p1_previous;
-        D_0028E9B0 = g_input_p2_previous;
-        D_0028E9AC = g_input_p1_pressed;
-        D_0028E9A8 = g_input_p2_pressed;
-        D_0028E9A4 = g_arcade_input_port[0];
-        D_0028E9A5 = D_0028E249[0];
+        g_input_before_pause.p1_previous = g_input_p1_previous;
+        g_input_before_pause.p2_previous = g_input_p2_previous;
+        g_input_before_pause.p1_pressed = g_input_p1_pressed;
+        g_input_before_pause.p2_pressed = g_input_p2_pressed;
+        g_input_before_pause.port[0] = g_arcade_input_port[0];
+        g_input_before_pause.port[1] = g_arcade_input_port[1];
     }
     slowdown_update();
 #ifndef DEATH_LABEL
@@ -401,10 +414,4 @@ u8 executable_launch_table[160] = {
 #endif
 #endif
 
-/* .sbss (the compiler lays these out in reverse) */
-u16 D_0028E9B4 __attribute__((aligned(4)));
-u16 D_0028E9B0 __attribute__((aligned(4)));
-u16 D_0028E9AC __attribute__((aligned(4)));
-u16 D_0028E9A8 __attribute__((aligned(4)));
-s8 D_0028E9A5;
-s8 D_0028E9A4 __attribute__((aligned(4)));
+PauseInput g_input_before_pause PAUSE_INPUT_SECTION;
