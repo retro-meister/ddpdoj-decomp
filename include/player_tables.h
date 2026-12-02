@@ -3,12 +3,6 @@
 
 #include "game_address.h"
 
-#ifdef DDPDOJ_PC
-#define PS2_OPTION_SLOTS
-#else
-#define PS2_OPTION_SLOTS __attribute__((section(".sdata"), aligned(4)))
-#endif
-
 typedef struct { u8 capacity, count; } ShipBombStock;
 typedef struct { u16 speed, direction; } OptionShadowMotion;
 extern OptionShadowMotion option_shadow_motion[6];

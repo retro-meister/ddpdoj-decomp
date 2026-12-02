@@ -1033,7 +1033,7 @@ extern u16 option_hyper_sprites_a[];
 extern u16 option_hyper_sprites_b[];
 extern PackedGameAddress option_sprites_a_tables[2];
 extern PackedGameAddress option_sprites_b_tables[2];
-extern PackedGameAddress option_strong_sprites_b_tables[4] PS2_OPTION_SLOTS;
+extern PackedGameAddress option_strong_sprites_b_tables[4] PS2_SMALL_DATA_ALIGNED(4);
 extern u16 g_p2_laser_stop_y;
 extern u16 g_p1_laser_stop_y;
 

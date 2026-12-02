@@ -235,7 +235,7 @@ OptionOffsetsRecord option_offsets = {
 
 PackedGameAddress option_sprites_a_tables[2] = {{0, 1}, {2, 3}};
 PackedGameAddress option_sprites_b_tables[2] = {{0, 1}, {2, 3}};
-PackedGameAddress option_strong_sprites_b_tables[4] PS2_OPTION_SLOTS = {
+PackedGameAddress option_strong_sprites_b_tables[4] PS2_SMALL_DATA_ALIGNED(4) = {
     {0, 1}, {2, 3}, {0, 1}, {2, 3},
 };
 

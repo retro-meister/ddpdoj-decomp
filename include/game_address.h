@@ -3,13 +3,15 @@
 
 #include "types.h"
 
-#ifdef DDPDOJ_PC
-#define PS2_SMALL_DATA
-#define PS2_SMALL_BSS
-#else
+#ifdef __MWERKS__
 #define PS2_SMALL_BSS __attribute__((section(".sbss"), aligned(4)))
-#define PS2_SMALL_DATA __attribute__((section(".sdata"), aligned(8)))
+#define PS2_SMALL_DATA_ALIGNED(bytes) __attribute__((section(".sdata"), aligned(bytes)))
+#else
+#define PS2_SMALL_BSS
+#define PS2_SMALL_DATA_ALIGNED(bytes)
 #endif
+
+#define PS2_SMALL_DATA PS2_SMALL_DATA_ALIGNED(8)
 
 /* Address stored high halfword first, including in native replay data. */
 typedef u16 PackedGameAddress[2];
