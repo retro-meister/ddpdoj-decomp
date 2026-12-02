@@ -216,8 +216,7 @@ extern u16 g_enemy_signal_d;
 extern u16 g_enemy_signal_c;
 extern u16 g_enemy_signal_9;
 extern u16 g_enemy_signal_8;
-extern u8 g_enemy_signal_6_as_u8;
-extern u8 D_0028E87D;
+extern Field16 g_enemy_signal_6;
 extern u16 g_enemies_stopped;
 extern u16 g_side_scroll_step[];
 extern u16 *reg_a4_as_u16_p;
@@ -506,19 +505,19 @@ next_360:
     ENTITY(reg_a6)[3].hp.h += 2;
 next_370:
     reg_d7.b[0] = ENTITY(reg_a6)[1].attr.b.flip;
-    if (reg_d7.b[0] == 0x70) goto next_380;
-    if (reg_d7.b[0] != 0x71) goto next_400;
-next_380:
+    if (reg_d7.b[0] == 0x70) goto publish_direction;
+    if (reg_d7.b[0] != 0x71) goto advance_shot_timer;
+publish_direction:
     reg_d1.h[0] = ENTITY(reg_a6)[1].offset_x.h;
     reg_d1.h[0] = (s16) reg_d1.h[0] >> 4;
     reg_d1.h[0] = reg_d1.b[0];
     reg_d1.b[0] += ENTITY(reg_a6)[2].move.b.speed;
-    if (reg_d7.b[0] == 0x70) goto next_390;
-    g_enemy_signal_6_as_u8 = reg_d1.b[0];
-    goto next_400;
-next_390:
-    D_0028E87D = reg_d1.b[0];
-next_400:
+    if (reg_d7.b[0] == 0x70) goto publish_upper_direction;
+    g_enemy_signal_6.b[0] = reg_d1.b[0];
+    goto advance_shot_timer;
+publish_upper_direction:
+    g_enemy_signal_6.b[1] = reg_d1.b[0];
+advance_shot_timer:
     reg_tmp.b[0] = ENTITY(reg_a6)[4].look.b.size;
     ENTITY(reg_a6)[4].look.b.size -= 1;
     if ((s32) reg_tmp.b[0] > 0) goto next_500;
@@ -528,10 +527,10 @@ next_400:
     if (reg_d7.b[0] == 0x71) goto next_500;
     if (ENTITY(reg_a6)->misc.b.draw_layer == 0) goto next_500;
     reg_d1.w = 0;
-    reg_d1.b[0] = D_0028E87D;
-    if (ENTITY(reg_a6)[1].attr.sb.flip <= 3) goto next_410;
-    reg_d1.b[0] = g_enemy_signal_6_as_u8;
-next_410:
+    reg_d1.b[0] = g_enemy_signal_6.b[1];
+    if (ENTITY(reg_a6)[1].attr.sb.flip <= 3) goto fire_with_selected_direction;
+    reg_d1.b[0] = g_enemy_signal_6.b[0];
+fire_with_selected_direction:
     reg_d1.b[0] += 0x80;
     reg_d0.w = 0xFFFD0007;
     reg_d2.h[1] = ENTITY(reg_a6)->y.h;

@@ -1,3 +1,4 @@
+#include "entity.h"
 /* Global variables of the game unit. They lie in a block apart from the unit's own, and one object file can
    place only one block of a section in our link, so they are defined here. */
 #include "common.h"
@@ -53,7 +54,7 @@ u16 g_enemy_signal_2 __attribute__((aligned(4)));
 u16 g_enemy_signal_3 __attribute__((aligned(4)));
 u16 g_enemy_signal_4 __attribute__((aligned(4)));
 u16 g_enemy_signal_5 __attribute__((aligned(4)));
-u16 g_enemy_signal_6 __attribute__((aligned(4)));
+Field16 g_enemy_signal_6 __attribute__((aligned(4)));
 u16 g_enemy_signal_7 __attribute__((aligned(4)));
 u16 g_enemy_signal_8 __attribute__((aligned(4)));
 u16 g_enemy_signal_9 __attribute__((aligned(4)));
@@ -85,8 +86,6 @@ u8 g_player_slots[80];
 
 PC_DATA_ALIAS(g_player_slot2, g_player_slots, 0x24);
 
-PC_DATA_ALIAS(g_enemy_signal_6_as_u8, g_enemy_signal_6, 0x0);
-PC_DATA_ALIAS(D_0028E87D, g_enemy_signal_6, 0x1);
 PC_DATA_ALIAS(g_boss_present, pc_boss_present, 0x0);
 PC_DATA_ALIAS(g_boss_present_as_u16, pc_boss_present, 0x0);
 PC_DATA_ALIAS(g_boss_present_b1, pc_boss_present, 0x1);

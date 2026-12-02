@@ -208,7 +208,7 @@ u8 g_p2_displayed_coins __attribute__((aligned(4)));
 u8 g_p2_displayed_credits;
 CoinSlot g_coin_slot_1[1];
 CoinSlot g_coin_slot_2[1];
-s32 D_0028E1BC;
+s32 coin_input_unused_word;
 
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"
@@ -408,7 +408,7 @@ const PcFrameRegion pc_system_regions[] = {
     PC_FRAME_REGION(g_coin_slot_1[0].pulse),
     PC_FRAME_REGION(g_coin_slot_2[0].result),
     PC_FRAME_REGION(g_coin_slot_2[0].pulse),
-    PC_FRAME_REGION(D_0028E1BC),
+    PC_FRAME_REGION(coin_input_unused_word),
 #ifdef DEATH_LABEL
     PC_FRAME_REGION(g_death_boss_form),
 #endif

@@ -36,7 +36,7 @@ extern u16 g_enemy_signal_c;
 extern u16 g_enemy_signal_9;
 extern u16 g_enemy_signal_8;
 extern u16 g_enemy_signal_7;
-extern u16 g_enemy_signal_6;
+extern Field16 g_enemy_signal_6;
 extern u16 g_enemy_signal_5;
 extern u16 g_loop;
 extern s16 g_bullet_limit_raised_1[];
@@ -80,7 +80,7 @@ void stage4_boss_start(void) {
     g_boss_present_b1 |= 4;
     g_boss_hp_unit = 0x500;
     g_enemy_signal_c = 0;
-    g_enemy_signal_6 = 0;
+    g_enemy_signal_6.h = 0;
     g_enemy_signal_7 = 0;
     g_boss_present |= 1;
     reg_a0 = reg_a5;

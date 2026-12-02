@@ -709,7 +709,7 @@ void stage5_small_spider_head_first(void) {
 
 extern s16 stage5_small_spider_head_start_table[];
 extern s16 stage5_small_spider_head_start_table_2[];
-extern u16 g_enemy_signal_6;
+extern Field16 g_enemy_signal_6;
 extern u16 g_enemy_signal_4;
 
 void stage5_small_spider_head_start(void) {
@@ -729,7 +729,7 @@ next_1:
     g_bullet_limit_raised_2[0] = 1;
     reg_a0 = (u8 *)(&(*(s16 *)&g_enemy_signal_4));
     if ((s32) g_scroll_line < 0x260) goto next_2;
-    reg_a0 = (u8 *)(&(*(s16 *)&g_enemy_signal_6));
+    reg_a0 = (u8 *)(&(*(s16 *)&g_enemy_signal_6.h));
 next_2:
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     SMALL_SPIDER_HEAD(reg_a5)->owner_flag[0] = reg_tmp.h[1];

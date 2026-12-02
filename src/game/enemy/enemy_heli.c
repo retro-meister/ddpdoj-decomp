@@ -604,7 +604,7 @@ void heli_d_first(void) {
 extern u16 heli_d_start_table[];
 extern GroundSingleEntityInit heli_d_entity_setup;
 extern u16 g_enemy_signal_7;
-extern u16 g_enemy_signal_6;
+extern Field16 g_enemy_signal_6;
 
 void heli_d_start(void) {
     heli_remove_on_signal_0();
@@ -636,7 +636,7 @@ void heli_d_start(void) {
                 enemy_remove();
                 return;
             }
-            if (g_enemy_signal_6 != 0) {
+            if (g_enemy_signal_6.h != 0) {
                 enemy_remove();
                 return;
             }
@@ -1019,7 +1019,7 @@ void heli_g_start(void) {
                     enemy_remove();
                     return;
                 }
-                if (g_enemy_signal_6 != 0) {
+                if (g_enemy_signal_6.h != 0) {
                     enemy_remove();
                     return;
                 }

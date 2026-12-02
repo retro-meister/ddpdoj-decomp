@@ -780,7 +780,7 @@ void select_step2_task(void) {
 
 /* .sbss (the compiler lays these out in reverse) */
 #ifdef DEATH_LABEL
-s32 death_D_0029048C;
+s32 ship_select_unused_word;
 #endif
 s16 g_departure_ships_started __attribute__((aligned(4)));
 s16 g_departure_music_started __attribute__((aligned(4)));
@@ -814,7 +814,7 @@ const PcFrameRegion pc_ship_select_regions[] = {
     PC_FRAME_REGION(single_loop_highlighted),
 #endif
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(death_D_0029048C),
+    PC_FRAME_REGION(ship_select_unused_word),
 #endif
     { NULL, 0 },
 };

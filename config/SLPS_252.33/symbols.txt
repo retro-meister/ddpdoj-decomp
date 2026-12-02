@@ -4288,7 +4288,6 @@ D_00680500 = 0x680500;
 D_00680700 = 0x680700;
 D_002D2D2D = 0x2d2d2d;
 g_settings_notice_fade_flags = 0x28e7d1;
-D_0028E87D = 0x28e87d;
 D_00299762 = 0x299762;
 g_bullet_cancel = 0x299764;
 g_bullet_cancel_kind = 0x299766;

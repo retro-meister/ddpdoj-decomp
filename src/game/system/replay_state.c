@@ -1,3 +1,4 @@
+#include "entity.h"
 #include "score_hud.h"
 #include "player_bomb.h"
 #include "text_layer.h"
@@ -1270,7 +1271,7 @@ extern u16 g_enemy_signal_a;
 extern u16 g_enemy_signal_9;
 extern u16 g_enemy_signal_8;
 extern u16 g_enemy_signal_7;
-extern u16 g_enemy_signal_6;
+extern Field16 g_enemy_signal_6;
 extern u16 g_enemy_signal_5;
 extern u16 g_enemy_signal_4;
 extern u16 g_enemy_signal_3;
@@ -1501,7 +1502,7 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     buf->enemy_signal_3 = g_enemy_signal_3;
     buf->enemy_signal_4 = g_enemy_signal_4;
     buf->enemy_signal_5 = g_enemy_signal_5;
-    buf->enemy_signal_6 = g_enemy_signal_6;
+    buf->enemy_signal_6 = g_enemy_signal_6.h;
     buf->enemy_signal_7 = g_enemy_signal_7;
     buf->enemy_signal_8 = g_enemy_signal_8;
     buf->enemy_signal_9 = g_enemy_signal_9;
@@ -1990,7 +1991,7 @@ void replay_snapshot_load(u8 *p) {
     g_enemy_signal_3 = ((ReplaySnapshot *)p)->enemy_signal_3;
     g_enemy_signal_4 = ((ReplaySnapshot *)p)->enemy_signal_4;
     g_enemy_signal_5 = ((ReplaySnapshot *)p)->enemy_signal_5;
-    g_enemy_signal_6 = ((ReplaySnapshot *)p)->enemy_signal_6;
+    g_enemy_signal_6.h = ((ReplaySnapshot *)p)->enemy_signal_6;
     g_enemy_signal_7 = ((ReplaySnapshot *)p)->enemy_signal_7;
     g_enemy_signal_8 = ((ReplaySnapshot *)p)->enemy_signal_8;
     g_enemy_signal_9 = ((ReplaySnapshot *)p)->enemy_signal_9;
@@ -2341,7 +2342,7 @@ void replay_start_state_load(const ReplayStageStart *buf) {
     g_enemy_signal_3 = buf->enemy_signal_3;
     g_enemy_signal_4 = buf->enemy_signal_4;
     g_enemy_signal_5 = buf->enemy_signal_5;
-    g_enemy_signal_6 = buf->enemy_signal_6;
+    g_enemy_signal_6.h = buf->enemy_signal_6;
     g_enemy_signal_7 = buf->enemy_signal_7;
     g_enemy_signal_8 = buf->enemy_signal_8;
     g_enemy_signal_9 = buf->enemy_signal_9;
@@ -2583,7 +2584,7 @@ void replay_start_state_save(ReplayStageStart *buf) {
     buf->enemy_signal_3 = g_enemy_signal_3;
     buf->enemy_signal_4 = g_enemy_signal_4;
     buf->enemy_signal_5 = g_enemy_signal_5;
-    buf->enemy_signal_6 = g_enemy_signal_6;
+    buf->enemy_signal_6 = g_enemy_signal_6.h;
     buf->enemy_signal_7 = g_enemy_signal_7;
     buf->enemy_signal_8 = g_enemy_signal_8;
     buf->enemy_signal_9 = g_enemy_signal_9;

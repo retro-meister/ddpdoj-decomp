@@ -4460,7 +4460,7 @@ extern s8 mid_flyer_e_start_table[];
 extern s8 mid_flyer_e_start_table_2[];
 extern s8 mid_flyer_e_start_table_3[];
 extern u16 g_enemy_signal_7;
-extern u16 g_enemy_signal_6;
+extern Field16 g_enemy_signal_6;
 extern u16 g_enemy_signal_5;
 extern u16 g_enemy_signal_4;
 
@@ -4524,7 +4524,7 @@ block_10:
                     enemy_remove();
                 }
             } else if ((s32) g_scroll_line < 0x290) {
-                if (g_enemy_signal_6 != 0) {
+                if (g_enemy_signal_6.h != 0) {
                     enemy_remove();
                 }
             } else if ((g_enemy_signal_7 != 0) && ((s32) g_scroll_line > 0x240)) {

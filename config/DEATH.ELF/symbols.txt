@@ -7241,7 +7241,6 @@ g_enemy_signal_9 = 0x2911fc;
 g_enemy_signal_8 = 0x291200;
 g_enemy_signal_7 = 0x291204;
 g_enemy_signal_6 = 0x291208;
-D_0028E87D = 0x291209;
 g_enemy_signal_5 = 0x29120c;
 g_enemy_signal_4 = 0x291210;
 g_enemy_signal_3 = 0x291214;
