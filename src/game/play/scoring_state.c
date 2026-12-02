@@ -1,3 +1,4 @@
+#include "score_hud.h"
 /* Global variables of the scoring unit. They lie in a block apart from the unit's own, and one object file can
    place only one block of a section in our link, so they are defined here. */
 #include "common.h"
@@ -30,7 +31,7 @@ s32 g_score_check_scratch;
 u16 g_score_check_billions __attribute__((aligned(4)));
 u8 g_p1_score_panel_flags __attribute__((aligned(4)));
 u8 g_p2_score_panel_flags __attribute__((aligned(4)));
-u16 g_hyper_text_anim_delay __attribute__((aligned(4)));
+FrameTimer g_hyper_text_anim_delay __attribute__((aligned(4)));
 u16 g_hyper_text_anim_frame;
 s32 g_hyper_text_anim_sprite;
 u16 g_maximum_text_anim_delay __attribute__((aligned(4)));
@@ -82,18 +83,13 @@ s16 g_boss_hit_palette __attribute__((aligned(4)));
 u16 g_boss_hit_bonus_timer;
 s32 g_boss_hit_bonus;
 s32 g_boss_score;
-#ifdef DDPDOJ_PC
-u16 pc_boss_bar_flags;
-#else
-u8 g_boss_bar_flags;
-s8 g_boss_hp_bar_flags __attribute__((aligned(4)));
-#endif
+BossBarFlags g_boss_bar_transition __attribute__((aligned(4)));
 u16 g_boss_hp_bar_move_count __attribute__((aligned(4)));
 u16 g_lives_display_move_y __attribute__((aligned(4)));
 u16 g_lives_display_move_x;
 s32 g_boss_hp_unit;
 u8 *g_boss_hp;
-u16 g_boss_near_death __attribute__((aligned(4)));
+BossLowHealth g_boss_near_death __attribute__((aligned(4)));
 u16 g_boss_explosion_flash __attribute__((aligned(4)));
 u16 g_p1_max_hits __attribute__((aligned(4)));
 u16 g_p2_max_hits __attribute__((aligned(4)));
@@ -109,8 +105,8 @@ u16 g_p1_hyper_total __attribute__((aligned(4)));
 u16 g_p2_hyper_total __attribute__((aligned(4)));
 u16 g_p1_hyper_gauge __attribute__((aligned(4)));
 u16 g_p2_hyper_gauge __attribute__((aligned(4)));
-u16 g_p1_hyper_combo_decay __attribute__((aligned(4)));
-u16 g_p2_hyper_combo_decay __attribute__((aligned(4)));
+FrameTimer g_p1_hyper_combo_decay __attribute__((aligned(4)));
+FrameTimer g_p2_hyper_combo_decay __attribute__((aligned(4)));
 u16 g_hyper_text_slide __attribute__((aligned(4)));
 u16 g_p1_hyper_level __attribute__((aligned(4)));
 u16 g_p2_hyper_level __attribute__((aligned(4)));
@@ -133,8 +129,8 @@ u16 g_p1_hyper_effect_frame __attribute__((aligned(4)));
 u16 g_p2_hyper_effect_frame __attribute__((aligned(4)));
 u16 g_p1_hyper_effect_flag __attribute__((aligned(4)));
 u16 g_p2_hyper_effect_flag __attribute__((aligned(4)));
-u16 g_p1_hyper_effect_delay __attribute__((aligned(4)));
-u16 g_p2_hyper_effect_delay __attribute__((aligned(4)));
+FrameTimer g_p1_hyper_effect_delay __attribute__((aligned(4)));
+FrameTimer g_p2_hyper_effect_delay __attribute__((aligned(4)));
 
 /* .bss (the compiler lays these out in reverse) */
 RankingCandidate g_p1_rank_candidate;
@@ -177,18 +173,8 @@ s32 g_p2_position_trail[16];
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"
 
-PC_DATA_ALIAS(g_boss_hp_bar_flags, pc_boss_bar_flags, 0);
-PC_DATA_ALIAS(g_boss_bar_flags, pc_boss_bar_flags, 1);
-
 PC_DATA_ALIAS(g_p1_score_pending_as_u8, g_p1_score_pending, 0x0);
 PC_DATA_ALIAS(g_p2_score_pending_as_u8, g_p2_score_pending, 0x0);
-
-PC_DATA_ALIAS(D_0028E579, g_p2_hyper_effect_delay, 1);
-PC_DATA_ALIAS(D_0028E57D, g_p1_hyper_effect_delay, 1);
-PC_DATA_ALIAS(D_0028E5D9, g_p2_hyper_combo_decay, 1);
-PC_DATA_ALIAS(D_0028E5DD, g_p1_hyper_combo_decay, 1);
-PC_DATA_ALIAS(D_0028E61D, g_boss_near_death, 1);
-PC_DATA_ALIAS(D_0028E705, g_hyper_text_anim_delay, 1);
 #endif
 
 #ifdef DDPDOJ_PC

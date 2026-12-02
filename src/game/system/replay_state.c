@@ -1,3 +1,4 @@
+#include "score_hud.h"
 #include "player_bomb.h"
 #include "text_layer.h"
 #include "replay_recording.h"
@@ -1142,8 +1143,6 @@ extern u16 g_frame_mod4;
 extern u16 g_frame_mod3;
 extern u16 g_frame_mod2;
 extern u16 g_game_frame;
-extern u16 g_p2_hyper_effect_delay;
-extern u16 g_p1_hyper_effect_delay;
 extern u16 g_p2_hyper_effect_flag;
 extern u16 g_p1_hyper_effect_flag;
 extern u16 g_p2_hyper_effect_frame;
@@ -1166,8 +1165,6 @@ extern u16 g_p1_hyper_in_effect;
 extern u16 g_p2_hyper_level;
 extern u16 g_p1_hyper_level;
 extern u16 g_hyper_text_slide;
-extern u16 g_p2_hyper_combo_decay;
-extern u16 g_p1_hyper_combo_decay;
 extern u16 g_p2_hyper_gauge;
 extern u16 g_p1_hyper_gauge;
 extern u16 g_p2_hyper_total;
@@ -1183,13 +1180,11 @@ extern u16 g_p1_laser_hyper_timer;
 extern u16 g_p2_max_hits;
 extern u16 g_p1_max_hits;
 extern u16 g_boss_explosion_flash;
-extern u16 g_boss_near_death;
 extern u8 *g_boss_hp;
 extern s32 g_boss_hp_unit;
 extern u16 g_lives_display_move_x;
 extern u16 g_lives_display_move_y;
 extern u16 g_boss_hp_bar_move_count;
-extern s8 g_boss_hp_bar_flags;
 extern s32 g_boss_score;
 extern s32 g_boss_hit_bonus;
 extern u16 g_boss_hit_bonus_timer;
@@ -1241,7 +1236,6 @@ extern u16 g_maximum_text_anim_frame;
 extern u16 g_maximum_text_anim_delay;
 extern s32 g_hyper_text_anim_sprite;
 extern u16 g_hyper_text_anim_frame;
-extern u16 g_hyper_text_anim_delay;
 extern u8 g_p2_score_panel_flags;
 extern u8 g_p1_score_panel_flags;
 extern u16 g_score_check_billions;
@@ -1557,7 +1551,7 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     *(u16 *)(p + 0x3380) = g_score_check_billions;
     p[0x3382] = g_p1_score_panel_flags;
     p[0x3383] = g_p2_score_panel_flags;
-    *(u16 *)(p + 0x3384) = g_hyper_text_anim_delay;
+    *(u16 *)(p + 0x3384) = g_hyper_text_anim_delay.both;
     *(u16 *)(p + 0x3386) = g_hyper_text_anim_frame;
     *(s32 *)(p + 0x3388) = g_hyper_text_anim_sprite;
     *(u16 *)(p + 0x338C) = g_maximum_text_anim_delay;
@@ -1609,7 +1603,7 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     *(u16 *)(p + 0x3408) = g_boss_hit_bonus_timer;
     *(s32 *)(p + 0x340C) = g_boss_hit_bonus;
     *(s32 *)(p + 0x3410) = g_boss_score;
-    *(u16 *)(p + 0x3414) = (*(u16 *)&g_boss_hp_bar_flags);
+    *(u16 *)(p + 0x3414) = g_boss_bar_transition.both;
     *(u16 *)(p + 0x3416) = g_boss_hp_bar_move_count;
     *(u16 *)(p + 0x3418) = g_lives_display_move_y;
     *(u16 *)(p + 0x341A) = g_lives_display_move_x;
@@ -1619,7 +1613,7 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
 #else
     *(s32 *)(p + 0x3420) = (*(s32 *)&g_boss_hp);
 #endif
-    *(u16 *)(p + 0x3424) = g_boss_near_death;
+    *(u16 *)(p + 0x3424) = g_boss_near_death.both;
     *(u16 *)(p + 0x3426) = g_boss_explosion_flash;
     *(u16 *)(p + 0x3428) = g_p1_max_hits;
     *(u16 *)(p + 0x342A) = g_p2_max_hits;
@@ -1635,8 +1629,8 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     *(u16 *)(p + 0x343E) = g_p2_hyper_total;
     *(u16 *)(p + 0x3440) = g_p1_hyper_gauge;
     *(u16 *)(p + 0x3442) = g_p2_hyper_gauge;
-    *(u16 *)(p + 0x3444) = g_p1_hyper_combo_decay;
-    *(u16 *)(p + 0x3446) = g_p2_hyper_combo_decay;
+    *(u16 *)(p + 0x3444) = g_p1_hyper_combo_decay.both;
+    *(u16 *)(p + 0x3446) = g_p2_hyper_combo_decay.both;
     *(u16 *)(p + 0x3448) = g_hyper_text_slide;
     *(u16 *)(p + 0x344A) = g_p1_hyper_level;
     *(u16 *)(p + 0x344C) = g_p2_hyper_level;
@@ -1665,8 +1659,8 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     buf->p2_hyper_effect_frame = g_p2_hyper_effect_frame;
     buf->p1_hyper_effect_flag = g_p1_hyper_effect_flag;
     buf->p2_hyper_effect_flag = g_p2_hyper_effect_flag;
-    buf->p1_hyper_effect_delay = g_p1_hyper_effect_delay;
-    buf->p2_hyper_effect_delay = g_p2_hyper_effect_delay;
+    buf->p1_hyper_effect_delay = g_p1_hyper_effect_delay.both;
+    buf->p2_hyper_effect_delay = g_p2_hyper_effect_delay.both;
     buf->difficulty = g_setting_difficulty;
     buf->extend = g_setting_extend;
     buf->ship_stock = g_setting_ship_stock;
@@ -2046,7 +2040,7 @@ void replay_snapshot_load(u8 *p) {
     g_score_check_billions = *(u16 *)(p + 0x3380);
     g_p1_score_panel_flags = p[0x3382];
     g_p2_score_panel_flags = p[0x3383];
-    g_hyper_text_anim_delay = *(u16 *)(p + 0x3384);
+    g_hyper_text_anim_delay.both = *(u16 *)(p + 0x3384);
     g_hyper_text_anim_frame = *(u16 *)(p + 0x3386);
     g_hyper_text_anim_sprite = *(s32 *)(p + 0x3388);
     g_maximum_text_anim_delay = *(u16 *)(p + 0x338C);
@@ -2098,7 +2092,7 @@ void replay_snapshot_load(u8 *p) {
     g_boss_hit_bonus_timer = *(u16 *)(p + 0x3408);
     g_boss_hit_bonus = *(s32 *)(p + 0x340C);
     g_boss_score = *(s32 *)(p + 0x3410);
-    (*(u16 *)&g_boss_hp_bar_flags) = *(u16 *)(p + 0x3414);
+    g_boss_bar_transition.both = *(u16 *)(p + 0x3414);
     if (g_stage != 0) {
         g_boss_hp_bar_move_count = *(u16 *)(p + 0x3416);
     }
@@ -2110,7 +2104,7 @@ void replay_snapshot_load(u8 *p) {
 #else
     (*(s32 *)&g_boss_hp) = *(s32 *)(p + 0x3420);
 #endif
-    g_boss_near_death = *(u16 *)(p + 0x3424);
+    g_boss_near_death.both = *(u16 *)(p + 0x3424);
     g_boss_explosion_flash = *(u16 *)(p + 0x3426);
     g_p1_max_hits = *(u16 *)(p + 0x3428);
     g_p2_max_hits = *(u16 *)(p + 0x342A);
@@ -2126,8 +2120,8 @@ void replay_snapshot_load(u8 *p) {
     g_p2_hyper_total = *(u16 *)(p + 0x343E);
     g_p1_hyper_gauge = *(u16 *)(p + 0x3440);
     g_p2_hyper_gauge = *(u16 *)(p + 0x3442);
-    g_p1_hyper_combo_decay = *(u16 *)(p + 0x3444);
-    g_p2_hyper_combo_decay = *(u16 *)(p + 0x3446);
+    g_p1_hyper_combo_decay.both = *(u16 *)(p + 0x3444);
+    g_p2_hyper_combo_decay.both = *(u16 *)(p + 0x3446);
     g_hyper_text_slide = *(u16 *)(p + 0x3448);
     g_p1_hyper_level = *(u16 *)(p + 0x344A);
     g_p2_hyper_level = *(u16 *)(p + 0x344C);
@@ -2156,8 +2150,8 @@ void replay_snapshot_load(u8 *p) {
     g_p2_hyper_effect_frame = ((ReplaySnapshot *)p)->p2_hyper_effect_frame;
     g_p1_hyper_effect_flag = ((ReplaySnapshot *)p)->p1_hyper_effect_flag;
     g_p2_hyper_effect_flag = ((ReplaySnapshot *)p)->p2_hyper_effect_flag;
-    g_p1_hyper_effect_delay = ((ReplaySnapshot *)p)->p1_hyper_effect_delay;
-    g_p2_hyper_effect_delay = ((ReplaySnapshot *)p)->p2_hyper_effect_delay;
+    g_p1_hyper_effect_delay.both = ((ReplaySnapshot *)p)->p1_hyper_effect_delay;
+    g_p2_hyper_effect_delay.both = ((ReplaySnapshot *)p)->p2_hyper_effect_delay;
     g_setting_difficulty = ((ReplaySnapshot *)p)->difficulty;
     g_setting_extend = ((ReplaySnapshot *)p)->extend;
     g_setting_ship_stock = ((ReplaySnapshot *)p)->ship_stock;
@@ -2393,7 +2387,7 @@ void replay_start_state_load(const ReplayStageStart *buf) {
     g_score_check_billions = buf->score_check_billions;
     g_p1_score_panel_flags = buf->p1_score_panel_flags;
     g_p2_score_panel_flags = buf->p2_score_panel_flags;
-    g_hyper_text_anim_delay = buf->hyper_text_anim_delay;
+    g_hyper_text_anim_delay.both = buf->hyper_text_anim_delay;
     g_hyper_text_anim_frame = buf->hyper_text_anim_frame;
     g_hyper_text_anim_sprite = buf->hyper_text_anim_sprite;
     g_maximum_text_anim_delay = buf->maximum_text_anim_delay;
@@ -2445,7 +2439,7 @@ void replay_start_state_load(const ReplayStageStart *buf) {
     g_boss_hit_bonus_timer = buf->boss_hit_bonus_timer;
     g_boss_hit_bonus = buf->boss_hit_bonus;
     g_boss_score = buf->boss_score;
-    (*(u16 *)&g_boss_hp_bar_flags) = buf->boss_hp_bar_flags;
+    g_boss_bar_transition.both = buf->boss_hp_bar_flags;
     g_p1_max_hits = buf->p1_max_hits;
     g_p2_max_hits = buf->p2_max_hits;
     g_p1_laser_hyper_timer = buf->p1_laser_hyper_timer;
@@ -2460,8 +2454,8 @@ void replay_start_state_load(const ReplayStageStart *buf) {
     g_p2_hyper_total = buf->p2_hyper_total;
     g_p1_hyper_gauge = buf->p1_hyper_gauge;
     g_p2_hyper_gauge = buf->p2_hyper_gauge;
-    g_p1_hyper_combo_decay = buf->p1_hyper_combo_decay;
-    g_p2_hyper_combo_decay = buf->p2_hyper_combo_decay;
+    g_p1_hyper_combo_decay.both = buf->p1_hyper_combo_decay;
+    g_p2_hyper_combo_decay.both = buf->p2_hyper_combo_decay;
     g_hyper_text_slide = buf->hyper_text_slide;
     g_p1_hyper_level = buf->p1_hyper_level;
     g_p2_hyper_level = buf->p2_hyper_level;
@@ -2484,8 +2478,8 @@ void replay_start_state_load(const ReplayStageStart *buf) {
     g_p2_hyper_effect_frame = buf->p2_hyper_effect_frame;
     g_p1_hyper_effect_flag = buf->p1_hyper_effect_flag;
     g_p2_hyper_effect_flag = buf->p2_hyper_effect_flag;
-    g_p1_hyper_effect_delay = buf->p1_hyper_effect_delay;
-    g_p2_hyper_effect_delay = buf->p2_hyper_effect_delay;
+    g_p1_hyper_effect_delay.both = buf->p1_hyper_effect_delay;
+    g_p2_hyper_effect_delay.both = buf->p2_hyper_effect_delay;
 }
 
 void replay_start_state_save(ReplayStageStart *buf) {
@@ -2635,7 +2629,7 @@ void replay_start_state_save(ReplayStageStart *buf) {
     buf->score_check_billions = g_score_check_billions;
     buf->p1_score_panel_flags = g_p1_score_panel_flags;
     buf->p2_score_panel_flags = g_p2_score_panel_flags;
-    buf->hyper_text_anim_delay = g_hyper_text_anim_delay;
+    buf->hyper_text_anim_delay = g_hyper_text_anim_delay.both;
     buf->hyper_text_anim_frame = g_hyper_text_anim_frame;
     buf->hyper_text_anim_sprite = g_hyper_text_anim_sprite;
     buf->maximum_text_anim_delay = g_maximum_text_anim_delay;
@@ -2687,7 +2681,7 @@ void replay_start_state_save(ReplayStageStart *buf) {
     buf->boss_hit_bonus_timer = g_boss_hit_bonus_timer;
     buf->boss_hit_bonus = g_boss_hit_bonus;
     buf->boss_score = g_boss_score;
-    buf->boss_hp_bar_flags = (*(u16 *)&g_boss_hp_bar_flags);
+    buf->boss_hp_bar_flags = g_boss_bar_transition.both;
     buf->p1_max_hits = g_p1_max_hits;
     buf->p2_max_hits = g_p2_max_hits;
     buf->p1_laser_hyper_timer = g_p1_laser_hyper_timer;
@@ -2702,8 +2696,8 @@ void replay_start_state_save(ReplayStageStart *buf) {
     buf->p2_hyper_total = g_p2_hyper_total;
     buf->p1_hyper_gauge = g_p1_hyper_gauge;
     buf->p2_hyper_gauge = g_p2_hyper_gauge;
-    buf->p1_hyper_combo_decay = g_p1_hyper_combo_decay;
-    buf->p2_hyper_combo_decay = g_p2_hyper_combo_decay;
+    buf->p1_hyper_combo_decay = g_p1_hyper_combo_decay.both;
+    buf->p2_hyper_combo_decay = g_p2_hyper_combo_decay.both;
     buf->hyper_text_slide = g_hyper_text_slide;
     buf->p1_hyper_level = g_p1_hyper_level;
     buf->p2_hyper_level = g_p2_hyper_level;
@@ -2726,8 +2720,8 @@ void replay_start_state_save(ReplayStageStart *buf) {
     buf->p2_hyper_effect_frame = g_p2_hyper_effect_frame;
     buf->p1_hyper_effect_flag = g_p1_hyper_effect_flag;
     buf->p2_hyper_effect_flag = g_p2_hyper_effect_flag;
-    buf->p1_hyper_effect_delay = g_p1_hyper_effect_delay;
-    buf->p2_hyper_effect_delay = g_p2_hyper_effect_delay;
+    buf->p1_hyper_effect_delay = g_p1_hyper_effect_delay.both;
+    buf->p2_hyper_effect_delay = g_p2_hyper_effect_delay.both;
 }
 
 extern s32 g_replay_pointer_not_found;

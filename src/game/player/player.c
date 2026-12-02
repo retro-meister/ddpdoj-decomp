@@ -1,3 +1,4 @@
+#include "score_hud.h"
 #include "player_bomb.h"
 #include "replay_recording.h"
 #include "replay.h"
@@ -229,7 +230,6 @@ extern u16 g_p1_hyper_items_pending;
 extern u16 g_p1_hyper_items;
 extern u16 g_p1_hyper_in_effect;
 extern u16 g_p1_hyper_level;
-extern u16 g_p1_hyper_combo_decay;
 extern u16 g_p1_hyper_gauge;
 extern u16 g_p1_hyper_time;
 extern u16 g_p1_hyper_active;
@@ -241,7 +241,7 @@ void p1_hyper_state_clear(void) {
     g_p1_hyper_active = reg_d0.h[0];
     g_p1_hyper_gauge = reg_d0.h[0];
     g_p1_hyper_time = reg_d0.h[0];
-    g_p1_hyper_combo_decay = reg_d0.h[0];
+    g_p1_hyper_combo_decay.both = reg_d0.h[0];
     g_p1_hyper_level = reg_d0.h[0];
     g_p1_hyper_in_effect = reg_d0.h[0];
     g_p1_hyper_items = reg_d0.h[0];
@@ -252,7 +252,6 @@ extern u16 g_p2_hyper_items_pending;
 extern u16 g_p2_hyper_items;
 extern u16 g_p2_hyper_in_effect;
 extern u16 g_p2_hyper_level;
-extern u16 g_p2_hyper_combo_decay;
 extern u16 g_p2_hyper_gauge;
 extern u16 g_p2_hyper_time;
 extern u16 g_p2_hyper_active;
@@ -264,7 +263,7 @@ void p2_hyper_state_clear(void) {
     g_p2_hyper_active = reg_d0.h[0];
     g_p2_hyper_gauge = reg_d0.h[0];
     g_p2_hyper_time = reg_d0.h[0];
-    g_p2_hyper_combo_decay = reg_d0.h[0];
+    g_p2_hyper_combo_decay.both = reg_d0.h[0];
     g_p2_hyper_level = reg_d0.h[0];
     g_p2_hyper_in_effect = reg_d0.h[0];
     g_p2_hyper_items = reg_d0.h[0];
@@ -279,7 +278,7 @@ void p1_hyper_state_clear_for_ending(void) {
     g_p1_hyper_active = reg_d0.h[0];
     g_p1_hyper_total = reg_d0.h[0];
     g_p1_hyper_gauge = reg_d0.h[0];
-    g_p1_hyper_combo_decay = reg_d0.h[0];
+    g_p1_hyper_combo_decay.both = reg_d0.h[0];
     g_p1_hyper_level = reg_d0.h[0];
     g_p1_hyper_in_effect = reg_d0.h[0];
     g_p1_hyper_items_pending = reg_d0.h[0];
@@ -293,7 +292,7 @@ void p2_hyper_state_clear_for_ending(void) {
     g_p2_hyper_active = reg_d0.h[0];
     g_p2_hyper_total = reg_d0.h[0];
     g_p2_hyper_gauge = reg_d0.h[0];
-    g_p2_hyper_combo_decay = reg_d0.h[0];
+    g_p2_hyper_combo_decay.both = reg_d0.h[0];
     g_p2_hyper_level = reg_d0.h[0];
     g_p2_hyper_in_effect = reg_d0.h[0];
     g_p2_hyper_items_pending = reg_d0.h[0];
@@ -1062,7 +1061,7 @@ next_60:
             val = g_start_hyper_time_percent & 0xFF;
             g_p1_hyper_time = (val * 0x960) / 100;
         }
-        g_p1_hyper_combo_decay = 0;
+        g_p1_hyper_combo_decay.both = 0;
     } else {
         g_p2_hyper_in_effect = 1;
         g_p2_hyper_active = 1;
@@ -1085,7 +1084,7 @@ next_60:
             val = g_start_hyper_time_percent & 0xFF;
             g_p2_hyper_time = (val * 0x960) / 100;
         }
-        g_p2_hyper_combo_decay = 0;
+        g_p2_hyper_combo_decay.both = 0;
     }
 next_76:
     reg_a6[0x3F] = 0xF0;

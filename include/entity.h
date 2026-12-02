@@ -3,6 +3,12 @@
 
 #include "types.h"
 
+/* Two bytes of a state block that are set together as one word: a number of frames and its countdown. */
+typedef union {
+    u16 both;
+    struct { u8 interval; u8 countdown; } b;
+} FrameTimer;
+
 /* A 16-bit field of a state record, with the byte and signed views the code uses. b[0] is the low byte. */
 typedef union {
     u16 h;

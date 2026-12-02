@@ -1,3 +1,4 @@
+#include "score_hud.h"
 #include "player_bomb.h"
 #include "text_layer.h"
 #include "replay_recording.h"
@@ -790,7 +791,6 @@ void p1_boss_hit(void) {
     g_p1_chain_points_shown2 = (u32)g_p1_chain_points_shown;
 }
 
-extern u16 g_boss_near_death;
 extern u16 g_boss_hit_decay_timer;
 
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -807,7 +807,7 @@ void p1_boss_hit_chain(void) {
         p1_boss_hits_restart();
         return;
     }
-    if (g_boss_near_death == 0) {
+    if (g_boss_near_death.both == 0) {
         p1_boss_hits_continue();
         return;
     }
@@ -1115,14 +1115,12 @@ void p2_boss_hits_score()
     g_boss_hit_palette = 7;
 }
 
-extern s8 g_boss_hp_bar_flags;
-extern u8 g_boss_bar_flags;
 
 void hud_p1_hyper_count_put(void) {
     reg_d0.h[0] = 0xC8;
     reg_d1.h[0] = 0x200;
-    if ((g_boss_present & 1) && (g_boss_hp_bar_flags >= 0)) {
-        if (g_boss_bar_flags & 0x10) {
+    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+        if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d1.h[0] = 0;
             reg_d0.h[0] = 0xCC;
             goto block_4;
@@ -1149,8 +1147,8 @@ block_4:
 void hud_p2_hyper_count_put(void) {
     reg_d0.h[0] = 0xC8;
     reg_d1.h[0] = 0x1400;
-    if ((g_boss_present & 1) && (g_boss_hp_bar_flags >= 0)) {
-        if (g_boss_bar_flags & 0x10) {
+    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+        if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d0.h[0] = 0xCC;
             reg_d1.h[0] = 0x1600;
             goto block_4;
@@ -1694,17 +1692,15 @@ void hyper_effect_sprite_draw(void)
     }
 }
 
-extern u16 g_p1_hyper_effect_delay;
 extern u16 g_p1_hyper_effect_flag;
 extern s32 g_p1_hyper_effect_sprite;
 
 void p1_hyper_effect_start(void) {
     g_p1_hyper_effect_sprite = 0x9E8;
     g_p1_hyper_effect_flag = 1;
-    g_p1_hyper_effect_delay = 1;
+    g_p1_hyper_effect_delay.both = 1;
 }
 
-extern u8 D_0028E57D;
 extern u16 g_p1_hyper_effect_flag;
 void p1_hyper_effect_draw_first(void) {
     if (g_p1_hyper_effect_flag != 0) {
@@ -1714,9 +1710,9 @@ void p1_hyper_effect_draw_first(void) {
             reg_d2.w = (u32)g_p1_hyper_effect_sprite;
             hyper_effect_sprite_draw();
         }
-        D_0028E57D -= 1;
-        if ((s8) D_0028E57D < 0) {
-            D_0028E57D = (*(u8 *)&g_p1_hyper_effect_delay);
+        g_p1_hyper_effect_delay.b.countdown -= 1;
+        if ((s8) g_p1_hyper_effect_delay.b.countdown < 0) {
+            g_p1_hyper_effect_delay.b.countdown = g_p1_hyper_effect_delay.b.interval;
             (*(u32 *)&g_p1_hyper_effect_sprite) += 1;
             if ((u32)g_p1_hyper_effect_sprite == 0xA04) {
                 g_p1_hyper_effect_flag = 0;
@@ -1743,17 +1739,15 @@ void p1_hyper_effect_draw(void) {
     }
 }
 
-extern u16 g_p2_hyper_effect_delay;
 extern u16 g_p2_hyper_effect_flag;
 extern s32 g_p2_hyper_effect_sprite;
 
 void p2_hyper_effect_start(void) {
     g_p2_hyper_effect_sprite = 0x9E8;
     g_p2_hyper_effect_flag = 1;
-    g_p2_hyper_effect_delay = 1;
+    g_p2_hyper_effect_delay.both = 1;
 }
 
-extern u8 D_0028E579;
 extern u16 g_p2_hyper_effect_flag;
 void p2_hyper_effect_draw_first(void) {
     if (g_p2_hyper_effect_flag != 0) {
@@ -1763,9 +1757,9 @@ void p2_hyper_effect_draw_first(void) {
             reg_d2.w = (u32)g_p2_hyper_effect_sprite;
             hyper_effect_sprite_draw();
         }
-        D_0028E579 -= 1;
-        if ((s8) D_0028E579 < 0) {
-            D_0028E579 = (*(u8 *)&g_p2_hyper_effect_delay);
+        g_p2_hyper_effect_delay.b.countdown -= 1;
+        if ((s8) g_p2_hyper_effect_delay.b.countdown < 0) {
+            g_p2_hyper_effect_delay.b.countdown = g_p2_hyper_effect_delay.b.interval;
             (*(u32 *)&g_p2_hyper_effect_sprite) += 1;
             if ((u32)g_p2_hyper_effect_sprite == 0xA04) {
                 g_p2_hyper_effect_flag = 0;
@@ -2152,8 +2146,8 @@ void hud_p1_lives_put(void) {
     save_a0 = reg_a0;
     reg_d0.h[0] = 0xBC;
     reg_d1.h[0] = 0x200;
-    if ((g_boss_present & 1) && (g_boss_hp_bar_flags >= 0)) {
-        if (g_boss_bar_flags & 0x10) {
+    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+        if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d1.h[0] = 0;
             reg_d0.h[0] = 0xC0;
             goto block_4;
@@ -2227,8 +2221,8 @@ void hud_p2_lives_put(void) {
     save_a0 = reg_a0;
     reg_d0.h[0] = 0xBC;
     reg_d1.h[0] = 0x1900;
-    if ((g_boss_present & 1) && (g_boss_hp_bar_flags >= 0)) {
-        if (g_boss_bar_flags & 0x10) {
+    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+        if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d0.h[0] = 0xC0;
             reg_d1.h[0] = 0x1B00;
             goto block_4;
@@ -2323,7 +2317,7 @@ void hud_p1_caption_refresh(void) {
         hud_p1_caption_put();
         return;
     }
-    if (g_boss_hp_bar_flags < 0) {
+    if ((s8)g_boss_bar_transition.b.leaving < 0) {
         hud_p1_caption_put();
     }
 }
@@ -2347,7 +2341,7 @@ void hud_p2_caption_refresh(void) {
         hud_p2_caption_put();
         return;
     }
-    if (g_boss_hp_bar_flags < 0) {
+    if ((s8)g_boss_bar_transition.b.leaving < 0) {
         hud_p2_caption_put();
     }
 }
@@ -2370,8 +2364,8 @@ void hud_p1_caption_clear_shifted(void)
     reg_d2.h[0] = 7;
     reg_d3.h[0] = 7;
 
-    if ((g_boss_present & 1) && g_boss_hp_bar_flags >= 0) {
-        if (!(g_boss_bar_flags & 0x10)) {
+    if ((g_boss_present & 1) && (s8)g_boss_bar_transition.b.leaving >= 0) {
+        if (!(g_boss_bar_transition.b.entering & 0x10)) {
             return;
         }
 
@@ -2389,8 +2383,8 @@ void hud_p2_caption_clear_shifted(void) {
     reg_d1.h[0] = 0x1400;
     reg_d2.h[0] = 7;
     reg_d3.h[0] = 7;
-    if ((g_boss_present & 1) && (g_boss_hp_bar_flags >= 0)) {
-        if (g_boss_bar_flags & 0x10) {
+    if ((g_boss_present & 1) && ((s8)g_boss_bar_transition.b.leaving >= 0)) {
+        if (g_boss_bar_transition.b.entering & 0x10) {
             reg_d0.h[0] = 0xCC;
             reg_d1.h[0] = 0x1600;
             reg_d2.h[0] = 5;

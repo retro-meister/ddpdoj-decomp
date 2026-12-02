@@ -1,3 +1,4 @@
+#include "score_hud.h"
 #include "bullet_preset.h"
 #include "ground_enemy_data.h"
 #include "common.h"
@@ -9,6 +10,8 @@
 #include <stddef.h>
 #include <stdio.h>
 
+_Static_assert(sizeof(BossBarFlags) == 2 && offsetof(BossBarFlags, b.entering) == 1, "boss HUD transition flags");
+_Static_assert(sizeof(FrameTimer) == 2 && offsetof(FrameTimer, b.countdown) == 1, "HUD countdown byte");
 _Static_assert(sizeof(GroundEntityInit) == 28, "ground Entity initializer");
 _Static_assert(sizeof(BattleshipSetup) == 0x110, "battleship setup size");
 _Static_assert(offsetof(BattleshipSetup, damage_animations) == 0xC4, "battleship damage triggers");
@@ -24,8 +27,6 @@ extern u16 D_00242020[];
 extern u16 D_00242058[];
 extern u16 D_0028C0E0[];
 
-extern s8 g_boss_hp_bar_flags;
-extern u8 g_boss_bar_flags;
 
 static unsigned selected_draw;
 void entity_draw_layer1(void) { selected_draw = 1; }
@@ -56,8 +57,7 @@ static int check_enemy_animation(void)
 
 int main(void)
 {
-    return !(same_address(&g_boss_bar_flags, (u8 *)&g_boss_hp_bar_flags + 1, "boss HUD transition flags") &&
-             same_address(D_00242058, D_00242020 + 0x38 / sizeof(u16), "mounted tank table") &&
+    return !(same_address(D_00242058, D_00242020 + 0x38 / sizeof(u16), "mounted tank table") &&
              (sizeof(g_bullet_move_addresses) == MAIN_OR_DEATH_LABEL(0x90, 0xa0)) &&
              same_address(&g_replay_file_loaded.checksum, (u8 *)&g_replay_file_loaded + 0x202e8, "loaded replay checksum") &&
              (battleship_setup.damage_animations[0].hp_low == 0x2A00 && battleship_setup.end_hp[0] == 0xFFFF) &&

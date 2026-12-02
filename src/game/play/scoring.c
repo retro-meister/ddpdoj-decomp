@@ -1,3 +1,4 @@
+#include "score_hud.h"
 #include "ranking_board.h"
 #include "player.h"
 #include "replay.h"
@@ -419,13 +420,11 @@ void chain_states_clear(void) {
 }
 
 extern u16 g_boss_explosion_flash;
-extern u16 g_boss_near_death;
 extern u8 *g_boss_hp;
 extern s32 g_boss_hp_unit;
 extern u16 g_lives_display_move_x;
 extern u16 g_lives_display_move_y;
 extern u16 g_boss_hp_bar_move_count;
-extern s8 g_boss_hp_bar_flags;
 extern s32 g_boss_score;
 extern s32 g_boss_hit_bonus;
 extern u16 g_boss_hit_bonus_timer;
@@ -440,7 +439,7 @@ void boss_hit_state_clear(void)
 
     lowHalfword = (u16)(reg_d0.w = 0);
     g_boss_explosion_flash = 0;
-    g_boss_near_death = 0;
+    g_boss_near_death.both = 0;
 #ifdef DDPDOJ_PC
     g_boss_hp = NULL;
 #else
@@ -450,7 +449,7 @@ void boss_hit_state_clear(void)
     g_lives_display_move_x = 0;
     g_lives_display_move_y = 0;
     g_boss_hp_bar_move_count = 0;
-    (*(s16 *)&g_boss_hp_bar_flags) = 0;
+    g_boss_bar_transition.both = 0;
     g_boss_score = lowHalfword;
     g_boss_hit_bonus = lowHalfword;
     g_boss_hit_bonus_timer = 0;
@@ -677,8 +676,6 @@ void rankings_set_defaults(void) {
 }
 
 
-extern u16 g_p2_hyper_effect_delay;
-extern u16 g_p1_hyper_effect_delay;
 extern u16 g_p2_hyper_effect_flag;
 extern u16 g_p1_hyper_effect_flag;
 extern u16 g_p2_hyper_effect_frame;
@@ -701,8 +698,6 @@ extern u16 g_p1_hyper_in_effect;
 extern u16 g_p2_hyper_level;
 extern u16 g_p1_hyper_level;
 extern u16 g_hyper_text_slide;
-extern u16 g_p2_hyper_combo_decay;
-extern u16 g_p1_hyper_combo_decay;
 extern u16 g_p2_hyper_gauge;
 extern u16 g_p1_hyper_gauge;
 extern u16 g_p2_hyper_total;
@@ -715,7 +710,6 @@ extern u16 g_p2_shot_hyper_timer;
 extern u16 g_p1_shot_hyper_timer;
 extern u16 g_p2_laser_hyper_timer;
 extern u16 g_p1_laser_hyper_timer;
-extern u16 g_boss_near_death;
 extern u16 g_boss_hit_carry;
 extern u16 g_max_combo_time;
 extern u16 g_p2_combo_at_bomb;
@@ -727,7 +721,6 @@ extern u16 g_maximum_text_anim_frame;
 extern u16 g_maximum_text_anim_delay;
 extern s32 g_hyper_text_anim_sprite;
 extern u16 g_hyper_text_anim_frame;
-extern u16 g_hyper_text_anim_delay;
 extern u8 g_p2_score_panel_flags;
 extern u8 g_p1_score_panel_flags;
 extern u16 g_score_check_billions;
@@ -784,7 +777,7 @@ void scores_reset(void) {
     g_maximum_text_anim_frame = 0;
     g_hyper_text_anim_sprite = (g_maximum_text_anim_delay = 0);
     g_hyper_text_anim_frame = 0;
-    g_hyper_text_anim_delay = 0;
+    g_hyper_text_anim_delay.both = 0;
     g_boss_hit_carry = 0;
     g_max_combo_time = 0;
     g_p2_combo_at_bomb = 0;
@@ -821,15 +814,15 @@ void scores_reset(void) {
     g_boss_hit_anim_count = 0;
     g_boss_hit_decay_timer = 0;
     g_boss_hp_bar_move_count = 0;
-    (*(s16 *)&g_boss_hp_bar_flags) = 0;
+    g_boss_bar_transition.both = 0;
     g_lives_display_move_x = 0;
     g_lives_display_move_y = 0;
     g_boss_explosion_flash = 0;
 #ifdef DDPDOJ_PC
     g_boss_hp = NULL;
-    g_boss_hp_unit = g_boss_near_death = 0;
+    g_boss_hp_unit = g_boss_near_death.both = 0;
 #else
-    g_boss_hp_unit = (*(s32 *)&g_boss_hp) = (g_boss_near_death = 0);
+    g_boss_hp_unit = (*(s32 *)&g_boss_hp) = (g_boss_near_death.both = 0);
 #endif
     g_p2_shot_hyper_timer = 0;
     g_p1_shot_hyper_timer = 0;
@@ -838,8 +831,8 @@ void scores_reset(void) {
     g_p2_max_hits = 0;
     g_p1_max_hits = 0;
     g_hyper_text_slide = 0;
-    g_p2_hyper_combo_decay = 0;
-    g_p1_hyper_combo_decay = 0;
+    g_p2_hyper_combo_decay.both = 0;
+    g_p1_hyper_combo_decay.both = 0;
     g_p2_hyper_gauge = 0;
     g_p1_hyper_gauge = 0;
     g_p2_hyper_total = 0;
@@ -860,7 +853,7 @@ void scores_reset(void) {
     for (i = 0; i < 0x10; i++) {
         ((s32 *)((u8 *)g_p2_position_trail))[i] = 0;
     }
-    g_hyper_text_anim_delay = 1;
+    g_hyper_text_anim_delay.both = 1;
     g_hyper_text_anim_frame = 0x38;
     g_p1_hyper_effect_sprite = g_p2_hyper_effect_sprite = (u16)(reg_d0.w = 0);
     g_maximum_text_anim_frame = 0x54;
@@ -873,8 +866,8 @@ void scores_reset(void) {
     g_score_task_active = 0;
     g_score_panel_intro = 0;
     g_hyper_debug_check = 0;
-    g_p2_hyper_effect_delay = 0;
-    g_p1_hyper_effect_delay = 0;
+    g_p2_hyper_effect_delay.both = 0;
+    g_p1_hyper_effect_delay.both = 0;
     g_p2_hyper_effect_flag = 0;
     g_p1_hyper_effect_flag = 0;
     g_p2_hyper_effect_frame = 0;
