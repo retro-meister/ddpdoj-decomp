@@ -1583,14 +1583,6 @@ void stage2_boss_fire_shoulder_cannon_start(void) {
     stage2_boss_fire_shoulder_cannon();
 }
 
-extern u16 D_0026C250[];
-extern u16 D_0026C252[];
-extern u16 D_0026C254[];
-extern u16 D_0026C256[];
-extern u16 D_0026C260[];
-extern u16 D_0026C262[];
-extern u16 D_0026C264[];
-extern u16 D_0026C266[];
 
 void stage2_boss_fire_shoulder_cannon(void) {
     u16 t1;
@@ -1610,29 +1602,29 @@ void stage2_boss_fire_shoulder_cannon(void) {
         reg_d2.h[1] = ENTITY(reg_a6)->y.h;
         t1 = ENTITY(reg_a6)->x.h;
         reg_d2.h[0] = t1;
-        reg_tmp2.h[1] = D_0026C250[0];
-        reg_tmp2.h[0] = D_0026C252[0];
+        reg_tmp2.h[1] = stage2_left_shoulder_muzzles[0].y.h;
+        reg_tmp2.h[0] = stage2_left_shoulder_muzzles[0].x.h;
         reg_d2.w += reg_tmp2.w;
         stage2_boss_fire_column();
         reg_d2.h[1] = ENTITY(reg_a6)->y.h;
         t2 = ENTITY(reg_a6)->x.h;
         reg_d2.h[0] = t2;
-        reg_tmp2.h[1] = D_0026C254[0];
-        reg_tmp2.h[0] = D_0026C256[0];
+        reg_tmp2.h[1] = stage2_left_shoulder_muzzles[1].y.h;
+        reg_tmp2.h[0] = stage2_left_shoulder_muzzles[1].x.h;
         reg_d2.w += reg_tmp2.w;
         stage2_boss_fire_column();
         reg_d2.h[1] = ENTITY(reg_a6)->y.h;
         t3 = ENTITY(reg_a6)->x.h;
         reg_d2.h[0] = t3;
-        reg_tmp2.h[1] = D_0026C260[0];
-        reg_tmp2.h[0] = D_0026C262[0];
+        reg_tmp2.h[1] = stage2_right_shoulder_muzzles[0].y.h;
+        reg_tmp2.h[0] = stage2_right_shoulder_muzzles[0].x.h;
         reg_d2.w += reg_tmp2.w;
         stage2_boss_fire_column();
         reg_d2.h[1] = ENTITY(reg_a6)->y.h;
         t4 = ENTITY(reg_a6)->x.h;
         reg_d2.h[0] = t4;
-        reg_tmp2.h[1] = D_0026C264[0];
-        reg_tmp2.h[0] = D_0026C266[0];
+        reg_tmp2.h[1] = stage2_right_shoulder_muzzles[1].y.h;
+        reg_tmp2.h[0] = stage2_right_shoulder_muzzles[1].x.h;
         reg_d2.w += reg_tmp2.w;
         stage2_boss_fire_column();
         SHOULDER_CANNON(reg_a4)->volleys_left -= 1;
@@ -1893,27 +1885,21 @@ u8 stage2_boss_fire_quad_gun_table[16] = {
     0x80, 0xFD, 0x00, 0xF9, 0x80, 0xFD, 0x00, 0x01, 0x00, 0xFB, 0x00, 0xF9, 0x00, 0xFB, 0x00, 0x01,
 };
 
-u16 D_0026C250[8] = {
-    0xF9C0, 0xF080, 0xF9C0, 0xF400, 0xF740, 0xF080, 0xF740, 0xF400,
+Stage2CannonMuzzle stage2_left_shoulder_muzzles[4] = {
+    { { 0xF9C0 }, { 0xF080 } },
+    { { 0xF9C0 }, { 0xF400 } },
+    { { 0xF740 }, { 0xF080 } },
+    { { 0xF740 }, { 0xF400 } },
 };
 
-u16 D_0026C260[8] = {
-    0xF9C0, 0x0BC0, 0xF9C0, 0x0F00, 0xF740, 0x0BC0, 0xF740, 0x0F00,
+Stage2CannonMuzzle stage2_right_shoulder_muzzles[4] = {
+    { { 0xF9C0 }, { 0x0BC0 } },
+    { { 0xF9C0 }, { 0x0F00 } },
+    { { 0xF740 }, { 0x0BC0 } },
+    { { 0xF740 }, { 0x0F00 } },
 };
 
 void (*stage2_boss_fire_shoulder_spread_table_2[2])() = {
     stage2_boss_rage_fan_a,
     stage2_boss_rage_fan_b,
 };
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_0026C252, D_0026C250, 0x2);
-PC_DATA_ALIAS(D_0026C254, D_0026C250, 0x4);
-PC_DATA_ALIAS(D_0026C256, D_0026C250, 0x6);
-
-PC_DATA_ALIAS(D_0026C262, D_0026C260, 0x2);
-PC_DATA_ALIAS(D_0026C264, D_0026C260, 0x4);
-PC_DATA_ALIAS(D_0026C266, D_0026C260, 0x6);
-#endif

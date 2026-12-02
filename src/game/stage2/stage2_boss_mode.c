@@ -986,10 +986,6 @@ void stage2_boss_mode_recoil_start(void) {
 
 s32 aim_at_player();
 s32 direction_turn_toward();
-extern u16 D_0026C250[];
-extern u16 D_0026C252[];
-extern u16 D_0026C260[];
-extern u16 D_0026C262[];
 
 void stage2_boss_mode_recoil() {
     u16 temp_a1;
@@ -1005,15 +1001,15 @@ void stage2_boss_mode_recoil() {
             reg_d0.h[0] = ENTITY(reg_a6)->y.h;
             temp_a1 = ENTITY(reg_a6)->x.h;
             reg_d1.h[0] = temp_a1;
-            reg_d0.h[0] += D_0026C250[0];
-            reg_d1.h[0] += D_0026C252[0];
+            reg_d0.h[0] += stage2_left_shoulder_muzzles[0].y.h;
+            reg_d1.h[0] += stage2_left_shoulder_muzzles[0].x.h;
             aim_at_player();
             RECOIL_MODE(reg_a4)->aim.b[1] = (u8) reg_d1.b[0];
             reg_d0.h[0] = ENTITY(reg_a6)->y.h;
             temp_a1_2 = ENTITY(reg_a6)->x.h;
             reg_d1.h[0] = temp_a1_2;
-            reg_d0.h[0] += D_0026C260[0];
-            reg_d1.h[0] += D_0026C262[0];
+            reg_d0.h[0] += stage2_right_shoulder_muzzles[0].y.h;
+            reg_d1.h[0] += stage2_right_shoulder_muzzles[0].x.h;
             aim_at_player();
             RECOIL_MODE(reg_a4)->aim.b[0] = (u8) reg_d1.b[0];
         }
@@ -1034,8 +1030,8 @@ void stage2_boss_mode_recoil() {
                     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
                     temp_a1_3 = ENTITY(reg_a6)->x.h;
                     reg_d1.h[0] = temp_a1_3;
-                    reg_d0.h[0] += D_0026C250[0];
-                    reg_d1.h[0] += D_0026C252[0];
+                    reg_d0.h[0] += stage2_left_shoulder_muzzles[0].y.h;
+                    reg_d1.h[0] += stage2_left_shoulder_muzzles[0].x.h;
                     aim_at_player();
                     reg_d0.b[0] = RECOIL_MODE(reg_a4)->aim.b[1];
                     direction_turn_toward();
@@ -1043,8 +1039,8 @@ void stage2_boss_mode_recoil() {
                     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
                     temp_a1_4 = ENTITY(reg_a6)->x.h;
                     reg_d1.h[0] = temp_a1_4;
-                    reg_d0.h[0] += D_0026C260[0];
-                    reg_d1.h[0] += D_0026C262[0];
+                    reg_d0.h[0] += stage2_right_shoulder_muzzles[0].y.h;
+                    reg_d1.h[0] += stage2_right_shoulder_muzzles[0].x.h;
                     aim_at_player();
                     reg_d0.b[0] = RECOIL_MODE(reg_a4)->aim.b[0];
                     direction_turn_toward();

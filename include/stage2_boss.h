@@ -5,6 +5,14 @@
 #include "entity.h"
 #include "enemy.h"
 
+typedef struct {
+    Field16 y;
+    Field16 x;
+} Stage2CannonMuzzle;
+
+extern Stage2CannonMuzzle stage2_left_shoulder_muzzles[4];
+extern Stage2CannonMuzzle stage2_right_shoulder_muzzles[4];
+
 /* The stage 2 boss's own part of the enemy state block (reg_a5). */
 typedef struct {
     /* 0x00 */ u8 common[0x16];
