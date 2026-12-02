@@ -4316,91 +4316,6 @@ extern u16 player_shot_7_flight_017[];
 extern u16 player_shot_7_flight_019[];
 extern u16 player_shot_7_flight_021[];
 extern u16 player_shot_7_flight_023[];
-extern u16 player_shot_7_flight_028[];
-extern u16 player_shot_7_flight_029[];
-extern u16 player_shot_7_flight_030[];
-extern u16 player_shot_7_flight_031[];
-extern u16 player_shot_7_flight_032[];
-extern u16 player_shot_7_flight_033[];
-extern u16 player_shot_7_flight_034[];
-extern u16 player_shot_7_flight_035[];
-extern u16 player_shot_7_flight_036[];
-extern u16 player_shot_7_flight_037[];
-extern u16 player_shot_7_flight_038[];
-extern u16 player_shot_7_flight_039[];
-extern u16 player_shot_7_flight_040[];
-extern u16 player_shot_7_flight_041[];
-extern u16 player_shot_7_flight_042[];
-extern u16 player_shot_7_flight_043[];
-extern u16 player_shot_7_flight_044[];
-extern u16 player_shot_7_flight_048[];
-extern u16 player_shot_7_flight_049[];
-extern u16 player_shot_7_flight_050[];
-extern u16 player_shot_7_flight_051[];
-extern u16 player_shot_7_flight_052[];
-extern u16 player_shot_7_flight_053[];
-extern u16 player_shot_7_flight_054[];
-extern u16 player_shot_7_flight_055[];
-extern u16 player_shot_7_flight_056[];
-extern u16 player_shot_7_flight_057[];
-extern u16 player_shot_7_flight_058[];
-extern u16 player_shot_7_flight_059[];
-extern u16 player_shot_7_flight_060[];
-extern u16 player_shot_7_flight_061[];
-extern u16 player_shot_7_flight_062[];
-extern u16 player_shot_7_flight_063[];
-extern u16 player_shot_7_flight_064[];
-extern u16 player_shot_7_flight_068[];
-extern u16 player_shot_7_flight_069[];
-extern u16 player_shot_7_flight_070[];
-extern u16 player_shot_7_flight_071[];
-extern u16 player_shot_7_flight_072[];
-extern u16 player_shot_7_flight_073[];
-extern u16 player_shot_7_flight_074[];
-extern u16 player_shot_7_flight_075[];
-extern u16 player_shot_7_flight_076[];
-extern u16 player_shot_7_flight_077[];
-extern u16 player_shot_7_flight_078[];
-extern u16 player_shot_7_flight_079[];
-extern u16 player_shot_7_flight_080[];
-extern u16 player_shot_7_flight_081[];
-extern u16 player_shot_7_flight_082[];
-extern u16 player_shot_7_flight_083[];
-extern u16 player_shot_7_flight_084[];
-extern u16 player_shot_7_flight_088[];
-extern u16 player_shot_7_flight_089[];
-extern u16 player_shot_7_flight_090[];
-extern u16 player_shot_7_flight_091[];
-extern u16 player_shot_7_flight_092[];
-extern u16 player_shot_7_flight_093[];
-extern u16 player_shot_7_flight_094[];
-extern u16 player_shot_7_flight_095[];
-extern u16 player_shot_7_flight_096[];
-extern u16 player_shot_7_flight_097[];
-extern u16 player_shot_7_flight_098[];
-extern u16 player_shot_7_flight_099[];
-extern u16 player_shot_7_flight_100[];
-extern u16 player_shot_7_flight_101[];
-extern u16 player_shot_7_flight_102[];
-extern u16 player_shot_7_flight_103[];
-extern u16 player_shot_7_flight_104[];
-extern u16 player_shot_7_direction_5_00[];
-extern u16 player_shot_7_direction_5_01[];
-extern u16 player_shot_7_direction_5_02[];
-extern u16 player_shot_7_direction_5_03[];
-extern u16 player_shot_7_direction_5_04[];
-extern u16 player_shot_7_direction_5_05[];
-extern u16 player_shot_7_direction_5_06[];
-extern u16 player_shot_7_direction_5_07[];
-extern u16 player_shot_7_direction_5_08[];
-extern u16 player_shot_7_direction_5_09[];
-extern u16 player_shot_7_direction_5_10[];
-extern u16 player_shot_7_direction_5_11[];
-extern u16 player_shot_7_direction_5_12[];
-extern u16 player_shot_7_direction_5_13[];
-extern u16 player_shot_7_direction_5_14[];
-extern u16 player_shot_7_direction_5_15[];
-extern u16 player_shot_7_direction_5_16[];
 
 extern u16 D_0025DB94[];
 extern u16 D_0025DBC4[];
@@ -4714,683 +4629,683 @@ void player_shot_7_tables_init(void) {
     if (player_shot_7_flight_table[56] != 0x0) {
         printf("error! hopt_la_a1_shdip[0]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 56, player_shot_7_flight_028);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 56, &shot7_placements_1[0]);
     if (player_shot_7_flight_table[58] != 0x2) {
         printf("error! hopt_la_a1_shdip[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 58, player_shot_7_flight_029);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 58, &shot7_placements_1[1]);
     if (player_shot_7_flight_table[60] != 0x4) {
         printf("error! hopt_la_a1_shdip[4]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 60, player_shot_7_flight_030);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 60, &shot7_placements_1[2]);
     if (player_shot_7_flight_table[62] != 0x6) {
         printf("error! hopt_la_a1_shdip[6]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 62, player_shot_7_flight_031);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 62, &shot7_placements_1[3]);
     if (player_shot_7_flight_table[64] != 0x8) {
         printf("error! hopt_la_a1_shdip[8]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 64, player_shot_7_flight_032);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 64, &shot7_placements_1[4]);
     if (player_shot_7_flight_table[66] != 0xa) {
         printf("error! hopt_la_a1_shdip[10]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 66, player_shot_7_flight_033);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 66, &shot7_placements_1[5]);
     if (player_shot_7_flight_table[68] != 0xc) {
         printf("error! hopt_la_a1_shdip[12]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 68, player_shot_7_flight_034);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 68, &shot7_placements_1[6]);
     if (player_shot_7_flight_table[70] != 0xe) {
         printf("error! hopt_la_a1_shdip[14]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 70, player_shot_7_flight_035);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 70, &shot7_placements_1[7]);
     if (player_shot_7_flight_table[72] != 0x10) {
         printf("error! hopt_la_a1_shdip[16]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 72, player_shot_7_flight_036);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 72, &shot7_placements_1[8]);
     if (player_shot_7_flight_table[74] != 0x12) {
         printf("error! hopt_la_a1_shdip[18]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 74, player_shot_7_flight_037);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 74, &shot7_placements_1[9]);
     if (player_shot_7_flight_table[76] != 0x14) {
         printf("error! hopt_la_a1_shdip[20]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 76, player_shot_7_flight_038);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 76, &shot7_placements_1[10]);
     if (player_shot_7_flight_table[78] != 0x16) {
         printf("error! hopt_la_a1_shdip[22]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 78, player_shot_7_flight_039);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 78, &shot7_placements_1[11]);
     if (player_shot_7_flight_table[80] != 0x18) {
         printf("error! hopt_la_a1_shdip[24]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 80, player_shot_7_flight_040);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 80, &shot7_placements_1[12]);
     if (player_shot_7_flight_table[82] != 0x1a) {
         printf("error! hopt_la_a1_shdip[26]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 82, player_shot_7_flight_041);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 82, &shot7_placements_1[13]);
     if (player_shot_7_flight_table[84] != 0x1c) {
         printf("error! hopt_la_a1_shdip[28]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 84, player_shot_7_flight_042);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 84, &shot7_placements_1[14]);
     if (player_shot_7_flight_table[86] != 0x1e) {
         printf("error! hopt_la_a1_shdip[30]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 86, player_shot_7_flight_043);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 86, &shot7_placements_1[15]);
     if (player_shot_7_flight_table[88] != 0x20) {
         printf("error! hopt_la_a1_shdip[32]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 88, player_shot_7_flight_044);
-    if (player_shot_7_flight_028[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 88, &shot7_placements_1[16]);
+    if (shot7_placements_1[0].frames[0] != 0x2) {
         printf("error! hop_la_a1_d00[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_028 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_029[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[0].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[1].frames[0] != 0x2) {
         printf("error! hop_la_a1_d02[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_029 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_030[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[1].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[2].frames[0] != 0x2) {
         printf("error! hop_la_a1_d04[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_030 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_031[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[2].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[3].frames[0] != 0x2) {
         printf("error! hop_la_a1_d06[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_031 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_032[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[3].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[4].frames[0] != 0x2) {
         printf("error! hop_la_a1_d08[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_032 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_033[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[4].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[5].frames[0] != 0x2) {
         printf("error! hop_la_a1_d0a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_033 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_034[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[5].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[6].frames[0] != 0x2) {
         printf("error! hop_la_a1_d0c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_034 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_035[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[6].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[7].frames[0] != 0x2) {
         printf("error! hop_la_a1_d0e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_035 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_036[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[7].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[8].frames[0] != 0x2) {
         printf("error! hop_la_a1_d10[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_036 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_037[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[8].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[9].frames[0] != 0x2) {
         printf("error! hop_la_a1_d12[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_037 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_038[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[9].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[10].frames[0] != 0x2) {
         printf("error! hop_la_a1_d14[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_038 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_039[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[10].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[11].frames[0] != 0x2) {
         printf("error! hop_la_a1_d16[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_039 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_040[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[11].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[12].frames[0] != 0x2) {
         printf("error! hop_la_a1_d18[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_040 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_041[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[12].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[13].frames[0] != 0x2) {
         printf("error! hop_la_a1_d1a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_041 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_042[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[13].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[14].frames[0] != 0x2) {
         printf("error! hop_la_a1_d1c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_042 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_043[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[14].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[15].frames[0] != 0x2) {
         printf("error! hop_la_a1_d1e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_043 + 2, player_shot_7_flight_028_01);
-    if (player_shot_7_flight_044[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_1[15].frames, player_shot_7_flight_028_01);
+    if (shot7_placements_1[16].frames[0] != 0x2) {
         printf("error! hop_la_a1_d20[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_044 + 2, player_shot_7_flight_028_01);
+    STORE_ARCADE_ADDRESS(shot7_placements_1[16].frames, player_shot_7_flight_028_01);
     if (player_shot_7_flight_table[96] != 0x0) {
         printf("error! hopt_la_a2_shdip[0]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 96, player_shot_7_flight_048);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 96, &shot7_placements_2[0]);
     if (player_shot_7_flight_table[98] != 0x2) {
         printf("error! hopt_la_a2_shdip[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 98, player_shot_7_flight_049);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 98, &shot7_placements_2[1]);
     if (player_shot_7_flight_table[100] != 0x4) {
         printf("error! hopt_la_a2_shdip[4]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 100, player_shot_7_flight_050);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 100, &shot7_placements_2[2]);
     if (player_shot_7_flight_table[102] != 0x6) {
         printf("error! hopt_la_a2_shdip[6]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 102, player_shot_7_flight_051);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 102, &shot7_placements_2[3]);
     if (player_shot_7_flight_table[104] != 0x8) {
         printf("error! hopt_la_a2_shdip[8]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 104, player_shot_7_flight_052);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 104, &shot7_placements_2[4]);
     if (player_shot_7_flight_table[106] != 0xa) {
         printf("error! hopt_la_a2_shdip[10]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 106, player_shot_7_flight_053);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 106, &shot7_placements_2[5]);
     if (player_shot_7_flight_table[108] != 0xc) {
         printf("error! hopt_la_a2_shdip[12]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 108, player_shot_7_flight_054);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 108, &shot7_placements_2[6]);
     if (player_shot_7_flight_table[110] != 0xe) {
         printf("error! hopt_la_a2_shdip[14]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 110, player_shot_7_flight_055);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 110, &shot7_placements_2[7]);
     if (player_shot_7_flight_table[112] != 0x10) {
         printf("error! hopt_la_a2_shdip[16]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 112, player_shot_7_flight_056);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 112, &shot7_placements_2[8]);
     if (player_shot_7_flight_table[114] != 0x12) {
         printf("error! hopt_la_a2_shdip[18]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 114, player_shot_7_flight_057);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 114, &shot7_placements_2[9]);
     if (player_shot_7_flight_table[116] != 0x14) {
         printf("error! hopt_la_a2_shdip[20]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 116, player_shot_7_flight_058);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 116, &shot7_placements_2[10]);
     if (player_shot_7_flight_table[118] != 0x16) {
         printf("error! hopt_la_a2_shdip[22]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 118, player_shot_7_flight_059);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 118, &shot7_placements_2[11]);
     if (player_shot_7_flight_table[120] != 0x18) {
         printf("error! hopt_la_a2_shdip[24]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 120, player_shot_7_flight_060);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 120, &shot7_placements_2[12]);
     if (player_shot_7_flight_table[122] != 0x1a) {
         printf("error! hopt_la_a2_shdip[26]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 122, player_shot_7_flight_061);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 122, &shot7_placements_2[13]);
     if (player_shot_7_flight_table[124] != 0x1c) {
         printf("error! hopt_la_a2_shdip[28]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 124, player_shot_7_flight_062);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 124, &shot7_placements_2[14]);
     if (player_shot_7_flight_table[126] != 0x1e) {
         printf("error! hopt_la_a2_shdip[30]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 126, player_shot_7_flight_063);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 126, &shot7_placements_2[15]);
     if (player_shot_7_flight_table[128] != 0x20) {
         printf("error! hopt_la_a2_shdip[32]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 128, player_shot_7_flight_064);
-    if (player_shot_7_flight_048[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 128, &shot7_placements_2[16]);
+    if (shot7_placements_2[0].frames[0] != 0x2) {
         printf("error! hop_la_a2_d00[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_048 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_049[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[0].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[1].frames[0] != 0x2) {
         printf("error! hop_la_a2_d02[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_049 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_050[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[1].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[2].frames[0] != 0x2) {
         printf("error! hop_la_a2_d04[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_050 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_051[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[2].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[3].frames[0] != 0x2) {
         printf("error! hop_la_a2_d06[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_051 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_052[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[3].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[4].frames[0] != 0x2) {
         printf("error! hop_la_a2_d08[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_052 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_053[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[4].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[5].frames[0] != 0x2) {
         printf("error! hop_la_a2_d0a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_053 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_054[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[5].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[6].frames[0] != 0x2) {
         printf("error! hop_la_a2_d0c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_054 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_055[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[6].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[7].frames[0] != 0x2) {
         printf("error! hop_la_a2_d0e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_055 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_056[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[7].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[8].frames[0] != 0x2) {
         printf("error! hop_la_a2_d10[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_056 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_057[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[8].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[9].frames[0] != 0x2) {
         printf("error! hop_la_a2_d12[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_057 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_058[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[9].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[10].frames[0] != 0x2) {
         printf("error! hop_la_a2_d14[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_058 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_059[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[10].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[11].frames[0] != 0x2) {
         printf("error! hop_la_a2_d16[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_059 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_060[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[11].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[12].frames[0] != 0x2) {
         printf("error! hop_la_a2_d18[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_060 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_061[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[12].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[13].frames[0] != 0x2) {
         printf("error! hop_la_a2_d1a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_061 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_062[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[13].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[14].frames[0] != 0x2) {
         printf("error! hop_la_a2_d1c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_062 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_063[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[14].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[15].frames[0] != 0x2) {
         printf("error! hop_la_a2_d1e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_063 + 2, player_shot_7_flight_048_01);
-    if (player_shot_7_flight_064[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_2[15].frames, player_shot_7_flight_048_01);
+    if (shot7_placements_2[16].frames[0] != 0x2) {
         printf("error! hop_la_a2_d20[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_064 + 2, player_shot_7_flight_048_01);
+    STORE_ARCADE_ADDRESS(shot7_placements_2[16].frames, player_shot_7_flight_048_01);
     if (player_shot_7_flight_table[136] != 0x0) {
         printf("error! hopt_la_a3_shdip[0]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 136, player_shot_7_flight_068);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 136, &shot7_placements_3[0]);
     if (player_shot_7_flight_table[138] != 0x2) {
         printf("error! hopt_la_a3_shdip[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 138, player_shot_7_flight_069);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 138, &shot7_placements_3[1]);
     if (player_shot_7_flight_table[140] != 0x4) {
         printf("error! hopt_la_a3_shdip[4]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 140, player_shot_7_flight_070);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 140, &shot7_placements_3[2]);
     if (player_shot_7_flight_table[142] != 0x6) {
         printf("error! hopt_la_a3_shdip[6]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 142, player_shot_7_flight_071);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 142, &shot7_placements_3[3]);
     if (player_shot_7_flight_table[144] != 0x8) {
         printf("error! hopt_la_a3_shdip[8]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 144, player_shot_7_flight_072);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 144, &shot7_placements_3[4]);
     if (player_shot_7_flight_table[146] != 0xa) {
         printf("error! hopt_la_a3_shdip[10]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 146, player_shot_7_flight_073);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 146, &shot7_placements_3[5]);
     if (player_shot_7_flight_table[148] != 0xc) {
         printf("error! hopt_la_a3_shdip[12]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 148, player_shot_7_flight_074);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 148, &shot7_placements_3[6]);
     if (player_shot_7_flight_table[150] != 0xe) {
         printf("error! hopt_la_a3_shdip[14]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 150, player_shot_7_flight_075);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 150, &shot7_placements_3[7]);
     if (player_shot_7_flight_table[152] != 0x10) {
         printf("error! hopt_la_a3_shdip[16]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 152, player_shot_7_flight_076);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 152, &shot7_placements_3[8]);
     if (player_shot_7_flight_table[154] != 0x12) {
         printf("error! hopt_la_a3_shdip[18]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 154, player_shot_7_flight_077);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 154, &shot7_placements_3[9]);
     if (player_shot_7_flight_table[156] != 0x14) {
         printf("error! hopt_la_a3_shdip[20]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 156, player_shot_7_flight_078);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 156, &shot7_placements_3[10]);
     if (player_shot_7_flight_table[158] != 0x16) {
         printf("error! hopt_la_a3_shdip[22]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 158, player_shot_7_flight_079);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 158, &shot7_placements_3[11]);
     if (player_shot_7_flight_table[160] != 0x18) {
         printf("error! hopt_la_a3_shdip[24]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 160, player_shot_7_flight_080);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 160, &shot7_placements_3[12]);
     if (player_shot_7_flight_table[162] != 0x1a) {
         printf("error! hopt_la_a3_shdip[26]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 162, player_shot_7_flight_081);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 162, &shot7_placements_3[13]);
     if (player_shot_7_flight_table[164] != 0x1c) {
         printf("error! hopt_la_a3_shdip[28]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 164, player_shot_7_flight_082);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 164, &shot7_placements_3[14]);
     if (player_shot_7_flight_table[166] != 0x1e) {
         printf("error! hopt_la_a3_shdip[30]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 166, player_shot_7_flight_083);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 166, &shot7_placements_3[15]);
     if (player_shot_7_flight_table[168] != 0x20) {
         printf("error! hopt_la_a3_shdip[32]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 168, player_shot_7_flight_084);
-    if (player_shot_7_flight_068[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 168, &shot7_placements_3[16]);
+    if (shot7_placements_3[0].frames[0] != 0x2) {
         printf("error! hop_la_a3_d00[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_068 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_069[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[0].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[1].frames[0] != 0x2) {
         printf("error! hop_la_a3_d02[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_069 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_070[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[1].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[2].frames[0] != 0x2) {
         printf("error! hop_la_a3_d04[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_070 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_071[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[2].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[3].frames[0] != 0x2) {
         printf("error! hop_la_a3_d06[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_071 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_072[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[3].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[4].frames[0] != 0x2) {
         printf("error! hop_la_a3_d08[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_072 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_073[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[4].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[5].frames[0] != 0x2) {
         printf("error! hop_la_a3_d0a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_073 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_074[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[5].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[6].frames[0] != 0x2) {
         printf("error! hop_la_a3_d0c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_074 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_075[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[6].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[7].frames[0] != 0x2) {
         printf("error! hop_la_a3_d0e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_075 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_076[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[7].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[8].frames[0] != 0x2) {
         printf("error! hop_la_a3_d10[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_076 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_077[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[8].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[9].frames[0] != 0x2) {
         printf("error! hop_la_a3_d12[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_077 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_078[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[9].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[10].frames[0] != 0x2) {
         printf("error! hop_la_a3_d14[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_078 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_079[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[10].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[11].frames[0] != 0x2) {
         printf("error! hop_la_a3_d16[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_079 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_080[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[11].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[12].frames[0] != 0x2) {
         printf("error! hop_la_a3_d18[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_080 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_081[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[12].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[13].frames[0] != 0x2) {
         printf("error! hop_la_a3_d1a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_081 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_082[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[13].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[14].frames[0] != 0x2) {
         printf("error! hop_la_a3_d1c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_082 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_083[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[14].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[15].frames[0] != 0x2) {
         printf("error! hop_la_a3_d1e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_083 + 2, player_shot_7_flight_068_01);
-    if (player_shot_7_flight_084[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_3[15].frames, player_shot_7_flight_068_01);
+    if (shot7_placements_3[16].frames[0] != 0x2) {
         printf("error! hop_la_a3_d20[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_084 + 2, player_shot_7_flight_068_01);
+    STORE_ARCADE_ADDRESS(shot7_placements_3[16].frames, player_shot_7_flight_068_01);
     if (player_shot_7_flight_table[176] != 0x0) {
         printf("error! hopt_la_a4_shdip[0]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 176, player_shot_7_flight_088);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 176, &shot7_placements_4[0]);
     if (player_shot_7_flight_table[178] != 0x2) {
         printf("error! hopt_la_a4_shdip[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 178, player_shot_7_flight_089);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 178, &shot7_placements_4[1]);
     if (player_shot_7_flight_table[180] != 0x4) {
         printf("error! hopt_la_a4_shdip[4]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 180, player_shot_7_flight_090);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 180, &shot7_placements_4[2]);
     if (player_shot_7_flight_table[182] != 0x6) {
         printf("error! hopt_la_a4_shdip[6]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 182, player_shot_7_flight_091);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 182, &shot7_placements_4[3]);
     if (player_shot_7_flight_table[184] != 0x8) {
         printf("error! hopt_la_a4_shdip[8]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 184, player_shot_7_flight_092);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 184, &shot7_placements_4[4]);
     if (player_shot_7_flight_table[186] != 0xa) {
         printf("error! hopt_la_a4_shdip[10]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 186, player_shot_7_flight_093);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 186, &shot7_placements_4[5]);
     if (player_shot_7_flight_table[188] != 0xc) {
         printf("error! hopt_la_a4_shdip[12]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 188, player_shot_7_flight_094);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 188, &shot7_placements_4[6]);
     if (player_shot_7_flight_table[190] != 0xe) {
         printf("error! hopt_la_a4_shdip[14]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 190, player_shot_7_flight_095);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 190, &shot7_placements_4[7]);
     if (player_shot_7_flight_table[192] != 0x10) {
         printf("error! hopt_la_a4_shdip[16]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 192, player_shot_7_flight_096);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 192, &shot7_placements_4[8]);
     if (player_shot_7_flight_table[194] != 0x12) {
         printf("error! hopt_la_a4_shdip[18]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 194, player_shot_7_flight_097);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 194, &shot7_placements_4[9]);
     if (player_shot_7_flight_table[196] != 0x14) {
         printf("error! hopt_la_a4_shdip[20]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 196, player_shot_7_flight_098);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 196, &shot7_placements_4[10]);
     if (player_shot_7_flight_table[198] != 0x16) {
         printf("error! hopt_la_a4_shdip[22]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 198, player_shot_7_flight_099);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 198, &shot7_placements_4[11]);
     if (player_shot_7_flight_table[200] != 0x18) {
         printf("error! hopt_la_a4_shdip[24]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 200, player_shot_7_flight_100);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 200, &shot7_placements_4[12]);
     if (player_shot_7_flight_table[202] != 0x1a) {
         printf("error! hopt_la_a4_shdip[26]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 202, player_shot_7_flight_101);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 202, &shot7_placements_4[13]);
     if (player_shot_7_flight_table[204] != 0x1c) {
         printf("error! hopt_la_a4_shdip[28]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 204, player_shot_7_flight_102);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 204, &shot7_placements_4[14]);
     if (player_shot_7_flight_table[206] != 0x1e) {
         printf("error! hopt_la_a4_shdip[30]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 206, player_shot_7_flight_103);
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 206, &shot7_placements_4[15]);
     if (player_shot_7_flight_table[208] != 0x20) {
         printf("error! hopt_la_a4_shdip[32]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 208, player_shot_7_flight_104);
-    if (player_shot_7_flight_088[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(player_shot_7_flight_table + 208, &shot7_placements_4[16]);
+    if (shot7_placements_4[0].frames[0] != 0x2) {
         printf("error! hop_la_a4_d00[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_088 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_089[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[0].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[1].frames[0] != 0x2) {
         printf("error! hop_la_a4_d02[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_089 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_090[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[1].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[2].frames[0] != 0x2) {
         printf("error! hop_la_a4_d04[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_090 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_091[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[2].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[3].frames[0] != 0x2) {
         printf("error! hop_la_a4_d06[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_091 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_092[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[3].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[4].frames[0] != 0x2) {
         printf("error! hop_la_a4_d08[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_092 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_093[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[4].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[5].frames[0] != 0x2) {
         printf("error! hop_la_a4_d0a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_093 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_094[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[5].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[6].frames[0] != 0x2) {
         printf("error! hop_la_a4_d0c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_094 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_095[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[6].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[7].frames[0] != 0x2) {
         printf("error! hop_la_a4_d0e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_095 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_096[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[7].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[8].frames[0] != 0x2) {
         printf("error! hop_la_a4_d10[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_096 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_097[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[8].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[9].frames[0] != 0x2) {
         printf("error! hop_la_a4_d12[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_097 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_098[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[9].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[10].frames[0] != 0x2) {
         printf("error! hop_la_a4_d14[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_098 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_099[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[10].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[11].frames[0] != 0x2) {
         printf("error! hop_la_a4_d16[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_099 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_100[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[11].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[12].frames[0] != 0x2) {
         printf("error! hop_la_a4_d18[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_100 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_101[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[12].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[13].frames[0] != 0x2) {
         printf("error! hop_la_a4_d1a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_101 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_102[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[13].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[14].frames[0] != 0x2) {
         printf("error! hop_la_a4_d1c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_102 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_103[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[14].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[15].frames[0] != 0x2) {
         printf("error! hop_la_a4_d1e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_103 + 2, player_shot_7_flight_088_01);
-    if (player_shot_7_flight_104[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_4[15].frames, player_shot_7_flight_088_01);
+    if (shot7_placements_4[16].frames[0] != 0x2) {
         printf("error! hop_la_a4_d20[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_flight_104 + 2, player_shot_7_flight_088_01);
+    STORE_ARCADE_ADDRESS(shot7_placements_4[16].frames, player_shot_7_flight_088_01);
     if (player_shot_7_directions_5[0] != 0x0) {
         printf("error! hopt_la_a5_shdip[0]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5, player_shot_7_direction_5_00);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5, &shot7_placements_5[0]);
     if (player_shot_7_directions_5[2] != 0x2) {
         printf("error! hopt_la_a5_shdip[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 2, player_shot_7_direction_5_01);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 2, &shot7_placements_5[1]);
     if (player_shot_7_directions_5[4] != 0x4) {
         printf("error! hopt_la_a5_shdip[4]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 4, player_shot_7_direction_5_02);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 4, &shot7_placements_5[2]);
     if (player_shot_7_directions_5[6] != 0x6) {
         printf("error! hopt_la_a5_shdip[6]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 6, player_shot_7_direction_5_03);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 6, &shot7_placements_5[3]);
     if (player_shot_7_directions_5[8] != 0x8) {
         printf("error! hopt_la_a5_shdip[8]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 8, player_shot_7_direction_5_04);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 8, &shot7_placements_5[4]);
     if (player_shot_7_directions_5[10] != 0xa) {
         printf("error! hopt_la_a5_shdip[10]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 10, player_shot_7_direction_5_05);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 10, &shot7_placements_5[5]);
     if (player_shot_7_directions_5[12] != 0xc) {
         printf("error! hopt_la_a5_shdip[12]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 12, player_shot_7_direction_5_06);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 12, &shot7_placements_5[6]);
     if (player_shot_7_directions_5[14] != 0xe) {
         printf("error! hopt_la_a5_shdip[14]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 14, player_shot_7_direction_5_07);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 14, &shot7_placements_5[7]);
     if (player_shot_7_directions_5[16] != 0x10) {
         printf("error! hopt_la_a5_shdip[16]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 16, player_shot_7_direction_5_08);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 16, &shot7_placements_5[8]);
     if (player_shot_7_directions_5[18] != 0x12) {
         printf("error! hopt_la_a5_shdip[18]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 18, player_shot_7_direction_5_09);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 18, &shot7_placements_5[9]);
     if (player_shot_7_directions_5[20] != 0x14) {
         printf("error! hopt_la_a5_shdip[20]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 20, player_shot_7_direction_5_10);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 20, &shot7_placements_5[10]);
     if (player_shot_7_directions_5[22] != 0x16) {
         printf("error! hopt_la_a5_shdip[22]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 22, player_shot_7_direction_5_11);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 22, &shot7_placements_5[11]);
     if (player_shot_7_directions_5[24] != 0x18) {
         printf("error! hopt_la_a5_shdip[24]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 24, player_shot_7_direction_5_12);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 24, &shot7_placements_5[12]);
     if (player_shot_7_directions_5[26] != 0x1a) {
         printf("error! hopt_la_a5_shdip[26]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 26, player_shot_7_direction_5_13);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 26, &shot7_placements_5[13]);
     if (player_shot_7_directions_5[28] != 0x1c) {
         printf("error! hopt_la_a5_shdip[28]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 28, player_shot_7_direction_5_14);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 28, &shot7_placements_5[14]);
     if (player_shot_7_directions_5[30] != 0x1e) {
         printf("error! hopt_la_a5_shdip[30]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 30, player_shot_7_direction_5_15);
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 30, &shot7_placements_5[15]);
     if (player_shot_7_directions_5[32] != 0x20) {
         printf("error! hopt_la_a5_shdip[32]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 32, player_shot_7_direction_5_16);
-    if (player_shot_7_direction_5_00[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(player_shot_7_directions_5 + 32, &shot7_placements_5[16]);
+    if (shot7_placements_5[0].frames[0] != 0x2) {
         printf("error! hop_la_a5_d00[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_00 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_01[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[0].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[1].frames[0] != 0x2) {
         printf("error! hop_la_a5_d02[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_01 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_02[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[1].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[2].frames[0] != 0x2) {
         printf("error! hop_la_a5_d04[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_02 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_03[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[2].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[3].frames[0] != 0x2) {
         printf("error! hop_la_a5_d06[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_03 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_04[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[3].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[4].frames[0] != 0x2) {
         printf("error! hop_la_a5_d08[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_04 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_05[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[4].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[5].frames[0] != 0x2) {
         printf("error! hop_la_a5_d0a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_05 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_06[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[5].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[6].frames[0] != 0x2) {
         printf("error! hop_la_a5_d0c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_06 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_07[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[6].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[7].frames[0] != 0x2) {
         printf("error! hop_la_a5_d0e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_07 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_08[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[7].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[8].frames[0] != 0x2) {
         printf("error! hop_la_a5_d10[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_08 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_09[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[8].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[9].frames[0] != 0x2) {
         printf("error! hop_la_a5_d12[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_09 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_10[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[9].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[10].frames[0] != 0x2) {
         printf("error! hop_la_a5_d14[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_10 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_11[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[10].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[11].frames[0] != 0x2) {
         printf("error! hop_la_a5_d16[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_11 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_12[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[11].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[12].frames[0] != 0x2) {
         printf("error! hop_la_a5_d18[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_12 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_13[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[12].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[13].frames[0] != 0x2) {
         printf("error! hop_la_a5_d1a[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_13 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_14[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[13].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[14].frames[0] != 0x2) {
         printf("error! hop_la_a5_d1c[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_14 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_15[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[14].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[15].frames[0] != 0x2) {
         printf("error! hop_la_a5_d1e[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_15 + 2, player_shot_7_direction_5_00_01);
-    if (player_shot_7_direction_5_16[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(shot7_placements_5[15].frames, player_shot_7_direction_5_00_01);
+    if (shot7_placements_5[16].frames[0] != 0x2) {
         printf("error! hop_la_a5_d20[2]\n");
     }
-    STORE_ARCADE_ADDRESS(player_shot_7_direction_5_16 + 2, player_shot_7_direction_5_00_01);
+    STORE_ARCADE_ADDRESS(shot7_placements_5[16].frames, player_shot_7_direction_5_00_01);
     if (player_shot_7_impact_table[0] != 0x0) {
         printf("error! hoa_tou_data[0]\n");
     }
