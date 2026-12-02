@@ -795,12 +795,11 @@ void item_hyper_draw(void) {
     }
 }
 
-extern u8 D_00269490[];
 
 void item_hyper_init(void) {
     (ENTITY(reg_a6)->hp.sb[0]) = 1;
     reg_d0.h[0] = (ENTITY(reg_a6)->misc.h);
-    reg_a0 = D_00269490;
+    reg_a0 = (u8 *)hyper_pickup_drift.steps;
     reg_a0 += reg_d0.h[0];
     (ENTITY(reg_a6)->misc.h) = *(u16 *)reg_a0;
     reg_a0 += 2;
@@ -843,7 +842,7 @@ block_7:
         if (ENTITY(reg_a6)->misc.b.draw_layer == 0) {
             reg_d0.w = 0;
             reg_d0.b[0] = ENTITY(reg_a6)->misc.b.user;
-            reg_a0 = (u8 *)(((u16 *)D_00269490));
+            reg_a0 = (u8 *)hyper_pickup_drift.steps;
             reg_a0 += reg_d0.h[0];
             ENTITY(reg_a6)->misc.h = *(u16 *)reg_a0;
             reg_a0 += 2;

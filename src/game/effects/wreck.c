@@ -21,9 +21,6 @@
 
 
 
-#ifndef DDPDOJ_PC
-extern u16 D_00269708[];
-#endif
 extern u16 settings_notice_fade_palettes[];
 extern u16 stage2_boss_flash_palettes[];
 extern u16 stage2_boss_fade_palettes[];
@@ -68,9 +65,6 @@ extern u8 settings_notice_fade_palettes_at_11[];
 extern u8 settings_notice_fade_palettes_at_4[];
 extern u16 logo_fade_colors[];
 extern u16 startup_fade_colors[];
-extern u16 D_00269750[];
-extern u16 D_00269780[];
-extern u16 D_002697B0[];
 extern u16 g_p2_laser_stop_y;
 extern u16 g_p1_laser_stop_y;
 extern u16 g_p2_lives;
@@ -93,11 +87,9 @@ extern void input_get_p2_pressed(void);
 void startup_pointers_store_a(void) {
     STORE_POINTER(g_startup_palette_fade.runs[0].palette, startup_fade_colors);
     STORE_POINTER(g_startup_palette_fade.runs[1].palette, palette_white);
-#ifndef DDPDOJ_PC
-    STORE_POINTER(D_00269708 + 8, D_00269750);
-    STORE_POINTER(D_00269708 + 16, D_00269780);
-    STORE_POINTER(D_00269708 + 24, D_002697B0);
-#endif
+    STORE_POINTER(pickup_award_setup.awards[0].sprite_frames, pickup_award_sprite_frames[0]);
+    STORE_POINTER(pickup_award_setup.awards[1].sprite_frames, pickup_award_sprite_frames[1]);
+    STORE_POINTER(pickup_award_setup.awards[2].sprite_frames, pickup_award_sprite_frames[2]);
     STORE_ARCADE_ADDRESS(g_logo_palette_fade.runs[0].palette, logo_fade_colors);
     STORE_ARCADE_ADDRESS(g_logo_palette_fade.runs[1].palette, palette_white);
     STORE_ARCADE_ADDRESS(g_tally_color_fade.runs[0].palette, name_entry_and_tally_colors);
