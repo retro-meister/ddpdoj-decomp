@@ -55,6 +55,31 @@ void sfx_cursor_move(void);
 void music_play(s32 arg0, s32 arg1);
 
 
+s32 sound_rpc_call(s32 command, s32 firstWord, s32 secondWord);
+extern s32 g_se_last_result;
+
+static inline void sound_reset_channels(void)
+{
+    g_bgm_fade_state[0].fadeMode = 0;
+    g_bgm_fade_state[0].isStopped = 1;
+    g_se_last_result = 0;
+    g_bgm_fade_state[1].isStopped = 1;
+    g_bgm_fade_state[0].isPaused = 1;
+    g_bgm_fade_state[1].isPaused = 1;
+    g_bgm_fade_state[1].fadeMode = 0;
+    g_bgm_fade_state[0].activeTrack = 0;
+    g_bgm_fade_state[1].activeTrack = 0;
+}
+
+static inline void sound_reset_levels(void)
+{
+    sound_rpc_call(EZBGM_CMD_RESET_SE, 0, 0);
+    sound_rpc_call(EZBGM_CMD_SET_MASTERVOL, 0x3FFF3FFF, 0);
+    sound_rpc_call(EZBGM_CMD_SET_MASTERVOL | 1, 0x3FFF3FFF, 0);
+    sound_rpc_call(EZBGM_CMD_SET_VOL, 0x3FFF3FFF, 0);
+    sound_rpc_call(EZBGM_CMD_SET_VOL | 1, 0x3FFF3FFF, 0);
+}
+
 #ifdef DDPDOJ_PC
 #include "pc_sound.h"
 
@@ -71,6 +96,12 @@ s32 sound_rpc_call(s32 command, s32 firstWord, s32 secondWord)
 s32 sound_rpc_call3(s32 command, s32 firstWord, s32 secondWord, s32 thirdWord)
 {
     return pc_sound_command(command, firstWord, secondWord, thirdWord);
+}
+
+void sound_start_up(void)
+{
+    sound_reset_channels();
+    sound_reset_levels();
 }
 #else
 /* Retail playback ignores errors from these commands. */
@@ -127,39 +158,6 @@ s32 sound_rpc_call3(s32 command, s32 firstWord, s32 secondWord, s32 thirdWord)
     return g_sound_rpc_buf[0];
 }
 
-#endif
-
-extern s32 g_se_last_result;
-
-static inline void sound_reset_channels(void)
-{
-    g_bgm_fade_state[0].fadeMode = 0;
-    g_bgm_fade_state[0].isStopped = 1;
-    g_se_last_result = 0;
-    g_bgm_fade_state[1].isStopped = 1;
-    g_bgm_fade_state[0].isPaused = 1;
-    g_bgm_fade_state[1].isPaused = 1;
-    g_bgm_fade_state[1].fadeMode = 0;
-    g_bgm_fade_state[0].activeTrack = 0;
-    g_bgm_fade_state[1].activeTrack = 0;
-}
-
-static inline void sound_reset_levels(void)
-{
-    sound_rpc_call(EZBGM_CMD_RESET_SE, 0, 0);
-    sound_rpc_call(EZBGM_CMD_SET_MASTERVOL, 0x3FFF3FFF, 0);
-    sound_rpc_call(EZBGM_CMD_SET_MASTERVOL | 1, 0x3FFF3FFF, 0);
-    sound_rpc_call(EZBGM_CMD_SET_VOL, 0x3FFF3FFF, 0);
-    sound_rpc_call(EZBGM_CMD_SET_VOL | 1, 0x3FFF3FFF, 0);
-}
-
-#ifdef DDPDOJ_PC
-void sound_start_up(void)
-{
-    sound_reset_channels();
-    sound_reset_levels();
-}
-#else
 extern u8 g_se_vag_path_1[];
 extern u8 g_se_vag_path_2[];
 extern u8 g_se_vag_path_3[];

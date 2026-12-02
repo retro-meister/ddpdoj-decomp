@@ -108,7 +108,7 @@ void sys_init(void) {
     pad_init_system();
     (*(u8 **)&g_pad_dma_buf) = (u8 *)(g_pad_dma_area);
 #ifndef DDPDOJ_PC
-    *(s32 *)0x10000010 = 0x83;
+    *T0_MODE = 0x83;
 #endif
     g_loaded_stage = 0xFF;
     g_frame_counter = 0;
@@ -129,7 +129,7 @@ s32 screen_setting_apply();                            /* extern */
 
 void sys_begin_frame(void) {
 #ifndef DDPDOJ_PC
-    *(s32 *)0x10000000 = 0;
+    *T0_COUNT = 0;
     sceGsSwapDBuffDc(&g_gs_dbuff, g_frame_counter);
 #endif
     text_queue_clear();

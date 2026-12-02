@@ -126,7 +126,7 @@ void font_init(void) {
     g_font_file_buf = font_buffer;
     printf("mozi buf[%p] size[%d]\n", (void *)g_font_file_buf, 0x2D9248);
 #else
-    *(s32 *)0x10000000 = 0;
+    *T0_COUNT = 0;
     g_font_file_buf = memalign(0x40, 0x300000);
     printf("mozi buf[%x] size[%d]\n", g_font_file_buf, 0x2D9248);
 #endif
