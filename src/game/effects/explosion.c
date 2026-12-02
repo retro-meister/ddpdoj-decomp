@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "black_label.h"
 #include "entity.h"
@@ -67,8 +68,6 @@ extern u8 objects_task_buffer[];
 extern u8 D_0029DD30[];
 extern u8 objects_task_buffer_2[];
 extern u8 D_0029E330[];
-extern u8 D_0029E390[];
-extern u8 D_0029EA50[];
 extern s16 g_player2[56];
 extern s16 g_player1[56];
 
@@ -112,7 +111,7 @@ void objects_task(void) {
     if (g_two_player_game != 0) {
         reg_d4.h[0] = ((u16 *)g_player1)[0];
         if (((u16 *)g_player1)[0] != 0) {
-            reg_a0 = (u8 *)D_0029E390;
+            reg_a0 = (u8 *)g_player_shots.slots[0];
             reg_a1 = (u8 *)g_p1_laser_segments;
             reg_a2 = (u8 *)objects_task_buffer_2;
             reg_a3 = (u8 *)D_0029E330;
@@ -130,7 +129,7 @@ void objects_task(void) {
         }
         reg_d4.h[0] = ((u16 *)g_player2)[0];
         if (((u16 *)g_player2)[0] != 0) {
-            reg_a0 = (u8 *)D_0029EA50;
+            reg_a0 = (u8 *)g_player_shots.slots[1];
             reg_a1 = (u8 *)g_p2_laser_segments;
             reg_a2 = (u8 *)objects_task_buffer;
             reg_a3 = (u8 *)D_0029DD30;
@@ -154,7 +153,7 @@ next_1:
         }
     } else {
         if (g_frame_mod2 == 0) {
-            reg_a0 = (u8 *)D_0029E390;
+            reg_a0 = (u8 *)g_player_shots.slots[0];
             reg_a1 = (u8 *)g_p1_laser_segments;
             reg_a2 = (u8 *)objects_task_buffer_2;
             reg_a3 = (u8 *)D_0029E330;
@@ -165,7 +164,7 @@ next_1:
             player_collisions();
             return;
         }
-        reg_a0 = (u8 *)D_0029EA50;
+        reg_a0 = (u8 *)g_player_shots.slots[1];
         reg_a1 = (u8 *)g_p2_laser_segments;
         reg_a2 = (u8 *)objects_task_buffer;
         reg_a3 = (u8 *)D_0029DD30;

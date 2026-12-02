@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "entity.h"
 #include "sdk/ps2sdk.h"
@@ -26,7 +27,7 @@ void player_shot_2_frame_set(void) {
     u32 temp_s0;
 
     temp_s0 = reg_d6.w;
-    reg_d6.h[0] = *(u16 *)(reg_a6 + 0x2A);
+    reg_d6.h[0] = ((PlayerShotEntity *)reg_a6)->zoom_index;
     reg_a0 = (u8 *)(player_shot_2_frame_set_table);
     reg_d6.h[0] *= 2;
     reg_d6.h[1] = (reg_d6.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d6.h[0] & ~1)) : *(u16 *)reg_a0;
@@ -66,7 +67,6 @@ extern u16 g_player_shot_count;
 extern u16 g_p2_hyper_active;
 extern u16 g_p1_hyper_active;
 extern u16 g_side_scroll_step[];
-extern u8 D_0029E390[];
 extern s16 g_player2[56];
 extern s16 g_player1[56];
 
@@ -75,7 +75,7 @@ void player_shots_update(void) {
     u8 *saved_a5;
     u32 t;
 
-    reg_a6 = (u8 *)D_0029E390;
+    reg_a6 = g_player_shots.bytes;
     reg_d6.h[0] = g_side_scroll_step[0];
     g_player_shot_count = 0;
     saved_a4 = reg_a4;
@@ -85,24 +85,24 @@ void player_shots_update(void) {
     reg_tmp6.h[0] = reg_d6.h[0];
     reg_d6.h[0] = 1;
     reg_d6.h[1] = reg_tmp6.h[0];
-loop_1:
+next_player:
     reg_tmp6.h[0] = reg_d6.h[0];
     reg_d6.h[0] = reg_d6.h[1];
     reg_d6.h[1] = reg_tmp6.h[0];
-    reg_d7.w = 0x23;
-loop_2:
+    reg_d7.w = PLAYER_SHOTS_PER_SIDE - 1;
+scan_shot:
     reg_d1.h[0] = ENTITY(reg_a6)->flags.h;
-    if (reg_d1.h[0] == 0) goto next_1;
+    if (reg_d1.h[0] == 0) goto advance_slot;
     g_player_shot_count += 1;
     ENTITY(reg_a6)->x.h -= reg_d6.h[0];
     reg_d0.w = 0xF;
     reg_d0.h[0] &= reg_d1.h[0];
     player_shot_update_routines[reg_d0.h[0]]();
-next_1:
-    reg_a6 += 0x30;
+advance_slot:
+    reg_a6 += sizeof(PlayerShotEntity);
     t = reg_d7.h[0] - 1;
     reg_d7.h[0] = t;
-    if (((s64) ((s64) (u16) t << 0x30) >> 0x30) >= 0) goto loop_2;
+    if (((s64) ((s64) (u16) t << 0x30) >> 0x30) >= 0) goto scan_shot;
     reg_a4 = (u8 *)((u8 *)g_player2);
     reg_a5 = &(*(u8 *)&g_p2_hyper_active);
     reg_tmp6.h[0] = reg_d6.h[0];
@@ -110,7 +110,7 @@ next_1:
     reg_d6.h[1] = reg_tmp6.h[0];
     t = reg_d6.h[0] - 1;
     reg_d6.h[0] = t;
-    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto next_player;
     reg_a4 = saved_a4;
     reg_a5 = saved_a5;
 }
@@ -145,10 +145,10 @@ block_first:
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.speed;
     reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
     velocity_from_dir256();
-    *(u16 *)(reg_a6 + 0x2C) = reg_d2.h[0];
-    *(u16 *)(reg_a6 + 0x2E) = reg_d3.h[0];
+    ((PlayerShotEntity *)reg_a6)->velocity_y = reg_d2.h[0];
+    ((PlayerShotEntity *)reg_a6)->velocity_x = reg_d3.h[0];
     if (ENTITY(reg_a6)->flags.sb[0] < 0) goto block_touch;
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x26);
+    reg_d0.h[0] = ((PlayerShotEntity *)reg_a6)->appearance_offset;
     reg_a0 = (u8 *)player_shot_1_flight_table;
     reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
@@ -168,8 +168,8 @@ block_clr:
     ENTITY(reg_a6)->flags.h = 0;
     return;
 block_anim:
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x2C);
-    reg_d1.h[0] = *(u16 *)(reg_a6 + 0x2E);
+    reg_d0.h[0] = ((PlayerShotEntity *)reg_a6)->velocity_y;
+    reg_d1.h[0] = ((PlayerShotEntity *)reg_a6)->velocity_x;
     ENTITY(reg_a6)->y.h += reg_d0.h[0];
     if ((s32)ENTITY(reg_a6)->y.h >= 0x8000) goto block_clr;
     ENTITY(reg_a6)->x.h += reg_d1.h[0];
@@ -182,14 +182,14 @@ block_anim:
     reg_d0.h[0] += 0xC000;
     if ((s32)reg_tmp.h[0] > 0x4000) goto block_clr;
     reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_tmp.h[0] = ((PlayerShotEntity *)reg_a6)->frame_address_lo;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ((PlayerShotEntity *)reg_a6)->frame_offset.h;
     ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    *(u16 *)(reg_a6 + 0x24) -= 4;
-    if (*(s16 *)(reg_a6 + 0x24) >= 0) goto skip_1;
-    *(u16 *)(reg_a6 + 0x24) = 4;
+    ((PlayerShotEntity *)reg_a6)->frame_offset.h -= 4;
+    if (((PlayerShotEntity *)reg_a6)->frame_offset.sh >= 0) goto skip_1;
+    ((PlayerShotEntity *)reg_a6)->frame_offset.h = 4;
 skip_1:
     player_shot_draw_a();
     return;
@@ -200,17 +200,17 @@ block_touch:
     ENTITY(reg_a6)->flags.b[1] |= 2;
     if (!(reg_tmp.b[0] & 2)) goto block_touch_first;
 loop_1:
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x24);
-    *(u16 *)(reg_a6 + 0x24) -= 4;
+    reg_tmp.h[0] = ((PlayerShotEntity *)reg_a6)->frame_offset.h;
+    ((PlayerShotEntity *)reg_a6)->frame_offset.h -= 4;
     if ((s32)reg_tmp.h[0] < 4) goto block_clr;
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x2C);
-    reg_d1.h[0] = *(u16 *)(reg_a6 + 0x2E);
+    reg_d0.h[0] = ((PlayerShotEntity *)reg_a6)->velocity_y;
+    reg_d1.h[0] = ((PlayerShotEntity *)reg_a6)->velocity_x;
     ENTITY(reg_a6)->y.h += reg_d0.h[0];
     ENTITY(reg_a6)->x.h += reg_d1.h[0];
     reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_tmp.h[0] = ((PlayerShotEntity *)reg_a6)->frame_address_lo;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ((PlayerShotEntity *)reg_a6)->frame_offset.h;
     ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     player_shot_draw_a();
@@ -220,13 +220,13 @@ block_touch_first:
     reg_d0.w = 0x14;
     sparks_spawn_for_shot();
 skip_2:
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x2C);
-    reg_d2.h[0] = *(u16 *)(reg_a6 + 0x2E);
+    reg_d0.h[0] = ((PlayerShotEntity *)reg_a6)->velocity_y;
+    reg_d2.h[0] = ((PlayerShotEntity *)reg_a6)->velocity_x;
     if (!(ENTITY(reg_a6)->flags.b[1] & 1)) goto skip_4;
     reg_d3.h[0] = 8;
-    if (!(*(u8 *)(reg_a6 + 0x28) & 4)) goto skip_3;
+    if (!(((PlayerShotEntity *)reg_a6)->other_28.b[0] & 4)) goto skip_3;
     reg_d3.h[0] = 0xA;
-    if (*(u16 *)(reg_a6 + 0x2A) != reg_d3.h[0]) goto skip_4;
+    if (((PlayerShotEntity *)reg_a6)->zoom_index != reg_d3.h[0]) goto skip_4;
 skip_3:
     ENTITY(reg_a6)->y.h -= 0x200;
 skip_4:
@@ -235,10 +235,10 @@ skip_4:
     ENTITY(reg_a6)->x.h += reg_d2.h[0];
     reg_d0.h[0] = (s16)reg_d0.h[0] >> 2;
     reg_d2.h[0] = (s16)reg_d2.h[0] >> 2;
-    *(u16 *)(reg_a6 + 0x2C) = reg_d0.h[0];
-    *(u16 *)(reg_a6 + 0x2E) = reg_d2.h[0];
+    ((PlayerShotEntity *)reg_a6)->velocity_y = reg_d0.h[0];
+    ((PlayerShotEntity *)reg_a6)->velocity_x = reg_d2.h[0];
     sfx_enemy_fire_0();
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x26);
+    reg_d0.h[0] = ((PlayerShotEntity *)reg_a6)->appearance_offset;
     reg_a0 = (u8 *)player_shot_1_impact_table;
     reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
@@ -251,11 +251,11 @@ skip_4:
     reg_a0 += 2;
     ENTITY(reg_a6)->misc.h = *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)(reg_a6 + 0x20) = *(u16 *)reg_a0;
+    ((PlayerShotEntity *)reg_a6)->frame_address_lo = *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)(reg_a6 + 0x22) = *(u16 *)reg_a0;
+    ((PlayerShotEntity *)reg_a6)->other_22 = *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)(reg_a6 + 0x24) = *(u16 *)reg_a0;
+    ((PlayerShotEntity *)reg_a6)->frame_offset.h = *(u16 *)reg_a0;
     reg_a0 += 2;
     goto loop_1;
 }

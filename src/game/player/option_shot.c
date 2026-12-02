@@ -1,3 +1,4 @@
+#include "player.h"
 #include "player_tables.h"
 #include "common.h"
 #include "entity.h"
@@ -118,8 +119,6 @@ extern u8 option_shot_lists_1[];
 extern u8 option_shot_lists_2[];
 extern u8 D_0028D960;
 extern u16 g_two_player_game;
-extern u8 D_0029E390[];
-extern u8 D_0029EA50[];
 
 void option_shots_fire_style_a(void) {
     u8 *save_a3;
@@ -134,12 +133,12 @@ void option_shots_fire_style_a(void) {
     save_a3 = reg_a3;
     save_a5 = reg_a5;
     save_a6 = reg_a6;
-    reg_a0 = (u8 *)D_0029E390;
+    reg_a0 = (u8 *)g_player_shots.slots[0];
     reg_tmp.h[1] = g_p1_weapon_levels[0].option.halves[0];
     reg_tmp.h[0] = g_p1_weapon_levels[0].option.halves[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     if (reg_d7.h[0] != 0) goto next_0;
-    reg_a0 = (u8 *)D_0029EA50;
+    reg_a0 = (u8 *)g_player_shots.slots[1];
     reg_tmp.h[1] = g_p2_weapon_levels[0].option.halves[0];
     reg_tmp.h[0] = g_p2_weapon_levels[0].option.halves[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -228,12 +227,12 @@ void option_shots_fire_style_b(void) {
     save_a3 = reg_a3;
     save_a5 = reg_a5;
     save_a6 = reg_a6;
-    reg_a0 = (u8 *)D_0029E390;
+    reg_a0 = (u8 *)g_player_shots.slots[0];
     reg_tmp.h[1] = g_p1_weapon_levels[0].option.halves[0];
     reg_tmp.h[0] = g_p1_weapon_levels[0].option.halves[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     if (reg_d7.h[0] != 0) goto next_0;
-    reg_a0 = (u8 *)D_0029EA50;
+    reg_a0 = (u8 *)g_player_shots.slots[1];
     reg_tmp.h[1] = g_p2_weapon_levels[0].option.halves[0];
     reg_tmp.h[0] = g_p2_weapon_levels[0].option.halves[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -428,12 +427,12 @@ void option_shots_fire_style_c(void) {
     save_a3 = reg_a3;
     save_a5 = reg_a5;
     save_a6 = reg_a6;
-    reg_a0 = (u8 *)D_0029E390;
+    reg_a0 = (u8 *)g_player_shots.slots[0];
     reg_tmp.h[1] = g_p1_weapon_levels[0].option.halves[0];
     reg_tmp.h[0] = g_p1_weapon_levels[0].option.halves[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     if (reg_d7.h[0] != 0) goto next_0;
-    reg_a0 = (u8 *)D_0029EA50;
+    reg_a0 = (u8 *)g_player_shots.slots[1];
     reg_tmp.h[1] = g_p2_weapon_levels[0].option.halves[0];
     reg_tmp.h[0] = g_p2_weapon_levels[0].option.halves[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);

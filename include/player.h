@@ -62,6 +62,26 @@ typedef struct {
 #define PLAYER(pointer) ((Player *)(pointer))
 
 typedef struct {
+    Entity entity;
+    u16 frame_address_lo; /* high half in entity.misc */
+    /* 0x22 */ u16 other_22;
+    Field16 frame_offset;
+    u16 appearance_offset;
+    /* 0x28 */ Field16 other_28;
+    u16 zoom_index;
+    u16 velocity_y;
+    u16 velocity_x;
+} PlayerShotEntity;
+
+enum { PLAYER_SHOTS_PER_SIDE = 36 };
+typedef union {
+    PlayerShotEntity slots[2][PLAYER_SHOTS_PER_SIDE];
+    u8 bytes[2 * PLAYER_SHOTS_PER_SIDE * sizeof(PlayerShotEntity)];
+} PlayerShotPool;
+
+extern PlayerShotPool g_player_shots;
+
+typedef struct {
     Entity satellites[2];
     Field16 input;
     u8 animation_interval;

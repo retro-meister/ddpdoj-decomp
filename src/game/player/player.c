@@ -349,7 +349,6 @@ extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
 extern u8 g_p2_laser_entities[];
 extern u8 g_p1_laser_entities[];
-extern u8 D_0029E390[];
 extern s16 g_player2[56];
 extern s16 g_player1[56];
 void players_clear(void) {
@@ -416,7 +415,7 @@ void players_clear(void) {
     }
     var_a2 = 0;
     do {
-        temp_a1 = (u8 *)(D_0029E390 + var_a2);
+        temp_a1 = (u8 *)(g_player_shots.bytes + var_a2);
         (*(s8 *)((u8 *)(temp_a1) + (0))) = 0;
         var_a2 += 8;
         (*(s8 *)((u8 *)(temp_a1) + (1))) = 0;
@@ -1650,7 +1649,6 @@ extern u8 player_update_table_2[];
 extern u8 ship0_shot_lists_1[];
 extern u8 ship0_shot_lists_2[];
 extern u8 ship0_shot_lists_3[];
-extern u8 D_0029EA50[];
 s32 bomb_palette_load_first();
 s32 bomb_palette_load_second();
 s32 side_scroll_follow_at_limit();
@@ -2137,12 +2135,12 @@ block_135:
                             PLAYER(reg_a6)->burst.b.wait = (u8) reg_d0.b[0];
                             reg_d0.h[0] = PLAYER(reg_a6)->ship_type.h;
                             if (reg_d0.h[0] == 0) {
-                                reg_a0 = (u8 *)D_0029E390;
+                                reg_a0 = (u8 *)g_player_shots.slots[0];
                                 reg_tmp.h[1] = g_p1_weapon_levels[0].shot.halves[0];
                                 reg_tmp.h[0] = g_p1_weapon_levels[0].shot.halves[1];
                                 reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
                                 if (*(u8 *)(reg_a5 + 6) != 0) {
-                                    reg_a0 = (u8 *)D_0029EA50;
+                                    reg_a0 = (u8 *)g_player_shots.slots[1];
                                     reg_tmp.h[1] = g_p2_weapon_levels[0].shot.halves[0];
                                     reg_tmp.h[0] = g_p2_weapon_levels[0].shot.halves[1];
                                     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -2248,12 +2246,12 @@ block_196:
                                     }
                                 }
                             } else {
-                                reg_a0 = (u8 *)D_0029E390;
+                                reg_a0 = (u8 *)g_player_shots.slots[0];
                                 reg_tmp.h[1] = g_p1_weapon_levels[0].shot.halves[0];
                                 reg_tmp.h[0] = g_p1_weapon_levels[0].shot.halves[1];
                                 reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
                                 if (*(u8 *)(reg_a5 + 6) != 0) {
-                                    reg_a0 = (u8 *)D_0029EA50;
+                                    reg_a0 = (u8 *)g_player_shots.slots[1];
                                     reg_tmp.h[1] = g_p2_weapon_levels[0].shot.halves[0];
                                     reg_tmp.h[0] = g_p2_weapon_levels[0].shot.halves[1];
                                     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -3233,13 +3231,7 @@ s16 g_player1[56];
 s16 g_player2[56];
 PlayerOptionStorage g_p1_options __attribute__((aligned(16)));
 PlayerOptionStorage g_p2_options __attribute__((aligned(16)));
-#ifdef DDPDOJ_PC
-/* The original clear and update loops walk both shot pools in one pass. */
-_Alignas(16) u8 D_0029E390[0xD80];
-#else
-u8 D_0029EA50[1728];
-u8 D_0029E390[1728];
-#endif
+PlayerShotPool g_player_shots __attribute__((aligned(16)));
 #ifdef DDPDOJ_PC
 _Alignas(16) u8 g_p1_laser_entities[0x600];
 _Alignas(16) u8 g_p2_laser_entities[0x600];
@@ -3267,6 +3259,9 @@ PlayerAfterimageStorage g_player_afterimages __attribute__((aligned(16)));
 
 #ifdef DDPDOJ_PC
 #include <stddef.h>
+_Static_assert(sizeof(PlayerShotEntity) == 0x30, "player shot stride");
+_Static_assert(offsetof(PlayerShotEntity, velocity_y) == 0x2c, "player shot vertical motion");
+_Static_assert(sizeof(PlayerShotPool) == 0xd80, "both player shot pools");
 _Static_assert(sizeof(PlayerOptionPair) == 100, "player option snapshot size");
 _Static_assert(offsetof(PlayerOptionPair, laser_sprite_offset) == 0x50, "option laser sprite cursor");
 _Static_assert(offsetof(PlayerOptionPair, shadow_sprites) == 0x5c, "option shadow sprites");
@@ -3294,7 +3289,6 @@ PC_DATA_ALIAS(D_0029CEBA, g_bomb_entities, 0x1a);
 PC_DATA_ALIAS(D_0029F1F1, g_player2, 0x1);
 
 PC_DATA_ALIAS(D_0029F261, g_player1, 0x1);
-PC_DATA_ALIAS(D_0029EA50, D_0029E390, 0x6c0);
 
 
 PC_DATA_ALIAS(objects_task_buffer_2, g_p1_laser_entities, 0x510);
