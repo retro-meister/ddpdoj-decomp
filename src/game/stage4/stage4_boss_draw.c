@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "common.h"
 #include "entity.h"
 #include "stage4_boss.h"
@@ -150,16 +151,16 @@ void stage4_boss_piece_2_draw(void) {
     sprite_draw_layer4_keep_entry();
 }
 
-extern u8 D_0026EEF0[];
+extern GroundSpriteFrame stage4_spinner_frames[];
 
 void stage4_boss_piece_3_draw(void) {
-    reg_a0 = D_0026EEF0;
+    reg_a0 = (u8 *)stage4_spinner_frames;
     reg_d0.h[0] = ENTITY(reg_a6)[6].offset_y.h;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
     reg_a0 += reg_d0.h[0];
-    reg_d2.h[1] = *(u16 *)(reg_a0 + 0);
-    reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_d2.h[1] = ((GroundSpriteFrame *)reg_a0)->draw;
+    reg_d2.h[0] = ((GroundSpriteFrame *)reg_a0)->sprite;
     reg_d1.h[1] = ENTITY(reg_a6)[6].y.h;
     reg_d1.h[0] = ENTITY(reg_a6)[6].x.h;
     reg_d1.w += 0xF800FA00;
@@ -170,13 +171,13 @@ void stage4_boss_piece_3_draw(void) {
 }
 
 void stage4_boss_piece_4_draw(void) {
-    reg_a0 = D_0026EEF0;
+    reg_a0 = (u8 *)stage4_spinner_frames;
     reg_d0.h[0] = ENTITY(reg_a6)[7].offset_y.h;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
     reg_a0 += reg_d0.h[0];
-    reg_d2.h[1] = *(u16 *)reg_a0;
-    reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_d2.h[1] = ((GroundSpriteFrame *)reg_a0)->draw;
+    reg_d2.h[0] = ((GroundSpriteFrame *)reg_a0)->sprite;
     reg_d1.h[1] = ENTITY(reg_a6)[7].y.h;
     reg_d1.h[0] = ENTITY(reg_a6)[7].x.h;
     reg_d1.w += 0xF800FA00;
@@ -210,7 +211,7 @@ void stage4_boss_piece_5_draw(void) {
 
 s32 sprite_draw_layer2();
 extern u8 stage4_boss_piece_7_draw_table[];
-extern u8 D_0026EFF0[];
+extern GroundSpriteFrame stage4_pod_overlay_frames[];
 
 void stage4_boss_piece_7_draw(void) {
     u16 temp_a0;
@@ -228,10 +229,10 @@ void stage4_boss_piece_7_draw(void) {
     reg_d4.h[0] = ENTITY(reg_a6)[4].attr.h;
     reg_d4.b[0] = STAGE4_PALETTES(reg_a6)->right_pod;
     sprite_draw_layer2();
-    reg_a0 = (u8 *)D_0026EFF0;
+    reg_a0 = (u8 *)stage4_pod_overlay_frames;
     reg_a0 += ENTITY(reg_a6)[4].offset_x.h;
-    reg_d2.h[1] = *(u16 *)reg_a0;
-    reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_d2.h[1] = ((GroundSpriteFrame *)reg_a0)->draw;
+    reg_d2.h[0] = ((GroundSpriteFrame *)reg_a0)->sprite;
     reg_d1.h[1] = ENTITY(reg_a6)[4].y.h;
     temp_a1 = ENTITY(reg_a6)[4].x.h;
     reg_d1.h[0] = temp_a1;
@@ -261,10 +262,10 @@ void stage4_boss_piece_8_draw(void) {
     reg_d4.h[0] = ENTITY(reg_a6)[5].attr.h;
     reg_d4.b[0] = STAGE4_PALETTES(reg_a6)->left_pod;
     sprite_draw_layer2();
-    reg_a0 = (u8 *)D_0026EFF0;
+    reg_a0 = (u8 *)stage4_pod_overlay_frames;
     reg_a0 += ENTITY(reg_a6)[5].offset_x.h;
-    reg_d2.h[1] = *(u16 *)reg_a0;
-    reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_d2.h[1] = ((GroundSpriteFrame *)reg_a0)->draw;
+    reg_d2.h[0] = ((GroundSpriteFrame *)reg_a0)->sprite;
     reg_d1.h[1] = ENTITY(reg_a6)[5].y.h;
     temp_a1 = ENTITY(reg_a6)[5].x.h;
     reg_d1.h[0] = temp_a1;
@@ -343,13 +344,13 @@ u16 stage4_boss_piece_2_draw_table[16] = {
     0x0000, 0x1CE9, 0x0000, 0x1CEA, 0x0000, 0x1CEB, 0x0000, 0x1CEC,
 };
 
-u8 D_0026EEF0[96] = {
-    0x00, 0x00, 0xEE, 0x1C, 0x00, 0x00, 0xEF, 0x1C, 0x00, 0x00, 0xF0, 0x1C, 0x00, 0x00, 0xF1, 0x1C,
-    0x00, 0x00, 0xF2, 0x1C, 0x00, 0x00, 0xF3, 0x1C, 0x00, 0x00, 0xF4, 0x1C, 0x00, 0x00, 0xF5, 0x1C,
-    0x00, 0x00, 0xEE, 0x1C, 0x00, 0x00, 0xEF, 0x1C, 0x00, 0x00, 0xF0, 0x1C, 0x00, 0x00, 0xF1, 0x1C,
-    0x00, 0x00, 0xF2, 0x1C, 0x00, 0x00, 0xF3, 0x1C, 0x00, 0x00, 0xF4, 0x1C, 0x00, 0x00, 0xF5, 0x1C,
-    0x00, 0x00, 0xEE, 0x1C, 0x00, 0x00, 0xEF, 0x1C, 0x00, 0x00, 0xF0, 0x1C, 0x00, 0x00, 0xF1, 0x1C,
-    0x00, 0x00, 0xF2, 0x1C, 0x00, 0x00, 0xF3, 0x1C, 0x00, 0x00, 0xF4, 0x1C, 0x00, 0x00, 0xF5, 0x1C,
+GroundSpriteFrame stage4_spinner_frames[24] = {
+    {0, 0x1CEE}, {0, 0x1CEF}, {0, 0x1CF0}, {0, 0x1CF1},
+    {0, 0x1CF2}, {0, 0x1CF3}, {0, 0x1CF4}, {0, 0x1CF5},
+    {0, 0x1CEE}, {0, 0x1CEF}, {0, 0x1CF0}, {0, 0x1CF1},
+    {0, 0x1CF2}, {0, 0x1CF3}, {0, 0x1CF4}, {0, 0x1CF5},
+    {0, 0x1CEE}, {0, 0x1CEF}, {0, 0x1CF0}, {0, 0x1CF1},
+    {0, 0x1CF2}, {0, 0x1CF3}, {0, 0x1CF4}, {0, 0x1CF5},
 };
 
 u16 stage4_boss_piece_5_draw_table[64] = {
@@ -368,10 +369,10 @@ u8 stage4_boss_piece_7_draw_table[32] = {
     0x00, 0x00, 0x2D, 0x1D, 0x00, 0x00, 0x2E, 0x1D, 0x00, 0x00, 0x2F, 0x1D, 0x00, 0x00, 0x30, 0x1D,
 };
 
-u8 D_0026EFF0[48] = {
-    0x00, 0x00, 0x39, 0x1D, 0x00, 0x00, 0x3A, 0x1D, 0x00, 0x00, 0x3B, 0x1D, 0x00, 0x00, 0x3C, 0x1D,
-    0x00, 0x00, 0x3D, 0x1D, 0x00, 0x00, 0x3E, 0x1D, 0x00, 0x00, 0x3F, 0x1D, 0x00, 0x00, 0x40, 0x1D,
-    0x00, 0x00, 0x41, 0x1D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSpriteFrame stage4_pod_overlay_frames[12] = {
+    {0, 0x1D39}, {0, 0x1D3A}, {0, 0x1D3B}, {0, 0x1D3C},
+    {0, 0x1D3D}, {0, 0x1D3E}, {0, 0x1D3F}, {0, 0x1D40},
+    {0, 0x1D41}, {0, 0x0000}, {0, 0x0000}, {0, 0x0000},
 };
 
 u8 stage4_boss_piece_8_draw_table[32] = {

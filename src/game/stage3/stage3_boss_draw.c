@@ -29,7 +29,7 @@ void (*stage3_boss_draw_routines[])(void) = {
     (void (*)(void))-1,
 };
 
-extern u8 stage3_boss_legs_draw_table[];
+extern u32 stage3_boss_legs_draw_table[];
 
 void stage3_boss_legs_draw(void) {
     u16 temp_a1;
@@ -39,7 +39,7 @@ void stage3_boss_legs_draw(void) {
     temp_a3 = STAGE3_EXTRA(reg_a6)->legs_anim;
     reg_a0 += temp_a3;
     reg_tmp.h[0] = STAGE3_EXTRA(reg_a6)->legs_anim;
-    reg_d2.w = *(u32 *)(stage3_boss_legs_draw_table + (reg_tmp.h[0] & ~3));
+    reg_d2.w = stage3_boss_legs_draw_table[reg_tmp.h[0] >> 2];
     reg_d1.h[1] = ENTITY(reg_a6)->y.h;
     temp_a1 = ENTITY(reg_a6)->x.h;
     reg_d1.h[0] = temp_a1;
@@ -66,15 +66,15 @@ void stage3_boss_body_draw(void)
     sprite_draw_layer2_keep();
 }
 
-extern u8 D_0026D360[];
+extern u32 stage3_boss_bar_sprites[];
 
 void stage3_boss_bar_left_draw(void) {
-    reg_a0 = (u8 *)D_0026D360;
-    reg_a0 += *(u16 *) (reg_a6 + 0xAA);
-    reg_tmp.h[0] = *(u16 *) (reg_a6 + 0xAA);
-    reg_d2.w = *(u32 *) (D_0026D360 + (reg_tmp.h[0] & ~3));
-    reg_d1.h[1] = *(u16 *) (reg_a6 + 2);
-    reg_d1.h[0] = *(u16 *) (reg_a6 + 4);
+    reg_a0 = (u8 *)stage3_boss_bar_sprites;
+    reg_a0 += STAGE3_EXTRA(reg_a6)->left_drone_anim;
+    reg_tmp.h[0] = STAGE3_EXTRA(reg_a6)->left_drone_anim;
+    reg_d2.w = stage3_boss_bar_sprites[reg_tmp.h[0] >> 2];
+    reg_d1.h[1] = ENTITY(reg_a6)->y.h;
+    reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d1.h[1] += 0x4C0;
     reg_d1.h[0] += 0xF600;
     reg_d1.w += 0xF000FC00;
@@ -85,12 +85,12 @@ void stage3_boss_bar_left_draw(void) {
 }
 
 void stage3_boss_bar_right_draw(void) {
-    reg_a0 = (u8 *)D_0026D360;
-    reg_a0 += *(u16 *) (reg_a6 + 0xAC);
-    reg_tmp.h[0] = *(u16 *) (reg_a6 + 0xAC);
-    reg_d2.w = *(u32 *) (D_0026D360 + (reg_tmp.h[0] & ~3));
-    reg_d1.h[1] = *(u16 *) (reg_a6 + 2);
-    reg_d1.h[0] = *(u16 *) (reg_a6 + 4);
+    reg_a0 = (u8 *)stage3_boss_bar_sprites;
+    reg_a0 += STAGE3_EXTRA(reg_a6)->right_drone_anim;
+    reg_tmp.h[0] = STAGE3_EXTRA(reg_a6)->right_drone_anim;
+    reg_d2.w = stage3_boss_bar_sprites[reg_tmp.h[0] >> 2];
+    reg_d1.h[1] = ENTITY(reg_a6)->y.h;
+    reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d1.h[1] += 0x4C0;
     reg_d1.h[0] += 0xA00;
     reg_d1.w += 0xF000FC00;
@@ -100,17 +100,17 @@ void stage3_boss_bar_right_draw(void) {
     sprite_draw_layer2_keep();
 }
 
-extern u8 stage3_boss_lid_left_draw_table[];
+extern u32 stage3_boss_lid_left_draw_table[];
 
 void stage3_boss_lid_left_draw(void) {
     u16 temp_a0;
     u16 temp_a2;
 
-    reg_a0 = stage3_boss_lid_left_draw_table;
+    reg_a0 = (u8 *)stage3_boss_lid_left_draw_table;
     temp_a2 = STAGE3_EXTRA(reg_a6)->lid_anim;
     reg_a0 += temp_a2;
     reg_tmp.h[0] = STAGE3_EXTRA(reg_a6)->lid_anim;
-    reg_d2.w = *(u32 *)(stage3_boss_lid_left_draw_table + (reg_tmp.h[0] & ~3));
+    reg_d2.w = stage3_boss_lid_left_draw_table[reg_tmp.h[0] >> 2];
     reg_d1.h[1] = ENTITY(reg_a6)[1].y.h;
     temp_a0 = ENTITY(reg_a6)[1].x.h;
     reg_d1.h[0] = temp_a0;
@@ -121,17 +121,17 @@ void stage3_boss_lid_left_draw(void) {
     sprite_draw_layer2_keep();
 }
 
-extern u8 stage3_boss_lid_right_draw_table[];
+extern u32 stage3_boss_lid_right_draw_table[];
 
 void stage3_boss_lid_right_draw(void) {
     u16 temp_a0;
     u16 temp_a2;
 
-    reg_a0 = stage3_boss_lid_right_draw_table;
+    reg_a0 = (u8 *)stage3_boss_lid_right_draw_table;
     temp_a2 = STAGE3_EXTRA(reg_a6)->lid_anim;
     reg_a0 += temp_a2;
     reg_tmp.h[0] = STAGE3_EXTRA(reg_a6)->lid_anim;
-    reg_d2.w = *(u32 *)(stage3_boss_lid_right_draw_table + (reg_tmp.h[0] & ~3));
+    reg_d2.w = stage3_boss_lid_right_draw_table[reg_tmp.h[0] >> 2];
     reg_d1.h[1] = ENTITY(reg_a6)[2].y.h;
     temp_a0 = ENTITY(reg_a6)[2].x.h;
     reg_d1.h[0] = temp_a0;
@@ -142,15 +142,15 @@ void stage3_boss_lid_right_draw(void) {
     sprite_draw_layer2_keep();
 }
 
-extern u8 stage3_boss_six_gun_draw_table[];
+extern u32 stage3_boss_six_gun_draw_table[];
 
 void stage3_boss_six_gun_draw(void) {
     reg_a0 = (u8 *)stage3_boss_six_gun_draw_table;
     reg_a0 += *(u16 *) (reg_a6 + 0xA8);
     reg_tmp.h[0] = *(u16 *) (reg_a6 + 0xA8);
-    reg_d2.w = *(u32 *) (stage3_boss_six_gun_draw_table + (reg_tmp.h[0] & ~3));
-    reg_d1.h[1] = *(u16 *) (reg_a6 + 2);
-    reg_d1.h[0] = *(u16 *) (reg_a6 + 4);
+    reg_d2.w = stage3_boss_six_gun_draw_table[reg_tmp.h[0] >> 2];
+    reg_d1.h[1] = ENTITY(reg_a6)->y.h;
+    reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d1.w += 0xF6400000;
     reg_d1.w += 0xF600F400;
     reg_d3.h[0] = 0xA60;
@@ -231,31 +231,25 @@ void stage3_boss_entrance_draw(void) {
     sprite_draw_layer2_keep();
 }
 
-u8 stage3_boss_legs_draw_table[64] = {
-    0x0B, 0x1C, 0x00, 0x00, 0x0C, 0x1C, 0x00, 0x00, 0x0D, 0x1C, 0x00, 0x00, 0x0E, 0x1C, 0x00, 0x00,
-    0x0F, 0x1C, 0x00, 0x00, 0x10, 0x1C, 0x00, 0x00, 0x11, 0x1C, 0x00, 0x00, 0x12, 0x1C, 0x00, 0x00,
-    0x13, 0x1C, 0x00, 0x00, 0x14, 0x1C, 0x00, 0x00, 0x15, 0x1C, 0x00, 0x00, 0x16, 0x1C, 0x00, 0x00,
-    0x17, 0x1C, 0x00, 0x00, 0x18, 0x1C, 0x00, 0x00, 0x19, 0x1C, 0x00, 0x00, 0x1A, 0x1C, 0x00, 0x00,
+u32 stage3_boss_legs_draw_table[16] = {
+    0x1C0B, 0x1C0C, 0x1C0D, 0x1C0E, 0x1C0F, 0x1C10, 0x1C11, 0x1C12,
+    0x1C13, 0x1C14, 0x1C15, 0x1C16, 0x1C17, 0x1C18, 0x1C19, 0x1C1A,
 };
 
-u8 D_0026D360[32] = {
-    0x23, 0x1C, 0x00, 0x00, 0x24, 0x1C, 0x00, 0x00, 0x25, 0x1C, 0x00, 0x00, 0x26, 0x1C, 0x00, 0x00,
-    0x27, 0x1C, 0x00, 0x00, 0x28, 0x1C, 0x00, 0x00, 0x29, 0x1C, 0x00, 0x00, 0x2A, 0x1C, 0x00, 0x00,
+u32 stage3_boss_bar_sprites[8] = {
+    0x1C23, 0x1C24, 0x1C25, 0x1C26, 0x1C27, 0x1C28, 0x1C29, 0x1C2A,
 };
 
-u8 stage3_boss_lid_left_draw_table[32] = {
-    0xFB, 0x1B, 0x00, 0x00, 0xFC, 0x1B, 0x00, 0x00, 0xFD, 0x1B, 0x00, 0x00, 0xFE, 0x1B, 0x00, 0x00,
-    0xFF, 0x1B, 0x00, 0x00, 0x00, 0x1C, 0x00, 0x00, 0x01, 0x1C, 0x00, 0x00, 0x02, 0x1C, 0x00, 0x00,
+u32 stage3_boss_lid_left_draw_table[8] = {
+    0x1BFB, 0x1BFC, 0x1BFD, 0x1BFE, 0x1BFF, 0x1C00, 0x1C01, 0x1C02,
 };
 
-u8 stage3_boss_lid_right_draw_table[32] = {
-    0x0A, 0x1C, 0x00, 0x00, 0x09, 0x1C, 0x00, 0x00, 0x08, 0x1C, 0x00, 0x00, 0x07, 0x1C, 0x00, 0x00,
-    0x06, 0x1C, 0x00, 0x00, 0x05, 0x1C, 0x00, 0x00, 0x04, 0x1C, 0x00, 0x00, 0x03, 0x1C, 0x00, 0x00,
+u32 stage3_boss_lid_right_draw_table[8] = {
+    0x1C0A, 0x1C09, 0x1C08, 0x1C07, 0x1C06, 0x1C05, 0x1C04, 0x1C03,
 };
 
-u8 stage3_boss_six_gun_draw_table[32] = {
-    0x1B, 0x1C, 0x00, 0x00, 0x1C, 0x1C, 0x00, 0x00, 0x1D, 0x1C, 0x00, 0x00, 0x1E, 0x1C, 0x00, 0x00,
-    0x1F, 0x1C, 0x00, 0x00, 0x20, 0x1C, 0x00, 0x00, 0x21, 0x1C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+u32 stage3_boss_six_gun_draw_table[8] = {
+    0x1C1B, 0x1C1C, 0x1C1D, 0x1C1E, 0x1C1F, 0x1C20, 0x1C21, 0x0,
 };
 
 u16 stage3_boss_entrance_draw_table[240] = {

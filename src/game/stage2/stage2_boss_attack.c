@@ -121,8 +121,8 @@ void stage2_boss_fire_shoulder_spread_start(void) {
 
 typedef void (*Fn)();
 
-extern u16 stage2_boss_fire_shoulder_spread_table[];
-extern u16 D_0026C1C0[];
+extern Stage2CannonMuzzle stage2_left_shoulder_tip_offsets[];
+extern Stage2CannonMuzzle stage2_right_shoulder_tip_offsets[];
 
 void stage2_boss_fire_shoulder_spread() {
     reg_tmp.b[0] = SHOULDER_SPREAD(reg_a4)->shot.t.count;
@@ -130,7 +130,7 @@ void stage2_boss_fire_shoulder_spread() {
     if ((s32) reg_tmp.b[0] > 0) goto block_rts;
     SHOULDER_SPREAD(reg_a4)->shot.t.count = SHOULDER_SPREAD(reg_a4)->shot.t.reload;
     if ((s16) SHOULDER_SPREAD(reg_a4)->side >= 0) goto next_1;
-    reg_a0 = (u8 *)(D_0026C1C0);
+    reg_a0 = (u8 *)(stage2_right_shoulder_tip_offsets);
     reg_d1.w = 0;
     reg_d1.b[0] = ENTITY(reg_a6)[4].move.b.dir;
     reg_d1.b[0] += 1;
@@ -147,7 +147,7 @@ void stage2_boss_fire_shoulder_spread() {
     reg_d2.w = *(u32 *)&reg_tmp2.h[0];
     goto next_2;
 next_1:
-    reg_a0 = (u8 *)(stage2_boss_fire_shoulder_spread_table);
+    reg_a0 = (u8 *)(stage2_left_shoulder_tip_offsets);
     reg_d1.w = 0;
     reg_d1.b[0] = ENTITY(reg_a6)[5].move.b.dir;
     reg_d1.b[0] += 1;
@@ -622,7 +622,7 @@ void stage2_boss_fire_shoulder_sweep_a(void) {
                 reg_d1.b[0] = SHOULDER_SWEEP(reg_a4)->turn_b;
                 ENTITY(reg_a6)[5].move.b.dir += reg_d1.b[0];
                 ENTITY(reg_a6)[5].move.b.dir &= 0x3F;
-                reg_a0 = (u8 *)(D_0026C1C0);
+                reg_a0 = (u8 *)(stage2_right_shoulder_tip_offsets);
                 reg_d1.w = 0;
                 reg_d1.b[0] = ENTITY(reg_a6)[4].move.b.dir;
                 reg_d1.b[0] += 1;
@@ -638,7 +638,7 @@ void stage2_boss_fire_shoulder_sweep_a(void) {
                     stage2_boss_shoulder_sweep_a_shot();
                 }
                 reg_d1.w = 0;
-                reg_a0 = (u8 *)(D_0026C1C0);
+                reg_a0 = (u8 *)(stage2_right_shoulder_tip_offsets);
                 reg_d1.b[0] = ENTITY(reg_a6)[5].move.b.dir;
                 reg_d1.b[0] += 1;
                 if (!(reg_d1.w & 1)) {
@@ -831,7 +831,7 @@ void stage2_boss_fire_shoulder_sweep_b(void) {
                 reg_d1.b[0] = SHOULDER_SWEEP(reg_a4)->turn_b;
                 ENTITY(reg_a6)[5].move.b.dir += reg_d1.b[0];
                 ENTITY(reg_a6)[5].move.b.dir &= 0x3F;
-                reg_a0 = (u8 *)(D_0026C1C0);
+                reg_a0 = (u8 *)(stage2_right_shoulder_tip_offsets);
                 reg_d1.w = 0;
                 reg_d1.b[0] = ENTITY(reg_a6)[4].move.b.dir;
                 reg_d1.b[0] += 1;
@@ -847,7 +847,7 @@ void stage2_boss_fire_shoulder_sweep_b(void) {
                     stage2_boss_shoulder_sweep_b_shot();
                 }
                 reg_d1.w = 0;
-                reg_a0 = (u8 *)(D_0026C1C0);
+                reg_a0 = (u8 *)(stage2_right_shoulder_tip_offsets);
                 reg_d1.b[0] = ENTITY(reg_a6)[5].move.b.dir;
                 reg_d1.b[0] += 1;
                 if (!(reg_d1.w & 1)) {
@@ -1029,7 +1029,7 @@ void stage2_boss_fire_shoulder_sweep_c(void) {
                 reg_d1.b[0] = SHOULDER_SWEEP(reg_a4)->turn_b;
                 ENTITY(reg_a6)[5].move.b.dir += reg_d1.b[0];
                 ENTITY(reg_a6)[5].move.b.dir &= 0x3F;
-                reg_a0 = (u8 *)(D_0026C1C0);
+                reg_a0 = (u8 *)(stage2_right_shoulder_tip_offsets);
                 reg_d1.w = 0;
                 reg_d1.b[0] = ENTITY(reg_a6)[4].move.b.dir;
                 reg_d1.b[0] += 1;
@@ -1047,7 +1047,7 @@ void stage2_boss_fire_shoulder_sweep_c(void) {
                     stage2_boss_shoulder_sweep_c_shot();
                 }
                 reg_d1.w = 0;
-                reg_a0 = (u8 *)(D_0026C1C0);
+                reg_a0 = (u8 *)(stage2_right_shoulder_tip_offsets);
                 reg_d1.b[0] = ENTITY(reg_a6)[5].move.b.dir;
                 reg_d1.b[0] += 1;
                 if (!(reg_d1.w & 1)) {
@@ -1210,7 +1210,7 @@ void stage2_boss_fire_shoulder_sweep_d(void) {
                 reg_d1.b[0] = SHOULDER_SWEEP(reg_a4)->turn_b;
                 ENTITY(reg_a6)[5].move.b.dir += reg_d1.b[0];
                 ENTITY(reg_a6)[5].move.b.dir &= 0x3F;
-                reg_a0 = (u8 *)(D_0026C1C0);
+                reg_a0 = (u8 *)(stage2_right_shoulder_tip_offsets);
                 reg_d1.w = 0;
                 reg_d1.b[0] = ENTITY(reg_a6)[4].move.b.dir;
                 reg_d1.b[0] += 1;
@@ -1226,7 +1226,7 @@ void stage2_boss_fire_shoulder_sweep_d(void) {
                     stage2_boss_shoulder_sweep_d_shot();
                 }
                 reg_d1.w = 0;
-                reg_a0 = (u8 *)(D_0026C1C0);
+                reg_a0 = (u8 *)(stage2_right_shoulder_tip_offsets);
                 reg_d1.b[0] = ENTITY(reg_a6)[5].move.b.dir;
                 reg_d1.b[0] += 1;
                 if (!(reg_d1.w & 1)) {
@@ -1859,26 +1859,26 @@ block_rts:
     return;
 }
 
-u16 stage2_boss_fire_shoulder_spread_table[64] = {
-    0x0600, 0x0000, 0x0600, 0x0100, 0x0600, 0x0240, 0x05C0, 0x0340,
-    0x0540, 0x0440, 0x0400, 0x0500, 0x0300, 0x0540, 0x0180, 0x05C0,
-    0xFF80, 0x0580, 0xFE40, 0x0580, 0xFD40, 0x0540, 0xFB00, 0x03C0,
-    0xFAC0, 0x0440, 0xFA80, 0x0340, 0xFA00, 0x0200, 0xF980, 0x0100,
-    0xF9C0, 0x0000, 0xFA00, 0xFF00, 0xFA00, 0xFDC0, 0xFA80, 0xFCC0,
-    0xFB80, 0xFC00, 0xFC80, 0xFB00, 0xFD00, 0xFAC0, 0xFE80, 0xFA40,
-    0xFF80, 0xFA40, 0x0180, 0xFA40, 0x0300, 0xFA40, 0x0480, 0xFAC0,
-    0x05C0, 0xFB80, 0x0680, 0xFC40, 0x0700, 0xFD00, 0x0580, 0xFF00,
+Stage2CannonMuzzle stage2_left_shoulder_tip_offsets[32] = {
+    {{0x0600}, {0x0000}}, {{0x0600}, {0x0100}}, {{0x0600}, {0x0240}}, {{0x05C0}, {0x0340}},
+    {{0x0540}, {0x0440}}, {{0x0400}, {0x0500}}, {{0x0300}, {0x0540}}, {{0x0180}, {0x05C0}},
+    {{0xFF80}, {0x0580}}, {{0xFE40}, {0x0580}}, {{0xFD40}, {0x0540}}, {{0xFB00}, {0x03C0}},
+    {{0xFAC0}, {0x0440}}, {{0xFA80}, {0x0340}}, {{0xFA00}, {0x0200}}, {{0xF980}, {0x0100}},
+    {{0xF9C0}, {0x0000}}, {{0xFA00}, {0xFF00}}, {{0xFA00}, {0xFDC0}}, {{0xFA80}, {0xFCC0}},
+    {{0xFB80}, {0xFC00}}, {{0xFC80}, {0xFB00}}, {{0xFD00}, {0xFAC0}}, {{0xFE80}, {0xFA40}},
+    {{0xFF80}, {0xFA40}}, {{0x0180}, {0xFA40}}, {{0x0300}, {0xFA40}}, {{0x0480}, {0xFAC0}},
+    {{0x05C0}, {0xFB80}}, {{0x0680}, {0xFC40}}, {{0x0700}, {0xFD00}}, {{0x0580}, {0xFF00}},
 };
 
-u16 D_0026C1C0[64] = {
-    0x0800, 0x0000, 0x0800, 0x0100, 0x0840, 0x0240, 0x07C0, 0x0300,
-    0x0740, 0x0440, 0x0680, 0x0500, 0x0540, 0x0580, 0x0400, 0x05C0,
-    0x0200, 0x0580, 0x0100, 0x0580, 0xFF00, 0x0540, 0xFE40, 0x0500,
-    0xFD40, 0x0440, 0xFC40, 0x0340, 0xFC00, 0x0200, 0xFB80, 0x0100,
-    0xFB80, 0x0000, 0xFB80, 0xFEC0, 0xFBC0, 0xFD80, 0xFCC0, 0xFCC0,
-    0xFD40, 0xFBC0, 0xFE40, 0xFB00, 0xFF40, 0xFA80, 0x00C0, 0xFA40,
-    0x0240, 0xFA40, 0x03C0, 0xFA40, 0x0500, 0xFA80, 0x06C0, 0xFAC0,
-    0x07C0, 0xFB80, 0x08C0, 0xFC40, 0x0980, 0xFD40, 0x0840, 0xFF00,
+Stage2CannonMuzzle stage2_right_shoulder_tip_offsets[32] = {
+    {{0x0800}, {0x0000}}, {{0x0800}, {0x0100}}, {{0x0840}, {0x0240}}, {{0x07C0}, {0x0300}},
+    {{0x0740}, {0x0440}}, {{0x0680}, {0x0500}}, {{0x0540}, {0x0580}}, {{0x0400}, {0x05C0}},
+    {{0x0200}, {0x0580}}, {{0x0100}, {0x0580}}, {{0xFF00}, {0x0540}}, {{0xFE40}, {0x0500}},
+    {{0xFD40}, {0x0440}}, {{0xFC40}, {0x0340}}, {{0xFC00}, {0x0200}}, {{0xFB80}, {0x0100}},
+    {{0xFB80}, {0x0000}}, {{0xFB80}, {0xFEC0}}, {{0xFBC0}, {0xFD80}}, {{0xFCC0}, {0xFCC0}},
+    {{0xFD40}, {0xFBC0}}, {{0xFE40}, {0xFB00}}, {{0xFF40}, {0xFA80}}, {{0x00C0}, {0xFA40}},
+    {{0x0240}, {0xFA40}}, {{0x03C0}, {0xFA40}}, {{0x0500}, {0xFA80}}, {{0x06C0}, {0xFAC0}},
+    {{0x07C0}, {0xFB80}}, {{0x08C0}, {0xFC40}}, {{0x0980}, {0xFD40}}, {{0x0840}, {0xFF00}},
 };
 
 u8 stage2_boss_fire_quad_gun_table[16] = {
