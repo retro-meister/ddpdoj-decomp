@@ -1,3 +1,4 @@
+#include "player_tables.h"
 #include "spare_entities.h"
 #include "common.h"
 #include "black_label.h"
@@ -20,7 +21,7 @@ void p2_hyper_state_clear_for_ending(void);
 void hyper_ready_displays_reset(void);
 void p1_hyper_end(void);
 void p2_hyper_end(void);
-extern u8 D_0028C608[];
+extern ShipBombStock power_style_bomb_stock[];
 extern u16 g_p2_loop2_extend_ok;
 extern u16 g_p1_loop2_extend_ok;
 extern u16 g_p2_bombs_used;
@@ -93,7 +94,7 @@ void ending_second_loop_check(void) {
     }
 #endif
     reg_d0.h[0] = *(u16 *)(reg_a1 + 0x5A);
-    reg_a0 = (u8 *)D_0028C608;
+    reg_a0 = (u8 *)power_style_bomb_stock;
     reg_d0.h[0] -= 2;
     reg_a0 += reg_d0.h[0];
     *(u8 *)(reg_a1 + 0x25) = *(u8 *)(reg_a0 + 1);

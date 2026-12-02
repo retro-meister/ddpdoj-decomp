@@ -3244,9 +3244,9 @@ extern u16 option_power_values[];
 extern u16 option_strong_sprites_a[];
 extern u16 option_hyper_sprites_a[];
 extern u16 option_hyper_sprites_b[];
-extern u16 option_sprites_a_tables[];
-extern u16 option_sprites_b_tables[];
-extern u16 option_strong_sprites_b_tables[];
+extern PackedGameAddress option_sprites_a_tables[];
+extern PackedGameAddress option_sprites_b_tables[];
+extern PackedGameAddress option_strong_sprites_b_tables[];
 
 void option_tables_init(void) {
     STORE_ARCADE_ADDRESS(option_style_param_00 + 8, option_style_param_00_04);
@@ -3289,8 +3289,8 @@ void option_tables_init(void) {
     STORE_ARCADE_ADDRESS(option_hyper_params + 4, option_hyper_param_02);
     STORE_ARCADE_ADDRESS(option_hyper_params + 6, option_hyper_param_03);
     STORE_ARCADE_ADDRESS(option_hyper_params + 8, option_hyper_param_04);
-    STORE_ARCADE_ADDRESS(option_sprites_a_tables, option_sprites_a_00);
-    STORE_ARCADE_ADDRESS(option_sprites_a_tables + 2, option_sprites_a_01);
+    STORE_ARCADE_ADDRESS(option_sprites_a_tables[0], option_sprites_a_00);
+    STORE_ARCADE_ADDRESS(option_sprites_a_tables[1], option_sprites_a_01);
     STORE_ARCADE_ADDRESS(option_sprites_a_00, option_sprites_a_00_00);
     STORE_ARCADE_ADDRESS(option_sprites_a_00 + 2, option_sprites_a_00_01);
     STORE_ARCADE_ADDRESS(option_sprites_a_00 + 4, option_sprites_a_00_02);
@@ -3311,8 +3311,8 @@ void option_tables_init(void) {
     STORE_ARCADE_ADDRESS(option_hyper_sprites_a + 4, option_hyper_sprite_a_00);
     STORE_ARCADE_ADDRESS(option_hyper_sprites_a + 6, option_hyper_sprite_a_00);
     STORE_ARCADE_ADDRESS(option_hyper_sprites_a + 8, option_hyper_sprite_a_00);
-    STORE_ARCADE_ADDRESS(option_sprites_b_tables, option_sprites_b_00);
-    STORE_ARCADE_ADDRESS(option_sprites_b_tables + 2, option_sprites_b_01);
+    STORE_ARCADE_ADDRESS(option_sprites_b_tables[0], option_sprites_b_00);
+    STORE_ARCADE_ADDRESS(option_sprites_b_tables[1], option_sprites_b_01);
     STORE_ARCADE_ADDRESS(option_sprites_b_00, option_sprites_b_00_00);
     STORE_ARCADE_ADDRESS(option_sprites_b_00 + 2, option_sprites_b_00_01);
     STORE_ARCADE_ADDRESS(option_sprites_b_00 + 4, option_sprites_b_00_02);
@@ -3323,8 +3323,8 @@ void option_tables_init(void) {
     STORE_ARCADE_ADDRESS(option_sprites_b_01 + 4, option_sprites_b_01_02);
     STORE_ARCADE_ADDRESS(option_sprites_b_01 + 6, option_sprites_b_01_03);
     STORE_ARCADE_ADDRESS(option_sprites_b_01 + 8, option_sprites_b_01_04);
-    STORE_ARCADE_ADDRESS(option_strong_sprites_b_tables, option_strong_sprites_b_00);
-    STORE_ARCADE_ADDRESS(option_strong_sprites_b_tables + 2, option_strong_sprites_b_01);
+    STORE_ARCADE_ADDRESS(option_strong_sprites_b_tables[0], option_strong_sprites_b_00);
+    STORE_ARCADE_ADDRESS(option_strong_sprites_b_tables[1], option_strong_sprites_b_01);
     STORE_ARCADE_ADDRESS(option_strong_sprites_b_00, option_strong_sprites_b_00_00);
     STORE_ARCADE_ADDRESS(option_strong_sprites_b_00 + 2, option_strong_sprites_b_00_01);
     STORE_ARCADE_ADDRESS(option_strong_sprites_b_00 + 4, option_strong_sprites_b_00_02);
@@ -3340,8 +3340,8 @@ void option_tables_init(void) {
     STORE_ARCADE_ADDRESS(option_hyper_sprites_b + 4, option_hyper_sprite_b_02);
     STORE_ARCADE_ADDRESS(option_hyper_sprites_b + 6, option_hyper_sprite_b_03);
     STORE_ARCADE_ADDRESS(option_hyper_sprites_b + 8, option_hyper_sprite_b_04);
-    STORE_ARCADE_ADDRESS(option_strong_sprites_b_tables + 4, option_strong_sprites_b_02);
-    STORE_ARCADE_ADDRESS(option_strong_sprites_b_tables + 6, option_strong_sprites_b_03);
+    STORE_ARCADE_ADDRESS(option_strong_sprites_b_tables[2], option_strong_sprites_b_02);
+    STORE_ARCADE_ADDRESS(option_strong_sprites_b_tables[3], option_strong_sprites_b_03);
 }
 
 extern u16 option_shot_list_1_00_00[];

@@ -767,7 +767,7 @@ extern u16 player_spawn_table_3[];
 extern u16 player_spawn_table_4[];
 extern u16 player_spawn_table_5[];
 extern u16 player_spawn_table_6[];
-extern u8 D_0028C608[];
+extern ShipBombStock power_style_bomb_stock[];
 extern u16 g_p2_died_in_hyper;
 extern u16 g_p1_died_in_hyper;
 extern u16 g_players_stage_clear;
@@ -832,7 +832,7 @@ skip_1:
     ((MaximumBonus *)reg_a3)->count = reg_d0.h[0];
     ((MaximumBonus *)reg_a3)->count_digits = reg_d0.h[0];
     reg_d0.h[0] = PLAYER(reg_a6)->power_style.h;
-    reg_a0 = (u8 *)((u16 *)D_0028C608);
+    reg_a0 = (u8 *)power_style_bomb_stock;
     reg_d0.h[0] -= 2;
     reg_a0 += reg_d0.h[0];
     reg_d0.b[0] = reg_a0[1];
@@ -1147,7 +1147,7 @@ next_85:
 
 void p1_maximum_digits_update(void);
 void p2_maximum_digits_update(void);
-extern u8 D_0028C608[];
+extern ShipBombStock power_style_bomb_stock[];
 extern u16 g_p2_maximum_anim_delay_reset;
 extern u16 g_p2_maximum_anim_delay;
 extern u16 g_p1_maximum_anim_delay_reset;
@@ -1191,7 +1191,7 @@ void player_spawn_power_setup(void) {
         sa5 = reg_a5;
         sa6 = reg_a6;
         reg_d5.h[0] = *(u16 *)(sa6 + 0x5A);
-        reg_a0 = (u8 *)D_0028C608;
+        reg_a0 = (u8 *)power_style_bomb_stock;
         reg_d5.h[0] -= 2;
         reg_d5.b[0] = *(reg_a0 + reg_d5.h[0] + (!(reg_d5.h[0] & 1) ? 1 : -1));
         reg_d5.b[0] *= 2;
@@ -1487,7 +1487,7 @@ void player_displays_reset(void) {
     }
 #endif
     reg_d5.h[0] = PLAYER(reg_a6)->power_style.h;
-    reg_a0 = (u8 *)D_0028C608;
+    reg_a0 = (u8 *)power_style_bomb_stock;
     reg_d5.h[0] -= 2;
     lo = reg_d5.h[0] & 1;
     step = (lo != 0) ? -1 : 1;
@@ -2658,7 +2658,7 @@ block_4:
         reg_d4.b[0] = PLAYER(reg_a6)->bombs.b.capacity;
         if (*(u16 *)reg_a4 == 0) {
             reg_d5.h[0] = PLAYER(reg_a6)->power_style.h;
-            reg_a0 = (u8 *)D_0028C608;
+            reg_a0 = (u8 *)power_style_bomb_stock;
             reg_d5.h[0] -= 2;
             reg_d5.b[0] = *(reg_a0 + reg_d5.h[0] + ((reg_d5.h[0] & 1) ? -1 : 1));
             reg_d5.b[0] *= 2;

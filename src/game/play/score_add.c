@@ -1948,7 +1948,7 @@ void p1_hyper_gauge_hold_full(void) {
     g_p1_hyper_gauge = 0x95F;
 }
 
-extern u16 D_00255740[];
+extern u16 pending_hyper_cancel_frames[];
 extern u16 g_bullet_cancel[];
 extern u16 g_bullet_cancel_kind[];
 
@@ -1977,7 +1977,7 @@ next_1:
 next_2:
     g_p1_hyper_items_pending += 1;
     if (g_player1.record.ship.flags.sh < 0) {
-        reg_a0 = (u8 *)(D_00255740);
+        reg_a0 = (u8 *)(pending_hyper_cancel_frames);
         reg_d0.h[0] = g_p1_hyper_items_pending;
         reg_d0.h[0] -= 1;
         reg_d0.h[0] += reg_d0.h[0];
@@ -2037,7 +2037,7 @@ next_1:
 next_2:
     g_p2_hyper_items_pending += 1;
     if (g_player2.record.ship.flags.sh < 0) {
-        reg_a0 = (u8 *)(D_00255740);
+        reg_a0 = (u8 *)(pending_hyper_cancel_frames);
         reg_d0.h[0] = g_p2_hyper_items_pending;
         reg_d0.h[0] -= 1;
         reg_d0.h[0] += reg_d0.h[0];

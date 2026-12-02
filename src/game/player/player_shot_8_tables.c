@@ -478,6 +478,6 @@ ShotPlacement wide_option_placements_8[17] PS2_SMALL_DATA = {
     { 0x0500, 0x0000, { 0x0002, 0x0003 } },
 };
 
-u16 D_0028D960[4] = {
+u16 hyper_option_shot_limit[4] = {
     0x0006, 0x0006, 0x0000, 0x0000,
 };

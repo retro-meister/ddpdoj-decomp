@@ -117,7 +117,7 @@ void option_shot_fire(void) {
 s32 entity_draw_keep();
 extern u8 option_shot_lists_1[];
 extern u8 option_shot_lists_2[];
-extern u8 D_0028D960;
+extern u16 hyper_option_shot_limit[4];
 extern u16 g_two_player_game;
 
 void option_shots_fire_style_a(void) {
@@ -155,7 +155,7 @@ next_1:
     reg_d0.h[0] *= 4;
     if (!(*(u8 *)reg_a4 & 1)) goto next_2;
     reg_d0.h[0] += 4;
-    reg_a1 = &D_0028D960;
+    reg_a1 = (u8 *)hyper_option_shot_limit;
     reg_d4.h[0] = (reg_d5.h[0] != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)reg_d5.h[0] & ~1)) : *(u16 *)reg_a1;
 next_2:
     if (g_two_player_game != 0) goto next_3;
@@ -257,7 +257,7 @@ next_2:
     reg_d5.h[0] = reg_d0.h[0];
     reg_d0.h[0] *= 4;
     if (!(*(u8 *)reg_a4 & 1)) goto next_3;
-    reg_a1 = &D_0028D960;
+    reg_a1 = (u8 *)hyper_option_shot_limit;
     reg_d0.h[0] += 4;
     reg_d4.h[0] = (reg_d5.h[0] != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)reg_d5.h[0] & ~1)) : *(u16 *)reg_a1;
     reg_d4.h[0] += 2;
@@ -447,7 +447,7 @@ next_1:
     reg_d0.h[0] *= 4;
     if (!(*(u8 *)reg_a4 & 1)) goto next_2;
     reg_d0.h[0] += 4;
-    reg_a1 = &D_0028D960;
+    reg_a1 = (u8 *)hyper_option_shot_limit;
     reg_d4.h[0] = (reg_d5.h[0] != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)reg_d5.h[0] & ~1)) : *(u16 *)reg_a1;
 next_2:
     if (g_two_player_game != 0) goto next_3;

@@ -83,7 +83,7 @@ u16 player_update_table_2[24] = {
     0xFFC0, 0xFFC0, 0x0100, 0x0100, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-u16 D_00255740[8] = {
+u16 pending_hyper_cancel_frames[8] = {
     0x001F, 0x002E, 0x003D, 0x004C, 0x005B, 0x0000, 0x0000, 0x0000,
 };
 
@@ -396,9 +396,7 @@ u16 player_spawn_table_6[4] = {
     0x1000, 0x2A00, 0x0001, 0x0304,
 };
 
-u16 D_0028C608[4] = {
-    0x0303, 0x0202, 0x0101, 0x0000,
-};
+ShipBombStock power_style_bomb_stock[4] = {{3, 3}, {2, 2}, {1, 1}, {0, 0}};
 
 PackedGameAddress player_ship_sprite_tables[2] = { { 0, 1 }, { 2, 3 } };
 

@@ -1047,9 +1047,9 @@ void option_table_load(void) {
 extern u16 option_strong_sprites_a[];
 extern u16 option_hyper_sprites_a[];
 extern u16 option_hyper_sprites_b[];
-extern u16 option_sprites_a_tables[2];
-extern u16 option_sprites_b_tables[2];
-extern u16 option_strong_sprites_b_tables[2];
+extern PackedGameAddress option_sprites_a_tables[2];
+extern PackedGameAddress option_sprites_b_tables[2];
+extern PackedGameAddress option_strong_sprites_b_tables[4] PS2_OPTION_SLOTS;
 extern u16 g_p2_laser_stop_y;
 extern u16 g_p1_laser_stop_y;
 
@@ -1114,7 +1114,7 @@ next_60:
     reg_a0 = (u8 *)option_strong_sprites_a;
     if (reg_a4[0x5A] & 4) goto next_64;
     reg_d3.h[0] = *(u16 *)(reg_a4 + 0x58);
-    reg_a0 = (u8 *)&(*(u16 *)option_sprites_a_tables);
+    reg_a0 = (u8 *)option_sprites_a_tables;
     reg_d3.h[0] += reg_d3.h[0];
     reg_tmp.h[1] = (reg_d3.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d3.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = (((u16) reg_d3.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((u16) reg_d3.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
@@ -1181,10 +1181,10 @@ block_sen:
     reg_a2 = reg_a1;
     reg_a1 += 0x510;
     reg_d3.h[0] = *(u16 *)(reg_a4 + 0x58);
-    reg_a0 = (u8 *)&(*(u16 *)option_sprites_b_tables);
+    reg_a0 = (u8 *)option_sprites_b_tables;
     reg_d3.h[0] += reg_d3.h[0];
     if (reg_a4[0x5A] & 4) {
-        reg_a0 = (u8 *)&(*(u16 *)option_strong_sprites_b_tables);
+        reg_a0 = (u8 *)option_strong_sprites_b_tables;
     }
     reg_tmp.h[1] = (reg_d3.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d3.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = (((u16) reg_d3.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((u16) reg_d3.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
@@ -1278,7 +1278,6 @@ next_sen10:
 
 s32 velocity_from_dir_unless_stopped();
 s32 velocity_from_direction();
-extern u16 D_0025F5A8[];
 
 void option_move(void) {
     u32 temp_a0;
@@ -1327,7 +1326,7 @@ void option_move(void) {
             *(u16 *)(reg_a6 + 0x56) = 8U;
         }
         temp_a0_2 = reg_d0.h[0];
-        reg_a0 = (u8 *)(D_0025F5A8);
+        reg_a0 = (u8 *)option_shadow_motion;
         reg_d1.h[0] = ((temp_a0_2 + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(temp_a0_2 + 2) & ~1)) : *(u16 *)reg_a0;
         reg_d0.h[0] = (temp_a0_2 != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)temp_a0_2 & ~1)) : *(u16 *)reg_a0;
         velocity_from_dir_unless_stopped();

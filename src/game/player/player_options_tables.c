@@ -1,3 +1,4 @@
+#include "player_tables.h"
 /* Tables of the options. */
 #include "common.h"
 #include "ps2_text.h"
@@ -35,15 +36,7 @@ extern u16 option_strong_sprites_b_00[16];
 extern u16 option_strong_sprites_b_01[16];
 extern u16 option_hyper_sprites_b[16];
 extern u16 option_strong_sprites_b_02[16];
-extern u16 option_strong_sprites_b_03[24];
-extern u16 option_sprites_a_tables[];
-extern u16 D_0028D96C[2];
-extern u16 option_sprites_b_tables[];
-extern u16 D_0028D974[2];
-extern u16 option_strong_sprites_b_tables[];
-extern u16 D_0028D97C[2];
-extern u16 D_0028D980[2];
-extern u16 D_0028D984[2];
+extern u16 option_strong_sprites_b_03[12];
 
 u16 option_style_param_00_15[64] = {
     0x0000, 0x0398, 0x0000, 0x0397, 0x0000, 0x0396, 0x0000, 0x0395,
@@ -228,10 +221,13 @@ u16 option_strong_sprites_b_02[16] = {
     0x003C, 0x0003, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-u16 option_strong_sprites_b_03[24] = {
-    0x0028, 0x0002, 0x0028, 0x0002, 0x0028, 0x0002, 0x003C, 0x0003,
-    0x003C, 0x0003, 0x0000, 0x0000, 0x0000, 0x0000, 0x0008, 0x0020,
-    0x0008, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+u16 option_strong_sprites_b_03[12] = {
+    0x0028, 0x0002, 0x0028, 0x0002, 0x0028, 0x0002,
+    0x003C, 0x0003, 0x003C, 0x0003, 0, 0,
+};
+
+OptionShadowMotion option_shadow_motion[6] __attribute__((aligned(8))) = {
+    {0, 0}, {8, 32}, {8, 0},
 };
 
 OptionOffsetsRecord option_offsets = {
@@ -248,54 +244,10 @@ OptionOffsetsRecord option_offsets = {
     },
 };
 
-#ifdef DDPDOJ_PC
-u16 option_sprites_a_tables[4] = { 0, 1, 2, 3 };
-#else
-u16 option_sprites_a_tables[2] = {
-    0x0000, 0x0001,
+PackedGameAddress option_sprites_a_tables[2] = {{0, 1}, {2, 3}};
+PackedGameAddress option_sprites_b_tables[2] = {{0, 1}, {2, 3}};
+PackedGameAddress option_strong_sprites_b_tables[4] PS2_OPTION_SLOTS = {
+    {0, 1}, {2, 3}, {0, 1}, {2, 3},
 };
-
-u16 D_0028D96C[2] = {
-    0x0002, 0x0003,
-};
-#endif
-
-#ifdef DDPDOJ_PC
-u16 option_sprites_b_tables[4] = { 0, 1, 2, 3 };
-#else
-u16 option_sprites_b_tables[2] = {
-    0x0000, 0x0001,
-};
-
-u16 D_0028D974[2] = {
-    0x0002, 0x0003,
-};
-#endif
-
-#ifdef DDPDOJ_PC
-u16 option_strong_sprites_b_tables[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
-#else
-u16 option_strong_sprites_b_tables[2] = {
-    0x0000, 0x0001,
-};
-
-u16 D_0028D97C[2] = {
-    0x0002, 0x0003,
-};
-
-u16 D_0028D980[2] = {
-    0x0000, 0x0001,
-};
-
-u16 D_0028D984[2] = {
-    0x0002, 0x0003,
-};
-#endif
 
 StagePaletteEntry *stage_palette_lists[2] = { option_offsets.stage_colors, (StagePaletteEntry *)-1 };
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_0025F5A8, option_strong_sprites_b_03, 0x18);
-#endif
