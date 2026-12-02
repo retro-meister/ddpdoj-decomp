@@ -2,6 +2,7 @@
 #include "enemy.h"
 #include "fade.h"
 #include "shot_placement.h"
+#include "stage3_boss.h"
 #include "simulation.h"
 #include "combat_state.h"
 #include "pc_player_state.h"
@@ -68,6 +69,9 @@ static void require(bool condition, const char *message)
     }
 }
 
+_Static_assert(sizeof(Stage3DroneSettings) == 8, "drone settings size");
+_Static_assert(offsetof(Stage3DroneSettings, bullet_speed) == 4, "drone bullet speed offset");
+_Static_assert(offsetof(Stage3DroneSettings, hp) == 6, "drone hit points offset");
 _Static_assert(sizeof(ShotPlacement) == 8, "shot placement size");
 _Static_assert(offsetof(ShotPlacement, frames) == 4, "shot frame address offset");
 _Static_assert(sizeof(PackedGameAddress) == 4, "packed address size");

@@ -5,6 +5,17 @@
 #include "entity.h"
 #include "enemy.h"
 
+typedef struct {
+    u8 pause;
+    u8 wait;
+    u8 acceleration_interval;
+    u8 shot_interval;
+    s16 bullet_speed;
+    u16 hp;
+} Stage3DroneSettings;
+
+extern Stage3DroneSettings stage3_drone_by_level[8];
+
 /* The stage 3 boss's own part of the enemy state block (reg_a5). */
 typedef struct {
     /* 0x00 */ u8 common[0x16];

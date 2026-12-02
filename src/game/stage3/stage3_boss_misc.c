@@ -435,24 +435,16 @@ block_11:
     cond_flag = 0;
 }
 
-extern u8 D_0028DBD0[];
-extern u8 D_0028DBD8[];
-extern u8 D_0028DBE0[];
-extern u8 D_0028DBE8[];
-extern u8 D_0028DBF0[];
-extern u8 D_0028DBF8[];
-extern u8 D_0028DC00[];
-extern u8 D_0028DC08[];
 
 void *stage3_boss_drone_start_table[8] = {
-    D_0028DBD0,
-    D_0028DBD8,
-    D_0028DBE0,
-    D_0028DBE8,
-    D_0028DBF0,
-    D_0028DBF8,
-    D_0028DC00,
-    D_0028DC08,
+    &stage3_drone_by_level[0],
+    &stage3_drone_by_level[1],
+    &stage3_drone_by_level[2],
+    &stage3_drone_by_level[3],
+    &stage3_drone_by_level[4],
+    &stage3_drone_by_level[5],
+    &stage3_drone_by_level[6],
+    &stage3_drone_by_level[7],
 };
 
 u8 stage3_boss_drone_start_table_2[32] = {
