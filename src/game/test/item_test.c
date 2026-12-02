@@ -1,8 +1,6 @@
 #include "common.h"
 #include "entity.h"
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-#endif
+#include "pickup_effect.h"
 
 extern void *pickup_spawn_sources[8];
 
@@ -17,15 +15,15 @@ void item_update_one(void) {
     u16 temp_a0_2;
     u32 temp_a1;
 
-    if (*(u8 *)reg_a6 & 0x80) {
+    if (COLLECTED_PICKUP(reg_a6)->flags.b[0] & 0x80) {
         item_update_taken();
         return;
     }
-    reg_tmp.h[1] = *(u16 *)(reg_a6 + 6);
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 8);
+    reg_tmp.h[1] = COLLECTED_PICKUP(reg_a6)->animation[0];
+    reg_tmp.h[0] = COLLECTED_PICKUP(reg_a6)->animation[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d1.h[1] = *(u16 *)(reg_a6 + 2);
-    reg_d1.h[0] = *(u16 *)(reg_a6 + 4);
+    reg_d1.h[1] = COLLECTED_PICKUP(reg_a6)->y;
+    reg_d1.h[0] = COLLECTED_PICKUP(reg_a6)->x;
     temp_a0 = *(u16 *)reg_a0;
     temp_a1 = reg_d1.w;
     reg_a0 += 2;
@@ -37,22 +35,22 @@ void item_update_one(void) {
     reg_a0 += 2;
     reg_d3.h[0] = temp_a0_2;
     reg_a0 += 2;
-    reg_a0 += *(u16 *)(reg_a6 + 0xA);
-    reg_d2.h[1] = *(u16 *)reg_a0;
-    reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_a0 += COLLECTED_PICKUP(reg_a6)->frame_offset;
+    reg_d2.h[1] = ((PickupEffectFrame *)reg_a0)->draw;
+    reg_d2.h[0] = ((PickupEffectFrame *)reg_a0)->sprite;
     reg_d4.h[0] = 0x1D;
     sprite_draw_with_items();
-    if (*(u8 *)(reg_a6 + 0xF) != 0) {
-        *(u16 *)(reg_a6 + 2) += 0x20;
+    if (COLLECTED_PICKUP(reg_a6)->drift_down != 0) {
+        COLLECTED_PICKUP(reg_a6)->y += 0x20;
     } else {
         entity_velocity();
     }
-    *(u8 *)(reg_a6 + 0xD) -= 1;
-    if (*(u8 *)(reg_a6 + 0xD) == 0) {
-        *(u8 *)(reg_a6 + 0xD) = (u8) *(u8 *)(reg_a6 + 0xC);
-        *(u8 *)(reg_a6 + 0xF) = 0U;
-        *(u16 *)(reg_a6 + 0xA) += 4;
-        if ((s16) *(u16 *)(reg_a6 + 0xA) >= 0x78) {
+    COLLECTED_PICKUP(reg_a6)->frames_left -= 1;
+    if (COLLECTED_PICKUP(reg_a6)->frames_left == 0) {
+        COLLECTED_PICKUP(reg_a6)->frames_left = (u8) COLLECTED_PICKUP(reg_a6)->frame_period;
+        COLLECTED_PICKUP(reg_a6)->drift_down = 0U;
+        COLLECTED_PICKUP(reg_a6)->frame_offset += sizeof(PickupEffectFrame);
+        if ((s16) COLLECTED_PICKUP(reg_a6)->frame_offset >= (s32)sizeof(((PickupCollectionAnimation *)0)->frames)) {
             item_release();
         }
     }
@@ -63,11 +61,11 @@ void item_update_taken(void) {
     u16 temp_a0_2;
     u32 temp_a1;
 
-    reg_tmp.h[1] = *(u16 *)(reg_a6 + 6);
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 8);
+    reg_tmp.h[1] = COLLECTED_PICKUP(reg_a6)->animation[0];
+    reg_tmp.h[0] = COLLECTED_PICKUP(reg_a6)->animation[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d1.h[1] = *(u16 *)(reg_a6 + 2);
-    reg_d1.h[0] = *(u16 *)(reg_a6 + 4);
+    reg_d1.h[1] = COLLECTED_PICKUP(reg_a6)->y;
+    reg_d1.h[0] = COLLECTED_PICKUP(reg_a6)->x;
     temp_a0 = *(u16 *)reg_a0;
     temp_a1 = reg_d1.w;
     reg_a0 += 2;
@@ -79,22 +77,22 @@ void item_update_taken(void) {
     reg_a0 += 2;
     reg_d3.h[0] = temp_a0_2;
     reg_a0 += 2;
-    reg_a0 += *(u16 *)(reg_a6 + 0xA);
-    reg_d2.h[1] = *(u16 *)reg_a0;
-    reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
+    reg_a0 += COLLECTED_PICKUP(reg_a6)->frame_offset;
+    reg_d2.h[1] = ((PickupEffectFrame *)reg_a0)->draw;
+    reg_d2.h[0] = ((PickupEffectFrame *)reg_a0)->sprite;
     reg_d4.h[0] = 0x1D;
     sprite_draw_with_items();
-    if (*(u8 *)(reg_a6 + 0xF) != 0) {
-        *(u16 *)(reg_a6 + 2) += 0x20;
+    if (COLLECTED_PICKUP(reg_a6)->drift_down != 0) {
+        COLLECTED_PICKUP(reg_a6)->y += 0x20;
     } else {
         entity_velocity();
     }
-    *(u8 *)(reg_a6 + 0xD) -= 1;
-    if (*(u8 *)(reg_a6 + 0xD) == 0) {
-        *(u8 *)(reg_a6 + 0xD) = (u8) *(u8 *)(reg_a6 + 0xC);
-        *(u8 *)(reg_a6 + 0xF) = 0U;
-        *(u16 *)(reg_a6 + 0xA) += 4;
-        if ((s16) *(u16 *)(reg_a6 + 0xA) >= 0x44) {
+    COLLECTED_PICKUP(reg_a6)->frames_left -= 1;
+    if (COLLECTED_PICKUP(reg_a6)->frames_left == 0) {
+        COLLECTED_PICKUP(reg_a6)->frames_left = (u8) COLLECTED_PICKUP(reg_a6)->frame_period;
+        COLLECTED_PICKUP(reg_a6)->drift_down = 0U;
+        COLLECTED_PICKUP(reg_a6)->frame_offset += sizeof(PickupEffectFrame);
+        if ((s16) COLLECTED_PICKUP(reg_a6)->frame_offset >= (s32)sizeof(((PickupBonusAnimation *)0)->frames)) {
             item_release();
         }
     }
