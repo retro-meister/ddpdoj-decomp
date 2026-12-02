@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "common.h"
 #include "arcade_gameplay.h"
 #include "entity.h"
@@ -25,7 +26,7 @@ typedef struct {
     /* 0x28 */ Field16 turns_left;
     /* 0x2A */ u8 hit_palette;         /* mixed into the palette on the frame of a hit */
     /* 0x2B */ u8 palette;
-    /* 0x2C */ u16 shadow_sprite[2];   /* the shadow drawn under it, high word first */
+    /* 0x2C */ GroundSpriteFrame shadow;   /* the shadow drawn under it, high word first */
 } HeliState;
 
 #define HELI(pointer) ((HeliState *)(pointer))
@@ -78,12 +79,12 @@ block_4:
     cond_flag = 0;
 }
 
-extern u16 heli_muzzle_offset_table[];
+extern GroundShotOffset heli_muzzle_offsets[];
 
 void heli_muzzle_offset(u8 arg0) {
     reg_d2.w = 0;
     reg_d2.b[0] = arg0;
-    reg_a0 = (u8 *)(heli_muzzle_offset_table);
+    reg_a0 = (u8 *)(heli_muzzle_offsets);
     reg_d2.h[0] += 1;
     reg_d2.h[0] &= 0x3E;
     reg_d2.h[0] += reg_d2.h[0];
@@ -117,7 +118,7 @@ void heli_remove_on_signal_f(void) {
     cond_flag = 0;
 }
 
-extern u8 heli_draw_rotor_and_shadow_table[];
+extern GroundSpriteFrame heli_rotor_frames[];
 extern u16 g_frame_mod2;
 extern u16 g_loop;
 
@@ -137,9 +138,9 @@ void heli_draw_rotor_and_shadow(void) {
         reg_d1.h[0] += 0x7FFF + 0x7B01;
         reg_d4.h[0] = ENTITY(reg_a6)->attr.h;
         reg_d2.h[0] = HELI(reg_a5)->rotor_frame;
-        reg_d2.h[1] = (reg_d2.h[0] != 0) ? *(u16 *)(heli_draw_rotor_and_shadow_table + ((s16)reg_d2.h[0] & ~1)) : *(u16 *)heli_draw_rotor_and_shadow_table;
+        reg_d2.h[1] = (reg_d2.h[0] != 0) ? *(u16 *)((u8 *)heli_rotor_frames + ((s16)reg_d2.h[0] & ~1)) : *(u16 *)heli_rotor_frames;
         offset = reg_d2.h[0] + 2;
-        reg_d2.h[0] = (offset != 0) ? *(u16 *)(heli_draw_rotor_and_shadow_table + ((s16)offset & ~1)) : *(u16 *)heli_draw_rotor_and_shadow_table;
+        reg_d2.h[0] = (offset != 0) ? *(u16 *)((u8 *)heli_rotor_frames + ((s16)offset & ~1)) : *(u16 *)heli_rotor_frames;
         sprite_draw_layer5();
         HELI(reg_a5)->rotor_frame += 4;
         HELI(reg_a5)->rotor_frame &= 0xF;
@@ -160,8 +161,8 @@ void heli_draw_rotor_and_shadow(void) {
     reg_d1.h[1] = reg_tmp1.h[0];
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d1.h[0] += 0x400;
-    reg_d2.h[1] = HELI(reg_a5)->shadow_sprite[0];
-    reg_d2.h[0] = HELI(reg_a5)->shadow_sprite[1];
+    reg_d2.h[1] = HELI(reg_a5)->shadow.draw;
+    reg_d2.h[0] = HELI(reg_a5)->shadow.sprite;
     reg_d3.h[0] = 0x410;
     reg_d4.h[0] = ENTITY(reg_a6)->attr.h;
     reg_d4.b[0] = 0x18;
@@ -178,9 +179,9 @@ void heli_a_first(void) {
 
 s32 heli_x_limit_check();
 extern u16 heli_a_start_table[];
-extern u16 heli_a_start_table_2[];
-extern u16 D_002578D0[];
-extern u16 D_00257950[];
+extern GroundSingleEntityInit heli_a_entity_setup;
+extern GroundSpriteFrame heli_body_direction_frames[];
+extern GroundSpriteFrame heli_shadow_direction_frames[];
 extern u16 g_enemy_signal_5;
 extern u16 g_enemy_signal_4;
 extern u16 g_enemy_signal_3;
@@ -191,16 +192,16 @@ extern s8 enemy_move_end_requested;
 
 void heli_a_start(void) {
     heli_remove_on_signal_0();
-    if ((cond_flag == 0) && (reg_a0 = (u8 *)heli_a_start_table_2, enemy_init_entities(), reg_a0 = (u8 *)heli_a_start_table, reg_d0.h[0] = 0xC, enemy_set_task_state(), ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette, enemy_path_start(), (enemy_move_end_requested == 0))) {
-        reg_a0 = (u8 *)(D_002578D0);
+    if ((cond_flag == 0) && (reg_a0 = (u8 *)&heli_a_entity_setup, enemy_init_entities(), reg_a0 = (u8 *)heli_a_start_table, reg_d0.h[0] = 0xC, enemy_set_task_state(), ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette, enemy_path_start(), (enemy_move_end_requested == 0))) {
+        reg_a0 = (u8 *)(heli_body_direction_frames);
         reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
         reg_d1.h[0] &= 0x3E;
         reg_d1.h[0] += reg_d1.h[0];
         ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-        reg_a0 = (u8 *)(D_00257950);
-        HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-        HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+        reg_a0 = (u8 *)(heli_shadow_direction_frames);
+        HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+        HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
         if (ENEMY_STATE(reg_a5)->kind & 0x20) {
             heli_x_limit_check();
         }
@@ -260,14 +261,14 @@ void heli_a(void) {
                     heli_draw();
                     return;
                 }
-                reg_a0 = (u8 *)(D_002578D0);
+                reg_a0 = (u8 *)(heli_body_direction_frames);
                 reg_d1.h[0] &= 0x3E;
                 reg_d1.h[0] += reg_d1.h[0];
                 ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
                 ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-                reg_a0 = (u8 *)(D_00257950);
-                HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-                HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+                reg_a0 = (u8 *)(heli_shadow_direction_frames);
+                HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+                HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
                 goto block_21;
             }
         }
@@ -315,14 +316,14 @@ void heli_draw(void) {
 s32 entity_draw_layer5();
 
 void heli_set_direction_sprite(void) {
-    reg_a0 = (u8 *)(D_002578D0);
+    reg_a0 = (u8 *)(heli_body_direction_frames);
     reg_d1.h[0] &= 0x3E;
     reg_d1.h[0] += reg_d1.h[0];
     ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    reg_a0 = (u8 *)(D_00257950);
-    HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-    HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    reg_a0 = (u8 *)(heli_shadow_direction_frames);
+    HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+    HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     entity_draw_layer5();
     heli_draw_rotor_and_shadow();
 }
@@ -332,14 +333,14 @@ void heli_b_first(void) {
 }
 
 extern u16 heli_b_start_table[];
-extern u16 heli_b_start_table_2[];
+extern GroundSingleEntityInit heli_b_entity_setup;
 
 void heli_b_start(void) {
     heli_remove_on_signal_0();
     if (cond_flag == 0) {
         heli_remove_on_signal_f();
         if (cond_flag == 0) {
-            reg_a0 = (u8 *)(heli_b_start_table_2);
+            reg_a0 = (u8 *)&heli_b_entity_setup;
             enemy_init_entities();
             reg_a0 = (u8 *)(heli_b_start_table);
             reg_d0.h[0] = 0xA;
@@ -347,15 +348,15 @@ void heli_b_start(void) {
             ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette;
             enemy_path_start();
             if (enemy_move_end_requested == 0) {
-                reg_a0 = (u8 *)(D_002578D0);
+                reg_a0 = (u8 *)(heli_body_direction_frames);
                 reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
                 reg_d1.h[0] &= 0x3E;
                 reg_d1.h[0] += reg_d1.h[0];
                 ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
                 ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-                reg_a0 = (u8 *)(D_00257950);
-                HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-                HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+                reg_a0 = (u8 *)(heli_shadow_direction_frames);
+                HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+                HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
                 if (ENEMY_STATE(reg_a5)->kind & 0x20) {
                     heli_x_limit_check();
                 }
@@ -397,14 +398,14 @@ block_7:
                 }
             } else {
 block_13:
-                reg_a0 = (u8 *)(D_002578D0);
+                reg_a0 = (u8 *)(heli_body_direction_frames);
                 reg_d1.h[0] &= 0x3E;
                 reg_d1.h[0] += reg_d1.h[0];
                 ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
                 ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-                reg_a0 = (u8 *)(D_00257950);
-                HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-                HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+                reg_a0 = (u8 *)(heli_shadow_direction_frames);
+                HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+                HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
             }
             reg_tmp.b[0] = HELI(reg_a5)->fire.b.countdown;
             HELI(reg_a5)->fire.b.countdown -= 1;
@@ -445,14 +446,14 @@ void heli_c_first(void) {
 }
 
 extern u16 heli_c_start_table[];
-extern u16 heli_c_start_table_2[];
+extern GroundSingleEntityInit heli_c_entity_setup;
 
 void heli_c_start(void) {
     heli_remove_on_signal_0();
     if (cond_flag == 0) {
         heli_remove_on_signal_f();
         if (cond_flag == 0) {
-            reg_a0 = (u8 *)(heli_c_start_table_2);
+            reg_a0 = (u8 *)&heli_c_entity_setup;
             enemy_init_entities();
             reg_a0 = (u8 *)(heli_c_start_table);
             reg_d0.h[0] = 0xA;
@@ -460,15 +461,15 @@ void heli_c_start(void) {
             ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette;
             enemy_path_start();
             if (enemy_move_end_requested == 0) {
-                reg_a0 = (u8 *)(D_002578D0);
+                reg_a0 = (u8 *)(heli_body_direction_frames);
                 reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
                 reg_d1.h[0] &= 0x3E;
                 reg_d1.h[0] += reg_d1.h[0];
                 ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
                 ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-                reg_a0 = (u8 *)(D_00257950);
-                HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-                HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+                reg_a0 = (u8 *)(heli_shadow_direction_frames);
+                HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+                HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
                 if (ENEMY_STATE(reg_a5)->kind & 0x20) {
                     heli_x_limit_check();
                 }
@@ -601,22 +602,22 @@ void heli_d_first(void) {
 }
 
 extern u16 heli_d_start_table[];
-extern u16 heli_d_start_table_2[];
+extern GroundSingleEntityInit heli_d_entity_setup;
 extern u16 g_enemy_signal_7;
 extern u16 g_enemy_signal_6;
 
 void heli_d_start(void) {
     heli_remove_on_signal_0();
-    if ((cond_flag == 0) && (heli_remove_on_signal_f(), (cond_flag == 0)) && (reg_a0 = (u8 *)heli_d_start_table_2, enemy_init_entities(), reg_a0 = (u8 *)heli_d_start_table, reg_d0.h[0] = 0xA, enemy_set_task_state(), ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette, enemy_path_start(), (enemy_move_end_requested == 0))) {
-        reg_a0 = (u8 *)(D_002578D0);
+    if ((cond_flag == 0) && (heli_remove_on_signal_f(), (cond_flag == 0)) && (reg_a0 = (u8 *)&heli_d_entity_setup, enemy_init_entities(), reg_a0 = (u8 *)heli_d_start_table, reg_d0.h[0] = 0xA, enemy_set_task_state(), ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette, enemy_path_start(), (enemy_move_end_requested == 0))) {
+        reg_a0 = (u8 *)(heli_body_direction_frames);
         reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
         reg_d1.h[0] &= 0x3E;
         reg_d1.h[0] += reg_d1.h[0];
         ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-        reg_a0 = (u8 *)(D_00257950);
-        HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-        HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+        reg_a0 = (u8 *)(heli_shadow_direction_frames);
+        HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+        HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
         if (ENEMY_STATE(reg_a5)->kind & 0x20) {
             heli_x_limit_check();
         }
@@ -761,12 +762,12 @@ void heli_e_first(void) {
 }
 
 extern u16 heli_e_start_table[];
-extern u16 heli_e_start_table_2[];
+extern GroundSingleEntityInit heli_e_entity_setup;
 
 void heli_e_start(void) {
     heli_remove_on_signal_0();
     if (cond_flag == 0) {
-        reg_a0 = (u8 *)(heli_e_start_table_2);
+        reg_a0 = (u8 *)&heli_e_entity_setup;
         enemy_init_entities();
         reg_a0 = (u8 *)(heli_e_start_table);
         reg_d0.h[0] = 0xA;
@@ -774,15 +775,15 @@ void heli_e_start(void) {
         ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette;
         enemy_path_start();
         if (enemy_move_end_requested == 0) {
-            reg_a0 = (u8 *)(D_002578D0);
+            reg_a0 = (u8 *)(heli_body_direction_frames);
             reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
             reg_d1.h[0] &= 0x3E;
             reg_d1.h[0] += reg_d1.h[0];
             ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
             ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-            reg_a0 = (u8 *)(D_00257950);
-            HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-            HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+            reg_a0 = (u8 *)(heli_shadow_direction_frames);
+            HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+            HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
             if (ENEMY_STATE(reg_a5)->kind & 0x20) {
                 heli_x_limit_check();
             }
@@ -884,12 +885,12 @@ void heli_f_first(void) {
 }
 
 extern u16 heli_f_start_table[];
-extern u16 heli_f_start_table_2[];
+extern GroundSingleEntityInit heli_f_entity_setup;
 
 void heli_f_start(void) {
     heli_remove_on_signal_0();
     if (cond_flag == 0) {
-        reg_a0 = (u8 *)(heli_f_start_table_2);
+        reg_a0 = (u8 *)&heli_f_entity_setup;
         enemy_init_entities();
         reg_a0 = (u8 *)(heli_f_start_table);
         reg_d0.h[0] = 0xA;
@@ -897,15 +898,15 @@ void heli_f_start(void) {
         ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette;
         enemy_path_start();
         if (enemy_move_end_requested == 0) {
-            reg_a0 = (u8 *)(D_002578D0);
+            reg_a0 = (u8 *)(heli_body_direction_frames);
             reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
             reg_d1.h[0] &= 0x3E;
             reg_d1.h[0] += reg_d1.h[0];
             ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
             ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-            reg_a0 = (u8 *)(D_00257950);
-            HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-            HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+            reg_a0 = (u8 *)(heli_shadow_direction_frames);
+            HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+            HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
             direction_to_target_player();
             if (cond_flag != 0) {
                 reg_d1.w = 0x20;
@@ -974,21 +975,21 @@ void heli_g_first(void) {
 }
 
 extern u16 heli_g_start_table[];
-extern u16 heli_g_start_table_2[];
+extern GroundSingleEntityInit heli_g_entity_setup;
 extern u16 g_scroll_line;
 
 void heli_g_start(void) {
     heli_remove_on_signal_0();
-    if ((cond_flag == 0) && (heli_remove_on_signal_f(), (cond_flag == 0)) && (reg_a0 = (u8 *)heli_g_start_table_2, enemy_init_entities(), reg_a0 = (u8 *)heli_g_start_table, reg_d0.h[0] = 0xA, enemy_set_task_state(), ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette, enemy_path_start(), (enemy_move_end_requested == 0))) {
-        reg_a0 = (u8 *)(D_002578D0);
+    if ((cond_flag == 0) && (heli_remove_on_signal_f(), (cond_flag == 0)) && (reg_a0 = (u8 *)&heli_g_entity_setup, enemy_init_entities(), reg_a0 = (u8 *)heli_g_start_table, reg_d0.h[0] = 0xA, enemy_set_task_state(), ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette, enemy_path_start(), (enemy_move_end_requested == 0))) {
+        reg_a0 = (u8 *)(heli_body_direction_frames);
         reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
         reg_d1.h[0] &= 0x3E;
         reg_d1.h[0] += reg_d1.h[0];
         ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-        reg_a0 = (u8 *)(D_00257950);
-        HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-        HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+        reg_a0 = (u8 *)(heli_shadow_direction_frames);
+        HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+        HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
         if (ENEMY_STATE(reg_a5)->kind & 0x20) {
             heli_x_limit_check();
         }
@@ -1160,21 +1161,21 @@ void heli_h_first(void) {
 }
 
 extern u16 heli_h_start_table[];
-extern u16 heli_h_start_table_2[];
+extern GroundSingleEntityInit heli_h_entity_setup;
 extern u16 g_rank_4_16;
 
 void heli_h_start(void) {
     heli_remove_on_signal_0();
-    if ((cond_flag == 0) && (heli_remove_on_signal_f(), (cond_flag == 0)) && (reg_a0 = (u8 *)heli_h_start_table_2, enemy_init_entities(), reg_a0 = (u8 *)heli_h_start_table, reg_d0.h[0] = 0xA, enemy_set_task_state(), ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette, enemy_path_start(), (enemy_move_end_requested == 0))) {
-        reg_a0 = (u8 *)(D_002578D0);
+    if ((cond_flag == 0) && (heli_remove_on_signal_f(), (cond_flag == 0)) && (reg_a0 = (u8 *)&heli_h_entity_setup, enemy_init_entities(), reg_a0 = (u8 *)heli_h_start_table, reg_d0.h[0] = 0xA, enemy_set_task_state(), ENTITY(reg_a6)->attr.b.palette = (u8) HELI(reg_a5)->palette, enemy_path_start(), (enemy_move_end_requested == 0))) {
+        reg_a0 = (u8 *)(heli_body_direction_frames);
         reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
         reg_d1.h[0] &= 0x3E;
         reg_d1.h[0] += reg_d1.h[0];
         ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-        reg_a0 = (u8 *)(D_00257950);
-        HELI(reg_a5)->shadow_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-        HELI(reg_a5)->shadow_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+        reg_a0 = (u8 *)(heli_shadow_direction_frames);
+        HELI(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+        HELI(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
         direction_to_target_player();
         if (cond_flag != 0) {
             reg_d1.w = 0x20;

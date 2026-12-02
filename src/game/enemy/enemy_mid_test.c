@@ -1,8 +1,24 @@
+#include "ground_enemy_data.h"
+#include "enemy.h"
 #include "player.h"
 #include "black_label.h"
 #include "common.h"
 #include "entity.h"
 #include "explosion.h"
+
+typedef struct {
+    u8 common[0x16];
+    /* 0x16 */ u8 other_16;
+    u8 entered_screen;
+    u8 hit_palette_mask, normal_palette;
+    FrameTimer fire_delay;
+    FrameTimer burst;
+    /* 0x1E */ u8 other_1E[4];
+    GroundSpriteFrame shadow;
+    Field16 facing;
+} MidTestState;
+
+#define MID_TEST(pointer) ((MidTestState *)(pointer))
 
 void enemy_set_entity_count(s32);
 
@@ -18,9 +34,9 @@ s32 enemy_path_start();
 s32 direction_to_target_player();
 extern u16 mid_test_begin_table[];
 extern u16 mid_test_begin_table_2[];
-extern u16 mid_test_begin_table_3[];
-extern u16 D_0025AF40[];
-extern u16 D_0025AFC0[];
+extern GroundSingleEntityInit mid_test_entity_setup;
+extern GroundSpriteFrame mid_test_body_direction_frames[];
+extern GroundSpriteFrame mid_test_shadow_direction_frames[];
 extern u16 g_enemy_signal_2;
 extern u16 g_rank_1_16;
 extern u16 g_stage_x2;
@@ -32,11 +48,11 @@ void mid_test_begin(void) {
         enemy_remove();
         return;
     }
-    reg_a0 = (u8 *)(mid_test_begin_table_3);
+    reg_a0 = (u8 *)&mid_test_entity_setup;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
-    *(u16 *)(reg_a5 + 0x44) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a5 + 0x46) = (u16) reg_tmp.h[0];
+    ENEMY_STATE(reg_a5)->next_damage_trigger[0] = (u16) reg_tmp.h[1];
+    ENEMY_STATE(reg_a5)->next_damage_trigger[1] = (u16) reg_tmp.h[0];
     reg_a0 = (u8 *)(mid_test_begin_table_2);
     reg_d0.w = 8;
     enemy_set_task_state();
@@ -46,26 +62,26 @@ void mid_test_begin(void) {
         if (cond_flag != 0) {
             reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
         }
-        *(u8 *)(reg_a5 + 0x26) = (u8) reg_d1.b[0];
-        reg_a0 = (u8 *)(D_0025AF40);
+        MID_TEST(reg_a5)->facing.b[0] = (u8) reg_d1.b[0];
+        reg_a0 = (u8 *)(mid_test_body_direction_frames);
         reg_d1.h[0] &= 0x3E;
         reg_d1.h[0] += reg_d1.h[0];
         ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-        reg_a0 = (u8 *)(D_0025AFC0);
-        *(u16 *)(reg_a5 + 0x22) = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-        *(u16 *)(reg_a5 + 0x24) = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+        reg_a0 = (u8 *)(mid_test_shadow_direction_frames);
+        MID_TEST(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
+        MID_TEST(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
         reg_d0.h[0] = g_rank_1_16;
         reg_d0.b[0] >>= 1;
-        *(u8 *)(reg_a5 + 0x1B) -= reg_d0.b[0];
+        MID_TEST(reg_a5)->fire_delay.b.countdown -= reg_d0.b[0];
         reg_d0.h[0] = g_rank_1_16;
-        *(u8 *)(reg_a5 + 0x1A) -= reg_d0.b[0];
+        MID_TEST(reg_a5)->fire_delay.b.interval -= reg_d0.b[0];
         reg_a0 = (u8 *)(mid_test_begin_table);
         reg_d0.h[0] = g_stage_x2;
         reg_a0 += reg_d0.h[0];
-        *(s8 *)(reg_a5 + 0x19) = *(s8 *)reg_a0;
+        MID_TEST(reg_a5)->normal_palette = *(s8 *)reg_a0;
         reg_a0 += 1;
-        *(s8 *)(reg_a5 + 0x18) = *(s8 *)reg_a0;
+        MID_TEST(reg_a5)->hit_palette_mask = *(s8 *)reg_a0;
         reg_a0 += 1;
     }
 }
@@ -83,7 +99,7 @@ s32 score_add();
 s32 direction_between();
 s32 direction_turn_toward();
 s32 direction256_to_target_player();
-extern u16 mid_test_update_table[];
+extern GroundShotOffset mid_test_muzzle_offsets[];
 extern u16 g_frame_mod2;
 extern s16 *reg_save_atmp;
 extern u16 g_enemy_signal_1;
@@ -116,7 +132,7 @@ void mid_test_update(void) {
         reg_tmp.h[0] = reg_d0.h[0];
         reg_tmp.w += reg_tmp1.w;
         reg_d0.h[0] += 0x7FFF + 0x2C01;
-        if (reg_tmp.h[1] != 0) goto next_20;
+        if (reg_tmp.h[1] != 0) goto outside_screen;
         reg_tmp1.w = 0;
         reg_tmp1.h[0] = 0x8400;
         reg_tmp.h[0] = reg_d0.h[0];
@@ -128,40 +144,40 @@ void mid_test_update(void) {
         reg_tmp.h[0] = reg_d0.h[0];
         reg_tmp.w += reg_tmp1.w;
         reg_d0.h[0] += 0x7FFF + 0x401;
-        if (reg_tmp.h[1] == 0) goto next_30;
-next_20:
-        if (*(u8 *)(reg_a5 + 0x17) == 0) goto next_1;
+        if (reg_tmp.h[1] == 0) goto mark_visible;
+outside_screen:
+        if (MID_TEST(reg_a5)->entered_screen == 0) goto check_damage;
         enemy_remove();
         return;
-next_30:
-        *(u8 *)(reg_a5 + 0x17) = 1U;
-next_1:
+mark_visible:
+        MID_TEST(reg_a5)->entered_screen = 1U;
+check_damage:
         t2 = (s16 *)(reg_a6);
         reg_d1.w = 0x5C;
         reg_d1.b[0] &= (*(u8 *)((u8 *)(t2) + (1)));
         if (reg_d1.b[0] == 0) {
-            reg_d0.b[0] = *(u8 *)(reg_a5 + 0x19);
+            reg_d0.b[0] = MID_TEST(reg_a5)->normal_palette;
             if (((s32) (*(u16 *)((u8 *)(t2) + (0x18))) < 0x1C) && (g_damage_blink_counter == 0)) {
                 reg_d0.w = 0x19;
             }
-            goto next_2;
+            goto update_aim;
         }
         (*(u8 *)((u8 *)(t2) + (1))) &= 0xA3;
         score_add_no_chain();
         t2 = (s16 *)(reg_a6);
         reg_d0.b[0] = (*(u8 *)((u8 *)(t2) + (0x1C)));
         if (reg_d0.b[0] == 0x19) {
-            reg_d0.b[0] = *(u8 *)(reg_a5 + 0x19);
+            reg_d0.b[0] = MID_TEST(reg_a5)->normal_palette;
         }
-        reg_d2.b[0] = *(u8 *)(reg_a5 + 0x18);
+        reg_d2.b[0] = MID_TEST(reg_a5)->hit_palette_mask;
         reg_d0.b[0] ^= reg_d2.b[0];
         if ((s16) (*(u16 *)((u8 *)(t2) + (0x18))) >= 0) {
-next_2:
+update_aim:
             ENTITY(reg_a6)->attr.b.palette = (u8) reg_d0.b[0];
             if ((g_enemies_stopped == 0) && (g_bullets_blocked == 0)) {
                 reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
                 reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
-                if (*(u8 *)(reg_a5 + 2) != 0) {
+                if (ENEMY_STATE(reg_a5)->target_player != 0) {
                     reg_save_atmp = (s16 *)(reg_a1);
                     reg_a1 = (u8 *)(reg_a0);
                     reg_a0 = (u8 *)(reg_save_atmp);
@@ -172,34 +188,34 @@ next_2:
                         reg_a1 = (u8 *)(reg_a0);
                         reg_save_atmp = (s16 *)(t1);
                         reg_a0 = (u8 *)(t1);
-                        goto next_3;
+                        goto track_player;
                     }
                 } else {
-next_3:
+track_player:
                     reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
                     reg_d3.h[0] = *(u16 *)(reg_a0 + 4);
                     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
                     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
                     direction_between();
-                    reg_d0.h[0] = *(u16 *)(reg_a5 + 0x26);
+                    reg_d0.h[0] = MID_TEST(reg_a5)->facing.h;
                     direction_turn_toward();
-                    *(u16 *)(reg_a5 + 0x26) = (u16) reg_d1.h[0];
-                    reg_a3 = (u8 *)(D_0025AF40);
+                    MID_TEST(reg_a5)->facing.h = (u16) reg_d1.h[0];
+                    reg_a3 = (u8 *)(mid_test_body_direction_frames);
                     reg_d1.h[0] &= 0x3E;
                     reg_d1.h[0] += reg_d1.h[0];
                     ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a3 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a3;
                     ENTITY(reg_a6)->sprite.h = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a3 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a3;
-                    reg_a3 = (u8 *)(D_0025AFC0);
-                    *(u16 *)(reg_a5 + 0x22) = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a3 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a3;
-                    *(u16 *)(reg_a5 + 0x24) = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a3 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a3;
+                    reg_a3 = (u8 *)(mid_test_shadow_direction_frames);
+                    MID_TEST(reg_a5)->shadow.draw = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a3 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a3;
+                    MID_TEST(reg_a5)->shadow.sprite = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a3 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a3;
                 }
                 t2 = (s16 *) ((s16) ENTITY(reg_a6)->y.h < 0x1000);
                 if (t2 == 0) {
                     t2 = (s16 *) g_enemy_signal_1;
                     if (t2 != 0) {
                         t5 = g_stage;
-                        reg_a4 = (u8 *)(mid_test_update_table);
-                        reg_d1.h[0] = *(u16 *)(reg_a5 + 0x26);
+                        reg_a4 = (u8 *)(mid_test_muzzle_offsets);
+                        reg_d1.h[0] = MID_TEST(reg_a5)->facing.h;
                         reg_d5.h[0] = reg_d1.h[0];
                         reg_d5.h[0] &= 0x3E;
                         reg_d5.h[0] += reg_d5.h[0];
@@ -220,14 +236,14 @@ next_3:
                         reg_d2.h[1] = ENTITY(reg_a6)->y.h;
                         reg_d2.h[0] = ENTITY(reg_a6)->x.h;
                         bullet_fire_fast();
-                        *(u8 *)(reg_a5 + 0x1D) -= 1;
-                        t2 = (s16 *)(reg_a5 + 0x1D);
-                        if ((s8) *(u8 *)(reg_a5 + 0x1D) < 0) {
-                            *(u8 *)(reg_a5 + 0x1D) = (u8) *(u8 *)(reg_a5 + 0x1C);
+                        MID_TEST(reg_a5)->burst.b.countdown -= 1;
+                        t2 = (s16 *)&MID_TEST(reg_a5)->burst.b.countdown;
+                        if ((s8) MID_TEST(reg_a5)->burst.b.countdown < 0) {
+                            MID_TEST(reg_a5)->burst.b.countdown = (u8) MID_TEST(reg_a5)->burst.b.interval;
                             reg_d0.h[0] = 0x20;
                             reg_d0.h[0] -= g_rank_4_16;
                             reg_d0.h[0] += 8;
-                            *(u8 *)(reg_a5 + 0x1B) = (u8) reg_d0.b[0];
+                            MID_TEST(reg_a5)->fire_delay.b.countdown = (u8) reg_d0.b[0];
                         }
                     }
                 }
@@ -249,8 +265,8 @@ next_3:
                 reg_d1.h[1] = reg_tmp1.h[0];
                 reg_d1.h[0] = ENTITY(reg_a6)->x.h;
                 reg_d1.h[0] += 0x200;
-                reg_d2.h[1] = *(u16 *)(reg_a5 + 0x22);
-                t4 = *(u16 *)(reg_a5 + 0x24);
+                reg_d2.h[1] = MID_TEST(reg_a5)->shadow.draw;
+                t4 = MID_TEST(reg_a5)->shadow.sprite;
                 reg_d2.h[0] = t4;
                 reg_d3.h[0] = 0x410;
                 reg_d4.h[0] = ENTITY(reg_a6)->attr.h;
