@@ -95,19 +95,28 @@ void stage4_boss_fire_both_sides(void);
 void stage4_boss_fire_rage_wings(void);
 
 
+enum {
+    RIGHT_SPINNER_ENTITY = 6,
+    LEFT_SPINNER_ENTITY = 7,
+    RIGHT_SPINNER_POSITION = RIGHT_SPINNER_ENTITY * sizeof(Entity) + LAYOUT_OFFSET(Entity, y),
+    LEFT_SPINNER_POSITION = LEFT_SPINNER_ENTITY * sizeof(Entity) + LAYOUT_OFFSET(Entity, y),
+    RIGHT_SPINNER_FRAME = RIGHT_SPINNER_ENTITY * sizeof(Entity) + LAYOUT_OFFSET(Entity, offset_y),
+    LEFT_SPINNER_FRAME = LEFT_SPINNER_ENTITY * sizeof(Entity) + LAYOUT_OFFSET(Entity, offset_y)
+};
+
 void stage4_boss_right_spinner_turn(void) {
-    ENTITY(reg_a6)[6].offset_y.h += 1;
-    if ((s16) ENTITY(reg_a6)[6].offset_y.h >= 0x18) {
-        ENTITY(reg_a6)[6].offset_y.h = 0U;
+    ENTITY(reg_a6)[RIGHT_SPINNER_ENTITY].offset_y.h += 1;
+    if ((s16) ENTITY(reg_a6)[RIGHT_SPINNER_ENTITY].offset_y.h >= 0x18) {
+        ENTITY(reg_a6)[RIGHT_SPINNER_ENTITY].offset_y.h = 0U;
     }
 }
 
 
 void stage4_boss_right_spinner_turn_back(void)
 {
-    *(u16 *)((u8 *)((void *)reg_a6) + 0xC6) -= 1;
-    if (0 > *(s16 *)((u8 *)((void *)reg_a6) + 0xC6)) {
-        *(u16 *)((u8 *)((void *)reg_a6) + 0xC6) = 0x17;
+    *(u16 *)(reg_a6 + RIGHT_SPINNER_FRAME) -= 1;
+    if (0 > *(s16 *)(reg_a6 + RIGHT_SPINNER_FRAME)) {
+        *(u16 *)(reg_a6 + RIGHT_SPINNER_FRAME) = 0x17;
     }
 }
 
@@ -115,9 +124,9 @@ void stage4_boss_left_spinner_turn_back(void)
 {
     s16 *frameCounter;
 
-    --*(u16 *)((u8 *)((void *)reg_a6) + 0xE6);
+    --*(u16 *)(reg_a6 + LEFT_SPINNER_FRAME);
 
-    frameCounter = (s16 *)((u8 *)((void *)reg_a6) + 0xE6);
+    frameCounter = (s16 *)(reg_a6 + LEFT_SPINNER_FRAME);
     if (0 > *frameCounter) {
         *frameCounter = 0x17;
     }
@@ -188,6 +197,12 @@ void stage4_boss_fire_right_spinner_start(void)
 
 typedef void (*Fn)(void);
 
+static inline void turn_boss_spinner(Fn turn_spinner) {
+    reg_call_target = turn_spinner;
+    /* The indirect call reloads the callback from the shared register. */
+    (*(Fn volatile *)&reg_call_target)();
+}
+
 void stage4_boss_fire_right_spinner(void) {
     reg_d0.h[0] = SPINNER(reg_a4)->pattern;
     reg_d0.h[0] <<= 1;
@@ -213,22 +228,22 @@ void stage4_boss_right_spinner_volleys_start(void) {
 
 #define LOOKUP(d) (((d) != 0) ? *(u16 *)(reg_a6 + ((s16)(d) & ~1)) : ENTITY(reg_a6)->flags.h)
 
-void stage4_boss_spinner_volleys(u32 arg0, u32 arg1, s32 (*arg2)(void *), s32 arg3) {
+void stage4_boss_spinner_volleys(u32 frame_offset, u32 position_offset, Fn turn_spinner, s32 state_offset) {
+    (void)state_offset;
     reg_tmp.b[0] = SPINNER_VOLLEYS(reg_a4)->shot.t.count;
     SPINNER_VOLLEYS(reg_a4)->shot.t.count -= 1;
     if ((s32) reg_tmp.b[0] > 0) goto next_2;
     SPINNER_VOLLEYS(reg_a4)->shot.t.count = SPINNER_VOLLEYS(reg_a4)->shot.t.reload;
-    reg_call_target = (Fn) arg2;
-    reg_call_target();
-    reg_tmp.w = arg0;
+    turn_boss_spinner(turn_spinner);
+    reg_tmp.w = frame_offset;
     reg_d0.h[0] = LOOKUP(reg_tmp.h[0]);
     stage4_boss_spinner_muzzle();
     reg_d0.h[0] = SPINNER_VOLLEYS(reg_a4)->speed;
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 4;
-    reg_d2.h[1] = LOOKUP(arg1);
-    reg_d2.h[0] = LOOKUP(arg1 + 2);
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     reg_d7.h[0] = reg_d1.h[0];
     bullet_fire256();
@@ -256,7 +271,7 @@ void stage4_boss_spinner_volleys(u32 arg0, u32 arg1, s32 (*arg2)(void *), s32 ar
     bullet_fire256();
     reg_d1.b[0] -= 3;
     bullet_fire256();
-    reg_d0.h[0] = LOOKUP(arg0);
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 8;
     stage4_boss_spinner_muzzle();
     reg_d7.h[0] = reg_d1.h[0];
@@ -264,8 +279,8 @@ void stage4_boss_spinner_volleys(u32 arg0, u32 arg1, s32 (*arg2)(void *), s32 ar
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 4;
-    reg_d2.h[1] = LOOKUP(arg1);
-    reg_d2.h[0] = LOOKUP(arg1 + 2);
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     bullet_fire256();
     reg_d1.b[0] += 3;
@@ -292,7 +307,7 @@ void stage4_boss_spinner_volleys(u32 arg0, u32 arg1, s32 (*arg2)(void *), s32 ar
     bullet_fire256();
     reg_d1.b[0] -= 3;
     bullet_fire256();
-    reg_d0.h[0] = LOOKUP(arg0);
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 0x10;
     stage4_boss_spinner_muzzle();
     reg_d7.h[0] = reg_d1.h[0];
@@ -300,8 +315,8 @@ void stage4_boss_spinner_volleys(u32 arg0, u32 arg1, s32 (*arg2)(void *), s32 ar
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 4;
-    reg_d2.h[1] = LOOKUP(arg1);
-    reg_d2.h[0] = LOOKUP(arg1 + 2);
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     bullet_fire256();
     reg_d1.b[0] += 3;
@@ -341,7 +356,7 @@ next_2:;
 
 
 void stage4_boss_right_spinner_volleys(void) {
-    stage4_boss_spinner_volleys(0xC6, 0xC2, (void *)stage4_boss_right_spinner_turn, 0x186);
+    stage4_boss_spinner_volleys(RIGHT_SPINNER_FRAME, RIGHT_SPINNER_POSITION, stage4_boss_right_spinner_turn, 0x186);
 }
 
 void stage4_boss_spinner_volleys_b_start(s32 byteOffset)
@@ -362,27 +377,22 @@ void stage4_boss_right_spinner_volleys_b_start(void) {
 }
 
 
-#define LOOKUP(d) (((d) != 0) ? *(u16 *)(reg_a6 + ((s16)(d) & ~1)) : ENTITY(reg_a6)->flags.h)
 
-void stage4_boss_spinner_volleys_b(arg0, arg1, arg2)
-    u32 arg0;
-    u32 arg1;
-    s32 (*arg2)(void *);
-{
+void stage4_boss_spinner_volleys_b(u32 frame_offset, u32 position_offset, Fn turn_spinner, s32 state_offset) {
+    (void)state_offset;
     reg_tmp.b[0] = SPINNER_VOLLEYS(reg_a4)->shot.t.count;
     SPINNER_VOLLEYS(reg_a4)->shot.t.count -= 1;
     if ((s32) reg_tmp.b[0] > 0) goto next_2;
     SPINNER_VOLLEYS(reg_a4)->shot.t.count = SPINNER_VOLLEYS(reg_a4)->shot.t.reload;
-    reg_call_target = (Fn) arg2;
-    reg_call_target();
-    reg_d0.h[0] = LOOKUP(arg0);
+    turn_boss_spinner(turn_spinner);
+    reg_d0.h[0] = LOOKUP(frame_offset);
     stage4_boss_spinner_muzzle();
     reg_d0.h[0] = SPINNER_VOLLEYS(reg_a4)->speed;
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 4;
-    reg_d2.h[1] = LOOKUP(arg1);
-    reg_d2.h[0] = LOOKUP(arg1 + 2);
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     bullet_fire256();
     reg_d1.b[0] += 0xA;
@@ -393,15 +403,15 @@ void stage4_boss_spinner_volleys_b(arg0, arg1, arg2)
     bullet_fire256_fast();
     reg_d1.b[0] -= 0xA;
     bullet_fire256_fast();
-    reg_d0.h[0] = LOOKUP(arg0);
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 8;
     stage4_boss_spinner_muzzle();
     reg_d0.h[0] = SPINNER_VOLLEYS(reg_a4)->speed;
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 4;
-    reg_d2.h[1] = LOOKUP(arg1);
-    reg_d2.h[0] = LOOKUP(arg1 + 2);
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     bullet_fire256();
     reg_d1.b[0] += 0xA;
@@ -412,15 +422,15 @@ void stage4_boss_spinner_volleys_b(arg0, arg1, arg2)
     bullet_fire256_fast();
     reg_d1.b[0] -= 0xA;
     bullet_fire256_fast();
-    reg_d0.h[0] = LOOKUP(arg0);
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 0x10;
     stage4_boss_spinner_muzzle();
     reg_d0.h[0] = SPINNER_VOLLEYS(reg_a4)->speed;
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 4;
-    reg_d2.h[1] = LOOKUP(arg1);
-    reg_d2.h[0] = LOOKUP(arg1 + 2);
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     bullet_fire256_fast();
     reg_d1.b[0] += 0xA;
@@ -443,7 +453,7 @@ next_2:;
 
 
 void stage4_boss_right_spinner_volleys_b(void) {
-    stage4_boss_spinner_volleys_b(0xC6, 0xC2, (void *)(&stage4_boss_right_spinner_turn), 0x186);
+    stage4_boss_spinner_volleys_b(RIGHT_SPINNER_FRAME, RIGHT_SPINNER_POSITION, stage4_boss_right_spinner_turn, 0x186);
 }
 
 void stage4_boss_spinner_arms_start(void) {
@@ -461,22 +471,21 @@ void stage4_boss_right_spinner_arms_start(void) {
 s32 rng_next();
 s32 rng_next_unsigned();
 
-void stage4_boss_spinner_arms(s32 arg0, s32 arg1, void *arg2) {
+void stage4_boss_spinner_arms(s32 frame_offset, s32 position_offset, Fn turn_spinner) {
     u32 saved;
     u32 idx;
 
-    reg_call_target = (Fn)(arg2);
-    reg_call_target();
+    turn_boss_spinner(turn_spinner);
     reg_tmp.b[0] = SPINNER_ARMS(reg_a4)->shot.t.count;
     SPINNER_ARMS(reg_a4)->shot.t.count -= 1;
     if ((s32)reg_tmp.b[0] > 0) return;
     SPINNER_ARMS(reg_a4)->shot.t.count = SPINNER_ARMS(reg_a4)->shot.t.reload;
     if (SPINNER_ARMS(reg_a4)->arm != 0) goto next_0;
-    reg_d0.h[0] = ((arg0) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg0) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d0.h[0] = LOOKUP(frame_offset);
     stage4_boss_spinner_muzzle();
     saved = reg_d3.w;
-    reg_d0.h[0] = ((arg1) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1) & ~1)) : ENTITY(reg_a6)->flags.h;
-    reg_d1.h[0] = ((arg1 + 2) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1 + 2) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d0.h[0] = LOOKUP(position_offset);
+    reg_d1.h[0] = LOOKUP(position_offset + 2);
     reg_d1.h[0] += reg_d3.h[0];
     reg_tmp3.w = reg_d3.w;
     reg_d3.h[1] = reg_d3.h[0];
@@ -496,18 +505,18 @@ void stage4_boss_spinner_arms(s32 arg0, s32 arg1, void *arg2) {
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 0xB;
-    reg_d2.h[1] = ((arg1) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1) & ~1)) : ENTITY(reg_a6)->flags.h;
-    reg_d2.h[0] = ((arg1 + 2) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1 + 2) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     stage4_boss_spinner_arms_table[idx]();
 next_0:
     if (SPINNER_ARMS(reg_a4)->arm != 1) goto next_1;
-    reg_d0.h[0] = ((arg0) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg0) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 8;
     stage4_boss_spinner_muzzle();
     saved = reg_d3.w;
-    reg_d0.h[0] = ((arg1) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1) & ~1)) : ENTITY(reg_a6)->flags.h;
-    reg_d1.h[0] = ((arg1 + 2) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1 + 2) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d0.h[0] = LOOKUP(position_offset);
+    reg_d1.h[0] = LOOKUP(position_offset + 2);
     reg_d1.h[0] += reg_d3.h[0];
     reg_tmp3.w = reg_d3.w;
     reg_d3.h[1] = reg_d3.h[0];
@@ -527,18 +536,18 @@ next_0:
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 0xB;
-    reg_d2.h[1] = ((arg1) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1) & ~1)) : ENTITY(reg_a6)->flags.h;
-    reg_d2.h[0] = ((arg1 + 2) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1 + 2) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     stage4_boss_spinner_arms_table[idx]();
 next_1:
     if (SPINNER_ARMS(reg_a4)->arm != 2) goto next_2;
-    reg_d0.h[0] = ((arg0) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg0) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 0x10;
     stage4_boss_spinner_muzzle();
     saved = reg_d3.w;
-    reg_d0.h[0] = ((arg1) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1) & ~1)) : ENTITY(reg_a6)->flags.h;
-    reg_d1.h[0] = ((arg1 + 2) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1 + 2) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d0.h[0] = LOOKUP(position_offset);
+    reg_d1.h[0] = LOOKUP(position_offset + 2);
     reg_d1.h[0] += reg_d3.h[0];
     reg_tmp3.w = reg_d3.w;
     reg_d3.h[1] = reg_d3.h[0];
@@ -558,8 +567,8 @@ next_1:
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 0xB;
-    reg_d2.h[1] = ((arg1) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1) & ~1)) : ENTITY(reg_a6)->flags.h;
-    reg_d2.h[0] = ((arg1 + 2) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1 + 2) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     stage4_boss_spinner_arms_table[idx]();
 next_2:
@@ -574,7 +583,7 @@ next_3:
 
 
 void stage4_boss_right_spinner_arms(void) {
-    stage4_boss_spinner_arms(0xC6, 0xC2, (void *)stage4_boss_right_spinner_turn);
+    stage4_boss_spinner_arms(RIGHT_SPINNER_FRAME, RIGHT_SPINNER_POSITION, stage4_boss_right_spinner_turn);
 }
 
 s32 bullet_fire256_double();
@@ -672,9 +681,8 @@ void stage4_boss_right_spinner_rounds_start(void) {
 }
 
 
-void stage4_boss_spinner_rounds(s32 first, s32 second, void (*callback)(void), s8 *table) {
-    reg_call_target = (Fn) callback;
-    reg_call_target();
+void stage4_boss_spinner_rounds(s32 frame_offset, s32 position_offset, Fn turn_spinner, s8 *table) {
+    turn_boss_spinner(turn_spinner);
     reg_a0 = (u8 *)table;
     reg_a0 += SPINNER_ROUNDS(reg_a4)->pass;
     reg_d7.b[0] = *(s8 *)reg_a0;
@@ -683,20 +691,20 @@ void stage4_boss_spinner_rounds(s32 first, s32 second, void (*callback)(void), s
     if (reg_tmp.b[0] > 0) return;
     SPINNER_ROUNDS(reg_a4)->shot.t.count = SPINNER_ROUNDS(reg_a4)->shot.t.reload;
     if (SPINNER_ROUNDS(reg_a4)->arm != 0) goto next_1;
-    reg_d0.h[0] = (first) ? *(u16 *) (reg_a6 + ((s16) first & ~1)) : *(u16 *) reg_a6;
+    reg_d0.h[0] = LOOKUP(frame_offset);
     stage4_boss_spinner_muzzle();
     reg_d1.b[0] = reg_d7.b[0];
     reg_d0.h[0] = SPINNER_ROUNDS(reg_a4)->speed;
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 5;
-    reg_d2.h[1] = (second) ? *(u16 *) (reg_a6 + ((s16) second & ~1)) : *(u16 *) reg_a6;
-    reg_d2.h[0] = (second + 2) ? *(u16 *) (reg_a6 + ((s16) (second + 2) & ~1)) : *(u16 *) reg_a6;
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     bullet_fire256();
 next_1:
     if (SPINNER_ROUNDS(reg_a4)->arm != 1) goto next_2;
-    reg_d0.h[0] = (first) ? *(u16 *) (reg_a6 + ((s16) first & ~1)) : *(u16 *) reg_a6;
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 8;
     stage4_boss_spinner_muzzle();
     reg_d1.b[0] = reg_d7.b[0];
@@ -704,13 +712,13 @@ next_1:
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 5;
-    reg_d2.h[1] = (second) ? *(u16 *) (reg_a6 + ((s16) second & ~1)) : *(u16 *) reg_a6;
-    reg_d2.h[0] = (second + 2) ? *(u16 *) (reg_a6 + ((s16) (second + 2) & ~1)) : *(u16 *) reg_a6;
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     bullet_fire256();
 next_2:
     if (SPINNER_ROUNDS(reg_a4)->arm != 2) goto next_3;
-    reg_d0.h[0] = (first) ? *(u16 *) (reg_a6 + ((s16) first & ~1)) : *(u16 *) reg_a6;
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 0x10;
     stage4_boss_spinner_muzzle();
     reg_d1.b[0] = reg_d7.b[0];
@@ -718,8 +726,8 @@ next_2:
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 5;
-    reg_d2.h[1] = (second) ? *(u16 *) (reg_a6 + ((s16) second & ~1)) : *(u16 *) reg_a6;
-    reg_d2.h[0] = (second + 2) ? *(u16 *) (reg_a6 + ((s16) (second + 2) & ~1)) : *(u16 *) reg_a6;
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     bullet_fire256();
 next_3:
@@ -739,13 +747,12 @@ next_4:
     SPINNER_ROUNDS(reg_a4)->running = 0;
 }
 
-extern s32 stage4_boss_right_spinner_rounds_table[];
+extern s8 stage4_boss_right_spinner_rounds_table[];
 
 void stage4_boss_right_spinner_rounds(void) {
-    stage4_boss_spinner_rounds(0xC6, 0xC2, (void *)stage4_boss_right_spinner_turn, (void *)stage4_boss_right_spinner_rounds_table);
+    stage4_boss_spinner_rounds(RIGHT_SPINNER_FRAME, RIGHT_SPINNER_POSITION, stage4_boss_right_spinner_turn, stage4_boss_right_spinner_rounds_table);
 }
 
-#define LOOKUP(d) (((d) != 0) ? *(u16 *)(reg_a6 + ((s16)(d) & ~1)) : ENTITY(reg_a6)->flags.h)
 
 void stage4_boss_spinner_sweep_start(arg0, arg1)
     u32 arg0;
@@ -774,18 +781,14 @@ void stage4_boss_spinner_sweep_start(arg0, arg1)
 
 
 void stage4_boss_right_spinner_sweep_start(void) {
-    stage4_boss_spinner_sweep_start(0xC2, -1);
+    stage4_boss_spinner_sweep_start(RIGHT_SPINNER_POSITION, -1);
 }
 
-void stage4_boss_spinner_sweep(arg0, arg1, arg2)
-    s32 arg0;
-    s32 arg1;
-    void *arg2;
-{
+void stage4_boss_spinner_sweep(s32 frame_offset, s32 position_offset, Fn turn_spinner, s32 state_offset) {
+    (void)state_offset;
     if (SPINNER_SWEEP(reg_a4)->step != 0) goto next_0;
     if ((s16) SPINNER_SWEEP(reg_a4)->wait <= 0x10) goto next_1;
-    reg_call_target = (Fn)(arg2);
-    reg_call_target();
+    turn_boss_spinner(turn_spinner);
 next_1:
     SPINNER_SWEEP(reg_a4)->wait -= 1;
     if ((s16) SPINNER_SWEEP(reg_a4)->wait != 0) goto next_0;
@@ -797,14 +800,14 @@ next_0:
     SPINNER_SWEEP(reg_a4)->shot.t.count -= 1;
     if ((s32)reg_tmp.b[0] > 0) return;
     SPINNER_SWEEP(reg_a4)->shot.t.count = SPINNER_SWEEP(reg_a4)->shot.t.reload;
-    reg_d0.h[0] = ((arg0) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg0) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d0.h[0] = LOOKUP(frame_offset);
     stage4_boss_spinner_muzzle();
     reg_d0.h[0] = SPINNER_SWEEP(reg_a4)->speed;
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 4;
-    reg_d2.h[1] = ((arg1) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1) & ~1)) : ENTITY(reg_a6)->flags.h;
-    reg_d2.h[0] = ((arg1 + 2) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1 + 2) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     reg_d7.b[0] = SPINNER_SWEEP(reg_a4)->spread;
     reg_d1.b[0] -= reg_d7.b[0];
@@ -814,15 +817,15 @@ next_0:
     reg_d1.b[0] += reg_d7.b[0];
     reg_d1.b[0] += reg_d7.b[0];
     bullet_fire256();
-    reg_d0.h[0] = ((arg0) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg0) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 8;
     stage4_boss_spinner_muzzle();
     reg_d0.h[0] = SPINNER_SWEEP(reg_a4)->speed;
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 4;
-    reg_d2.h[1] = ((arg1) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1) & ~1)) : ENTITY(reg_a6)->flags.h;
-    reg_d2.h[0] = ((arg1 + 2) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1 + 2) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     reg_d7.b[0] = SPINNER_SWEEP(reg_a4)->spread;
     reg_d1.b[0] -= reg_d7.b[0];
@@ -832,15 +835,15 @@ next_0:
     reg_d1.b[0] += reg_d7.b[0];
     reg_d1.b[0] += reg_d7.b[0];
     bullet_fire256();
-    reg_d0.h[0] = ((arg0) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg0) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d0.h[0] = LOOKUP(frame_offset);
     reg_d0.h[0] += 0x10;
     stage4_boss_spinner_muzzle();
     reg_d0.h[0] = SPINNER_SWEEP(reg_a4)->speed;
     reg_tmp.w = reg_d0.w;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = 4;
-    reg_d2.h[1] = ((arg1) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1) & ~1)) : ENTITY(reg_a6)->flags.h;
-    reg_d2.h[0] = ((arg1 + 2) != 0) ? *(u16 *)((u8 *)reg_a6 + ((s16)(arg1 + 2) & ~1)) : ENTITY(reg_a6)->flags.h;
+    reg_d2.h[1] = LOOKUP(position_offset);
+    reg_d2.h[0] = LOOKUP(position_offset + 2);
     reg_d4.w = 0;
     reg_d7.b[0] = SPINNER_SWEEP(reg_a4)->spread;
     reg_d1.b[0] -= reg_d7.b[0];
@@ -864,7 +867,7 @@ next_2:
 
 
 void stage4_boss_right_spinner_sweep(void) {
-    stage4_boss_spinner_sweep(0xC6, 0xC2, (void *)stage4_boss_right_spinner_turn_back, 0x188);
+    stage4_boss_spinner_sweep(RIGHT_SPINNER_FRAME, RIGHT_SPINNER_POSITION, stage4_boss_right_spinner_turn_back, 0x188);
 }
 
 
@@ -890,7 +893,7 @@ void stage4_boss_left_spinner_volleys_start(void) {
 
 
 void stage4_boss_left_spinner_volleys(void) {
-    stage4_boss_spinner_volleys(0xE6, 0xE2, (void *)(&stage4_boss_left_spinner_turn_back), 0x187);
+    stage4_boss_spinner_volleys(LEFT_SPINNER_FRAME, LEFT_SPINNER_POSITION, stage4_boss_left_spinner_turn_back, 0x187);
 }
 
 void stage4_boss_left_spinner_volleys_b_start(void) {
@@ -900,7 +903,7 @@ void stage4_boss_left_spinner_volleys_b_start(void) {
 
 
 void stage4_boss_left_spinner_volleys_b(void) {
-    stage4_boss_spinner_volleys_b(0xE6, 0xE2, (void *)stage4_boss_left_spinner_turn_back, 0x187);
+    stage4_boss_spinner_volleys_b(LEFT_SPINNER_FRAME, LEFT_SPINNER_POSITION, stage4_boss_left_spinner_turn_back, 0x187);
 }
 
 void stage4_boss_left_spinner_arms_start(void) {
@@ -909,27 +912,27 @@ void stage4_boss_left_spinner_arms_start(void) {
 
 
 void stage4_boss_left_spinner_arms(void) {
-    stage4_boss_spinner_arms(0xE6, 0xE2, (void *)stage4_boss_left_spinner_turn_back);
+    stage4_boss_spinner_arms(LEFT_SPINNER_FRAME, LEFT_SPINNER_POSITION, stage4_boss_left_spinner_turn_back);
 }
 
 void stage4_boss_left_spinner_rounds_start(void) {
     stage4_boss_spinner_rounds_start();
 }
 
-extern s32 stage4_boss_left_spinner_rounds_table[];
+extern s8 stage4_boss_left_spinner_rounds_table[];
 
 void stage4_boss_left_spinner_rounds(void) {
-    stage4_boss_spinner_rounds(0xE6, 0xE2, (void *)stage4_boss_left_spinner_turn_back, (void *)stage4_boss_left_spinner_rounds_table);
+    stage4_boss_spinner_rounds(LEFT_SPINNER_FRAME, LEFT_SPINNER_POSITION, stage4_boss_left_spinner_turn_back, stage4_boss_left_spinner_rounds_table);
 }
 
 
 void stage4_boss_left_spinner_sweep_start(void) {
-    stage4_boss_spinner_sweep_start(0xE2, 1);
+    stage4_boss_spinner_sweep_start(LEFT_SPINNER_POSITION, 1);
 }
 
 
 void stage4_boss_left_spinner_sweep(void) {
-    stage4_boss_spinner_sweep(0xE6, 0xE2, (void *)stage4_boss_left_spinner_turn_back, 0x189);
+    stage4_boss_spinner_sweep(LEFT_SPINNER_FRAME, LEFT_SPINNER_POSITION, stage4_boss_left_spinner_turn_back, 0x189);
 }
 
 void stage4_boss_fire_aimed_gun_start(void) {
@@ -1081,20 +1084,20 @@ next_1:
     reg_d1.h[0] = ENTITY(reg_a6)[6].x.h;
     aim256_at_player();
     BOTH_SPINNERS(reg_a4)->direction = reg_d1.b[0];
-    stage4_boss_spinner_fire_toward(0xC6, 0xC2);
+    stage4_boss_spinner_fire_toward(RIGHT_SPINNER_FRAME, RIGHT_SPINNER_POSITION);
     BOTH_SPINNERS(reg_a4)->direction += 0x18;
-    stage4_boss_spinner_fire_toward(0xC6, 0xC2);
+    stage4_boss_spinner_fire_toward(RIGHT_SPINNER_FRAME, RIGHT_SPINNER_POSITION);
     BOTH_SPINNERS(reg_a4)->direction -= 0x30;
-    stage4_boss_spinner_fire_toward(0xC6, 0xC2);
+    stage4_boss_spinner_fire_toward(RIGHT_SPINNER_FRAME, RIGHT_SPINNER_POSITION);
     reg_d0.h[0] = ENTITY(reg_a6)[7].y.h;
     reg_d1.h[0] = ENTITY(reg_a6)[7].x.h;
     aim256_at_player();
     BOTH_SPINNERS(reg_a4)->direction = reg_d1.b[0];
-    stage4_boss_spinner_fire_toward(0xE6, 0xE2);
+    stage4_boss_spinner_fire_toward(LEFT_SPINNER_FRAME, LEFT_SPINNER_POSITION);
     BOTH_SPINNERS(reg_a4)->direction += 0x18;
-    stage4_boss_spinner_fire_toward(0xE6, 0xE2);
+    stage4_boss_spinner_fire_toward(LEFT_SPINNER_FRAME, LEFT_SPINNER_POSITION);
     BOTH_SPINNERS(reg_a4)->direction -= 0x30;
-    stage4_boss_spinner_fire_toward(0xE6, 0xE2);
+    stage4_boss_spinner_fire_toward(LEFT_SPINNER_FRAME, LEFT_SPINNER_POSITION);
     t = BOTH_SPINNERS(reg_a4)->volleys;
     if (t == 3) goto next_2;
     BOTH_SPINNERS(reg_a4)->volleys = t + 1;
@@ -2054,13 +2057,9 @@ u8 stage4_boss_fire_rage_wings_table[16] = {
     0x00, 0x08, 0x00, 0x0E, 0x00, 0x08, 0x00, 0x14, 0x00, 0x08, 0x00, 0xF2, 0x00, 0x08, 0x00, 0xEC,
 };
 
-s32 stage4_boss_right_spinner_rounds_table[1] = {
-    0x00986880,
-};
+s8 stage4_boss_right_spinner_rounds_table[4] __attribute__((aligned(4))) = { -128, 104, -104, 0 };
 
-s32 stage4_boss_left_spinner_rounds_table[1] = {
-    0x00689880,
-};
+s8 stage4_boss_left_spinner_rounds_table[4] __attribute__((aligned(4))) = { -128, -104, 104, 0 };
 
 PackedGameAddress stage4_cutter_formation_choices[2] = { { 0, 1 }, { 0, 1 } };
 
