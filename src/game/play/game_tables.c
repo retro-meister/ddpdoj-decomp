@@ -24,11 +24,6 @@ void entity_draw_layer3();
 void entity_draw_layer4();
 void entity_draw_layer5();
 
-#ifdef DEATH_LABEL
-extern u16 D_0024F3A8[8];
-#else
-extern u16 D_0024F3A8[7];
-#endif
 struct D0024f3c0Record {
     void (*draw[6])(void);
     u16 frames[164];
@@ -39,15 +34,9 @@ struct D0024f3c0Record {
 };
 extern struct D0024f3c0Record enemy_anims_update_value;
 
-#ifdef DEATH_LABEL
-u16 D_0024F3A8[8] = {
-    0x0002, 0x0003, 0x0004, 0x0000, 0x0001, 0x0000, 0x0000, 0x0000,
+u16 g_starting_reserves_by_stock_setting[MAIN_OR_DEATH_LABEL(7, 8)] = {
+    2, 3, 4, 0, 1,
 };
-#else
-u16 D_0024F3A8[7] = {
-    0x0002, 0x0003, 0x0004, 0x0000, 0x0001, 0x0000, 0x0000,
-};
-#endif
 
 struct D0024f3c0Record enemy_anims_update_value = {
     {

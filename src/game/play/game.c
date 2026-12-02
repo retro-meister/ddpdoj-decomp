@@ -390,42 +390,42 @@ void player_slot_out_of_ships(void) {
     PLAYER_SLOT(reg_a6)->other_02 = 0;
 }
 
-extern void *D_0028DEB8;
-extern u8 *D_0028DEBC;
-extern u8 *D_0028DEC0;
-extern u8 *D_0028DEC4;
-extern u8 *D_0028DEC8;
-extern u8 *D_0028DECC;
-extern u8 *D_0028DED0;
-extern u32 D_0028DED4;
-extern u32 D_0028DED8;
-extern u32 D_0028DEDC;
-extern u32 D_0028DEE0;
-extern u32 D_0028DEE4;
-extern u32 D_0028DEE8;
-extern u32 D_0028DEEC;
-extern u32 D_0028DEF0;
+extern u8 *g_player_join_saved_a6;
+extern u8 *g_player_join_saved_a5;
+extern u8 *g_player_join_saved_a4;
+extern u8 *g_player_join_saved_a3;
+extern u8 *g_player_join_saved_a2;
+extern u8 *g_player_join_saved_a1;
+extern u8 *g_player_join_saved_a0;
+extern u32 g_player_join_saved_d7;
+extern u32 g_player_join_saved_d6;
+extern u32 g_player_join_saved_d5;
+extern u32 g_player_join_saved_d4;
+extern u32 g_player_join_saved_d3;
+extern u32 g_player_join_saved_d2;
+extern u32 g_player_join_saved_d1;
+extern u32 g_player_join_saved_d0;
 extern u16 g_p2_power_style;
 extern u16 g_p1_power_style;
 extern u16 g_p2_ship_type;
 extern u16 g_p1_ship_type;
 
 void player_join(void) {
-    D_0028DEF0 = reg_d0.w;
-    D_0028DEEC = reg_d1.w;
-    D_0028DEE8 = reg_d2.w;
-    D_0028DEE4 = reg_d3.w;
-    D_0028DEE0 = reg_d4.w;
-    D_0028DEDC = reg_d5.w;
-    D_0028DED8 = reg_d6.w;
-    D_0028DED4 = reg_d7.w;
-    D_0028DED0 = reg_a0;
-    D_0028DECC = reg_a1;
-    D_0028DEC8 = reg_a2;
-    D_0028DEC4 = reg_a3;
-    D_0028DEC0 = reg_a4;
-    D_0028DEBC = reg_a5;
-    (*(u8 **)&D_0028DEB8) = (u8 *)(reg_a6);
+    g_player_join_saved_d0 = reg_d0.w;
+    g_player_join_saved_d1 = reg_d1.w;
+    g_player_join_saved_d2 = reg_d2.w;
+    g_player_join_saved_d3 = reg_d3.w;
+    g_player_join_saved_d4 = reg_d4.w;
+    g_player_join_saved_d5 = reg_d5.w;
+    g_player_join_saved_d6 = reg_d6.w;
+    g_player_join_saved_d7 = reg_d7.w;
+    g_player_join_saved_a0 = reg_a0;
+    g_player_join_saved_a1 = reg_a1;
+    g_player_join_saved_a2 = reg_a2;
+    g_player_join_saved_a3 = reg_a3;
+    g_player_join_saved_a4 = reg_a4;
+    g_player_join_saved_a5 = reg_a5;
+    g_player_join_saved_a6 = reg_a6;
     if (reg_d2.h[0] != 0) {
         reg_a6 = (u8 *)g_player_slot2;
         g_p2_ship_type = reg_d0.h[0];
@@ -439,24 +439,23 @@ void player_join(void) {
     player_slot_join();
 }
 
-extern void *D_0028DEB8;
 
 void player_slot_join_step(void) {
-    D_0028DEF0 = reg_d0.w;
-    D_0028DEEC = reg_d1.w;
-    D_0028DEE8 = reg_d2.w;
-    D_0028DEE4 = reg_d3.w;
-    D_0028DEE0 = reg_d4.w;
-    D_0028DEDC = reg_d5.w;
-    D_0028DED8 = reg_d6.w;
-    D_0028DED4 = reg_d7.w;
-    D_0028DED0 = reg_a0;
-    D_0028DECC = reg_a1;
-    D_0028DEC8 = reg_a2;
-    D_0028DEC4 = reg_a3;
-    D_0028DEC0 = reg_a4;
-    D_0028DEBC = reg_a5;
-    D_0028DEB8 = reg_a6;
+    g_player_join_saved_d0 = reg_d0.w;
+    g_player_join_saved_d1 = reg_d1.w;
+    g_player_join_saved_d2 = reg_d2.w;
+    g_player_join_saved_d3 = reg_d3.w;
+    g_player_join_saved_d4 = reg_d4.w;
+    g_player_join_saved_d5 = reg_d5.w;
+    g_player_join_saved_d6 = reg_d6.w;
+    g_player_join_saved_d7 = reg_d7.w;
+    g_player_join_saved_a0 = reg_a0;
+    g_player_join_saved_a1 = reg_a1;
+    g_player_join_saved_a2 = reg_a2;
+    g_player_join_saved_a3 = reg_a3;
+    g_player_join_saved_a4 = reg_a4;
+    g_player_join_saved_a5 = reg_a5;
+    g_player_join_saved_a6 = reg_a6;
     player_slot_join();
 }
 
@@ -474,8 +473,7 @@ s32 p1_score_digits_grow();
 s32 p2_score_digits_grow();
 s32 hud_p1_caption_refresh();
 s32 hud_p2_caption_refresh();
-extern u16 D_0024F3A8[];
-extern void *D_0028DEB8;
+extern u16 g_starting_reserves_by_stock_setting[];
 extern u8 g_setting_ship_stock;
 
 void player_slot_join(void) {
@@ -485,7 +483,7 @@ void player_slot_join(void) {
     reg_tmp.h[1] = PLAYER_SLOT(reg_a6)->lives[0];
     reg_tmp.h[0] = PLAYER_SLOT(reg_a6)->lives[1];
     reg_d0.b[0] = g_setting_ship_stock;
-    reg_a1 = (u8 *)(D_0024F3A8);
+    reg_a1 = (u8 *)g_starting_reserves_by_stock_setting;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d0.h[0] += reg_d0.h[0];
     temp_a0 = reg_d0.h[0];
@@ -528,21 +526,21 @@ void player_slot_join(void) {
     player_panel_show_step_8();
     game_players_count();
     screen_clear_unused();
-    reg_d0.w = D_0028DEF0;
-    reg_d1.w = D_0028DEEC;
-    reg_d2.w = D_0028DEE8;
-    reg_d3.w = D_0028DEE4;
-    reg_d4.w = D_0028DEE0;
-    reg_d5.w = D_0028DEDC;
-    reg_d6.w = D_0028DED8;
-    reg_d7.w = D_0028DED4;
-    reg_a0 = D_0028DED0;
-    reg_a1 = D_0028DECC;
-    reg_a2 = D_0028DEC8;
-    reg_a3 = D_0028DEC4;
-    reg_a4 = D_0028DEC0;
-    reg_a5 = D_0028DEBC;
-    reg_a6 = D_0028DEB8;
+    reg_d0.w = g_player_join_saved_d0;
+    reg_d1.w = g_player_join_saved_d1;
+    reg_d2.w = g_player_join_saved_d2;
+    reg_d3.w = g_player_join_saved_d3;
+    reg_d4.w = g_player_join_saved_d4;
+    reg_d5.w = g_player_join_saved_d5;
+    reg_d6.w = g_player_join_saved_d6;
+    reg_d7.w = g_player_join_saved_d7;
+    reg_a0 = g_player_join_saved_a0;
+    reg_a1 = g_player_join_saved_a1;
+    reg_a2 = g_player_join_saved_a2;
+    reg_a3 = g_player_join_saved_a3;
+    reg_a4 = g_player_join_saved_a4;
+    reg_a5 = g_player_join_saved_a5;
+    reg_a6 = g_player_join_saved_a6;
 }
 
 extern u16 g_loop;
@@ -552,7 +550,7 @@ void player_slot_start(void) {
     reg_tmp.h[1] = PLAYER_SLOT(reg_a6)->lives[0];
     temp_a0 = PLAYER_SLOT(reg_a6)->lives[1];
     reg_d0.b[0] = g_setting_ship_stock;
-    reg_a1 = (u8 *)(D_0024F3A8);
+    reg_a1 = (u8 *)g_starting_reserves_by_stock_setting;
     reg_tmp.h[0] = temp_a0;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d0.h[0] += reg_d0.h[0];
@@ -1549,21 +1547,21 @@ void enemy_anim_restart(void) {
 }
 
 /* .sbss (the compiler lays these out in reverse) */
-u32 D_0028DEF0;
-u32 D_0028DEEC;
-u32 D_0028DEE8;
-u32 D_0028DEE4;
-u32 D_0028DEE0;
-u32 D_0028DEDC;
-u32 D_0028DED8;
-u32 D_0028DED4;
-u8 *D_0028DED0;
-u8 *D_0028DECC;
-u8 *D_0028DEC8;
-u8 *D_0028DEC4;
-u8 *D_0028DEC0;
-u8 *D_0028DEBC;
-void *D_0028DEB8;
+u32 g_player_join_saved_d0;
+u32 g_player_join_saved_d1;
+u32 g_player_join_saved_d2;
+u32 g_player_join_saved_d3;
+u32 g_player_join_saved_d4;
+u32 g_player_join_saved_d5;
+u32 g_player_join_saved_d6;
+u32 g_player_join_saved_d7;
+u8 *g_player_join_saved_a0;
+u8 *g_player_join_saved_a1;
+u8 *g_player_join_saved_a2;
+u8 *g_player_join_saved_a3;
+u8 *g_player_join_saved_a4;
+u8 *g_player_join_saved_a5;
+u8 *g_player_join_saved_a6;
 
 /* .bss (the compiler lays these out in reverse) */
 u8 g_enemy_anims[384];
