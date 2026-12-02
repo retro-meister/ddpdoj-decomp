@@ -1,3 +1,4 @@
+#include "bullet_preset.h"
 #include "common.h"
 #include "direction_vector.h"
 #include "sprite_queue.h"
@@ -97,7 +98,6 @@ void bullet_spawn256();
 void spawn_request_add();
 void direction256_to_entity();
 void bullet_target_player_get();
-extern u16 bullet_type_records[];
 extern u8 D_0024F0F0[];
 extern u32 g_bullet_spawn_saved_d7;
 extern u16 g_frame_mod2;
@@ -490,7 +490,7 @@ block_33:
         ENTITY(reg_a6)->draw.h = reg_tmp.h[1];
         ENTITY(reg_a6)->sprite.h = reg_tmp.h[0];
         reg_d0.h[0] = ENTITY(reg_a6)->flags.h;
-        reg_a1 = ((u8 *)bullet_type_records);
+        reg_a1 = ((u8 *)g_bullet_presets.addresses);
         reg_d0.h[0] &= 0x3F;
 #ifdef DDPDOJ_BONUS_FEATURES
         if (black_label_ring_frames(reg_d0.h[0])) reg_d0.h[0] = 0x1B;

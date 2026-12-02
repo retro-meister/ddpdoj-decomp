@@ -1,3 +1,4 @@
+#include "bullet_preset.h"
 #include "common.h"
 #include "pickups.h"
 #ifdef DDPDOJ_PC
@@ -1920,7 +1921,6 @@ void bullet_fire_direct(void) {
     bullet_spawn();
 }
 
-extern u16 bullet_type_records[];
 extern u32 g_bullet_spawn_saved_d7;
 extern u32 g_bullet_spawn_saved_d0;
 extern BulletSavedAddress g_bullet_spawn_saved_a1;
@@ -2031,7 +2031,7 @@ next_5:
 #endif
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
-    reg_a1 = (u8 *) bullet_type_records;
+    reg_a1 = (u8 *) g_bullet_presets.addresses;
     reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *) (reg_a1 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *) reg_a1;
     reg_tmp.h[0] = (((u16) reg_d0.h[0] + 2) != 0) ? *(u16 *) (reg_a1 + ((s16) ((u16) reg_d0.h[0] + 2) & ~1)) : *(u16 *) reg_a1;
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
@@ -2083,7 +2083,6 @@ next_5:
     bullet_position_offset_add();
 }
 
-extern u8 bullet_type_setup_routines[];
 
 void bullet_position_offset_add(void) {
     if (reg_d3.w == 0) {
@@ -2101,7 +2100,7 @@ next_1:
     if (*(s16 *) reg_a1 == 0) {
         goto next_2;
     }
-    reg_a1 = (u8 *)bullet_type_setup_routines;
+    reg_a1 = (u8 *)g_bullet_setup_addresses;
     reg_a1 += reg_d0.h[0];
     reg_tmp.h[1] = *(u16 *) reg_a1;
     reg_tmp.h[0] = *(u16 *) (reg_a1 + 2);
@@ -2377,7 +2376,7 @@ next_5:
 #endif
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
-    reg_a1 = (u8 *) bullet_type_records;
+    reg_a1 = (u8 *) g_bullet_presets.addresses;
     reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *) (reg_a1 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *) reg_a1;
     reg_tmp.h[0] = (((u16) reg_d0.h[0] + 2) != 0) ? *(u16 *) (reg_a1 + ((s16) ((u16) reg_d0.h[0] + 2) & ~1)) : *(u16 *) reg_a1;
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
