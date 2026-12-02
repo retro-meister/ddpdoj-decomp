@@ -1,3 +1,4 @@
+#include "stage4_boss.h"
 #include "mounted_tank.h"
 #include "enemy_animation.h"
 #include "sprite_palette_data.h"
@@ -238,14 +239,7 @@ extern u16 hatch_gunner_entities[];
 extern u16 stage1_midboss_entities[];
 extern u16 stage1_midboss_fade_script[];
 extern u16 D_00263030[];
-extern u16 D_002638B0[];
-extern u16 D_002639B0[];
 extern u16 D_00263A50[];
-extern u16 D_00263B80[];
-extern u16 D_00263C70[];
-extern u16 D_00263C80[];
-extern u16 D_00263C90[];
-extern u16 D_00263CF0[];
 extern u16 D_00265B60[];
 extern u16 D_00265F60[];
 extern u16 D_00266330[];
@@ -3902,8 +3896,8 @@ void pointers_store_part_8(void) {
     STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[14].palette, stage2_midboss_map_restore_colors[9]);
 }
 
-extern u16 D_00249E10[];
-extern u16 D_00249E50[];
+extern u16 stage4_cannon_map_colors_03[];
+extern u16 stage4_cannon_map_colors_04[];
 extern u16 stage4_boss_flash_palettes_at_11[];
 extern u8 stage4_heavy_cannon_start_table[];
 extern u8 stage4_wave_cannon_table[];
@@ -3919,34 +3913,34 @@ extern u16 D_00263B30[];
 
 
 void pointers_store_part_9(void) {
-    STORE_ARCADE_ADDRESS(D_002638B0 + 47, tank_damage_small_medium_large);
-    STORE_ARCADE_ADDRESS(D_002638B0 + 54, tank_damage_small_medium_large);
-    STORE_ARCADE_ADDRESS(D_002638B0 + 61, tank_damage_small_medium);
-    STORE_ARCADE_ADDRESS(D_002638B0 + 68, tank_damage_small_medium);
-    STORE_ARCADE_ADDRESS(D_002639B0 + 4, boss_flash_restore_colors);
-    STORE_ARCADE_ADDRESS(D_002639B0 + 11, ((u16 *)stage4_heavy_cannon_start_table));
-    STORE_ARCADE_ADDRESS(D_002639B0 + 18, ((u16 *)stage4_heavy_cannon_start_table_2));
-    STORE_ARCADE_ADDRESS(D_002639B0 + 25, ((u16 *)stage4_heavy_cannon_start_table_3));
-    STORE_ARCADE_ADDRESS(D_002639B0 + 32, ((u16 *)stage4_gate_start_table));
-    STORE_ARCADE_ADDRESS(D_002639B0 + 39, stage4_scroll_palettes_at_54);
-    STORE_ARCADE_ADDRESS(D_002639B0 + 46, D_00249E10);
-    STORE_ARCADE_ADDRESS(D_002639B0 + 53, D_00249E50);
+    STORE_ARCADE_ADDRESS(heavy_cannon_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(heavy_cannon_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(heavy_cannon_damage_setup.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(heavy_cannon_damage_setup.damage[3].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[0].palette, boss_flash_restore_colors);
+    STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[1].palette, ((u16 *)stage4_heavy_cannon_start_table));
+    STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[2].palette, ((u16 *)stage4_heavy_cannon_start_table_2));
+    STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[3].palette, ((u16 *)stage4_heavy_cannon_start_table_3));
+    STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[4].palette, ((u16 *)stage4_gate_start_table));
+    STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[5].palette, stage4_scroll_palettes_at_54);
+    STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[6].palette, stage4_cannon_map_colors_03);
+    STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[7].palette, stage4_cannon_map_colors_04);
     STORE_POINTER(D_00263A50 + 64, D_00263AE0);
     STORE_POINTER(D_00263A50 + 66, D_00263B10);
     STORE_POINTER(D_00263A50 + 68, D_00263B30);
-    STORE_ARCADE_ADDRESS(D_00263B80 + 47, tank_damage_small_medium_large);
-    STORE_ARCADE_ADDRESS(D_00263B80 + 54, tank_damage_small_medium_large);
-    STORE_ARCADE_ADDRESS(D_00263B80 + 61, tank_damage_small_medium);
-    STORE_ARCADE_ADDRESS(D_00263B80 + 68, tank_damage_small_medium);
-    STORE_ARCADE_ADDRESS(D_00263C70 + 3, ((u16 *)stage4_wave_cannon_table));
-    STORE_ARCADE_ADDRESS(D_00263C80 + 3, boss_destruction_glow_colors);
-    STORE_ARCADE_ADDRESS(D_00263C90 + 4, boss_flash_restore_colors);
-    STORE_ARCADE_ADDRESS(D_00263C90 + 11, ((u16 *)stage4_wave_cannon_table));
-    STORE_ARCADE_ADDRESS(D_00263C90 + 18, D_00249E50);
-    STORE_ARCADE_ADDRESS(D_00263C90 + 25, stage4_boss_flash_palettes_at_11);
-    STORE_ARCADE_ADDRESS(D_00263C90 + 32, ((u16 *)stage4_gate_start_table));
-    STORE_ARCADE_ADDRESS(D_00263C90 + 39, stage4_scroll_palettes_at_63);
-    STORE_ARCADE_ADDRESS(D_00263CF0 + 4, ((u16 *)stage4_wave_cannon_start_table));
+    STORE_ARCADE_ADDRESS(wave_cannon_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(wave_cannon_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(wave_cannon_damage_setup.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(wave_cannon_damage_setup.damage[3].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(wave_cannon_charge_fade.runs[0].palette, ((u16 *)stage4_wave_cannon_table));
+    STORE_ARCADE_ADDRESS(wave_cannon_defeat_glow.runs[0].palette, boss_destruction_glow_colors);
+    STORE_ARCADE_ADDRESS(wave_cannon_defeat_flash.runs[0].palette, boss_flash_restore_colors);
+    STORE_ARCADE_ADDRESS(wave_cannon_defeat_flash.runs[1].palette, ((u16 *)stage4_wave_cannon_table));
+    STORE_ARCADE_ADDRESS(wave_cannon_defeat_flash.runs[2].palette, stage4_cannon_map_colors_04);
+    STORE_ARCADE_ADDRESS(wave_cannon_defeat_flash.runs[3].palette, stage4_boss_flash_palettes_at_11);
+    STORE_ARCADE_ADDRESS(wave_cannon_defeat_flash.runs[4].palette, ((u16 *)stage4_gate_start_table));
+    STORE_ARCADE_ADDRESS(wave_cannon_defeat_flash.runs[5].palette, stage4_scroll_palettes_at_63);
+    STORE_ARCADE_ADDRESS(wave_cannon_discharge_flash.runs[0].palette, ((u16 *)stage4_wave_cannon_start_table));
 }
 
 

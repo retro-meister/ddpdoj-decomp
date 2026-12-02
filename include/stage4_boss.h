@@ -4,6 +4,42 @@
 #include "types.h"
 #include "entity.h"
 #include "enemy.h"
+#include "mid_enemy_data.h"
+#include "fade.h"
+
+typedef struct {
+    GroundEntityInit entities[3];
+    EnemyDamageTrigger damage[4];
+    u16 end_hp;
+    /* 0x8E */ u16 unused_8E;
+} Stage4CannonSetup;
+
+typedef struct {
+    u16 count;
+    FadePaletteRun runs[8];
+    /* 0x72 */ u16 unused_72[7];
+} HeavyCannonDefeatFlash;
+
+typedef struct {
+    u16 count;
+    FadePaletteRun runs[6];
+    /* 0x56 */ u16 unused_56[5];
+} WaveCannonDefeatFlash;
+
+typedef struct {
+    u16 count;
+    FadeTargetRun runs[1];
+    /* 0x0E */ u16 unused_0E;
+} CannonTargetFade;
+
+extern Stage4CannonSetup heavy_cannon_damage_setup;
+extern Stage4CannonSetup wave_cannon_damage_setup;
+extern HeavyCannonDefeatFlash heavy_cannon_defeat_flash;
+extern WaveCannonDefeatFlash wave_cannon_defeat_flash;
+extern SinglePaletteFade wave_cannon_discharge_flash;
+extern CannonTargetFade wave_cannon_charge_fade;
+extern CannonTargetFade wave_cannon_defeat_glow;
+
 
 typedef struct {
     s8 turn;
