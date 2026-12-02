@@ -1,3 +1,4 @@
+#include "enemy_animation.h"
 /* Tables several enemy units share, and the small pointer tables to each enemy unit's tables. */
 #include "common.h"
 
@@ -58,15 +59,15 @@ u16 stage1_midboss_wreck_table[432] = {
     0x002C, 0x008D, 0x002E, 0x008E, 0x002E, 0x008F, 0x0000, 0x0000,
 };
 
-u16 large_tank_entities_at_47[4] = {
+u16 tank_damage_small_medium[4] = {
     0x0000, 0x0004, 0xFFFF, 0x0000,
 };
 
-u16 D_0028C0C8[4] = {
+u16 tank_damage_small_medium_large[4] = {
     0x0000, 0x0004, 0x0008, 0xFFFF,
 };
 
-u16 D_0028C0D0[4] = {
+u16 midboss_damage_small_medium_large[4] = {
     0x000C, 0x0010, 0x0014, 0xFFFF,
 };
 

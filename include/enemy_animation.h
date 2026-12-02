@@ -36,6 +36,10 @@ typedef struct {
     u8 *definitions[20];
 } EnemyAnimationTables;
 
+extern u16 tank_damage_small_medium[];
+extern u16 tank_damage_small_medium_large[];
+extern u16 midboss_damage_small_medium_large[];
+
 extern EnemyAnimationTables g_enemy_animation_tables;
 
 #endif

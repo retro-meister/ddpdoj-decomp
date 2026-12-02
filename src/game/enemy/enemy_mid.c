@@ -1,5 +1,6 @@
 #include "player_bomb.h"
 #include "common.h"
+#include "mid_enemy_data.h"
 #include "pickups.h"
 #include "arcade_gameplay.h"
 #include "player.h"
@@ -309,7 +310,6 @@ s32 aim_at_player();
 extern u16 g_direction_sprites_g[];
 extern s8 mid_flyer_a_start_table[];
 extern s8 mid_flyer_a_start_table_2[];
-extern s8 D_0025A0B0[];
 extern u16 g_rank_2_16;
 extern u16 g_loop;
 extern u16 g_stage_x2;
@@ -317,7 +317,7 @@ extern u16 g_stage;
 extern s8 enemy_move_end_requested;
 
 void mid_flyer_a_start(void) {
-    (*(s8 **)&reg_a0) = D_0025A0B0;
+    (*(s8 **)&reg_a0) = (s8 *)mid_flyer_a_damage_setup.entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     MID_FLYER_A(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];
@@ -797,15 +797,13 @@ void mid_flyer_b_first(void) {
 }
 
 extern u16 g_direction_sprites_d[];
-extern s8 D_0025A128[];
 extern s8 mid_flyer_b_start_table[];
-extern s8 D_0025A160[];
 extern u16 g_rank_7_16;
 extern s16 g_bullet_limit_raised_1[];
 extern s16 g_bullet_limit_raised_2[];
 
 void mid_flyer_b_start(void) {
-    (*(s8 **)&reg_a0) = D_0025A160;
+    (*(s8 **)&reg_a0) = (s8 *)mid_flyer_b_damage_setup.entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     MID_FLYER_B(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];
@@ -852,7 +850,7 @@ void mid_flyer_b_start(void) {
         MID_FLYER_B(reg_a5)->second_interval = (u8) reg_d1.b[0];
         reg_d0.h[0] = g_rank_7_16;
         MID_FLYER_B(reg_a5)->first_countdown -= reg_d0.b[0];
-        (*(s8 **)&reg_a0) = D_0025A128;
+        (*(s8 **)&reg_a0) = (s8 *)mid_flyer_b_stage_palettes.stage;
         reg_d0.h[0] = g_stage_x2;
         (*(s8 **)&reg_a0) = &(*(s8 **)&reg_a0)[reg_d0.h[0]];
         ENTITY(reg_a6)->attr.sb.palette = (s8) *((s8 *)reg_a0);
@@ -868,7 +866,6 @@ void mid_flyer_b_start(void) {
 s32 bullet_fire256_2way();
 extern u16 g_direction_offsets_500[];
 extern u16 g_direction64_offsets_166[];
-extern u16 mid_flyer_b_table[];
 extern u16 g_rank_4_16;
 extern u16 g_rank_6_16;
 
@@ -955,7 +952,7 @@ block_17:
                             ENTITY(reg_a6)[1].move.b.speed = (u8) ENTITY(reg_a6)[1].move.b.dir;
                             ENTITY(reg_a6)[1].hit_x_minus.h += 4;
                             reg_d0.h[0] = ENTITY(reg_a6)[1].hit_x_minus.h;
-                            reg_a0 = (u8 *)(mid_flyer_b_table);
+                            reg_a0 = (u8 *)(mid_flyer_b_frames);
                             ENTITY(reg_a6)[1].hit_y_minus.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
                             ENTITY(reg_a6)[1].hit_x_plus.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
                             if (reg_d0.h[0] == 0x14) {
@@ -972,7 +969,7 @@ block_17:
                                 ENTITY(reg_a6)[1].hit_x_minus.h = 0x10U;
                             }
                             reg_d0.h[0] = ENTITY(reg_a6)[1].hit_x_minus.h;
-                            reg_a0 = (u8 *)(mid_flyer_b_table);
+                            reg_a0 = (u8 *)(mid_flyer_b_frames);
                             ENTITY(reg_a6)[1].hit_y_minus.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
                             ENTITY(reg_a6)[1].hit_x_plus.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
                         }
@@ -1042,7 +1039,7 @@ block_51:
                                 ENTITY(reg_a6)[1].hp.h = 0U;
                             } else {
                                 reg_d0.h[0] = ENTITY(reg_a6)[1].hit_x_minus.h;
-                                reg_a0 = (u8 *)(mid_flyer_b_table);
+                                reg_a0 = (u8 *)(mid_flyer_b_frames);
                                 ENTITY(reg_a6)[1].hit_y_minus.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
                                 ENTITY(reg_a6)[1].hit_x_plus.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
                             }
@@ -1337,9 +1334,7 @@ void mid_flyer_c_first(void) {
     enemy_set_entity_count(1);
 }
 
-extern s8 D_0025A1F8[];
 extern s8 mid_flyer_c_start_table[];
-extern s8 D_0025A230[];
 extern u16 g_enemy_signal_3;
 extern u16 g_enemy_signal_2;
 extern u16 g_enemy_signal_1;
@@ -1353,7 +1348,7 @@ void mid_flyer_c_start(void) {
         enemy_remove();
         return;
     }
-    (*(s8 **)&reg_a0) = D_0025A230;
+    (*(s8 **)&reg_a0) = (s8 *)mid_flyer_c_damage_setup.entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     MID_FLYER_C(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];
@@ -1396,7 +1391,7 @@ void mid_flyer_c_start(void) {
         }
         reg_d0.h[0] = g_rank_6_16;
         MID_FLYER_C(reg_a5)->second_pause -= reg_d0.b[0];
-        (*(s8 **)&reg_a0) = D_0025A1F8;
+        (*(s8 **)&reg_a0) = (s8 *)mid_flyer_c_stage_palettes.stage;
         reg_d0.h[0] = g_stage_x2;
         (*(s8 **)&reg_a0) = &(*(s8 **)&reg_a0)[reg_d0.h[0]];
         ENTITY(reg_a6)->attr.sb.palette = (s8) *((s8 *)reg_a0);
@@ -1700,13 +1695,11 @@ void mid_flyer_d_first(void) {
     enemy_set_entity_count(1);
 }
 
-extern s8 D_0025A288[];
 extern s8 mid_flyer_d_start_table[];
-extern s8 D_0025A2C0[];
 extern u16 g_scroll_line;
 
 void mid_flyer_d_start(void) {
-    (*(s8 **)&reg_a0) = D_0025A2C0;
+    (*(s8 **)&reg_a0) = (s8 *)mid_flyer_d_damage_setup.entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     MID_FLYER_D(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];
@@ -1729,7 +1722,7 @@ block_4:
         }
         MID_FLYER_D(reg_a5)->first_interval = (u8) reg_d0.b[0];
         MID_FLYER_D(reg_a5)->second_interval = (u8) reg_d1.b[0];
-        (*(s8 **)&reg_a0) = D_0025A288;
+        (*(s8 **)&reg_a0) = (s8 *)mid_flyer_d_stage_palettes.stage;
         reg_d0.h[0] = g_stage_x2;
         (*(s8 **)&reg_a0) = &(*(s8 **)&reg_a0)[reg_d0.h[0]];
         ENTITY(reg_a6)->attr.sb.palette = (s8) *((s8 *)reg_a0);
@@ -2081,13 +2074,11 @@ void mid_tank_vertical_first(void) {
 
 extern u16 mid_tank_vertical_start_table[];
 extern u16 mid_tank_vertical_start_table_2[];
-extern u16 D_0025A3B0[];
-extern u16 D_0025A430[];
 extern u16 g_rank_8_16;
 extern u16 g_rank_11_16;
 
 void mid_tank_vertical_start(void) {
-    reg_a0 = (u8 *)(D_0025A3B0);
+    reg_a0 = (u8 *)mid_tank_vertical_damage_setup.entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     MID_TANK_V(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];
@@ -2106,7 +2097,7 @@ void mid_tank_vertical_start(void) {
         MID_TANK_V(reg_a5)->unread_2B = (u8) reg_d0.b[0];
         MID_TANK_V(reg_a5)->unread_2A = (u8) reg_d1.b[0];
         reg_d0.h[0] = ENTITY(reg_a6)[1].offset_x.h;
-        reg_a0 = (u8 *)(D_0025A430);
+        reg_a0 = (u8 *)(vertical_tank_turret_frames);
         ENTITY(reg_a6)[1].draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)[1].sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
         reg_d0.h[0] = g_rank_11_16;
@@ -2248,7 +2239,7 @@ block_19:
                             }
                         }
                         reg_d0.h[0] = ENTITY(reg_a6)[1].offset_x.h;
-                        reg_a0 = (u8 *)(D_0025A430);
+                        reg_a0 = (u8 *)(vertical_tank_turret_frames);
                         ENTITY(reg_a6)[1].draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
                         ENTITY(reg_a6)[1].sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
                     }
@@ -2503,10 +2494,9 @@ block_55:
 }
 
 extern u8 carrier_start_common_table[];
-extern u8 D_0025A4B0[];
 
 void carrier_start_common(void) {
-    reg_a0 = D_0025A4B0;
+    reg_a0 = (u8 *)carrier_damage_setup.entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     CARRIER(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];
@@ -2764,11 +2754,10 @@ void bomb_carrier_first(void) {
     enemy_set_entity_count(1);
 }
 
-extern s8 D_0025A518[];
 
 void bomb_carrier_start(void) {
     carrier_start_common();
-    (*(s8 **)&reg_a0) = D_0025A518;
+    (*(s8 **)&reg_a0) = (s8 *)bomb_carrier_stage_palettes.stage;
     reg_d0.h[0] = g_stage_x2;
     (*(s8 **)&reg_a0) = &(*(s8 **)&reg_a0)[reg_d0.h[0]];
     ENTITY(reg_a6)->attr.sb.palette = (s8) *((s8 *)reg_a0);
@@ -2939,11 +2928,9 @@ void mid_tank_horizontal_first(void) {
 extern u16 g_direction_sprites_c[];
 extern u16 mid_tank_horizontal_start_table[];
 extern u16 mid_tank_horizontal_start_table_2[];
-extern u16 D_0025A5A0[];
-extern u16 D_0025A610[];
 
 void mid_tank_horizontal_start(void) {
-    reg_a0 = (u8 *)(D_0025A5A0);
+    reg_a0 = (u8 *)mid_tank_horizontal_damage_setup.entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     MID_TANK_H(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];
@@ -2990,7 +2977,7 @@ void mid_tank_horizontal_start(void) {
             MID_TANK_H(reg_a5)->shots += 1;
         }
         reg_d0.h[0] = ENTITY(reg_a6)[1].offset_x.h;
-        reg_a0 = (u8 *)(D_0025A610);
+        reg_a0 = (u8 *)(horizontal_tank_turret_frames);
         ENTITY(reg_a6)[1].draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)[1].sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
         reg_d0.h[0] = g_rank_8_16;
@@ -3114,7 +3101,7 @@ next_250:
     ENTITY(reg_a6)[1].offset_x.h = 0xC;
 next_260:
     reg_d0.h[0] = ENTITY(reg_a6)[1].offset_x.h;
-    reg_a0 = (u8 *) D_0025A610;
+    reg_a0 = (u8 *) horizontal_tank_turret_frames;
     ENTITY(reg_a6)[1].draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)[1].sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
 next_280:
@@ -3788,7 +3775,6 @@ s32 rng_next_unsigned();
 extern u16 water_flower_turret_start_table[];
 extern u16 water_flower_turret_start_table_2[];
 extern u16 water_flower_turret_start_table_3[];
-extern u16 D_0025A710[];
 
 void water_flower_turret_start(void) {
     reg_a0 = (u8 *)(water_flower_turret_start_table_3);
@@ -3806,7 +3792,7 @@ void water_flower_turret_start(void) {
         reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
         direction_to_target_player();
         WATER_FLOWER(reg_a5)->dir.b[0] = (u8) reg_d1.b[0];
-        reg_a0 = (u8 *)(D_0025A710);
+        reg_a0 = (u8 *)(water_flower_direction_frames);
         reg_d1.h[0] &= 0x3E;
         reg_d1.h[0] += reg_d1.h[0];
         ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
@@ -3946,7 +3932,7 @@ next_240:
     reg_d0.h[0] = WATER_FLOWER(reg_a5)->dir.h;
     direction_turn_toward();
     WATER_FLOWER(reg_a5)->dir.h = reg_d1.h[0];
-    reg_a0 = (u8 *) D_0025A710;
+    reg_a0 = (u8 *) water_flower_direction_frames;
     reg_d1.h[0] &= 0x3E;
     reg_d1.h[0] += reg_d1.h[0];
     ENTITY(reg_a6)->draw.h = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
@@ -4853,11 +4839,10 @@ void mid_tank_horizontal_b_first(void) {
 extern u16 g_direction_sprites_a[];
 extern s8 mid_tank_horizontal_b_start_table[];
 extern s8 mid_tank_horizontal_b_start_table_2[];
-extern s8 D_0025AD90[];
 
 void mid_tank_horizontal_b_start(void) {
     u16 temp_a0;
-    (*(s8 **)&reg_a0) = (s8 *)D_0025AD90;
+    (*(s8 **)&reg_a0) = (s8 *)mid_tank_horizontal_b_damage_setup.entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     MID_TANK_HB(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];

@@ -1,9 +1,11 @@
+#include "enemy_animation.h"
 #include "sprite_palette_data.h"
 #include "fade.h"
 #include "ship_exhaust.h"
 #include "ship_burst.h"
 #include "ground_enemy_data.h"
 #include "common.h"
+#include "mid_enemy_data.h"
 #include "player_palette.h"
 #include "player_tables.h"
 
@@ -231,14 +233,6 @@ extern u16 laser_bomb_b_beam_table[];
 extern u16 laser_bomb_template[];
 extern u16 D_00242020[];
 extern u16 D_00242070[];
-extern u16 D_0025A0B0[];
-extern u16 D_0025A160[];
-extern u16 D_0025A230[];
-extern u16 D_0025A2C0[];
-extern u16 D_0025A3B0[];
-extern u16 D_0025A4B0[];
-extern u16 D_0025A5A0[];
-extern u16 D_0025AD90[];
 extern u16 small_tank_a_state[];
 extern u16 small_tank_b_state[];
 extern u16 large_tank_entities[];
@@ -3603,8 +3597,6 @@ void explosion_test_pointers_store(void) {
     STORE_POINTER(g_explosion_test_labels[1], g_explosion_test_labels_at_2);
 }
 
-extern u16 large_tank_entities_at_47[];
-extern u16 D_0028C0C8[];
 extern void entity_draw_layer2(void);
 extern void entity_draw_layer3(void);
 extern void entity_draw_layer4(void);
@@ -3632,12 +3624,12 @@ void small_tank_pointers_store(void) {
     STORE_ARCADE_ADDRESS(small_tank_a_state + 12, sprite_draw_layer1);
     STORE_ARCADE_ADDRESS(small_tank_b_state + 10, entity_draw_layer1);
     STORE_ARCADE_ADDRESS(small_tank_b_state + 12, sprite_draw_layer1);
-    STORE_ARCADE_ADDRESS(large_tank_entities + 33, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(large_tank_entities + 40, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(large_tank_entities + 47, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(large_tank_entities + 54, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(hatch_gunner_entities + 33, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(hatch_gunner_entities + 40, D_0028C0C8);
+    STORE_ARCADE_ADDRESS(large_tank_entities + 33, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(large_tank_entities + 40, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(large_tank_entities + 47, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(large_tank_entities + 54, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(hatch_gunner_entities + 33, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(hatch_gunner_entities + 40, tank_damage_small_medium_large);
 }
 
 extern u16 stage1_midboss_fade_script_at_60[];
@@ -3649,11 +3641,10 @@ extern u16 stage1_midboss_fade_script_at_95[];
 extern u8 stage1_midboss_fade_script_at_11[];
 extern u8 stage1_midboss_fade_script_at_18[];
 extern u8 stage1_midboss_fade_script_at_25[];
-extern u16 D_0028C0D0[];
 
 
 void stage1_midboss_pointers_store(void) {
-    STORE_ARCADE_ADDRESS(stage1_midboss_entities + 243, D_0028C0D0);
+    STORE_ARCADE_ADDRESS(stage1_midboss_entities + 243, midboss_damage_small_medium_large);
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 4, boss_flash_restore_colors);
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 11, ((u16 *)stage1_midboss_fade_script_at_11));
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 18, ((u16 *)stage1_midboss_fade_script_at_18));
@@ -3691,7 +3682,7 @@ void stage3_midboss_pointers_store(void) {
     if (stage3_midboss_table[103] != 0x67) {
         printf("error! st3mb_tbl[103]\n");
     }
-    STORE_ARCADE_ADDRESS(stage3_midboss_table + 103, D_0028C0D0);
+    STORE_ARCADE_ADDRESS(stage3_midboss_table + 103, midboss_damage_small_medium_large);
     if (stage3_midboss_flash_palettes[4] != 0x4) {
         printf("error! st3mbflush0_tbl[4]\n");
     }
@@ -3827,32 +3818,32 @@ extern u16 D_0025AE50[];
 extern u16 sprite_draw_by_layer_routines[];
 
 void pointers_store_part_7(void) {
-    STORE_ARCADE_ADDRESS(D_0025A0B0 + 33, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A0B0 + 40, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A0B0 + 47, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_0025A0B0 + 54, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_0025A160 + 33, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A160 + 40, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A160 + 47, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_0025A160 + 54, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_0025A230 + 33, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A230 + 40, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A2C0 + 33, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A2C0 + 40, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A2C0 + 47, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_0025A3B0 + 33, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A3B0 + 40, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A3B0 + 47, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_0025A3B0 + 54, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_0025A4B0 + 33, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A4B0 + 40, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A4B0 + 47, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_0025A5A0 + 33, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A5A0 + 40, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025A5A0 + 47, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_0025AD90 + 19, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025AD90 + 26, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_0025AD90 + 33, large_tank_entities_at_47);
+    STORE_ARCADE_ADDRESS(mid_flyer_a_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_flyer_a_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_flyer_a_damage_setup.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(mid_flyer_a_damage_setup.damage[3].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(mid_flyer_b_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_flyer_b_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_flyer_b_damage_setup.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(mid_flyer_b_damage_setup.damage[3].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(mid_flyer_c_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_flyer_c_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_flyer_d_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_flyer_d_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_flyer_d_damage_setup.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(mid_tank_vertical_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_tank_vertical_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_tank_vertical_damage_setup.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(mid_tank_vertical_damage_setup.damage[3].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(carrier_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(carrier_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(carrier_damage_setup.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(mid_tank_horizontal_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_tank_horizontal_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_tank_horizontal_damage_setup.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(mid_tank_horizontal_b_damage_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_tank_horizontal_b_damage_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(mid_tank_horizontal_b_damage_setup.damage[2].script, tank_damage_small_medium);
     STORE_ARCADE_ADDRESS(entity_draw_by_layer_routines, entity_draw_layer1);
     STORE_ARCADE_ADDRESS(entity_draw_by_layer_routines + 2, entity_draw_layer1);
     STORE_ARCADE_ADDRESS(entity_draw_by_layer_routines + 4, entity_draw_layer2);
@@ -3889,10 +3880,10 @@ extern u16 g_stage2_map_palettes[];
 
 
 void pointers_store_part_8(void) {
-    STORE_ARCADE_ADDRESS(D_00263030 + 48, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_00263030 + 56, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_00263030 + 64, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_00263030 + 72, large_tank_entities_at_47);
+    STORE_ARCADE_ADDRESS(D_00263030 + 48, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(D_00263030 + 56, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(D_00263030 + 64, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(D_00263030 + 72, tank_damage_small_medium);
     STORE_ARCADE_ADDRESS(stage2_midboss_entry_fade.runs[0].palette, stage2_midboss_sprite_colors[0]);
     STORE_ARCADE_ADDRESS(stage2_midboss_entry_fade.runs[1].palette, stage2_midboss_sprite_colors[1]);
     STORE_ARCADE_ADDRESS(stage2_midboss_entry_fade.runs[2].palette, stage2_midboss_sprite_colors[2]);
@@ -3930,10 +3921,10 @@ extern u16 D_00263B30[];
 
 
 void pointers_store_part_9(void) {
-    STORE_ARCADE_ADDRESS(D_002638B0 + 47, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_002638B0 + 54, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_002638B0 + 61, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_002638B0 + 68, large_tank_entities_at_47);
+    STORE_ARCADE_ADDRESS(D_002638B0 + 47, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(D_002638B0 + 54, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(D_002638B0 + 61, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(D_002638B0 + 68, tank_damage_small_medium);
     STORE_ARCADE_ADDRESS(D_002639B0 + 4, boss_flash_restore_colors);
     STORE_ARCADE_ADDRESS(D_002639B0 + 11, ((u16 *)stage4_heavy_cannon_start_table));
     STORE_ARCADE_ADDRESS(D_002639B0 + 18, ((u16 *)stage4_heavy_cannon_start_table_2));
@@ -3945,10 +3936,10 @@ void pointers_store_part_9(void) {
     STORE_POINTER(D_00263A50 + 64, D_00263AE0);
     STORE_POINTER(D_00263A50 + 66, D_00263B10);
     STORE_POINTER(D_00263A50 + 68, D_00263B30);
-    STORE_ARCADE_ADDRESS(D_00263B80 + 47, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_00263B80 + 54, D_0028C0C8);
-    STORE_ARCADE_ADDRESS(D_00263B80 + 61, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_00263B80 + 68, large_tank_entities_at_47);
+    STORE_ARCADE_ADDRESS(D_00263B80 + 47, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(D_00263B80 + 54, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(D_00263B80 + 61, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(D_00263B80 + 68, tank_damage_small_medium);
     STORE_ARCADE_ADDRESS(D_00263C70 + 3, ((u16 *)stage4_wave_cannon_table));
     STORE_ARCADE_ADDRESS(D_00263C80 + 3, boss_destruction_glow_colors);
     STORE_ARCADE_ADDRESS(D_00263C90 + 4, boss_flash_restore_colors);
