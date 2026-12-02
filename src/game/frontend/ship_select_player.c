@@ -290,9 +290,6 @@ block_52:
     join_select_prompt_update();
 }
 
-#ifndef DDPDOJ_PC
-typedef void (*Fn)();
-#endif
 
 
 s32 sfx_confirm();

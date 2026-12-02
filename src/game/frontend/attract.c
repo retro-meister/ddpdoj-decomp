@@ -40,9 +40,6 @@ void attract_step_set() {
     g_attract_step = reg_d0.h[0];
 }
 
-#ifndef DDPDOJ_PC
-typedef void (*Fn)();
-#endif
 
 s32 bg_layer_clear();
 s32 p1_credits_get();

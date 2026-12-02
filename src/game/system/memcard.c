@@ -377,7 +377,7 @@ void mc_not_formatted_message_draw(void);
 void mc_overwrite_ask_message_draw(s32 index);
 void mc_save_to_card_ask_message_draw(s32 index);
 void mc_no_space_message_draw(s32 arg0);
-s32 mc_save_ask_message_draw(s32 index);
+void mc_save_ask_message_draw(s32 index);
 void save_block_from_settings(void);
 void display_settings_apply(void);
 void mc_task_option_unlocked(void);
@@ -904,7 +904,6 @@ void mc_card_present_poll(s32 arg0) {
 extern u8 g_mc_message_variant;
 
 void mc_title_draw(void) {
-    void mc_message_draw(s32 x, char *text, s32 a, s32 b, s32 c, s32 d, s32 e);
     if (g_mc_auto != 0) {
         mc_message_draw(0x64, g_mc_msg_title_auto[g_mc_operation], 0, 0x14, 0xE, (*(u16 *)&g_mc_message_alpha), 0x64);
     } else {
@@ -1721,9 +1720,6 @@ void mc_task_write_game(void) {
     s32 sceMcOpen(s32 arg0, s32 arg1, char *arg2, s32 arg3);
     s32 sceMcClose(s32 arg0);
     s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 result;
     NameSet names = { "icon1.ico", "icon1.ico", "icon1.ico" };
 
@@ -1961,7 +1957,7 @@ void mc_task_write_game(void) {
         }
         break;
     case 0x32:
-        mc_message_draw(0xC8, g_mc_msg_save_done, 0, 0x14, 0xE, g_mc_message_alpha, 0x64);
+        mc_message_draw(0xC8, g_mc_msg_save_done, 0, 0x14, 0xE, (u16)g_mc_message_alpha, 0x64);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step += 1;
@@ -2011,9 +2007,6 @@ void mc_task_write_replay(void) {
     s32 sceMcOpen(s32 arg0, s32 arg1, char *arg2, s32 arg3);
     s32 sceMcClose(s32 arg0);
     s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 ret;
     s32 result;
     NameSet names = { "icon1.ico", "icon1.ico", "icon1.ico" };
@@ -2342,7 +2335,7 @@ void mc_task_write_replay(void) {
         }
         break;
     case 0x32:
-        mc_message_draw(0xC8, g_mc_msg_save_done, 0, 0x14, 0xE, g_mc_message_alpha, 0x64);
+        mc_message_draw(0xC8, g_mc_msg_save_done, 0, 0x14, 0xE, (u16)g_mc_message_alpha, 0x64);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step += 1;
@@ -2389,14 +2382,11 @@ void mc_task_write_replay(void) {
 
 
 void mc_task_save_continue_ask(void) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 diff;
     s32 step;
 
     mc_title_draw();
-    mc_message_draw(200, g_mc_msg_save_continue, 0, 20, 14, g_mc_message_alpha, 100);
+    mc_message_draw(200, g_mc_msg_save_continue, 0, 20, 14, (u16)g_mc_message_alpha, 100);
     switch (g_mc_step) {
     case 0:
         g_mc_choice = 0;
@@ -3619,14 +3609,11 @@ void mc_replay_headers_read(void) {
 
 
 void mc_task_load_continue_ask(void) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 diff;
     s32 step;
 
     mc_title_draw();
-    mc_message_draw(200, g_mc_msg_load_continue, 0, 20, 14, g_mc_message_alpha, 100);
+    mc_message_draw(200, g_mc_msg_load_continue, 0, 20, 14, (u16)g_mc_message_alpha, 100);
     switch (g_mc_step) {
     case 0:
         g_mc_choice = 1;
@@ -3685,15 +3672,12 @@ void mc_task_load_continue_ask(void) {
 
 
 void mc_task_format_ask(void) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 diff;
     s32 step;
 
     mc_title_draw();
     if ((g_mc_step != 20) && (g_mc_step != 0)) {
-        mc_message_draw(200, g_mc_msg_format_ask[g_mc_message_variant], 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_format_ask[g_mc_message_variant], 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_choice_draw();
     }
     switch (g_mc_step) {
@@ -3790,9 +3774,6 @@ s32 sceMcFormat(s32 arg0, s32 arg1);
 
 void mc_task_format(void) {
     s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 result;
 
     mc_title_draw();
@@ -3857,7 +3838,7 @@ void mc_task_format(void) {
         }
         break;
     case 6:
-        mc_message_draw(200, g_mc_msg_format_done, 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_format_done, 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step += 1;
@@ -3868,7 +3849,7 @@ void mc_task_format(void) {
         g_mc_task = 11;
         break;
     case 10:
-        mc_message_draw(200, g_mc_msg_format_failed, 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_format_failed, 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step = 7;
@@ -3886,14 +3867,11 @@ void mc_task_format(void) {
 
 
 void mc_task_unformat_ask(void) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 diff;
     s32 step;
 
     if (g_mc_step != 20) {
-        mc_message_draw(200, g_mc_msg_unformat_ask, 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_unformat_ask, 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_choice_draw();
     }
     switch (g_mc_step) {
@@ -3964,9 +3942,6 @@ s32 sceMcUnformat(s32 arg0, s32 arg1);
 
 void mc_task_unformat(void) {
     s32 sceMcSync(s32 arg0, s32 arg1, s32 *arg2);
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 result;
     s32 status;
 
@@ -3996,7 +3971,7 @@ void mc_task_unformat(void) {
         }
         break;
     case 3:
-        mc_message_draw(200, g_mc_msg_unformat_done, 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_unformat_done, 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step += 1;
@@ -4013,7 +3988,7 @@ void mc_task_unformat(void) {
         }
         break;
     case 10:
-        mc_message_draw(200, g_mc_msg_unformat_failed, 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_unformat_failed, 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step = 4;
@@ -4038,9 +4013,6 @@ extern u8 mc_task_startup_check_state_7;
 extern u8 g_mc_startup_flags;
 
 void mc_task_startup_check(void) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 sceMcSync(s32, s32, s32 *);
     s32 sceMcGetDir(s32, s32, char *, s32, s32, void *);
     s32 result;
@@ -4048,12 +4020,12 @@ void mc_task_startup_check(void) {
     s32 step;
 
     if ((g_mc_step == 3) || (g_mc_step == 4) || (g_mc_step == 30) || (g_mc_step == 31)) {
-        mc_message_draw(120, g_mc_msg_start_no_card, 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(120, g_mc_msg_start_no_card, 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_choice_draw();
     }
     if ((g_mc_step == 11) || (g_mc_step == 12) || (g_mc_step == 40) || (g_mc_step == 41)) {
-        mc_message_draw(120, g_mc_msg_start_no_space, 0, 20, 14, g_mc_message_alpha, 100);
-        mc_message_draw(240, g_mc_msg_start_without_save, 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(120, g_mc_msg_start_no_space, 0, 20, 14, (u16)g_mc_message_alpha, 100);
+        mc_message_draw(240, g_mc_msg_start_without_save, 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_choice_draw();
     }
     switch (g_mc_step) {
@@ -4459,9 +4431,6 @@ void mc_task_startup_check(void) {
 
 
 void mc_task_no_system_data(void) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     mc_title_draw();
     switch (g_mc_step) {
     case 0:
@@ -4518,7 +4487,7 @@ void mc_task_no_system_data(void) {
         } else {
             g_memcard_watch_delay += 1;
         }
-        mc_message_draw(200, g_mc_msg_no_card_no_system_data, 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_no_card_no_system_data, 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step = 3;
@@ -4580,9 +4549,6 @@ void memcard_watch_recheck(void) {
 
 void mc_confirm_button_draw(void)
 {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 displayValue = (*(u16 *)&g_mc_message_alpha);
     char *displayData = g_mc_msg_confirm_button;
 
@@ -4635,38 +4601,26 @@ void mc_choice_draw(void) {
 
 
 void mc_busy_message_draw(s32 arg0) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     if (g_mc_file == 0) {
-        mc_message_draw(200, g_mc_msg_busy_game[arg0], 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_busy_game[arg0], 0, 20, 14, (u16)g_mc_message_alpha, 100);
     } else {
-        mc_message_draw(200, g_mc_msg_busy_replay[arg0], 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_busy_replay[arg0], 0, 20, 14, (u16)g_mc_message_alpha, 100);
     }
-    mc_message_draw(300, g_mc_msg_do_not_remove, 0, 20, 14, g_mc_message_alpha, 100);
+    mc_message_draw(300, g_mc_msg_do_not_remove, 0, 20, 14, (u16)g_mc_message_alpha, 100);
 }
 
 
 
 void mc_no_card_message_draw(void) {
-#ifndef DDPDOJ_PC
-    void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     mc_message_draw(0xC8, g_mc_msg_no_card[g_mc_message_variant], 0, 0x14, 0xE, (*(u16 *)&g_mc_message_alpha), 0x64);
 }
 
 void mc_checking_message_draw(void) {
-#ifndef DDPDOJ_PC
-    void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 t = (*(u16 *)&g_mc_message_alpha);
     mc_message_draw(0xC8, g_mc_msg_checking, 0, 0x14, 0xE, t, 0x64);
 }
 
 void mc_damaged_message_draw(s32 arg0, s32 arg1) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     mc_message_draw(0xB4, g_mc_msg_damaged[arg1], 0, 0x14, 14, (*(u16 *)&g_mc_message_alpha), 100);
     if (arg0 == 1) {
         s32 t = (*(u16 *)&g_mc_message_alpha);
@@ -4675,48 +4629,34 @@ void mc_damaged_message_draw(s32 arg0, s32 arg1) {
 }
 
 void mc_save_failed_message_draw(void) {
-#ifndef DDPDOJ_PC
-    void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 t = (*(u16 *)&g_mc_message_alpha);
     mc_message_draw(0xC8, g_mc_msg_save_failed, 0, 0x14, 0xE, t, 0x64);
 }
 
 
 void mc_no_data_message_draw(s32 arg0) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     mc_message_draw(0xC8, g_mc_msg_on_card[g_mc_message_variant], 0, 0x14, 14, (*(u16 *)&g_mc_message_alpha), 100);
     mc_message_draw(0xF0, g_mc_msg_no_data[arg0], 0, 0x14, 14, (*(u16 *)&g_mc_message_alpha), 100);
 }
 
 
 void mc_load_ask_message_draw(s32 index) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     mc_message_draw(0xC8, g_mc_msg_load_ask[index], 0, 0x14, 0xE, (*(u16 *)&g_mc_message_alpha), 0x64);
 }
 
 
 
 void mc_load_done_message_draw(void) {
-    void mc_message_draw(s32, char *, s32, s32, s32, s32, s32);
     mc_message_draw(0xC8, g_mc_msg_load_done, 0, 0x14, 0xE, (*(u16 *)&g_mc_message_alpha), 0x64);
 }
 
 
 
 void mc_load_failed_message_draw(void) {
-    void mc_message_draw(s32, char *, s32, s32, s32, s32, s32);
     mc_message_draw(0xC8, g_mc_msg_load_failed, 0, 0x14, 0xE, (*(u16 *)&g_mc_message_alpha), 0x64);
 }
 
 void mc_not_formatted_message_draw(void) {
-#ifndef DDPDOJ_PC
-    void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s32 t = (*(u16 *)&g_mc_message_alpha);
     mc_message_draw(0xC8, g_mc_msg_not_formatted, 0, 0x14, 0xE, t, 0x64);
 }
@@ -4724,49 +4664,36 @@ void mc_not_formatted_message_draw(void) {
 
 
 void mc_overwrite_ask_message_draw(s32 index) {
-#ifndef DDPDOJ_PC
-    void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     mc_message_draw(0xC8, g_mc_msg_overwrite_ask[index], 0, 0x14, 0xE, (*(u16 *)&g_mc_message_alpha), 0x64);
 }
 
 
 void mc_save_to_card_ask_message_draw(s32 index) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     mc_message_draw(0xC8, g_mc_msg_save_to_card_ask[index], 0, 0x14, 0xE, (*(u16 *)&g_mc_message_alpha), 0x64);
 }
 
 
 void mc_no_space_message_draw(s32 arg0) {
 #ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
 #define MC_PROMPT_BUFFER ((char *)(*(s32 *)&g_pad_dma_buf))
 #else
 #define MC_PROMPT_BUFFER g_pad_dma_buf
 #endif
-    mc_message_draw(160, g_mc_msg_no_space, 0, 20, 14, g_mc_message_alpha, 100);
-    mc_message_draw(220, g_mc_msg_to_save[arg0], 0, 20, 14, g_mc_message_alpha, 100);
-    mc_message_draw(260, g_mc_msg_needed_space[g_mc_message_variant], 0, 20, 14, g_mc_message_alpha, 100);
+    mc_message_draw(160, g_mc_msg_no_space, 0, 20, 14, (u16)g_mc_message_alpha, 100);
+    mc_message_draw(220, g_mc_msg_to_save[arg0], 0, 20, 14, (u16)g_mc_message_alpha, 100);
+    mc_message_draw(260, g_mc_msg_needed_space[g_mc_message_variant], 0, 20, 14, (u16)g_mc_message_alpha, 100);
     if (arg0 == 0) {
         sprintf(MC_PROMPT_BUFFER, SJIS("　　　　 %2d "), g_mc_needed_kilobytes[g_mc_file * 2]);
     } else {
         sprintf(MC_PROMPT_BUFFER, SJIS("　　　　%3d "), g_mc_needed_kilobytes[g_mc_file * 2]);
     }
-    mc_message_draw(300, MC_PROMPT_BUFFER, 0, 20, 14, g_mc_message_alpha, 100);
+    mc_message_draw(300, MC_PROMPT_BUFFER, 0, 20, 14, (u16)g_mc_message_alpha, 100);
 #undef MC_PROMPT_BUFFER
 }
 
 
-s32 mc_save_ask_message_draw(s32 index) {
-#ifdef DDPDOJ_PC
+void mc_save_ask_message_draw(s32 index) {
     mc_message_draw(0xC8, g_mc_msg_save_ask[index], 0, 0x14, 0xE, (u16)g_mc_message_alpha, 0x64);
-    return 0;
-#else
-    s32 mc_message_draw(s32, char *, s32, s32, s32, s32, s32);
-    return mc_message_draw(0xC8, g_mc_msg_save_ask[index], 0, 0x14, 0xE, (*(u16 *)&g_mc_message_alpha), 0x64);
-#endif
 }
 
 extern u8 g_game_mode;
@@ -5300,9 +5227,6 @@ extern void sfx_extend(void);
 extern u16 g_unlocked_options_shown;
 
 void mc_task_option_unlocked(void) {
-#ifndef DDPDOJ_PC
-    extern void mc_message_draw(s32, char *, s32, s32, s32, u16, s32);
-#endif
     s16 pressed;
 
     switch (g_mc_step) {
@@ -5324,7 +5248,7 @@ void mc_task_option_unlocked(void) {
         }
         break;
     case 2:
-        mc_message_draw(200, g_mc_msg_option_unlocked[0], 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_option_unlocked[0], 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step++;
@@ -5339,7 +5263,7 @@ void mc_task_option_unlocked(void) {
         }
         break;
     case 4:
-        mc_message_draw(200, g_mc_msg_option_unlocked[1], 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_option_unlocked[1], 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step++;
@@ -5354,7 +5278,7 @@ void mc_task_option_unlocked(void) {
         }
         break;
     case 6:
-        mc_message_draw(200, g_mc_msg_option_unlocked[2], 0, 20, 14, g_mc_message_alpha, 100);
+        mc_message_draw(200, g_mc_msg_option_unlocked[2], 0, 20, 14, (u16)g_mc_message_alpha, 100);
         mc_confirm_button_draw();
         if (g_pad_trigger[2] & 0x20) {
             g_mc_step++;

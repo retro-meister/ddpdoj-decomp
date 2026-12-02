@@ -1,3 +1,4 @@
+#include "menu_sound.h"
 #include "doll_select.h"
 #include "replay_recording.h"
 #include "common.h"
@@ -363,8 +364,6 @@ extern u8 g_starting_player_mask;
 #ifdef DDPDOJ_BONUS_FEATURES
 extern u16 g_input_p1_pressed, g_input_p2_pressed;
 void text_layer_print(void);
-void sfx_menu_move(void);
-void sfx_menu_confirm(void);
 
 u16 g_black_label_single_loop;
 static u16 round_select_delay, round_select_blink;

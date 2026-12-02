@@ -1,3 +1,4 @@
+#include "menu_sound.h"
 #include "ranking_board.h"
 #include "menu_wallpaper.h"
 #include "replay_recording.h"
@@ -31,8 +32,6 @@ void glyph_queue_add(s32 x, s32 y, s32 z, s32 page, s32 bright, s32 alpha, s32 f
 void glyph_queue_clear(void);
 void glyph_queue_flush(void);
 s32 music_stop();
-s32 sfx_menu_move();
-void sfx_menu_tick(void);
 s32 sprintf(char *buf, const char *format, ...);
 s32 start_buttons_take_credits();
 void text_flush(void);
@@ -2551,9 +2550,6 @@ extern s8 g_menu_exit_code;
 #endif
 
 void menu_main_step2(void) {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 var_a1;
 
     menu_cursor_input(0);
@@ -2798,9 +2794,6 @@ void menu_game_option_step1()
 
 extern s8 g_menu_arcade_fade_state;
 void menu_game_option_step2() {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 var_a1;
 
     if (menu_cursor_input(1) == 0) {
@@ -3085,9 +3078,6 @@ extern s32 g_se_last_result;
 extern s32 g_menu_card_load_step;
 extern s32 g_menu_card_save_step;
 void menu_save_load_step2() {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 var_a1;
 
     if (menu_cursor_input(2) == 0) {
@@ -3228,9 +3218,6 @@ void menu_debug_option_step1()
 #pragma pop
 
 void menu_debug_option_step2() {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 var_a1;
 
     if (menu_cursor_input(3) == 0) {
@@ -3397,7 +3384,6 @@ extern u8 g_game_mode;
 extern s32 g_ranking_entry_index;
 
 void menu_arcade_step2(void) {
-    extern void sfx_menu_confirm(void);
     extern void start_buttons_take_credits(void);
     extern void fade_start_out(void);
     s32 var_a1;
@@ -3582,9 +3568,6 @@ extern s8 g_display_offset_x;
 extern s8 g_menu_display_offset_y;
 extern s8 g_menu_display_offset_x;
 void menu_system_option_step2() {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 var_a1;
 
     if (menu_cursor_input(0xF) == 0) {
@@ -3836,9 +3819,6 @@ void menu_launch_step1() {
 extern s8 g_menu_launch_choice;
 extern s8 g_pause_item_shrink;
 void menu_launch_step2() {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 selected;
     s32 choice;
     u32 buttons;
@@ -3956,9 +3936,6 @@ void menu_death_option_step1(void) {
 }
 
 void menu_death_option_step2(void) {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 var_a1;
 
     if (menu_cursor_input(0x17) == 0) {
@@ -4087,9 +4064,6 @@ s32 settings_notice_graphics_load();
 s32 ranking_screen_update();
 extern u8 g_ranking_opened_from_menu;
 void menu_ranking_step2() {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 var_s0;
 
     if (g_menu_ranking_state_a == 0) {
@@ -4847,7 +4821,6 @@ void menu_alpha_b_update(void) {
 
 
 s32 menu_cursor_input(s32 page) {
-    extern void sfx_menu_move(void);
     s32 port;
     s32 count;
     u32 pad;
@@ -5161,9 +5134,6 @@ void menu_help_draw(void) {
     text_flush();
 }
 
-#ifndef DDPDOJ_PC
-s32 sfx_menu_confirm(s32);                         /* extern */
-#endif
 extern s32 g_menu_notice_step;
 
 s32 menu_notice_update(void) {
@@ -5182,11 +5152,7 @@ s32 menu_notice_update(void) {
         break;
     case 1:
         if ((g_menu_ranking_state_a == 3) && (g_pad_trigger[2] & 0x20)) {
-#ifdef DDPDOJ_PC
             sfx_menu_confirm();
-#else
-            sfx_menu_confirm(g_ranking_entry_index);
-#endif
             g_menu_ranking_state_a = 2;
             g_menu_notice_step += 1;
         }
@@ -5203,10 +5169,6 @@ s32 menu_notice_update(void) {
 
 
 void menu_overlay_draw(void) {
-#ifndef DDPDOJ_PC
-    s32 glyph_queue_clear();
-    s32 glyph_queue_flush();
-#endif
     u8 * spA0;
     u8 * spB0;
     u8 * spC0;
@@ -5263,9 +5225,6 @@ void menu_overlay_draw(void) {
 extern void frame_draw_right_panel(s32 level);
 
 void menu_notice_draw(void) {
-#ifndef DDPDOJ_PC
-    extern s32 glyph_queue_add(s32 x, s32 y, s32 z, s32 page, s32 alpha, s32 attr, s32 wide);
-#endif
     char buf[2];
     s32 alpha;
     s32 i;
@@ -5584,7 +5543,6 @@ s32 menu_items_slide_update(s32 group) {
 
 
 void menu_button_assign_input(void) {
-    extern void sfx_menu_confirm(void);
     s32 button;
     s32 slot;
     s32 sel;
@@ -5860,7 +5818,6 @@ void menu_text_queue_plain(s32 x, s32 y, s32 attr) {
 extern u8 g_paused;
 
 void pause_update(void) {
-    extern void sfx_menu_confirm(void);
     u8 *save_a0;
     u8 *save_a1;
     u8 *save_a2;
@@ -5997,7 +5954,6 @@ extern void text_queue_sjis_vertical(s16 x, s16 y, const char *text, u16 texture
 extern char *g_pad_dma_buf;
 
 void pause_menu_update(void) {
-    extern void sfx_menu_confirm(void);
     u32 pad;
 
     if ((s8)g_pause_input_delay != 0) {
@@ -6142,7 +6098,6 @@ void pause_end(void) {
 }
 
 void pause_menu_confirm(void) {
-    extern void sfx_menu_confirm(void);
     u32 buttons;
 
     buttons = g_pad_trigger[g_pause_player];
@@ -6522,7 +6477,6 @@ void pause_menu_draw(void) {
 extern u16 g_attract_step;
 
 void pause_menu_quit_confirm(void) {
-    extern void sfx_menu_confirm(void);
     if (g_attract_step == 1 || g_attract_step == 0xF) {
         return;
     }
@@ -6599,9 +6553,6 @@ void menu_settings_restore(void) {
 extern s32 g_frame_counter;
 
 void menu_arrows_draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 flags) {
-#ifndef DDPDOJ_PC
-    extern s32 glyph_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-#endif
     u8 *text;
     s32 level;
     s32 alpha;
@@ -6625,10 +6576,6 @@ void menu_arrows_draw(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
 
 s32 display_set_offset();
 void pause_screen_adjust_update(void) {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-    s32 sfx_menu_tick();
-#endif
     s32 temp_v1;
 
     temp_v1 = g_pad_trigger[g_pause_player];
@@ -6694,10 +6641,6 @@ void pause_screen_adjust_update(void) {
 }
 
 void menu_screen_adjust_page(void) {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-    s32 sfx_menu_tick();
-#endif
     if (g_pad_trigger[2] & 0x20) {
         sfx_menu_confirm();
         g_display_offset_x = g_menu_display_offset_x;
@@ -7100,9 +7043,6 @@ void result_menu_reset(void) {
 
 extern s8 g_result_menu_cursor;
 void result_menu_input(void) {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 temp_a0;
     s32 temp_a0_2;
     s32 temp_a1;
@@ -7633,9 +7573,6 @@ void replay_slots_card_ready(void) {
     g_replay_slots_state = 4;
 }
 
-#ifndef DDPDOJ_PC
-s32 sfx_menu_confirm();
-#endif
 s32 memcard_watch_update();
 extern u8 g_replay_slots_pad;
 void replay_slots_card_select(void) {
@@ -7832,9 +7769,6 @@ void replay_slots_disc_ready(void) {
 extern u8 g_replay_slots_pad;
 extern s8 g_replay_slots_cursor;
 void replay_slots_disc_select(void) {
-#ifndef DDPDOJ_PC
-    s32 sfx_menu_confirm();
-#endif
     s32 temp_a0;
     s32 temp_a0_3;
     u16 temp_a0_2;
@@ -9796,7 +9730,6 @@ void result_notice_slide() {
 
 void result_notice_wait_button()
 {
-    extern void sfx_menu_confirm(void);
     if (g_pad_trigger[g_menu_pad] & 0x60) {
         sfx_menu_confirm();
         g_menu_box_fade_state = 2;
@@ -10299,11 +10232,6 @@ void replay_save_prompt_draw(void) {
 
 
 void replay_save_prompt_text_draw(void) {
-#ifndef DDPDOJ_PC
-    s32 text_queue_clear();
-    s32 text_flush();
-    void gfx_draw_color_box(s32 a, s32 b, s32 c, s32 d, s32 e, s32 alpha, s32 g, s32 h, s32 i);
-#endif
     s32 var_s0;
 
     if (g_menu_alpha != 0) {

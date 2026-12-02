@@ -539,9 +539,6 @@ void pickup_collect_score_item() {
 
 void score_pickup_kind0(void) {
     void pickup_draw_alternating(void);
-    void bullet_release(void);
-    void pickup_accelerate(void);
-    void pickup_spin_frames_0(void);
     if ((u16)(reg_d1.h[0] &= 0x1800) != 0) {
         pickup_collect_score_item();
         return;
@@ -563,9 +560,6 @@ s32 bee_collected();
 s32 sfx_bee_pickup();
 
 void score_pickup_bee(void) {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-#endif
     u32 t;
 
     if (reg_d1.w & 1) {
@@ -637,9 +631,6 @@ next_6:
 
 
 void score_pickup_ground_star_small(void) {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-#endif
     u32 t;
 
     if ((s16)(g_boss_presence_flags.b[1]) < 0) goto next_2;
@@ -691,9 +682,6 @@ next_1:
 s32 sfx_score_item_pickup_2();
 
 void score_pickup_ground_star_large(void) {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-#endif
     u32 t;
 
     if ((s16)(g_boss_presence_flags.b[1]) < 0) goto next_2;
@@ -746,8 +734,6 @@ next_1:
 void score_pickup_air_star_medium(void) {
 #ifndef DDPDOJ_PC
     s32 pickup_draw_alternating();
-    s32 bullet_release();
-    s32 pickup_accelerate();
 #endif
     u32 temp_v0;
 
@@ -780,8 +766,6 @@ void score_pickup_air_star_medium(void) {
 void score_pickup_air_star_large(void) {
 #ifndef DDPDOJ_PC
     s32 pickup_draw_alternating();
-    s32 bullet_release();
-    s32 pickup_accelerate();
 #endif
     u32 temp_v0;
 
@@ -814,8 +798,6 @@ void score_pickup_air_star_large(void) {
 void score_pickup_air_star_huge(void) {
 #ifndef DDPDOJ_PC
     s32 pickup_draw_alternating();
-    s32 bullet_release();
-    s32 pickup_accelerate();
 #endif
     u32 temp_v0;
 
@@ -846,10 +828,6 @@ void score_pickup_air_star_huge(void) {
 
 
 void score_pickup_p1_homing_star_small() {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-    s32 pickup_spin_frames_0();
-#endif
     if (reg_d1.w & 0x1000) {
         reg_d0.w = 1;
         p1_stage_stars_small_add();
@@ -869,9 +847,6 @@ void score_pickup_p1_homing_star_small() {
 }
 
 void score_pickup_p1_homing_star_medium() {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-#endif
     if (reg_d1.w & 0x1000) {
         reg_d0.w = 2;
         p1_stage_stars_small_add();
@@ -891,9 +866,6 @@ void score_pickup_p1_homing_star_medium() {
 }
 
 void score_pickup_p1_homing_star_large() {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-#endif
     if (reg_d1.w & 0x1000) {
         reg_d0.w = 4;
         p1_stage_stars_small_add();
@@ -913,9 +885,6 @@ void score_pickup_p1_homing_star_large() {
 }
 
 void score_pickup_p1_homing_star_huge() {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-#endif
     if (reg_d1.w & 0x1000) {
         reg_d0.w = 8;
         p1_stage_stars_small_add();
@@ -936,10 +905,6 @@ void score_pickup_p1_homing_star_huge() {
 
 
 void score_pickup_p2_homing_star_small() {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-    s32 pickup_spin_frames_0();
-#endif
     if (reg_d1.w & 0x800) {
         reg_d0.w = 1;
         p2_stage_stars_small_add();
@@ -959,9 +924,6 @@ void score_pickup_p2_homing_star_small() {
 }
 
 void score_pickup_p2_homing_star_medium() {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-#endif
     if (reg_d1.w & 0x800) {
         reg_d0.w = 2;
         p2_stage_stars_small_add();
@@ -981,9 +943,6 @@ void score_pickup_p2_homing_star_medium() {
 }
 
 void score_pickup_p2_homing_star_large() {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-#endif
     if (reg_d1.w & 0x800) {
         reg_d0.w = 4;
         p2_stage_stars_small_add();
@@ -1003,9 +962,6 @@ void score_pickup_p2_homing_star_large() {
 }
 
 void score_pickup_p2_homing_star_huge() {
-#ifndef DDPDOJ_PC
-    s32 bullet_release();
-#endif
     if (reg_d1.w & 0x800) {
         reg_d0.w = 8;
         p2_stage_stars_small_add();

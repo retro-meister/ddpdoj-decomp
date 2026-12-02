@@ -1,6 +1,8 @@
 #ifndef DDPDOJ_ARCADE_FRONTEND_H
 #define DDPDOJ_ARCADE_FRONTEND_H
 
+#include "menu_sound.h"
+
 #include "types.h"
 
 /* Arcade routines without C arguments use the shared reg_a and reg_d registers. */
@@ -16,10 +18,6 @@ void music_stop(void);
 void player_panel_show(void);
 void player_slot_request(void);
 void replay_file_pointers_decode(void *data);
-void sfx_menu_confirm(void);
-void sfx_menu_denied(void);
-void sfx_menu_move(void);
-void sfx_menu_tick(void);
 void sprite_draw_keep(void);
 void sprite_palette_load(void);
 void stage_clear_running_check(void);

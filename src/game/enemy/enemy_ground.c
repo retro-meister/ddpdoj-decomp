@@ -3147,9 +3147,6 @@ void wing_gunner_start(void)
     }
 }
 
-#ifndef DDPDOJ_PC
-typedef void (*Fn)();
-#endif
 
 s32 sfx_explosion_air_medium();
 

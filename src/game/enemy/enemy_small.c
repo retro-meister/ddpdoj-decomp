@@ -354,9 +354,6 @@ void small_tank_a_start(void) {
     }
 }
 
-#ifndef DDPDOJ_PC
-typedef void (*Fn)();
-#endif
 
 extern u8 small_tank_a_muzzles[];
 extern u8 small_tank_a_body_sprites[];

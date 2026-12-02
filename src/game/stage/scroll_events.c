@@ -60,9 +60,6 @@ void scenery_run(void) {
     }
 }
 
-#ifndef DDPDOJ_PC
-typedef void (*Fn)(void);
-#endif
 
 
 void scenery_start(void) {

@@ -209,9 +209,6 @@ void stage4_boss_right_spinner_volleys_start(void) {
     stage4_boss_spinner_volleys_start(0x186);
 }
 
-#ifndef DDPDOJ_PC
-typedef void (*Fn)();
-#endif
 
 
 #define LOOKUP(d) (((d) != 0) ? *(u16 *)(reg_a6 + ((s16)(d) & ~1)) : ENTITY(reg_a6)->flags.h)

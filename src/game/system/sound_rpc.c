@@ -1,3 +1,4 @@
+#include "menu_sound.h"
 #include "common.h"
 #include "sdk/ps2sdk.h"
 #include "cd.h"
