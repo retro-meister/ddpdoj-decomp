@@ -5154,20 +5154,26 @@ extern void sfx_extend(void);
 extern u16 g_unlocked_options_shown;
 
 void mc_task_option_unlocked(void) {
-    s16 pressed;
+    s16 new_options;
+
+#ifdef DDPDOJ_PC
+    /* Retail reuses the incoming t0 at steps 1, 3 and 5. No normal card
+     * operation selects this task. Derive the mask if the host enters it. */
+    new_options = g_unlocked_options & ~g_unlocked_options_shown;
+#endif
 
     switch (g_mc_step) {
     case 0:
-        pressed = (s16)(s32)g_unlocked_options ^ (s16)g_unlocked_options_shown;
-        pressed &= (s16)g_unlocked_options;
-        if (pressed == 0) {
+        new_options = (s16)(s32)g_unlocked_options ^ (s16)g_unlocked_options_shown;
+        new_options &= (s16)g_unlocked_options;
+        if (new_options == 0) {
             g_mc_step = 99;
         } else {
             g_mc_step++;
         }
         break;
     case 1:
-        if (pressed & 1) {
+        if (new_options & 1) {
             sfx_extend();
             g_mc_step++;
         } else {
@@ -5182,7 +5188,7 @@ void mc_task_option_unlocked(void) {
         }
         break;
     case 3:
-        if (pressed & 2) {
+        if (new_options & 2) {
             sfx_extend();
             g_mc_step++;
         } else {
@@ -5197,7 +5203,7 @@ void mc_task_option_unlocked(void) {
         }
         break;
     case 5:
-        if (pressed & 8) {
+        if (new_options & 8) {
             sfx_extend();
             g_mc_step++;
         } else {

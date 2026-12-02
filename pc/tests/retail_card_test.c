@@ -14,11 +14,14 @@
 
 extern u8 g_mc_task, g_mc_step, g_mc_choice, g_setting_difficulty;
 extern s32 g_mc_operation_done, g_mc_save_succeeded, g_mc_load_succeeded;
+extern s32 g_mc_operation, g_mc_operation_phase;
+extern u16 g_unlocked_options, g_unlocked_options_shown;
 static u8 *const bindings[] = {
     &g_button_assignments[0][0], &g_button_assignments[0][1], &g_button_assignments[0][2], &g_button_assignments[0][3],
     &g_button_assignments[1][0], &g_button_assignments[1][1], &g_button_assignments[1][2], &g_button_assignments[1][3],
 };
 
+void mc_operation_update(void);
 void mc_save_update(s32 slot);
 void mc_load_update(s32 slot);
 void mc_replay_load_begin(s32 slot);
@@ -57,6 +60,39 @@ static void card_operation(bool save, int slot)
     }
     require(g_mc_operation_done && (save ? g_mc_save_succeeded : g_mc_load_succeeded),
             save ? "Complete the original save dialog" : "Complete the original load dialog");
+}
+
+static void test_unlock_notice(u16 unlocked, u16 already_shown)
+{
+    const u16 new_options = unlocked & ~already_shown;
+    g_unlocked_options = unlocked;
+    g_unlocked_options_shown = already_shown;
+    g_mc_operation = 8;
+    g_mc_operation_phase = 0;
+    mc_operation_update();
+    require(g_mc_task == 0x50 && g_mc_step == 0, "Enter the option-unlock notice");
+
+    mc_operation_update();
+    require(g_mc_step == (new_options ? 1 : 99), "Skip the notice when no options are new");
+    if (!new_options) return;
+
+    const u16 options[] = {1, 2, 8};
+    for (unsigned i = 0; i < SDL_arraysize(options); ++i) {
+        unsigned message_step = 2 + 2 * i;
+        mc_operation_update();
+        if (new_options & options[i]) {
+            require(g_mc_step == message_step, "Display the newly unlocked option");
+            g_pad_trigger[2] = 0;
+            mc_operation_update();
+            require(g_mc_step == message_step, "Wait for confirmation on the same message");
+            g_pad_trigger[2] = 0x20;
+            mc_operation_update();
+            g_pad_trigger[2] = 0;
+        }
+        require(g_mc_step == message_step + 1, "Advance past the option");
+    }
+    mc_operation_update();
+    require(g_mc_step == 99, "Finish the option notices");
 }
 
 static void verify_icon(const char *card, const char *directory)
@@ -131,6 +167,9 @@ int main(int argc, char **argv)
             require(*bindings[i] == i + 1, "Load button assignments at startup");
     } else {
         test_card(argv[2], black);
+        test_unlock_notice(0xB, 0xB);
+        test_unlock_notice(0xB, 2);
+        test_unlock_notice(2, 8);
     }
 
     pc_mc_close_storage();
