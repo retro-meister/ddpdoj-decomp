@@ -1,3 +1,5 @@
+#include "mid_enemy_data.h"
+#include "explosion.h"
 #include "common.h"
 #include "arcade_gameplay.h"
 #include "entity.h"
@@ -7,7 +9,6 @@ void ground_step_unused(void) {
 
 typedef void (*Fn)(void);
 extern u8 *reg_call_target_as_u8_p;
-extern u16 entity_draw_by_layer_routines[];
 
 void enemy_variant_offset_a_get(void) {
     reg_d0.h[0] = ENTITY(reg_a6)->misc.h;
@@ -20,11 +21,10 @@ void enemy_variant_offset_a_get(void) {
     ((Fn)reg_call_target_as_u8_p)();
 }
 
-extern u16 D_0025AE50[];
 
 void enemy_variant_offset_b_get(void) {
     reg_d0.h[0] = ENTITY(reg_a6)->misc.h;
-    reg_a0 = (u8 *)D_0025AE50;
+    reg_a0 = (u8 *)entity_zoom_by_layer;
     reg_d0.h[0] <<= 2;
     reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = (((u16)reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((u16)reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
@@ -33,7 +33,6 @@ void enemy_variant_offset_b_get(void) {
     ((Fn)reg_call_target_as_u8_p)();
 }
 
-extern u16 sprite_draw_by_layer_routines[];
 
 void enemy_variant_offset_c_get(void) {
     reg_d0.h[0] = ENTITY(reg_a6)->misc.h;
@@ -46,31 +45,28 @@ void enemy_variant_offset_c_get(void) {
     ((Fn)reg_call_target_as_u8_p)();
 }
 
-extern u16 D_0025AEA8[];
 
 void enemy_variant_word_get(void) {
     reg_d0.h[0] = ENTITY(reg_a6)->misc.h;
-    reg_a0 = (u8 *)D_0025AEA8;
+    reg_a0 = (u8 *)wreck_layer_offsets;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d1.h[0] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)((u16 *)reg_a0) + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
 }
 
-extern u16 D_0025AEB8[];
 
 void enemy_variant_timer_a_set(void) {
     reg_d0.h[0] = ENTITY(reg_a6)->misc.h;
-    reg_a1 = (u8 *)D_0025AEB8;
+    reg_a1 = (u8 *)explosion_layer_offsets;
     reg_d0.h[0] += reg_d0.h[0];
-    *(u16 *)(reg_a0 + 0x1E) = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)((u16 *)reg_a1) + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a1;
+    EXPLOSION(reg_a0)->draw_layer = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)((u16 *)reg_a1) + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a1;
 }
 
-extern u16 D_0025AEC8[];
 
 void enemy_variant_timer_b_set(void) {
     reg_d0.h[0] = ENTITY(reg_a6)->misc.h;
-    reg_a1 = (u8 *)D_0025AEC8;
+    reg_a1 = (u8 *)raised_explosion_layer_offsets;
     reg_d0.h[0] += reg_d0.h[0];
-    *(u16 *)(reg_a0 + 0x1E) = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)((u16 *)reg_a1) + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a1;
+    EXPLOSION(reg_a0)->draw_layer = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)((u16 *)reg_a1) + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a1;
 }
 
 void enemy_variant_get(void) {

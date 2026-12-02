@@ -97,4 +97,16 @@ _Static_assert(sizeof(EnemyDamageTrigger) == 14, "enemy damage trigger stride");
 _Static_assert(sizeof(EnemyPalettePair) == 2, "normal and hit palettes");
 #endif
 
+extern PackedGameAddress entity_draw_by_layer_routines[8];
+extern PackedGameAddress entity_keep_by_layer[8];
+extern PackedGameAddress entity_zoom_by_layer[8];
+extern PackedGameAddress sprite_draw_by_layer_routines[8];
+extern PackedGameAddress sprite_keep_by_layer[6];
+extern u16 wreck_layer_offsets[8];
+extern u16 explosion_layer_offsets[8];
+extern u16 raised_explosion_layer_offsets[12];
+extern s16 water_flower_bob_heights[2][258];
+extern EnemyPalettePair ground_turret_b_stage_colors[8];
+extern u16 ground_turret_b_initial_state[12];
+
 #endif

@@ -3819,7 +3819,6 @@ void water_flower_turret_start(void) {
 s32 bullet_fire_double();
 extern u16 water_flower_turret_table[];
 extern u16 water_flower_turret_table_2[];
-extern u16 water_flower_turret_table_3[];
 extern u16 water_flower_turret_table_4[];
 
 void water_flower_turret(void) {
@@ -3871,7 +3870,7 @@ next_90:
     WATER_FLOWER(reg_a5)->petal_frame = 0x14;
 next_120:
     reg_d0.h[0] = WATER_FLOWER(reg_a5)->bob_angle.h;
-    reg_a0 = (u8 *) water_flower_turret_table_3;
+    reg_a0 = (u8 *) water_flower_bob_heights;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     WATER_FLOWER(reg_a5)->bob = reg_d0.h[0];
@@ -4032,14 +4031,12 @@ void ground_turret_b_first(void) {
 }
 
 extern u16 g_direction_sprites_e[];
-extern u16 D_0025AC38[];
-extern u16 D_0025AC48[];
 extern u16 ground_turret_b_start_table[];
 
 void ground_turret_b_start(void) {
     reg_a0 = (u8 *)(ground_turret_b_start_table);
     enemy_init_entities();
-    reg_a0 = (u8 *)(D_0025AC48);
+    reg_a0 = (u8 *)(ground_turret_b_initial_state);
     reg_d0.w = 5;
     enemy_set_task_state();
     enemy_path_start();
@@ -4062,7 +4059,7 @@ void ground_turret_b_start(void) {
         GROUND_TURRET(reg_a5)->shot_interval = (u8) reg_d0.b[0];
         reg_d0.h[0] = g_rank_5_16;
         GROUND_TURRET(reg_a5)->shot_countdown -= reg_d0.b[0];
-        reg_a0 = (u8 *)(D_0025AC38);
+        reg_a0 = (u8 *)(ground_turret_b_stage_colors);
         reg_d0.h[0] = g_stage_x2;
         reg_a0 += reg_d0.h[0];
         ENTITY(reg_a6)->attr.sb.palette = *(s8 *)reg_a0;
