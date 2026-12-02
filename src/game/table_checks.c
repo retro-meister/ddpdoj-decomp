@@ -23,7 +23,7 @@ extern u16 ending_fade_in_group_2[];
 extern u16 ending_fade_in_group_3[];
 extern u16 ending_fade_in_group_4[];
 
-extern u16 debris_random_patterns[];
+#include "effect_tables.h"
 extern u16 spark_spans_by_laser_power[];
 extern u16 spark_setup_laser[];
 extern u16 join_select_p1_table[];
@@ -104,11 +104,6 @@ extern u16 credits_text_32[];
 extern u16 credits_text_33[];
 extern u16 credits_text_24[];
 extern u16 credits_text_30[];
-extern u16 debris_pattern_0[];
-extern u16 debris_pattern_1[];
-extern u16 debris_pattern_2[];
-extern u16 debris_pattern_3[];
-extern u16 debris_pattern_4[];
 extern u16 spark_frames_small_0[];
 extern u16 spark_frames_small_1[];
 extern u16 spark_frames_small_2[];
@@ -324,7 +319,6 @@ extern char credits_cave[];
 extern void bullet_type_24_setup(void);
 #endif
 
-void debris_frame_addresses_init(void);
 void spark_and_wreck_frame_addresses_init(void);
 
 #define CHECK_EXPLOSION_ADDRESS(slot, expected, label, target) do { \
@@ -926,7 +920,7 @@ void checked_pointers_store(void) {
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[15].frames, 60, "exp_tbl", &explosion_scripts_30);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[15].timings, 62, "exp_tbl", explosion_timings_30);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[16].frames, 64, "exp_tbl", &explosion_scripts_32);
-    CHECK_EXPLOSION_ADDRESS(explosion_scripts[16].timings, 66, "exp_tbl", explosion_scripts_33.timings);
+    CHECK_EXPLOSION_ADDRESS(explosion_scripts[16].timings, 66, "exp_tbl", explosion_shared_timings);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[17].frames, 68, "exp_tbl", &explosion_script_00);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[17].timings, 70, "exp_tbl", explosion_timings_00);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[18].frames, 72, "exp_tbl", &explosion_script_02);
@@ -960,7 +954,7 @@ void checked_pointers_store(void) {
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[32].frames, 128, "exp_tbl", &explosion_scripts_30);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[32].timings, 130, "exp_tbl", explosion_timings_30);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[33].frames, 132, "exp_tbl", &explosion_scripts_32);
-    CHECK_EXPLOSION_ADDRESS(explosion_scripts[33].timings, 134, "exp_tbl", explosion_scripts_33.timings);
+    CHECK_EXPLOSION_ADDRESS(explosion_scripts[33].timings, 134, "exp_tbl", explosion_shared_timings);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[0].frames, 0, "exp_tbl_80", &explosion_script_b_00);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[0].timings, 2, "exp_tbl_80", explosion_timings_b_00);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[1].frames, 4, "exp_tbl_80", &explosion_script_b_02);
@@ -994,7 +988,7 @@ void checked_pointers_store(void) {
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[15].frames, 60, "exp_tbl_80", &explosion_scripts_30);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[15].timings, 62, "exp_tbl_80", explosion_timings_30);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[16].frames, 64, "exp_tbl_80", &explosion_scripts_32);
-    CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[16].timings, 66, "exp_tbl_80", explosion_scripts_33.timings);
+    CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[16].timings, 66, "exp_tbl_80", explosion_shared_timings);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[17].frames, 68, "exp_tbl_80", &explosion_script_b_00);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[17].timings, 70, "exp_tbl_80", explosion_timings_b_00);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[18].frames, 72, "exp_tbl_80", &explosion_script_b_02);
@@ -1028,47 +1022,43 @@ void checked_pointers_store(void) {
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[32].frames, 128, "exp_tbl_80", &explosion_scripts_30);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[32].timings, 130, "exp_tbl_80", explosion_timings_30);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[33].frames, 132, "exp_tbl_80", &explosion_scripts_32);
-    CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[33].timings, 134, "exp_tbl_80", explosion_scripts_33.timings);
-#ifdef DDPDOJ_PC
-    debris_frame_addresses_init();
-#else
-    if (debris_pattern_0[67] != 0x3) {
+    CHECK_EXPLOSION_ADDRESS(explosion_scripts_b[33].timings, 134, "exp_tbl_80", explosion_shared_timings);
+    if (debris_pattern_0.spawn.frames[0] != 0x3) {
         printf("error! hah_n00[3]\n");
     }
-    STORE_POINTER_DIRECT(debris_pattern_0 + 67, debris_pattern_0);
-    if (debris_pattern_1[67] != 0x3) {
+    STORE_ARCADE_ADDRESS_DIRECT(debris_pattern_0.spawn.frames, debris_pattern_0.frames);
+    if (debris_pattern_1.spawn.frames[0] != 0x3) {
         printf("error! hah_n01[3]\n");
     }
-    STORE_POINTER_DIRECT(debris_pattern_1 + 67, debris_pattern_1);
-    if (debris_pattern_2[67] != 0x3) {
+    STORE_ARCADE_ADDRESS_DIRECT(debris_pattern_1.spawn.frames, debris_pattern_1.frames);
+    if (debris_pattern_2.spawn.frames[0] != 0x3) {
         printf("error! hah_n02[3]\n");
     }
-    STORE_POINTER_DIRECT(debris_pattern_2 + 67, debris_pattern_2);
-    if (debris_pattern_3[67] != 0x3) {
+    STORE_ARCADE_ADDRESS_DIRECT(debris_pattern_2.spawn.frames, debris_pattern_2.frames);
+    if (debris_pattern_3.spawn.frames[0] != 0x3) {
         printf("error! hah_n03[3]\n");
     }
-    STORE_POINTER_DIRECT(debris_pattern_3 + 67, debris_pattern_3);
-    if (debris_pattern_4[67] != 0x3) {
+    STORE_ARCADE_ADDRESS_DIRECT(debris_pattern_3.spawn.frames, debris_pattern_3.frames);
+    if (debris_pattern_4.spawn.frames[0] != 0x3) {
         printf("error! hah_n04[3]\n");
     }
-    STORE_POINTER_DIRECT(debris_pattern_4 + 67, debris_pattern_4);
-#endif
-    if (((u16 *)debris_random_patterns)[0] != 0x0) {
+    STORE_ARCADE_ADDRESS_DIRECT(debris_pattern_4.spawn.frames, debris_pattern_4.frames);
+    if (debris_random_frames[0][0] != 0x0) {
         printf("error! hah_random_tbl[0]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(((u16 *)debris_random_patterns), debris_pattern_0);
-    if (debris_random_patterns[2] != 0x2) {
+    STORE_ARCADE_ADDRESS_DIRECT(debris_random_frames[0], debris_pattern_0.frames);
+    if (debris_random_frames[1][0] != 0x2) {
         printf("error! hah_random_tbl[2]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(debris_random_patterns + 2, debris_pattern_2);
-    if (debris_random_patterns[4] != 0x4) {
+    STORE_ARCADE_ADDRESS_DIRECT(debris_random_frames[1], debris_pattern_2.frames);
+    if (debris_random_frames[2][0] != 0x4) {
         printf("error! hah_random_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(debris_random_patterns + 4, debris_pattern_3);
-    if (debris_random_patterns[6] != 0x6) {
+    STORE_ARCADE_ADDRESS_DIRECT(debris_random_frames[2], debris_pattern_3.frames);
+    if (debris_random_frames[3][0] != 0x6) {
         printf("error! hah_random_tbl[6]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(debris_random_patterns + 6, debris_pattern_4);
+    STORE_ARCADE_ADDRESS_DIRECT(debris_random_frames[3], debris_pattern_4.frames);
 #ifdef DDPDOJ_PC
     spark_and_wreck_frame_addresses_init();
 #else

@@ -225,9 +225,6 @@ typedef void (*Fn)();
 s32 debris_spawn();
 s32 entity_follow_scroll();
 s32 velocity_from_dir256();
-#ifndef DDPDOJ_PC
-extern u8 D_00250760[];
-#endif
 extern u16 g_game_frame;
 extern u8 g_explosions[];
 extern u16 g_explosion_count[];
@@ -401,11 +398,7 @@ block_disp:
 block_draw:
     reg_d0.h[0] = EXPLOSION(reg_a6)->draw_layer;
     reg_d0.h[0] >>= 2;
-#ifdef DDPDOJ_PC
-    explosion_scripts_33.draw[reg_d0.h[0]]();
-#else
-    ((Fn)*(u32 *)(D_00250760 + reg_d0.h[0] * 4))();
-#endif
+    explosion_draw_layers[reg_d0.h[0]]();
 next_1:
     reg_a6 += 0x38;
     if ((s16)(--reg_d7.h[0]) >= 0) goto loop_1;

@@ -1,25 +1,34 @@
 #ifndef DDPDOJ_EFFECT_TABLES_H
 #define DDPDOJ_EFFECT_TABLES_H
 
-#include "types.h"
+#include "game_address.h"
 
 typedef void (*EffectRoutine)(void);
 
-struct DebrisTables {
-    EffectRoutine draw[5];
-    u16 directions[294];
-    EffectRoutine initialize[5];
-    u16 padding[6];
-};
+typedef struct {
+    u16 offset_y, offset_x, look;
+    PackedGameAddress frames;
+    u16 direction, lifetime, last_frame_offset;
+} DebrisSpawnParameters;
 
-extern struct DebrisTables debris_update_loop_value;
+typedef struct {
+    struct { u16 draw, sprite; } frames[32];
+    DebrisSpawnParameters spawn;
+} DebrisAnimation;
 
-struct DebrisPatterns {
-    u16 frame_addresses[8];
-    u8 *parameters[5];
-    u16 padding[6];
-};
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(DebrisAnimation) == 0x90, "debris animation and spawn parameters");
+#endif
 
-extern struct DebrisPatterns debris_random_patterns;
+extern DebrisAnimation debris_pattern_0;
+extern DebrisAnimation debris_pattern_1;
+extern DebrisAnimation debris_pattern_2;
+extern DebrisAnimation debris_pattern_3;
+extern DebrisAnimation debris_pattern_4;
 
+extern EffectRoutine debris_draw_layers[8];
+extern u16 debris_direction_offsets[288];
+extern EffectRoutine debris_motion_initializers[8];
+extern PackedGameAddress debris_random_frames[4];
+extern DebrisSpawnParameters *debris_spawn_parameters[8];
 #endif

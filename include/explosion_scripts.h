@@ -124,13 +124,8 @@ struct ExplosionTwoPhaseScript32Frames {
     /* 0xAC */ u16 padding[2];
 };
 
-struct ExplosionLifetimeTable {
-    u16 timings[16];
-    void (*draw[5])(void);
-    u16 padding[6];
-};
-
-extern struct ExplosionLifetimeTable explosion_scripts_33;
+extern u16 explosion_shared_timings[16];
+extern void (*explosion_draw_layers[8])(void);
 
 typedef struct {
     /* 0x00 */ u16 frames[2];

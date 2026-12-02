@@ -503,8 +503,6 @@ struct ExplosionScript15Frames explosion_scripts_32 = {
     },
 };
 
-struct ExplosionLifetimeTable explosion_scripts_33 = {
-    { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, EXPLOSION_TIMING_END, 0 },
-    { entity_draw_layer1, entity_draw_layer2, entity_draw_layer3, entity_draw_layer4, entity_draw_layer5 },
-    { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 },
-};
+u16 explosion_shared_timings[16] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, EXPLOSION_TIMING_END, 0 };
+
+void (*explosion_draw_layers[8])(void) = { entity_draw_layer1, entity_draw_layer2, entity_draw_layer3, entity_draw_layer4, entity_draw_layer5 };
