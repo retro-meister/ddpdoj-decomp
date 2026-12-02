@@ -5,6 +5,7 @@
 #include "fade.h"
 #include "shot_placement.h"
 #include "ship_burst.h"
+#include "ship_exhaust.h"
 #include "stage3_boss.h"
 #include "player_palette.h"
 #include "simulation.h"
@@ -123,7 +124,6 @@ static uintptr_t relocated_address(const PackedGameAddress words)
 static void check_startup_addresses(void)
 {
     extern PackedGameAddress player_shield_sprite_tables[2], g_explosion_test_labels[2];
-    extern u16 player_shield_sprites_00[], player_shield_sprites_01[];
     extern u16 g_explosion_test_labels_at_0[], g_explosion_test_labels_at_2[];
     extern u16 startup_fade_colors[];
     extern void ground_shot_random_a(void), ground_shot_random_b(void);
@@ -141,6 +141,17 @@ static void check_startup_addresses(void)
     require(relocated_address(player_shield_sprite_tables[0]) == (uintptr_t)player_shield_sprites_00 &&
             relocated_address(player_shield_sprite_tables[1]) == (uintptr_t)player_shield_sprites_01,
             "Relocate both shield sprite tables");
+    for (int ship = 0; ship < 2; ++ship) {
+        const PackedGameAddress *normal = (const PackedGameAddress *)relocated_address(player_exhaust_sprite_tables[ship]);
+        const PackedGameAddress *slow = (const PackedGameAddress *)relocated_address(player_exhaust_slow_sprite_tables[ship]);
+        ExhaustFrame (*normal_frames)[2] = ship ? type_b_exhaust_animation : type_a_exhaust_animation;
+        ExhaustFrame (*slow_frames)[2] = ship ? type_b_slow_exhaust_animation : type_a_slow_exhaust_animation;
+        for (int roll = 0; roll < SHIP_ROLL_COUNT; ++roll) {
+            require(relocated_address(normal[roll - SHIP_LEVEL_ROLL]) == (uintptr_t)normal_frames[roll] &&
+                    relocated_address(slow[roll - SHIP_LEVEL_ROLL]) == (uintptr_t)slow_frames[roll],
+                    "Select exhaust frames across the full bank range");
+        }
+    }
     require(relocated_address(ship_burst_sequence.frames[24]) == (uintptr_t)ship_burst_wall_start &&
             relocated_address(ship_burst_sequence.frames[34]) == (uintptr_t)&ship_burst_wall[9] &&
             relocated_address(ship_burst_sequence.frames[37]) == (uintptr_t)&ship_burst_center[1] &&

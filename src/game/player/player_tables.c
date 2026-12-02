@@ -238,89 +238,97 @@ u16 ship0_shot_list_3_05[16] = {
     0x0008, 0x0009, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-u16 player_shield_start_sprites[32] = {
-    0x0000, 0x0A19, 0x0000, 0x0A18, 0x0000, 0x0A17, 0x0000, 0x0A16,
-    0x0000, 0x0A15, 0x0000, 0x0A14, 0x0000, 0x0A13, 0x0000, 0x0A12,
-    0x0000, 0x0A11, 0x0000, 0x0A10, 0x0000, 0x0A0F, 0x0000, 0x0A0E,
-    0x0000, 0x0A0D, 0x0000, 0x0A0C, 0x0000, 0x0A0B, 0x0000, 0x0A0A,
+ShipRollSprite player_shield_start_sprites[16] = {
+    { 0x0000, 0x0A19 }, { 0x0000, 0x0A18 }, { 0x0000, 0x0A17 }, { 0x0000, 0x0A16 },
+    { 0x0000, 0x0A15 }, { 0x0000, 0x0A14 }, { 0x0000, 0x0A13 }, { 0x0000, 0x0A12 },
+    { 0x0000, 0x0A11 }, { 0x0000, 0x0A10 }, { 0x0000, 0x0A0F }, { 0x0000, 0x0A0E },
+    { 0x0000, 0x0A0D }, { 0x0000, 0x0A0C }, { 0x0000, 0x0A0B }, { 0x0000, 0x0A0A },
 };
 
-u16 player_shield_sprites_00[8] = {
-    0x0000, 0x0914, 0x0000, 0x0913, 0x0000, 0x0912, 0x0000, 0x0911,
+ShipRollSprite player_shield_sprites_00[4] = {
+    { 0x0000, 0x0914 }, { 0x0000, 0x0913 }, { 0x0000, 0x0912 }, { 0x0000, 0x0911 },
 };
 
-#ifdef DDPDOJ_PC
-/* Negative roll offsets select the last entries of the preceding table. */
-u16 player_shield_sprites_01[368] = {
-#else
-u16 player_shield_sprites_01[24] = {
-#endif
-    0x0000, 0x09C0, 0x0000, 0x09BF, 0x0000, 0x09BE, 0x0000, 0x09BD,
-    0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,
-    0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
-#ifndef DDPDOJ_PC
+ShipRollSprite player_shield_sprites_01[4] = {
+    { 0x0000, 0x09C0 }, { 0x0000, 0x09BF }, { 0x0000, 0x09BE }, { 0x0000, 0x09BD },
 };
 
-u16 player_exhaust_sprites_00[40] = {
-#endif
-    0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017,
-    0x0018, 0x0019, 0x001A, 0x001B, 0x001C, 0x001D, 0x001E, 0x001F,
-    0x0020, 0x0021, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,
-    0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
-#ifndef DDPDOJ_PC
+PackedGameAddress type_a_exhaust_roll[SHIP_ROLL_COUNT] = {
+    { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 },
+    { 10, 11 }, { 12, 13 }, { 14, 15 }, { 16, 17 }, { 18, 19 },
+    { 20, 21 }, { 22, 23 }, { 24, 25 }, { 26, 27 }, { 28, 29 },
+    { 30, 31 }, { 32, 33 },
 };
 
-u16 player_exhaust_sprites_01[40] = {
-#endif
-    0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017,
-    0x0018, 0x0019, 0x001A, 0x001B, 0x001C, 0x001D, 0x001E, 0x001F,
-    0x0020, 0x0021, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,
-    0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
-#ifndef DDPDOJ_PC
+PackedGameAddress type_b_exhaust_roll[SHIP_ROLL_COUNT] = {
+    { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 },
+    { 10, 11 }, { 12, 13 }, { 14, 15 }, { 16, 17 }, { 18, 19 },
+    { 20, 21 }, { 22, 23 }, { 24, 25 }, { 26, 27 }, { 28, 29 },
+    { 30, 31 }, { 32, 33 },
 };
 
-u16 player_exhaust_slow_sprites_00[40] = {
-#endif
-    0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017,
-    0x0018, 0x0019, 0x001A, 0x001B, 0x001C, 0x001D, 0x001E, 0x001F,
-    0x0020, 0x0021, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,
-    0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
-#ifndef DDPDOJ_PC
+PackedGameAddress type_a_slow_exhaust_roll[SHIP_ROLL_COUNT] = {
+    { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 },
+    { 10, 11 }, { 12, 13 }, { 14, 15 }, { 16, 17 }, { 18, 19 },
+    { 20, 21 }, { 22, 23 }, { 24, 25 }, { 26, 27 }, { 28, 29 },
+    { 30, 31 }, { 32, 33 },
 };
 
-u16 player_exhaust_slow_sprites_01[224] = {
-#endif
-    0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017,
-    0x0018, 0x0019, 0x001A, 0x001B, 0x001C, 0x001D, 0x001E, 0x001F,
-    0x0020, 0x0021, 0x0000, 0x0000, 0xFE00, 0xFC00, 0x0420, 0x103E,
-    0x103D, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,
-    0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
-    0x0010, 0x0011, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,
-    0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
-    0x0010, 0x0011, 0x0000, 0x0000, 0x1055, 0x15AF, 0x1053, 0x15AF,
-    0x1051, 0x15AF, 0x0000, 0x0000, 0x104F, 0x15AD, 0x104D, 0x15AD,
-    0x104B, 0x15AD, 0x0000, 0x0000, 0x1049, 0x15AB, 0x1047, 0x15AB,
-    0x1045, 0x15AB, 0x0000, 0x0000, 0x10DB, 0x15C1, 0x10D9, 0x15C1,
-    0x10D7, 0x15C1, 0x0000, 0x0000, 0x10D5, 0x15BF, 0x10D3, 0x15BF,
-    0x10D1, 0x15BF, 0x0000, 0x0000, 0x10CF, 0x15BD, 0x10CD, 0x15BD,
-    0x10CB, 0x15BD, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,
-    0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
-    0x0010, 0x0011, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,
-    0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
-    0x0010, 0x0011, 0x0000, 0x0000, 0x1077, 0x15B9, 0x1073, 0x15B9,
-    0x106F, 0x15B9, 0x0000, 0x0000, 0x106B, 0x15B5, 0x1067, 0x15B5,
-    0x1063, 0x15B5, 0x0000, 0x0000, 0x105F, 0x15B1, 0x105B, 0x15B1,
-    0x1057, 0x15B1, 0x0000, 0x0000, 0x10FD, 0x15CB, 0x10F9, 0x15CB,
-    0x10F5, 0x15CB, 0x0000, 0x0000, 0x10F1, 0x15C7, 0x10ED, 0x15C7,
-    0x10E9, 0x15C7, 0x0000, 0x0000, 0x10E5, 0x15C3, 0x10E1, 0x15C3,
-    0x10DD, 0x15C3, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+SlowExhaustRoll type_b_slow_exhaust_roll = {
+    {
+        { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 },
+        { 10, 11 }, { 12, 13 }, { 14, 15 }, { 16, 17 }, { 18, 19 },
+        { 20, 21 }, { 22, 23 }, { 24, 25 }, { 26, 27 }, { 28, 29 },
+        { 30, 31 }, { 32, 33 },
+    },
+    { 0, 0 }, { -512, -1024, 0x0420 }, { 0x103E, 0x103D },
+};
+
+ExhaustBankAnimations exhaust_bank_animations[2] = {
+    {
+        {
+            { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 },
+            { 10, 11 }, { 12, 13 }, { 14, 15 }, { 16, 17 },
+        }, { 0 },
+        {
+            { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 },
+            { 10, 11 }, { 12, 13 }, { 14, 15 }, { 16, 17 },
+        }, { 0 },
+        {
+            {
+                { { { 0x1055, 0x15AF }, { 0x1053, 0x15AF }, { 0x1051, 0x15AF } }, { 0 } },
+                { { { 0x104F, 0x15AD }, { 0x104D, 0x15AD }, { 0x104B, 0x15AD } }, { 0 } },
+                { { { 0x1049, 0x15AB }, { 0x1047, 0x15AB }, { 0x1045, 0x15AB } }, { 0 } },
+            },
+            {
+                { { { 0x10DB, 0x15C1 }, { 0x10D9, 0x15C1 }, { 0x10D7, 0x15C1 } }, { 0 } },
+                { { { 0x10D5, 0x15BF }, { 0x10D3, 0x15BF }, { 0x10D1, 0x15BF } }, { 0 } },
+                { { { 0x10CF, 0x15BD }, { 0x10CD, 0x15BD }, { 0x10CB, 0x15BD } }, { 0 } },
+            },
+        }, { 0 },
+    },
+    {
+        {
+            { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 },
+            { 10, 11 }, { 12, 13 }, { 14, 15 }, { 16, 17 },
+        }, { 0 },
+        {
+            { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 },
+            { 10, 11 }, { 12, 13 }, { 14, 15 }, { 16, 17 },
+        }, { 0 },
+        {
+            {
+                { { { 0x1077, 0x15B9 }, { 0x1073, 0x15B9 }, { 0x106F, 0x15B9 } }, { 0 } },
+                { { { 0x106B, 0x15B5 }, { 0x1067, 0x15B5 }, { 0x1063, 0x15B5 } }, { 0 } },
+                { { { 0x105F, 0x15B1 }, { 0x105B, 0x15B1 }, { 0x1057, 0x15B1 } }, { 0 } },
+            },
+            {
+                { { { 0x10FD, 0x15CB }, { 0x10F9, 0x15CB }, { 0x10F5, 0x15CB } }, { 0 } },
+                { { { 0x10F1, 0x15C7 }, { 0x10ED, 0x15C7 }, { 0x10E9, 0x15C7 } }, { 0 } },
+                { { { 0x10E5, 0x15C3 }, { 0x10E1, 0x15C3 }, { 0x10DD, 0x15C3 } }, { 0 } },
+            },
+        }, { 0 },
+    },
 };
 
 ShipBurstSequence ship_burst_sequence = {
@@ -412,294 +420,102 @@ PackedGameAddress player_shield_sprite_tables[2] = {
 
 PackedGameAddress player_exhaust_sprite_tables[2] = { { 0, 1 }, { 2, 3 } };
 
-ExhaustFrame player_shield_sprites_01_04[2] = {
-    { 0x0000, 0x02F1 }, { 0x0000, 0x0302 },
+ExhaustFrame type_a_exhaust_animation[SHIP_ROLL_COUNT][2] PS2_SMALL_DATA = {
+    { { 0x0000, 0x02F1 }, { 0x0000, 0x0302 } },
+    { { 0x0000, 0x02F2 }, { 0x0000, 0x0303 } },
+    { { 0x0000, 0x02F3 }, { 0x0000, 0x0304 } },
+    { { 0x0000, 0x02F4 }, { 0x0000, 0x0305 } },
+    { { 0x0000, 0x02F5 }, { 0x0000, 0x0306 } },
+    { { 0x0000, 0x02F6 }, { 0x0000, 0x0307 } },
+    { { 0x0000, 0x02F7 }, { 0x0000, 0x0308 } },
+    { { 0x0000, 0x02F8 }, { 0x0000, 0x0309 } },
+    { { 0x0000, 0x02F9 }, { 0x0000, 0x030A } },
+    { { 0x0000, 0x02FA }, { 0x0000, 0x030B } },
+    { { 0x0000, 0x02FB }, { 0x0000, 0x030C } },
+    { { 0x0000, 0x02FC }, { 0x0000, 0x030D } },
+    { { 0x0000, 0x02FD }, { 0x0000, 0x030E } },
+    { { 0x0000, 0x02FE }, { 0x0000, 0x030F } },
+    { { 0x0000, 0x02FF }, { 0x0000, 0x0310 } },
+    { { 0x0000, 0x0300 }, { 0x0000, 0x0311 } },
+    { { 0x0000, 0x0301 }, { 0x0000, 0x0312 } },
 };
 
-ExhaustFrame player_shield_sprites_01_05[2] = {
-    { 0x0000, 0x02F2 }, { 0x0000, 0x0303 },
-};
-
-ExhaustFrame player_shield_sprites_01_06[2] = {
-    { 0x0000, 0x02F3 }, { 0x0000, 0x0304 },
-};
-
-ExhaustFrame player_shield_sprites_01_07[2] = {
-    { 0x0000, 0x02F4 }, { 0x0000, 0x0305 },
-};
-
-ExhaustFrame player_shield_sprites_01_08[2] = {
-    { 0x0000, 0x02F5 }, { 0x0000, 0x0306 },
-};
-
-ExhaustFrame player_shield_sprites_01_09[2] = {
-    { 0x0000, 0x02F6 }, { 0x0000, 0x0307 },
-};
-
-ExhaustFrame player_shield_sprites_01_10[2] = {
-    { 0x0000, 0x02F7 }, { 0x0000, 0x0308 },
-};
-
-ExhaustFrame player_shield_sprites_01_11[2] = {
-    { 0x0000, 0x02F8 }, { 0x0000, 0x0309 },
-};
-
-ExhaustFrame type_a_level_exhaust_frames[2] = {
-    { 0x0000, 0x02F9 }, { 0x0000, 0x030A },
-};
-
-ExhaustFrame player_exhaust_sprites_00_01[2] = {
-    { 0x0000, 0x02FA }, { 0x0000, 0x030B },
-};
-
-ExhaustFrame player_exhaust_sprites_00_02[2] = {
-    { 0x0000, 0x02FB }, { 0x0000, 0x030C },
-};
-
-ExhaustFrame player_exhaust_sprites_00_03[2] = {
-    { 0x0000, 0x02FC }, { 0x0000, 0x030D },
-};
-
-ExhaustFrame player_exhaust_sprites_00_04[2] = {
-    { 0x0000, 0x02FD }, { 0x0000, 0x030E },
-};
-
-ExhaustFrame player_exhaust_sprites_00_05[2] = {
-    { 0x0000, 0x02FE }, { 0x0000, 0x030F },
-};
-
-ExhaustFrame player_exhaust_sprites_00_06[2] = {
-    { 0x0000, 0x02FF }, { 0x0000, 0x0310 },
-};
-
-ExhaustFrame player_exhaust_sprites_00_07[2] = {
-    { 0x0000, 0x0300 }, { 0x0000, 0x0311 },
-};
-
-ExhaustFrame player_exhaust_sprites_00_08[2] = {
-    { 0x0000, 0x0301 }, { 0x0000, 0x0312 },
-};
-
-ExhaustFrame player_exhaust_sprites_00_12[2] = {
-    { 0x0000, 0x0313 }, { 0x0000, 0x0324 },
-};
-
-ExhaustFrame player_exhaust_sprites_00_13[2] = {
-    { 0x0000, 0x0314 }, { 0x0000, 0x0325 },
-};
-
-ExhaustFrame player_exhaust_sprites_00_14[2] = {
-    { 0x0000, 0x0315 }, { 0x0000, 0x0326 },
-};
-
-ExhaustFrame player_exhaust_sprites_00_15[2] = {
-    { 0x0000, 0x0316 }, { 0x0000, 0x0327 },
-};
-
-ExhaustFrame player_exhaust_sprites_00_16[2] = {
-    { 0x0000, 0x0317 }, { 0x0000, 0x0328 },
-};
-
-ExhaustFrame player_exhaust_sprites_00_17[2] = {
-    { 0x0000, 0x0318 }, { 0x0000, 0x0329 },
-};
-
-ExhaustFrame player_exhaust_sprites_00_18[2] = {
-    { 0x0000, 0x0319 }, { 0x0000, 0x032A },
-};
-
-ExhaustFrame player_exhaust_sprites_00_19[2] = {
-    { 0x0000, 0x031A }, { 0x0000, 0x032B },
-};
-
-ExhaustFrame type_b_level_exhaust_frames[2] = {
-    { 0x0000, 0x031B }, { 0x0000, 0x032C },
-};
-
-ExhaustFrame player_exhaust_sprites_01_01[2] = {
-    { 0x0000, 0x031C }, { 0x0000, 0x032D },
-};
-
-ExhaustFrame player_exhaust_sprites_01_02[2] = {
-    { 0x0000, 0x031D }, { 0x0000, 0x032E },
-};
-
-ExhaustFrame player_exhaust_sprites_01_03[2] = {
-    { 0x0000, 0x031E }, { 0x0000, 0x032F },
-};
-
-ExhaustFrame player_exhaust_sprites_01_04[2] = {
-    { 0x0000, 0x031F }, { 0x0000, 0x0330 },
-};
-
-ExhaustFrame player_exhaust_sprites_01_05[2] = {
-    { 0x0000, 0x0320 }, { 0x0000, 0x0331 },
-};
-
-ExhaustFrame player_exhaust_sprites_01_06[2] = {
-    { 0x0000, 0x0321 }, { 0x0000, 0x0332 },
-};
-
-ExhaustFrame player_exhaust_sprites_01_07[2] = {
-    { 0x0000, 0x0322 }, { 0x0000, 0x0333 },
-};
-
-ExhaustFrame player_exhaust_sprites_01_08[2] = {
-    { 0x0000, 0x0323 }, { 0x0000, 0x0334 },
+ExhaustFrame type_b_exhaust_animation[SHIP_ROLL_COUNT][2] PS2_SMALL_DATA = {
+    { { 0x0000, 0x0313 }, { 0x0000, 0x0324 } },
+    { { 0x0000, 0x0314 }, { 0x0000, 0x0325 } },
+    { { 0x0000, 0x0315 }, { 0x0000, 0x0326 } },
+    { { 0x0000, 0x0316 }, { 0x0000, 0x0327 } },
+    { { 0x0000, 0x0317 }, { 0x0000, 0x0328 } },
+    { { 0x0000, 0x0318 }, { 0x0000, 0x0329 } },
+    { { 0x0000, 0x0319 }, { 0x0000, 0x032A } },
+    { { 0x0000, 0x031A }, { 0x0000, 0x032B } },
+    { { 0x0000, 0x031B }, { 0x0000, 0x032C } },
+    { { 0x0000, 0x031C }, { 0x0000, 0x032D } },
+    { { 0x0000, 0x031D }, { 0x0000, 0x032E } },
+    { { 0x0000, 0x031E }, { 0x0000, 0x032F } },
+    { { 0x0000, 0x031F }, { 0x0000, 0x0330 } },
+    { { 0x0000, 0x0320 }, { 0x0000, 0x0331 } },
+    { { 0x0000, 0x0321 }, { 0x0000, 0x0332 } },
+    { { 0x0000, 0x0322 }, { 0x0000, 0x0333 } },
+    { { 0x0000, 0x0323 }, { 0x0000, 0x0334 } },
 };
 
 PackedGameAddress player_exhaust_slow_sprite_tables[2] = { { 0, 1 }, { 2, 3 } };
 
-ExhaustFrame player_exhaust_sprites_01_12[2] = {
-    { 0x0000, 0x0335 }, { 0x0000, 0x0346 },
+ExhaustFrame type_a_slow_exhaust_animation[SHIP_ROLL_COUNT][2] PS2_SMALL_DATA = {
+    { { 0x0000, 0x0335 }, { 0x0000, 0x0346 } },
+    { { 0x0000, 0x0336 }, { 0x0000, 0x0347 } },
+    { { 0x0000, 0x0337 }, { 0x0000, 0x0348 } },
+    { { 0x0000, 0x0338 }, { 0x0000, 0x0349 } },
+    { { 0x0000, 0x0339 }, { 0x0000, 0x034A } },
+    { { 0x0000, 0x033A }, { 0x0000, 0x034B } },
+    { { 0x0000, 0x033B }, { 0x0000, 0x034C } },
+    { { 0x0000, 0x033C }, { 0x0000, 0x034D } },
+    { { 0x0000, 0x033D }, { 0x0000, 0x034E } },
+    { { 0x0000, 0x033E }, { 0x0000, 0x034F } },
+    { { 0x0000, 0x033F }, { 0x0000, 0x0350 } },
+    { { 0x0000, 0x0340 }, { 0x0000, 0x0351 } },
+    { { 0x0000, 0x0341 }, { 0x0000, 0x0352 } },
+    { { 0x0000, 0x0342 }, { 0x0000, 0x0353 } },
+    { { 0x0000, 0x0343 }, { 0x0000, 0x0354 } },
+    { { 0x0000, 0x0344 }, { 0x0000, 0x0355 } },
+    { { 0x0000, 0x0345 }, { 0x0000, 0x0356 } },
 };
 
-ExhaustFrame player_exhaust_sprites_01_13[2] = {
-    { 0x0000, 0x0336 }, { 0x0000, 0x0347 },
-};
-
-ExhaustFrame player_exhaust_sprites_01_14[2] = {
-    { 0x0000, 0x0337 }, { 0x0000, 0x0348 },
-};
-
-ExhaustFrame player_exhaust_sprites_01_15[2] = {
-    { 0x0000, 0x0338 }, { 0x0000, 0x0349 },
-};
-
-ExhaustFrame player_exhaust_sprites_01_16[2] = {
-    { 0x0000, 0x0339 }, { 0x0000, 0x034A },
-};
-
-ExhaustFrame player_exhaust_sprites_01_17[2] = {
-    { 0x0000, 0x033A }, { 0x0000, 0x034B },
-};
-
-ExhaustFrame player_exhaust_sprites_01_18[2] = {
-    { 0x0000, 0x033B }, { 0x0000, 0x034C },
-};
-
-ExhaustFrame player_exhaust_sprites_01_19[2] = {
-    { 0x0000, 0x033C }, { 0x0000, 0x034D },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_00[2] = {
-    { 0x0000, 0x033D }, { 0x0000, 0x034E },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_01[2] = {
-    { 0x0000, 0x033E }, { 0x0000, 0x034F },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_02[2] = {
-    { 0x0000, 0x033F }, { 0x0000, 0x0350 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_03[2] = {
-    { 0x0000, 0x0340 }, { 0x0000, 0x0351 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_04[2] = {
-    { 0x0000, 0x0341 }, { 0x0000, 0x0352 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_05[2] = {
-    { 0x0000, 0x0342 }, { 0x0000, 0x0353 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_06[2] = {
-    { 0x0000, 0x0343 }, { 0x0000, 0x0354 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_07[2] = {
-    { 0x0000, 0x0344 }, { 0x0000, 0x0355 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_08[2] = {
-    { 0x0000, 0x0345 }, { 0x0000, 0x0356 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_12[2] = {
-    { 0x0000, 0x0357 }, { 0x0000, 0x0368 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_13[2] = {
-    { 0x0000, 0x0358 }, { 0x0000, 0x0369 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_14[2] = {
-    { 0x0000, 0x0359 }, { 0x0000, 0x036A },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_15[2] = {
-    { 0x0000, 0x035A }, { 0x0000, 0x036B },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_16[2] = {
-    { 0x0000, 0x035B }, { 0x0000, 0x036C },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_17[2] = {
-    { 0x0000, 0x035C }, { 0x0000, 0x036D },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_18[2] = {
-    { 0x0000, 0x035D }, { 0x0000, 0x036E },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_00_19[2] = {
-    { 0x0000, 0x035E }, { 0x0000, 0x036F },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_01_00[2] = {
-    { 0x0000, 0x035F }, { 0x0000, 0x0370 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_01_01[2] = {
-    { 0x0000, 0x0360 }, { 0x0000, 0x0371 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_01_02[2] = {
-    { 0x0000, 0x0361 }, { 0x0000, 0x0372 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_01_03[2] = {
-    { 0x0000, 0x0362 }, { 0x0000, 0x0373 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_01_04[2] = {
-    { 0x0000, 0x0363 }, { 0x0000, 0x0374 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_01_05[2] = {
-    { 0x0000, 0x0364 }, { 0x0000, 0x0375 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_01_06[2] = {
-    { 0x0000, 0x0365 }, { 0x0000, 0x0376 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_01_07[2] = {
-    { 0x0000, 0x0366 }, { 0x0000, 0x0377 },
-};
-
-ExhaustFrame player_exhaust_slow_sprites_01_08[2] = {
-    { 0x0000, 0x0367 }, { 0x0000, 0x0378 },
+ExhaustFrame type_b_slow_exhaust_animation[SHIP_ROLL_COUNT][2] PS2_SMALL_DATA = {
+    { { 0x0000, 0x0357 }, { 0x0000, 0x0368 } },
+    { { 0x0000, 0x0358 }, { 0x0000, 0x0369 } },
+    { { 0x0000, 0x0359 }, { 0x0000, 0x036A } },
+    { { 0x0000, 0x035A }, { 0x0000, 0x036B } },
+    { { 0x0000, 0x035B }, { 0x0000, 0x036C } },
+    { { 0x0000, 0x035C }, { 0x0000, 0x036D } },
+    { { 0x0000, 0x035D }, { 0x0000, 0x036E } },
+    { { 0x0000, 0x035E }, { 0x0000, 0x036F } },
+    { { 0x0000, 0x035F }, { 0x0000, 0x0370 } },
+    { { 0x0000, 0x0360 }, { 0x0000, 0x0371 } },
+    { { 0x0000, 0x0361 }, { 0x0000, 0x0372 } },
+    { { 0x0000, 0x0362 }, { 0x0000, 0x0373 } },
+    { { 0x0000, 0x0363 }, { 0x0000, 0x0374 } },
+    { { 0x0000, 0x0364 }, { 0x0000, 0x0375 } },
+    { { 0x0000, 0x0365 }, { 0x0000, 0x0376 } },
+    { { 0x0000, 0x0366 }, { 0x0000, 0x0377 } },
+    { { 0x0000, 0x0367 }, { 0x0000, 0x0378 } },
 };
 
 PackedGameAddress exhaust_placement_by_ship[2] = { { 0, 1 }, { 2, 3 } };
 
-ExhaustPlacement type_a_exhaust_placement[1] = {
-    { -1920, -1024, 0x0220, 0 },
+ExhaustPlacement type_a_exhaust_placement[1] PS2_SMALL_DATA = {
+    { -1920, -1024, 0x0220 },
 };
 
-ExhaustPlacement type_b_exhaust_placement[1] = {
-    { -1856, -512, 0x0210, 0 },
+ExhaustPlacement type_b_exhaust_placement[1] PS2_SMALL_DATA = {
+    { -1856, -512, 0x0210 },
 };
 
 PackedGameAddress slow_exhaust_placement_by_ship[2] = { { 0, 1 }, { 2, 3 } };
 
-ExhaustPlacement type_a_slow_exhaust_placement[1] = {
-    { -1024, -1024, 0x0420, 0 },
+ExhaustPlacement type_a_slow_exhaust_placement[1] PS2_SMALL_DATA = {
+    { -1024, -1024, 0x0420 },
 };
 
 ShipBurstFrame ship_burst_flash[5] PS2_SMALL_DATA = {
@@ -744,7 +560,6 @@ BombDisplayTable bomb_display_data PS2_SMALL_DATA = {
 
 #ifdef DDPDOJ_PC
 #include <stddef.h>
-#include "pc_data_alias.h"
 
 _Static_assert(offsetof(ShipBurstSequence, end) == 38 * 4, "ship burst end marker");
 _Static_assert(sizeof(ShipBurstSequence) == 0xA0, "ship burst timeline size");
@@ -753,30 +568,14 @@ _Static_assert(sizeof(ShipBurstWallFrame) == 16, "ship burst wall frame step");
 _Static_assert(sizeof(ShipBurstFrame) == 8, "ship burst frame step");
 _Static_assert(sizeof(ShipRollSprite) == 4, "ship roll sprite step");
 _Static_assert(sizeof(ShipRollHitbox) == 4, "ship roll hitbox step");
+_Static_assert(offsetof(SlowExhaustRoll, placement) == 0x48, "slow exhaust placement offset");
+_Static_assert(offsetof(ExhaustBankAnimations, animations) == 0x58, "bank animation offset");
+_Static_assert(sizeof(ExhaustBankAnimations) == 0xC0, "bank animation table size");
 _Static_assert(sizeof(ExhaustFrame) == 4, "exhaust animation frame step");
-_Static_assert(sizeof(ExhaustPlacement) == 8, "exhaust placement size");
+_Static_assert(sizeof(ExhaustPlacement) == 6, "exhaust placement size");
 _Static_assert(offsetof(ExhaustPlacement, look) == 4, "exhaust palette and size offset");
 _Static_assert(offsetof(BombDisplayTable, laser_bomb) == 4, "laser bomb selection offset");
 _Static_assert(offsetof(BombDisplayTable, option_frames) == 8, "shared option frame offset");
 _Static_assert(sizeof(BombDisplayTable) == 16, "bomb selection and option frames size");
-
-PC_DATA_ALIAS(player_exhaust_sprites_00, player_shield_sprites_01, 0x30);
-PC_DATA_ALIAS(player_exhaust_sprites_01, player_shield_sprites_01, 0x80);
-PC_DATA_ALIAS(player_exhaust_slow_sprites_00, player_shield_sprites_01, 0xd0);
-PC_DATA_ALIAS(player_exhaust_slow_sprites_01, player_shield_sprites_01, 0x120);
-
-PC_DATA_ALIAS(D_00255D48, player_shield_sprites_01, 0x148);
-PC_DATA_ALIAS(D_00255DB8, player_shield_sprites_01, 0x1b8);
-PC_DATA_ALIAS(D_00255DC8, player_shield_sprites_01, 0x1c8);
-PC_DATA_ALIAS(D_00255DD8, player_shield_sprites_01, 0x1d8);
-PC_DATA_ALIAS(D_00255DE8, player_shield_sprites_01, 0x1e8);
-PC_DATA_ALIAS(D_00255DF8, player_shield_sprites_01, 0x1f8);
-PC_DATA_ALIAS(D_00255E08, player_shield_sprites_01, 0x208);
-PC_DATA_ALIAS(D_00255E78, player_shield_sprites_01, 0x278);
-PC_DATA_ALIAS(D_00255E88, player_shield_sprites_01, 0x288);
-PC_DATA_ALIAS(D_00255E98, player_shield_sprites_01, 0x298);
-PC_DATA_ALIAS(D_00255EA8, player_shield_sprites_01, 0x2a8);
-PC_DATA_ALIAS(D_00255EB8, player_shield_sprites_01, 0x2b8);
-PC_DATA_ALIAS(D_00255EC8, player_shield_sprites_01, 0x2c8);
 
 #endif

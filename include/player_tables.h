@@ -21,6 +21,9 @@ typedef struct {
     u16 hit_x_minus;
 } ShipRollHitbox;
 
+extern ShipRollSprite player_shield_start_sprites[];
+extern ShipRollSprite player_shield_sprites_00[];
+extern ShipRollSprite player_shield_sprites_01[];
 extern ShipRollSprite player_ship_sprites_00[];
 extern ShipRollSprite player_ship_sprites_01[];
 extern ShipRollHitbox player_ship_hitboxes_00[];

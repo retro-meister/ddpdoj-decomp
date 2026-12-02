@@ -2945,7 +2945,6 @@ void p2_draw_while_entering(void) {
 s32 player_draw_unused();
 s32 ship_afterimage_update();
 s32 sprite_draw_with_players();
-extern u16 player_shield_start_sprites[];
 extern u16 player_draw_table[];
 extern u16 player_shield_palettes[];
 extern PackedGameAddress player_shield_sprite_tables[];

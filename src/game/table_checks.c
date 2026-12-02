@@ -313,8 +313,6 @@ extern u16 stage2_scroll_event_lists[];
 extern u16 stage3_scroll_event_lists[];
 extern u16 stage4_scroll_event_lists[];
 extern u16 stage5_scroll_event_lists[];
-extern ExhaustFrame type_a_level_exhaust_frames[];
-extern ExhaustFrame type_b_level_exhaust_frames[];
 extern void bullet_type_setup_00(void);
 extern void bullet_type_setup_03(void);
 extern void bullet_type_setup_17(void);
@@ -2380,11 +2378,11 @@ void checked_pointers_store(void) {
     if (selection_exhaust_by_ship[0][0] != 0x0) {
         printf("error! subsel_fig_barner[0]\n");
     }
-    STORE_ARCADE_ADDRESS(selection_exhaust_by_ship[0], type_a_level_exhaust_frames);
+    STORE_ARCADE_ADDRESS(selection_exhaust_by_ship[0], type_a_exhaust_animation[SHIP_LEVEL_ROLL]);
     if (selection_exhaust_by_ship[1][0] != 0x2) {
         printf("error! subsel_fig_barner[2]\n");
     }
-    STORE_ARCADE_ADDRESS(selection_exhaust_by_ship[1], type_b_level_exhaust_frames);
+    STORE_ARCADE_ADDRESS(selection_exhaust_by_ship[1], type_b_exhaust_animation[SHIP_LEVEL_ROLL]);
     if (doll_caption_pages[0].pages.entries[0][0] != 0x0) {
         printf("error! subsel_txt_chr_1p[0]\n");
     }
