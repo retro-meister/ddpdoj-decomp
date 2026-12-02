@@ -22,8 +22,8 @@ void pc_combat_capture(PcCombatPools *state)
     memcpy(state->pieces, g_scenery.pieces, sizeof(g_scenery.pieces));
     state->scenery_setups = pc_arcade_address_encode((uintptr_t)g_scenery.setups);
     state->enemies = g_enemy_slots;
-    memcpy(state->entities, g_enemy_entities, sizeof(g_enemy_entities));
-    memcpy(state->spare_entities, g_spare_entities.entities, sizeof(g_spare_entities));
+    memcpy(state->entities, g_enemy_entity_pools.active.all, sizeof(g_enemy_entity_pools.active.all));
+    memcpy(state->spare_entities, g_enemy_entity_pools.spare.entities, sizeof(g_enemy_entity_pools.spare));
     memcpy(state->requests, g_spawn_requests, sizeof(g_spawn_requests));
     state->spare_request = g_spawn_request_spare;
     memcpy(state->placement, g_stage_enemy_cursor, sizeof(g_stage_enemy_cursor));
@@ -52,8 +52,8 @@ bool pc_combat_restore(const PcCombatPools *state)
     memcpy(g_scenery.pieces, state->pieces, sizeof(g_scenery.pieces));
     g_scenery.setups = (ScenerySetup *)pc_arcade_address_decode(state->scenery_setups);
     g_enemy_slots = state->enemies;
-    memcpy(g_enemy_entities, state->entities, sizeof(g_enemy_entities));
-    memcpy(g_spare_entities.entities, state->spare_entities, sizeof(g_spare_entities));
+    memcpy(g_enemy_entity_pools.active.all, state->entities, sizeof(g_enemy_entity_pools.active.all));
+    memcpy(g_enemy_entity_pools.spare.entities, state->spare_entities, sizeof(g_enemy_entity_pools.spare));
     memcpy(g_spawn_requests, state->requests, sizeof(g_spawn_requests));
     g_spawn_request_spare = state->spare_request;
     memcpy(g_stage_enemy_cursor, state->placement, sizeof(g_stage_enemy_cursor));

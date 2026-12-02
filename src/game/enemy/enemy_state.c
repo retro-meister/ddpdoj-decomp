@@ -14,33 +14,6 @@ u16 g_spawn_request_end __attribute__((aligned(4)));
 /* .bss (the compiler lays these out in reverse) */
 u8 g_stage_enemy_cursor[32];
 EnemySlots g_enemy_slots;
-SpareEntities g_spare_entities;
-#ifdef DDPDOJ_PC
-/* Collision scans cross the first and second pools and the Death Label boss parts. */
-_Alignas(16) Entity g_enemy_entities[150];
-#else
-#ifdef DEATH_LABEL
-u8 g_twin_boss_second_fire_point[1024];
-u8 g_twin_boss_first_fire_point[32];
-u8 g_twin_boss_second[32];
-#endif
-#ifdef DEATH_LABEL
-Entity g_enemy_entities_second[16];
-#else
-Entity g_enemy_entities_second[50];
-#endif
-Entity g_enemy_entities[100];
-#endif
+EnemyEntityPools g_enemy_entity_pools;
 EnemyState g_spawn_requests[40];
 EnemyState g_spawn_request_spare;
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(g_enemy_entities_second, g_enemy_entities, 0xc80);
-#ifdef DEATH_LABEL
-PC_DATA_ALIAS(g_twin_boss_second, g_enemy_entities, 0xe80);
-PC_DATA_ALIAS(g_twin_boss_first_fire_point, g_enemy_entities, 0xea0);
-PC_DATA_ALIAS(g_twin_boss_second_fire_point, g_enemy_entities, 0xec0);
-#endif
-#endif

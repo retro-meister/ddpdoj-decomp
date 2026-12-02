@@ -29,9 +29,34 @@ typedef union {
     BossTrailPosition stage3_body[20];
 } SpareEntities;
 
-extern SpareEntities g_spare_entities;
+typedef union {
+    Entity all[150];
+    struct {
+        Entity primary[100];
+        Entity secondary[50];
+    } banks;
+    struct {
+        Entity before_second_boss[116];
+        Entity second_boss, first_fire_point, second_fire_point;
+        Entity remaining_parts[31];
+    } twins;
+} ActiveEnemyEntities;
+
+typedef union {
+    struct {
+        ActiveEnemyEntities active;
+        SpareEntities spare;
+    };
+    struct {
+        s8 primary[0xC80], secondary[0x640], spare[0x640];
+    } bytes;
+} EnemyEntityPools;
+
+extern EnemyEntityPools g_enemy_entity_pools;
 
 #ifdef DDPDOJ_PC
+_Static_assert(sizeof(ActiveEnemyEntities) == 0x12C0, "two enemy entity banks");
+_Static_assert(sizeof(EnemyEntityPools) == 0x1900, "enemy and spare entity storage");
 _Static_assert(sizeof(SpareEntities) == 1600, "spare Entity pool and ending storage");
 #endif
 

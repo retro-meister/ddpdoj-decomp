@@ -71,7 +71,7 @@ static void prepare_black_label_credits(void)
 
 void credits_roll_begin(void)
 {
-    reg_a6 = (u8 *)g_spare_entities.credit_lines;
+    reg_a6 = (u8 *)g_enemy_entity_pools.spare.credit_lines;
     reg_d7.w = CREDIT_LINES - 1;
 
     do {
@@ -105,7 +105,7 @@ void credits_roll_update(void) {
     goto move_lines;
 start_line:
     g_credits_roll.wait = 0;
-    reg_a6 = (u8 *)g_spare_entities.credit_lines;
+    reg_a6 = (u8 *)g_enemy_entity_pools.spare.credit_lines;
     reg_d7.w = CREDIT_LINES - 1;
 find_free_line:
     if (LINE(reg_a6)->active != 0) goto try_next_slot;
@@ -123,7 +123,7 @@ try_next_slot:
     reg_d7.h[0] = tmp;
     if (((s64) ((s64) (tmp & 0xFFFF) << 0x30) >> 0x30) >= 0) goto find_free_line;
 move_lines:
-    reg_a6 = (u8 *)g_spare_entities.credit_lines;
+    reg_a6 = (u8 *)g_enemy_entity_pools.spare.credit_lines;
     reg_d7.w = CREDIT_LINES - 1;
 move_line:
     if (LINE(reg_a6)->active == 0) goto next_line;

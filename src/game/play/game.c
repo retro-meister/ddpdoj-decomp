@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "bullet_pool.h"
 #include "enemy_animation.h"
 #include "replay.h"
@@ -1367,7 +1368,7 @@ void enemy_anims_update(void) {
 
     reg_d0.h[0] = 0x95;
     reg_d1.w = 0;
-    reg_a0 = (u8 *)g_enemy_entities;
+    reg_a0 = (u8 *)g_enemy_entity_pools.active.all;
 clear_inactive_enemy:
     bits = *(u8 *)(reg_a0 + 1);
     if (bits == 0) goto advance_enemy;

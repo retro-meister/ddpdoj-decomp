@@ -36,13 +36,6 @@ extern u16 g_spawn_request_end;
 extern u16 g_enemy_count_second;
 extern u16 g_enemy_count;
 
-#ifndef DDPDOJ_PC
-/* The reset clears the entity pools as bytes through the first one's address: the
-   three entity pools follow one another. */
-typedef struct { s8 first[0xC80]; s8 second[0x640]; s8 spare[0x640]; } EntityBytes;
-extern EntityBytes g_enemy_entities_as_bytes;
-#endif
-
 void enemies_reset(void) {
     s32 i;
 
@@ -58,20 +51,15 @@ void enemies_reset(void) {
     for (i = 0; i < 0x50; i++) {
         g_enemy_slots.bytes.none[i] = 0;
     }
-#ifdef DDPDOJ_PC
-    memset(g_enemy_entities, 0, sizeof(g_enemy_entities));
-    memset(&g_spare_entities, 0, sizeof(g_spare_entities));
-#else
-    for (i = 0; i < 0xC80; i++) {
-        g_enemy_entities_as_bytes.first[i] = 0;
+    for (i = 0; i < (s32)sizeof(g_enemy_entity_pools.bytes.primary); i++) {
+        g_enemy_entity_pools.bytes.primary[i] = 0;
     }
-    for (i = 0; i < 0x640; i++) {
-        g_enemy_entities_as_bytes.second[i] = 0;
+    for (i = 0; i < (s32)sizeof(g_enemy_entity_pools.bytes.secondary); i++) {
+        g_enemy_entity_pools.bytes.secondary[i] = 0;
     }
-    for (i = 0; i < 0x640; i++) {
-        g_enemy_entities_as_bytes.spare[i] = 0;
+    for (i = 0; i < (s32)sizeof(g_enemy_entity_pools.bytes.spare); i++) {
+        g_enemy_entity_pools.bytes.spare[i] = 0;
     }
-#endif
     g_spawn_request_end = 0;
     g_enemy_frame_effects.unread_00 = 0;
     g_enemy_frame_effects.tanks_destroyed = 0;
@@ -301,7 +289,7 @@ void enemies_remove_all(u8 *arg1) {
     u8 temp_a0;
 
     var_a1 = (u8 *)(arg1);
-    reg_a0 = (u8 *)g_enemy_entities;
+    reg_a0 = (u8 *)g_enemy_entity_pools.active.all;
     reg_d3.w = 0x63;
     do {
         temp_a0 = *(u8 *)(reg_a0 + 1);
@@ -329,12 +317,12 @@ s32 enemy_entities_claim(void) {
     reg_d2.b[0] = *(u8 *)(reg_a5 + 0xC);
     if ((s8)reg_d2.b[0] >= 0) goto block_2;
 block_1:
-    reg_a6 = (u8 *)g_enemy_entities_second;
+    reg_a6 = (u8 *)g_enemy_entity_pools.active.banks.secondary;
     reg_d2.w = 0x32;
     goto loop_3;
 block_2:
     if (reg_d2.w & 0x20) goto block_1;
-    reg_a6 = (u8 *)g_enemy_entities;
+    reg_a6 = (u8 *)g_enemy_entity_pools.active.all;
     reg_d2.w = 0x64;
 loop_3:
     reg_tmp2.w = reg_d2.h[0];

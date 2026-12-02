@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "doll_select.h"
 #include "coin_slot.h"
 #include "continue_screen.h"
@@ -339,13 +340,13 @@ static SDL_GamepadButton replay_menu_button(bool *confirmed, int slot)
 
 static bool has_relocated_enemy(void)
 {
-    const uintptr_t first = (uintptr_t)g_enemy_entities;
+    const uintptr_t first = (uintptr_t)g_enemy_entity_pools.active.all;
     for (size_t i = 0; i < SDL_arraysize(g_enemy_slots.slot.others); ++i) {
         const EnemyState *enemy = &g_enemy_slots.slot.others[i];
         if (!enemy->state.h) continue;
         u32 slot = ((u32)enemy->entities[0] << 16) | enemy->entities[1];
         uintptr_t p = pc_arcade_address_decode(slot);
-        if (p - first >= sizeof(g_enemy_entities) || (p - first) % sizeof(Entity)) continue;
+        if (p - first >= sizeof(g_enemy_entity_pools.active.all) || (p - first) % sizeof(Entity)) continue;
         EnemyRoutines *table = enemy->kind < 128 ? g_enemy_routines : g_enemy_routines_high;
         u32 callback = ((u32)enemy->routine[0] << 16) | enemy->routine[1];
         if (((Entity *)p)->flags.h && callback &&

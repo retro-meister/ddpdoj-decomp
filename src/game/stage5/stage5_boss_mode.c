@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "bullet_pool.h"
 #include "common.h"
 #include "black_label.h"
@@ -889,7 +890,6 @@ s32 stage5_boss_form3_take_hits();
 extern u16 g_true_last_boss;
 
 #ifdef DEATH_LABEL
-extern u8 g_twin_boss_second[];
 #endif
 
 void stage5_boss_mode_form2_to_form3() {
@@ -922,8 +922,8 @@ void stage5_boss_mode_form2_to_form3() {
             reg_d0.w = MAIN_OR_DEATH_LABEL(4, 16);
             boss_movement_start();
 #ifdef DEATH_LABEL
-            ENTITY(g_twin_boss_second)->y.h = ENTITY(g_enemy_entities_second)->y.h;
-            ENTITY(g_twin_boss_second)->x.h = ENTITY(g_enemy_entities_second)->x.h;
+            g_enemy_entity_pools.active.twins.second_boss.y.h = ENTITY(g_enemy_entity_pools.active.banks.secondary)->y.h;
+            g_enemy_entity_pools.active.twins.second_boss.x.h = ENTITY(g_enemy_entity_pools.active.banks.secondary)->x.h;
 #endif
             STAGE5_DAMAGE(reg_a6)->form = 2;
             g_true_last_boss = 0xFFFF;

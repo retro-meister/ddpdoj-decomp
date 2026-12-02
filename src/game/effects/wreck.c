@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "effect_tables.h"
 #include "explosion.h"
 #include "bullet_pool.h"
@@ -148,8 +149,8 @@ void startup_pointers_store_a(void) {
     STORE_POINTER(debug_list_views[12].entries, (u16 *)&g_p2_laser_impact);
     STORE_POINTER(debug_list_views[13].entries, g_p1_weapon_levels);
     STORE_POINTER(debug_list_views[14].entries, g_p2_weapon_levels);
-    STORE_POINTER(debug_list_views[15].entries, ((u16 *)g_enemy_entities));
-    STORE_POINTER(debug_list_views[16].entries, ((u16 *)g_enemy_entities_second));
+    STORE_POINTER(debug_list_views[15].entries, ((u16 *)g_enemy_entity_pools.active.all));
+    STORE_POINTER(debug_list_views[16].entries, ((u16 *)g_enemy_entity_pools.active.banks.secondary));
     STORE_POINTER(debug_list_views[17].entries, g_item_slots);
     STORE_POINTER(debug_list_views[18].entries, &(*(u32 *)&g_p1_laser_stop_y));
     STORE_POINTER(debug_list_views[19].entries, &(*(u32 *)&g_p2_laser_stop_y));

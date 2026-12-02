@@ -238,7 +238,7 @@ void ending_mode_set(void) {
 extern u8 ending_fade_in_table_at_4[];
 
 void ending_text_lines_clear(void) {
-    reg_a3 = (u8 *)g_spare_entities.ending_glyphs;
+    reg_a3 = (u8 *)g_enemy_entity_pools.spare.ending_glyphs;
     reg_d7.h[0] = 0xC7;
     do {
         ((EndingGlyph *)reg_a3)->sprite_high = 0;
@@ -266,7 +266,7 @@ void sprite_draw_layer3_keep(void);
 #endif
 
 void ending_text_lines_draw(void) {
-    reg_a3 = (u8 *)g_spare_entities.ending_glyphs;
+    reg_a3 = (u8 *)g_enemy_entity_pools.spare.ending_glyphs;
     reg_d7.h[0] = 0xC7;
     do {
         reg_d2.h[1] = ((EndingGlyph *)reg_a3)->sprite_high;
@@ -293,7 +293,7 @@ void ending_text_lines_draw(void) {
 void ending_text_lines_place(void) {
     u32 tmp;
 
-    reg_a3 = (u8 *)g_spare_entities.ending_glyphs;
+    reg_a3 = (u8 *)g_enemy_entity_pools.spare.ending_glyphs;
     reg_d7.h[0] = 0xC7;
 find_free_glyph:
     reg_tmp.h[1] = ((EndingGlyph *)reg_a3)->sprite_high;

@@ -123,7 +123,7 @@ void stage3_midboss_start(void) {
     reg_tmp.w = 0xF0001C00;
     ENTITY(reg_a6)->y.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->x.h = (u16) reg_tmp.h[0];
-    (*(u16 **)&reg_a0) = (u16 *)g_spare_entities.stage3_body;
+    (*(u16 **)&reg_a0) = (u16 *)g_enemy_entity_pools.spare.stage3_body;
     reg_d1.h[1] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d0.w = 9;
@@ -199,8 +199,8 @@ next_3:
 next_1:
     reg_d0.h[1] = ENTITY(reg_a6)->y.h;
     reg_d0.h[0] = ENTITY(reg_a6)->x.h;
-    reg_a0 = (u8 *)(g_spare_entities.stage3_body + 10);
-    p = (u8 *)&g_spare_entities.stage3_body[9];
+    reg_a0 = (u8 *)(g_enemy_entity_pools.spare.stage3_body + 10);
+    p = (u8 *)&g_enemy_entity_pools.spare.stage3_body[9];
     reg_a1 = p;
     reg_d1.w = 8;
 shift_body_trail:
@@ -216,7 +216,7 @@ shift_body_trail:
     *(u16 *)(reg_a1 + 0) = reg_d0.h[1];
     *(u16 *)(reg_a1 + 2) = reg_d0.h[0];
     reg_d0.h[1] = *(u16 *)p;
-    reg_d0.h[0] = g_spare_entities.stage3_body[9].x;
+    reg_d0.h[0] = g_enemy_entity_pools.spare.stage3_body[9].x;
     ENTITY(reg_a6)[1].y.h = reg_d0.h[1];
     ENTITY(reg_a6)[1].x.h = reg_d0.h[0];
     ENTITY(reg_a6)[1].x.h -= 0x1000;

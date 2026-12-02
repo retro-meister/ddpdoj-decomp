@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "bullet_pool.h"
 #include "player.h"
 #include "player_bomb.h"
@@ -2219,14 +2220,13 @@ extern u8 g_twin_boss_bullets_halved;
 extern u8 g_death_boss_form;
 extern s32 g_twin_boss_first_bullets;
 extern s32 g_twin_boss_second_bullets;
-extern u8 g_twin_boss_first_fire_point[];
 #endif
 
 void bullet_fire256_direct(void) {
 #ifdef DEATH_LABEL
     if (g_death_boss_form == 2) {
         if (g_twin_boss_bullets_halved != 0) {
-            if (reg_a6 == g_twin_boss_first_fire_point) {
+            if (reg_a6 == (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point) {
                 g_twin_boss_first_bullets += 1;
                 if (g_twin_boss_first_bullets & 1) {
                     return;

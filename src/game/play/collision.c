@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "bullet_pool.h"
 #include "player.h"
 #include "player_bomb.h"
@@ -364,7 +365,7 @@ next_17:
 #if defined(DDPDOJ_PC) || defined(DDPDOJ_BONUS_FEATURES)
 pickups_checked:
 #endif
-            reg_a6 = (u8 *)g_enemy_entities;
+            reg_a6 = (u8 *)g_enemy_entity_pools.active.all;
             reg_d6.h[0] = g_enemy_count;
             reg_d6.h[0] += g_enemy_count_second;
             if (reg_d6.h[0] != 0) {
@@ -425,7 +426,7 @@ found_40:
     {
         shots_bounds_get();
         saved_a1 = reg_a1;
-        reg_a5 = (u8 *)g_enemy_entities;
+        reg_a5 = (u8 *)g_enemy_entity_pools.active.all;
         reg_d6.h[0] = g_enemy_count;
         if (reg_d6.h[0] == 0) goto done_48;
         reg_d6.h[0] -= 1;
@@ -539,7 +540,7 @@ end_59:
         tmp_dec = reg_d6.h[0] - 1; reg_d6.h[0] = tmp_dec;
         if (((s64) ((s64) (tmp_dec & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_48;
 done_48:
-        reg_a5 = (u8 *)g_enemy_entities_second;
+        reg_a5 = (u8 *)g_enemy_entity_pools.active.banks.secondary;
         reg_d6.h[0] = g_enemy_count_second;
         if (reg_d6.h[0] == 0) goto done_76;
         reg_d6.h[0] -= 1;
@@ -677,7 +678,7 @@ exit_40:
         reg_d3.h[0] = reg_d2.h[0];
         reg_d2.h[0] += *(u16 *)reg_a0; reg_a0 += 2;
         reg_d3.h[0] -= *(u16 *)reg_a0; reg_a0 += 2;
-        reg_a5 = (u8 *)g_enemy_entities;
+        reg_a5 = (u8 *)g_enemy_entity_pools.active.all;
         reg_d7.h[0] = 0x95;
 loop_100:
         reg_d4.h[0] = ENTITY(reg_a5)->flags.h;
@@ -734,7 +735,7 @@ check_110:
         reg_d3.h[0] = reg_d2.h[0];
         reg_d2.h[0] += *(u16 *)reg_a0; reg_a0 += 2;
         reg_d3.h[0] -= *(u16 *)reg_a0; reg_a0 += 2;
-        reg_a5 = (u8 *)g_enemy_entities;
+        reg_a5 = (u8 *)g_enemy_entity_pools.active.all;
         reg_d7.h[0] = 0x95;
 loop_110:
         reg_d4.b[0] = ENTITY(reg_a5)->flags.b[1];
@@ -785,7 +786,7 @@ block_120:
             g_laser_bomb_hit_position = 0x7800;
             g_laser_bomb_hit_entity = reg_d0.w;
             if (!(reg_d5.h[0] & 0xFFFF & 1)) {
-                reg_a5 = (u8 *)g_enemy_entities;
+                reg_a5 = (u8 *)g_enemy_entity_pools.active.all;
                 reg_d6.h[0] = g_collision_hit_bits;
                 reg_d7.h[0] = 0x95;
                 reg_d5.w = 0x50;
@@ -883,7 +884,7 @@ next_130:
                 return;
             }
             bomb_bounds_get();
-            reg_a5 = (u8 *)g_enemy_entities_second;
+            reg_a5 = (u8 *)g_enemy_entity_pools.active.banks.secondary;
             reg_d7.w = 0x31;
             goto loop_140;
 skip_140:
@@ -1027,7 +1028,7 @@ done_140:
                 }
             }
             reg_a1 = reg_a0;
-            reg_a5 = (u8 *)g_enemy_entities;
+            reg_a5 = (u8 *)g_enemy_entity_pools.active.all;
             reg_d7.h[0] = 0x63;
             goto loop_150;
 skip_150:
@@ -1286,7 +1287,7 @@ add_hyper_damage:
     if ((s16) --reg_d7.h[0] >= 0) goto add_hyper_damage;
     ((PlayerLaserBeam *)reg_a1)->damage = reg_d5.h[0];
 scan_first_pool:
-    reg_a5 = (u8 *)g_enemy_entities;
+    reg_a5 = (u8 *)g_enemy_entity_pools.active.all;
     reg_d7.h[0] = 0x63;
     goto check_enemy;
 skip_enemy:
@@ -1379,7 +1380,7 @@ add_hyper_damage:
     if ((s16) --reg_d7.h[0] >= 0) goto add_hyper_damage;
     ((PlayerLaserBeam *)reg_a1)->damage = reg_d5.h[0];
 scan_second_pool:
-    reg_a5 = (u8 *)g_enemy_entities_second;
+    reg_a5 = (u8 *)g_enemy_entity_pools.active.banks.secondary;
     reg_d7.h[0] = 0x31;
     goto check_enemy;
 skip_enemy:

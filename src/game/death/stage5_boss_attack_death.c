@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "player.h"
 #include "common.h"
 #include "entity.h"
@@ -7,10 +8,9 @@
 void twin_boss_second_fire_point_follow(void);
 void twin_boss_first_fire_point_follow(void);
 
-extern u8 g_twin_boss_first_fire_point[];
 
 s32 twin_boss_fire_point_is_first(void) {
-    return reg_a6 == g_twin_boss_first_fire_point;
+    return reg_a6 == (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
 }
 
 s32 bullet_fire256();
@@ -997,17 +997,15 @@ void twin_boss_fire_point_follow(void) {
     }
 }
 
-extern u8 g_twin_boss_second[];
-extern u8 g_twin_boss_second_fire_point[];
 
 void twin_boss_second_fire_point_follow(void) {
-    ENTITY(g_twin_boss_second_fire_point)->y.h = ENTITY(g_twin_boss_second)->y.h;
-    ENTITY(g_twin_boss_second_fire_point)->x.h = ENTITY(g_twin_boss_second)->x.h;
+    g_enemy_entity_pools.active.twins.second_fire_point.y.h = g_enemy_entity_pools.active.twins.second_boss.y.h;
+    g_enemy_entity_pools.active.twins.second_fire_point.x.h = g_enemy_entity_pools.active.twins.second_boss.x.h;
 }
 
 void twin_boss_first_fire_point_follow(void) {
-    ENTITY(g_twin_boss_first_fire_point)->y.h = ENTITY(g_enemy_entities_second)->y.h;
-    ENTITY(g_twin_boss_first_fire_point)->x.h = ENTITY(g_enemy_entities_second)->x.h;
+    g_enemy_entity_pools.active.twins.first_fire_point.y.h = ENTITY(g_enemy_entity_pools.active.banks.secondary)->y.h;
+    g_enemy_entity_pools.active.twins.first_fire_point.x.h = ENTITY(g_enemy_entity_pools.active.banks.secondary)->x.h;
 }
 
 
@@ -1015,7 +1013,7 @@ void twin_boss_first_fire_attack_b_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_attack_b_start();
     reg_a6 = save_a6;
@@ -1027,7 +1025,7 @@ void twin_boss_first_fire_attack_b(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_attack_b();
     reg_a6 = save_a6;
@@ -1038,7 +1036,7 @@ void twin_boss_first_fire_attack_c_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_attack_c_start();
     reg_a6 = save_a6;
@@ -1050,7 +1048,7 @@ void twin_boss_first_fire_attack_c(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_attack_c();
     reg_a6 = save_a6;
@@ -1061,7 +1059,7 @@ void twin_boss_first_fire_spiral_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_spiral_start();
     reg_a6 = save_a6;
@@ -1073,7 +1071,7 @@ void twin_boss_first_fire_spiral(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_spiral();
     reg_a6 = save_a6;
@@ -1084,7 +1082,7 @@ void twin_boss_first_fire_rage_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_rage_start();
     reg_a6 = save_a6;
@@ -1096,7 +1094,7 @@ void twin_boss_first_fire_rage(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_rage();
     reg_a6 = save_a6;
@@ -1107,7 +1105,7 @@ void twin_boss_first_fire_stinger_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_stinger_start();
     reg_a6 = save_a6;
@@ -1119,7 +1117,7 @@ void twin_boss_first_fire_stinger(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_stinger();
     reg_a6 = save_a6;
@@ -1130,7 +1128,7 @@ void twin_boss_first_fire_form1_rage_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_form1_rage_start();
     reg_a6 = save_a6;
@@ -1142,7 +1140,7 @@ void twin_boss_first_fire_form1_rage(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_form1_rage();
     reg_a6 = save_a6;
@@ -1153,7 +1151,7 @@ void twin_boss_first_fire_jet_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_jet_start();
     reg_a6 = save_a6;
@@ -1165,19 +1163,18 @@ void twin_boss_first_fire_jet(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_first_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.first_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_jet();
     reg_a6 = save_a6;
 }
 
-extern u8 g_twin_boss_second_fire_point[];
 
 void twin_boss_second_fire_attack_b_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_attack_b_start();
     reg_a6 = save_a6;
@@ -1188,7 +1185,7 @@ void twin_boss_second_fire_attack_b(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_attack_b();
     reg_a6 = save_a6;
@@ -1199,7 +1196,7 @@ void twin_boss_second_fire_attack_c_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_attack_c_start();
     reg_a6 = save_a6;
@@ -1210,7 +1207,7 @@ void twin_boss_second_fire_attack_c(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_attack_c();
     reg_a6 = save_a6;
@@ -1221,7 +1218,7 @@ void twin_boss_second_fire_spiral_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_spiral_start();
     reg_a6 = save_a6;
@@ -1232,7 +1229,7 @@ void twin_boss_second_fire_spiral(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_spiral();
     reg_a6 = save_a6;
@@ -1243,7 +1240,7 @@ void twin_boss_second_fire_rage_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_rage_start();
     reg_a6 = save_a6;
@@ -1254,7 +1251,7 @@ void twin_boss_second_fire_rage(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_rage();
     reg_a6 = save_a6;
@@ -1265,7 +1262,7 @@ void twin_boss_second_fire_stinger_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_stinger_start();
     reg_a6 = save_a6;
@@ -1276,7 +1273,7 @@ void twin_boss_second_fire_stinger(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_stinger();
     reg_a6 = save_a6;
@@ -1287,7 +1284,7 @@ void twin_boss_second_fire_form1_rage_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_form1_rage_start();
     reg_a6 = save_a6;
@@ -1298,7 +1295,7 @@ void twin_boss_second_fire_form1_rage(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_form1_rage();
     reg_a6 = save_a6;
@@ -1309,7 +1306,7 @@ void twin_boss_second_fire_jet_start(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_jet_start();
     reg_a6 = save_a6;
@@ -1320,7 +1317,7 @@ void twin_boss_second_fire_jet(void) {
     u8 *save_a6;
 
     save_a6 = reg_a6;
-    reg_a6 = g_twin_boss_second_fire_point;
+    reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_fire_point;
     twin_boss_fire_point_follow();
     twin_boss_fire_jet();
     reg_a6 = save_a6;

@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "entity.h"
 #include "score_hud.h"
 #include "player_bomb.h"
@@ -3025,7 +3026,7 @@ void replay_snapshot_pointers_encode(u8 *base) {
     pointer_to_block_offset((void *)&((ReplaySnapshot *)base)->weapon_levels[0].option, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
     pointer_to_block_offset((void *)&((ReplaySnapshot *)base)->weapon_levels[1].shot, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
     pointer_to_block_offset((void *)&((ReplaySnapshot *)base)->weapon_levels[1].option, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
-    pointer_to_array_offset_swapped((void *)(base + 0x318C), (void *)g_enemy_entities_second, 0x32, 0x20);
+    pointer_to_array_offset_swapped((void *)(base + 0x318C), (void *)g_enemy_entity_pools.active.banks.secondary, 0x32, 0x20);
     pointer_to_table_index((void *)(base + 0x3226), (void *)replay_targets_lives, 2);
     pointer_to_table_index((void *)(base + 0x324A), (void *)replay_targets_lives, 2);
     for (n = 0; n < (s32)sizeof(ScoreDigitRow); n += (s32)sizeof(ScoreCell)) {
@@ -3261,7 +3262,7 @@ void replay_snapshot_pointers_decode(u8 *base) {
     REPLAY_BLOCK_DECODE((u8 *)&((ReplaySnapshot *)base)->weapon_levels[0].option, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
     REPLAY_BLOCK_DECODE((u8 *)&((ReplaySnapshot *)base)->weapon_levels[1].shot, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
     REPLAY_BLOCK_DECODE((u8 *)&((ReplaySnapshot *)base)->weapon_levels[1].option, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
-    pointer_decode(base + 0x318C, ((u16 *)g_enemy_entities_second), 0x83);
+    pointer_decode(base + 0x318C, ((u16 *)g_enemy_entity_pools.active.banks.secondary), 0x83);
     REPLAY_TABLE_DECODE(base + 0x3226, replay_targets_lives, 0x2);
     REPLAY_TABLE_DECODE(base + 0x324A, replay_targets_lives, 0x2);
     for (n = 0; n < (s32)sizeof(ScoreDigitRow); n += (s32)sizeof(ScoreCell)) {
