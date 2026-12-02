@@ -24,7 +24,7 @@ _Static_assert(sizeof(ExplosionScriptEntry) == 8, "Packed frame and timing addre
 _Static_assert(offsetof(struct ExplosionScript32Frames, frames) == 0x10, "Explosion frame data offset");
 _Static_assert(sizeof(explosion_script_14) == 0x90, "Complete explosion script size");
 
-extern u16 D_0028C0E0[];
+#include "enemy_animation.h"
 
 
 static unsigned selected_draw;
@@ -49,7 +49,7 @@ static int check_enemy_animation(void)
     return selected_draw == 5 && g_enemy_animation_tables.tank_small.flags == 0x8000 &&
            same_address(pc_enemy_animation_definition(0), &g_enemy_animation_tables.tank_small, "first enemy animation") &&
            same_address(pc_enemy_animation_definition(4), &g_enemy_animation_tables.tank_medium, "second enemy animation") &&
-           same_address(pc_enemy_animation_definition(24), D_0028C0E0, "empty enemy animation entry") &&
+           same_address(pc_enemy_animation_definition(24), empty_enemy_animation_definitions[0], "empty enemy animation entry") &&
            same_address(pc_enemy_animation_definition(0x3C), &g_enemy_animation_tables.parent_layer[5],
                         "animation using its parent draw layer");
 }

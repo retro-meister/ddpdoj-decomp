@@ -238,7 +238,6 @@ extern u16 large_tank_entities[];
 extern u16 hatch_gunner_entities[];
 extern u16 stage1_midboss_entities[];
 extern u16 stage1_midboss_fade_script[];
-extern u16 D_00263030[];
 extern u16 D_00263A50[];
 
 
@@ -3866,10 +3865,10 @@ extern u16 g_stage2_map_palettes[];
 
 
 void pointers_store_part_8(void) {
-    STORE_ARCADE_ADDRESS(D_00263030 + 48, tank_damage_small_medium_large);
-    STORE_ARCADE_ADDRESS(D_00263030 + 56, tank_damage_small_medium_large);
-    STORE_ARCADE_ADDRESS(D_00263030 + 64, tank_damage_small_medium);
-    STORE_ARCADE_ADDRESS(D_00263030 + 72, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(stage2_midboss_setup.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(stage2_midboss_setup.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(stage2_midboss_setup.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(stage2_midboss_setup.damage[3].script, tank_damage_small_medium);
     STORE_ARCADE_ADDRESS(stage2_midboss_entry_fade.runs[0].palette, stage2_midboss_sprite_colors[0]);
     STORE_ARCADE_ADDRESS(stage2_midboss_entry_fade.runs[1].palette, stage2_midboss_sprite_colors[1]);
     STORE_ARCADE_ADDRESS(stage2_midboss_entry_fade.runs[2].palette, stage2_midboss_sprite_colors[2]);

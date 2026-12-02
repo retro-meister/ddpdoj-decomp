@@ -79,13 +79,7 @@ u16 battleship_damage_animation_second[2] = {
     0x0004, 0xFFFF,
 };
 
-u16 D_0028C0E0[2] = {
-    0x0000, 0x0000,
-};
-
-u16 D_0028C0E4[2] = {
-    0x0000, 0x0000,
-};
+u16 empty_enemy_animation_definitions[2][2] = {{0, 0}, {0, 0}};
 
 u16 wreck_setups_4[2] = {
     0x0000, 0x0000,

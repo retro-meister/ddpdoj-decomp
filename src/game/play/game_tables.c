@@ -5,8 +5,6 @@
 #include "pc_enemy_animation.h"
 #endif
 
-extern u8 D_0028C0E0[];
-extern u8 D_0028C0E4[];
 void entity_draw_layer1();
 void entity_draw_layer2();
 void entity_draw_layer3();
@@ -54,7 +52,7 @@ EnemyAnimationTables g_enemy_animation_tables = {
         (u8 *)&g_enemy_animation_tables.midboss_small,
         (u8 *)&g_enemy_animation_tables.midboss_medium,
         (u8 *)&g_enemy_animation_tables.midboss_large,
-        D_0028C0E0, D_0028C0E4, NULL, NULL,
+        (u8 *)empty_enemy_animation_definitions[0], (u8 *)empty_enemy_animation_definitions[1], NULL, NULL,
         (u8 *)&g_enemy_animation_tables.parent_layer[0],
         (u8 *)&g_enemy_animation_tables.parent_layer[1],
         (u8 *)&g_enemy_animation_tables.parent_layer[2],

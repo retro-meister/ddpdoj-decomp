@@ -40,19 +40,34 @@ typedef struct {
 } GroundTwoEntityInit;
 
 typedef struct {
+    u16 hp_high;
+    u16 hp_low;
+    s16 offset_y;
+    s16 offset_x;
+    u16 draw_layer;
+    u16 flip;
+    PackedGameAddress script;
+} EnemyLargeDamageTrigger;
+
+typedef struct {
+    GroundEntityInit entities[3];
+    EnemyLargeDamageTrigger damage[4];
+    u16 end_hp;
+    /* 0x96 */ u16 unused_96[5];
+} Stage2MidbossSetup;
+
+extern Stage2MidbossSetup stage2_midboss_setup;
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(Stage2MidbossSetup) == 0xA0, "stage two midboss setup size");
+#endif
+
+typedef struct {
     GroundEntityInit entities[6];
     u16 last_entity_head[10];
     u32 retail_text_address;
     u16 last_entity_tail[2];
-    struct {
-        u16 hp_high;
-        u16 hp_low;
-        s16 offset_y;
-        s16 offset_x;
-        u16 draw_layer;
-        u16 flip;
-        PackedGameAddress script;
-    } damage_animations[4];
+    EnemyLargeDamageTrigger damage_animations[4];
     u16 end_hp[2];
     u16 unused_108[4]; /* 0x108 */
 } BattleshipSetup;
