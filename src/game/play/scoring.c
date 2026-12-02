@@ -1208,42 +1208,40 @@ return_defaults:
     cond_flag = 1;
 }
 
-void join_select_ship_get() {
+void join_select_ship_get(void) {
     reg_d6.h[0] = g_p1_ship_type;
     reg_d7.h[0] = g_p1_power_style;
-    if (*(u8 *)(reg_a5 + 6) != 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player != 0) {
         reg_d6.h[0] = g_p2_ship_type;
         reg_d7.h[0] = g_p2_power_style;
     }
     reg_d5.w = 0;
-    reg_d5.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d5.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     join_select_choice_from_game();
-    *(u8 *)(reg_a5 + 0xF) = (u8) reg_d6.b[0];
-    *(u8 *)(reg_a5 + 0xE) = (u8) reg_d7.b[0];
+    JOIN_SELECT_TASK(reg_a5)->ship = (u8) reg_d6.b[0];
+    JOIN_SELECT_TASK(reg_a5)->doll = (u8) reg_d7.b[0];
 }
-
-s32 join_select_doll_taken_check();
 
 void join_select_doll_next_free(void) {
     reg_d7.w = 0;
-    reg_d7.b[0] = *(u8 *)(reg_a5 + 0xE);
-loop_1:
+    reg_d7.b[0] = JOIN_SELECT_TASK(reg_a5)->doll;
+check_doll_available:
     join_select_doll_taken_check();
     if (cond_flag != 0) {
         reg_d7.b[0] += 1;
         if ((s8) reg_d7.b[0] > 2) {
             reg_d7.w = 0;
         }
-        goto loop_1;
+        goto check_doll_available;
     }
-    *(u8 *)(reg_a5 + 0xE) = (u8) reg_d7.b[0];
-    reg_tmp.h[1] = *(u16 *)(reg_a5 + 8);
-    reg_tmp.h[0] = *(u16 *)(reg_a5 + 0xA);
+    JOIN_SELECT_TASK(reg_a5)->doll = (u8) reg_d7.b[0];
+    reg_tmp.h[1] = JOIN_SELECT_TASK(reg_a5)->side[0];
+    reg_tmp.h[0] = JOIN_SELECT_TASK(reg_a5)->side[1];
     reg_a4 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_tmp.h[1] = *(u16 *)(reg_a4 + 0x10);
-    reg_tmp.h[0] = *(u16 *)(reg_a4 + 0x12);
+    reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->choice[0];
+    reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->choice[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    *(u8 *)reg_a0 = *(u8 *)(reg_a5 + 0xE);
+    ((JoinChoice *)reg_a0)->doll = JOIN_SELECT_TASK(reg_a5)->doll;
 }
 
 /* .sbss (the compiler lays these out in reverse) */

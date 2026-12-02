@@ -1,3 +1,4 @@
+#include "doll_select.h"
 #include "continue_screen.h"
 #include "palette.h"
 #include "spare_entities.h"
@@ -386,7 +387,7 @@ void player_slot_out_of_ships(void) {
         task_start();
         PLAYER_SLOT(reg_a6)->join_select_task[0] = (u16) reg_d0.h[1];
         PLAYER_SLOT(reg_a6)->join_select_task[1] = (u16) reg_d0.h[0];
-        *(u8 *)(reg_a0 + 6) = (u8) PLAYER_SLOT(reg_a6)->player;
+        JOIN_SELECT_TASK(reg_a0)->player = (u8) PLAYER_SLOT(reg_a6)->player;
     }
     PLAYER_SLOT(reg_a6)->step = 0;
     PLAYER_SLOT(reg_a6)->other_02 = 0;
@@ -839,7 +840,7 @@ void game_ships_start(void) {
         task_start();
         PLAYER_SLOT(reg_a2)->join_select_task[0] = (u16) reg_d0.h[1];
         PLAYER_SLOT(reg_a2)->join_select_task[1] = (u16) reg_d0.h[0];
-        *(s8 *)(reg_a0 + 6) = 0;
+        JOIN_SELECT_TASK(reg_a0)->player = 0;
     }
     reg_d0.h[0] = g_p2_ship_type;
     if (reg_d0.h[0] != 0xFF) {
@@ -854,7 +855,7 @@ void game_ships_start(void) {
         task_start();
         PLAYER_SLOT(reg_a3)->join_select_task[0] = (u16) reg_d0.h[1];
         PLAYER_SLOT(reg_a3)->join_select_task[1] = (u16) reg_d0.h[0];
-        *(s8 *)(reg_a0 + 6) = 1;
+        JOIN_SELECT_TASK(reg_a0)->player = 1;
     }
     score_panel_intro_begin();
     reg_d0.w = save_d0;

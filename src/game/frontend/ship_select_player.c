@@ -21,7 +21,7 @@ extern u16 g_two_player_game;
 
 void join_select_doll_store(void) {
     reg_a0 = (u8 *)&g_p1_join_choice;
-    if (*(u8 *)(reg_a5 + 6) == 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player == 0) {
         reg_a0 = (u8 *)&g_p2_join_choice;
     }
     reg_d0.b[0] = *reg_a0;
@@ -35,7 +35,7 @@ void join_select_doll_taken_check(void) {
     s32 d1 = reg_d1.w;
 
     reg_a0 = (u8 *)&g_p1_join_choice;
-    if (reg_a5[6] != 0) goto next_1;
+    if (JOIN_SELECT_TASK(reg_a5)->player != 0) goto next_1;
     reg_a0 = (u8 *)&g_p2_join_choice;
 next_1:
     reg_d1.b[0] = *reg_a0;
@@ -56,45 +56,45 @@ s32 p1_bomb_stock_draw_empty();
 s32 p2_bomb_stock_draw_empty();
 
 void join_select_task_begin() {
-    *(s8 *)(reg_a5 + 3) = 1;
+    JOIN_SELECT_TASK(reg_a5)->step = 1;
     reg_a4 = (u8 *)&join_select_p1_table;
-    if (*(u8 *)(reg_a5 + 6) != 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player != 0) {
         reg_a4 = (u8 *)&join_select_p2_table;
     }
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a4);
-    *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a5 + 0xA) = (u16) reg_tmp.h[0];
-    if (*(u8 *)(reg_a5 + 6) == 0) {
+    JOIN_SELECT_TASK(reg_a5)->side[0] = (u16) reg_tmp.h[1];
+    JOIN_SELECT_TASK(reg_a5)->side[1] = (u16) reg_tmp.h[0];
+    if (JOIN_SELECT_TASK(reg_a5)->player == 0) {
         p1_bomb_stock_draw_empty();
     } else {
         p2_bomb_stock_draw_empty();
     }
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     player_panel_show();
-    *(s8 *)(reg_a5 + 0xD) = 0;
-    *(s16 *)(reg_a5 + 0x12) = 0x4B0;
-    *(s16 *)(reg_a5 + 0x14) = 4;
+    JOIN_SELECT_TASK(reg_a5)->selection_step = 0;
+    JOIN_SELECT_TASK(reg_a5)->selection_timer.h = 0x4B0;
+    JOIN_SELECT_TASK(reg_a5)->unread_14 = 4;
 }
 
 s32 player_join();
 s32 task_stop_self();
 
 void join_select_task_finish(void) {
-    reg_tmp.h[1] = *(u16 *)(reg_a5 + 8);
-    reg_tmp.h[0] = *(u16 *)(reg_a5 + 0xA);
+    reg_tmp.h[1] = JOIN_SELECT_TASK(reg_a5)->side[0];
+    reg_tmp.h[0] = JOIN_SELECT_TASK(reg_a5)->side[1];
     reg_d0.w = 0;
     reg_a4 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 0xF);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->ship;
     reg_a0 = (u8 *)(join_ship_types);
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_d1.w = 0;
-    reg_d1.b[0] = *(u8 *)(reg_a5 + 0xE);
+    reg_d1.b[0] = JOIN_SELECT_TASK(reg_a5)->doll;
     reg_a0 = (u8 *)(join_doll_types);
     reg_d1.h[0] += reg_d1.h[0];
     reg_d1.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_d2.w = 0;
-    reg_d2.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d2.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     player_join();
     task_stop_self();
 }
@@ -106,8 +106,6 @@ void screen_clear_unused(void);
 void p1_credits_get(void);
 void player_panel_show_unless_step_4(void);
 void player_panel_show_by_coin_mode(void);
-void join_select_ship_get(void);
-void join_select_doll_next_free(void);
 extern u8 join_cursor_palette[];
 extern u8 g_setting_start_round;
 extern u16 g_p2_continue_count;
@@ -125,7 +123,7 @@ void join_select_task(void) {
     u8 state;
     u8 seq;
 
-    state = *(u8 *)(reg_a5 + 3);
+    state = JOIN_SELECT_TASK(reg_a5)->step;
     if (state == 0) {
         join_select_task_begin();
         return;
@@ -138,7 +136,7 @@ void join_select_task(void) {
     if (cond_flag != 0) {
         goto block_50;
     }
-    if (*(u8 *)(reg_a5 + 0xD) != 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->selection_step != 0) {
         goto block_51;
     }
     if (g_loop != 0 && GAME_RULE(1, g_stage == 4)) {
@@ -159,7 +157,7 @@ void join_select_task(void) {
         goto block_50;
     }
 #endif
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     if (reg_d0.b[0] == 0) {
         if (g_p1_continue_count == 0) {
             goto block_50;
@@ -173,22 +171,22 @@ void join_select_task(void) {
     if (reg_d0.h[0] != 0) {
         goto next_1;
     }
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     player_panel_show_by_coin_mode();
     goto block_51;
 next_1:
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     player_panel_show();
     goto block_51;
 block_50:
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     player_panel_show_unless_step_4();
     return;
 block_51:
-    reg_tmp.h[1] = *(u16 *)(reg_a5 + 8);
-    reg_tmp.h[0] = *(u16 *)(reg_a5 + 0xA);
+    reg_tmp.h[1] = JOIN_SELECT_TASK(reg_a5)->side[0];
+    reg_tmp.h[0] = JOIN_SELECT_TASK(reg_a5)->side[1];
     reg_a4 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    if (*(u8 *)(reg_a5 + 0xD) != 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->selection_step != 0) {
         goto block_52;
     }
     if (g_loop != 0 && GAME_RULE(1, g_stage == 4)) {
@@ -209,7 +207,7 @@ block_51:
         goto block_50;
     }
 #endif
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     if (reg_d0.b[0] == 0) {
         if (g_p1_continue_count == 0) {
             goto block_52;
@@ -241,10 +239,10 @@ block_51:
     }
     join_select_ship_get();
     join_select_doll_next_free();
-    *(u8 *)(reg_a5 + 0xD) = 1;
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    JOIN_SELECT_TASK(reg_a5)->selection_step = 1;
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     player_panel_show();
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
 #ifdef DEATH_LABEL
     if (reg_d0.b[0] == 0) {
         if (g_p1_continue_count != 0) {
@@ -261,24 +259,24 @@ block_51:
     sprite_palette_load();
     screen_clear_unused();
     reg_d0.w = 0;
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     reg_d1.h[0] = 7;
     player_slot_request();
     join_select_prompt_clear();
 block_52:
-    seq = *(u8 *)(reg_a5 + 0xD);
+    seq = JOIN_SELECT_TASK(reg_a5)->selection_step;
     if (seq == 1) {
-        reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+        reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
         player_panel_show();
         join_select_ship_step();
         if (cond_flag != 0) {
-            *(u8 *)(reg_a5 + 0xD) = 2;
-            *(s8 *)(reg_a5 + 0xC) = 1;
+            JOIN_SELECT_TASK(reg_a5)->selection_step = 2;
+            JOIN_SELECT_TASK(reg_a5)->unread_0C = 1;
         }
         return;
     }
     if (seq == 2) {
-        reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+        reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
         player_panel_show();
         join_select_doll_step();
         return;
@@ -312,24 +310,24 @@ void join_select_ship_step(void) {
     reg_call_target = (Fn)reg_a0;
     reg_call_target();
     if (reg_d0.w & 4) {
-        *(u8 *)(reg_a5 + 0xF) -= 1;
-        *(s8 *)(reg_a5 + 0xC) = 1;
+        JOIN_SELECT_TASK(reg_a5)->ship -= 1;
+        JOIN_SELECT_TASK(reg_a5)->unread_0C = 1;
         sfx_cursor_move();
     }
     if (reg_d0.w & 8) {
-        *(u8 *)(reg_a5 + 0xF) += 1;
-        *(s8 *)(reg_a5 + 0xC) = 1;
+        JOIN_SELECT_TASK(reg_a5)->ship += 1;
+        JOIN_SELECT_TASK(reg_a5)->unread_0C = 1;
         sfx_cursor_move();
     }
-    *(u8 *)(reg_a5 + 0xF) &= 1;
+    JOIN_SELECT_TASK(reg_a5)->ship &= 1;
     reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->choice[0];
     reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->choice[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    ((JoinChoice *)reg_a0)->ship = (u8) *(u8 *)(reg_a5 + 0xF);
-    *(u16 *)(reg_a5 + 0x12) -= 1;
-    if ((*(u8 *)(reg_a5 + 0x13) == 0) || (reg_d0.h[0] &= 0x70, (reg_d0.h[0] != 0))) {
+    ((JoinChoice *)reg_a0)->ship = (u8) JOIN_SELECT_TASK(reg_a5)->ship;
+    JOIN_SELECT_TASK(reg_a5)->selection_timer.h -= 1;
+    if ((JOIN_SELECT_TASK(reg_a5)->selection_timer.b[1] == 0) || (reg_d0.h[0] &= 0x70, (reg_d0.h[0] != 0))) {
         sfx_confirm();
-        *(u16 *)(reg_a5 + 0x12) = 0x4B0U;
+        JOIN_SELECT_TASK(reg_a5)->selection_timer.h = 0x4B0U;
         if (reg_a0 == (u8 *)&g_p1_join_choice) {
             g_p1_ship_palette_override = (s32) ((JoinChoice *)reg_a0)->ship;
         } else {
@@ -339,7 +337,7 @@ void join_select_ship_step(void) {
         return;
     }
     reg_d1.w = 0x5BC00000;
-    if (*(u8 *)(reg_a5 + 6) != 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player != 0) {
         reg_d1.w = 0x5BC02C00;
     }
     reg_d2.w = 0x1552;
@@ -348,7 +346,7 @@ void join_select_ship_step(void) {
     reg_d7.w = reg_d1.w;
     reg_d4.h[0] = ((JoinSelectSide *)reg_a4)->cursor_palette;
     sprite_draw_with_ship_select_keep();
-    if (*(u8 *)(reg_a5 + 6) == 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player == 0) {
         temp_a1 = reg_d1.w;
         reg_d1.w = temp_a1 + 0x04000100;
         reg_d2.w = 0x1553;
@@ -379,7 +377,7 @@ void join_select_ship_step(void) {
     }
     reg_d0.w = 0;
     reg_d1.w = reg_d7.w;
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 0xF);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->ship;
     reg_a2 = (u8 *)(join_select_ship_step_table);
     reg_d0.h[0] += reg_d0.h[0];
     temp_a1_3 = reg_d0.h[0];
@@ -387,7 +385,7 @@ void join_select_ship_step(void) {
     temp_v1 = reg_d1.h[0] + *(u16 *)reg_a2;
     reg_a2 = (u8 *)join_cursor_frames[0];
     reg_d1.h[0] = temp_v1;
-    if (*(u8 *)(reg_a5 + 6) != 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player != 0) {
         reg_a2 = (u8 *)join_cursor_frames[1];
     }
     reg_d0.h[0] = g_game_frame;
@@ -410,14 +408,14 @@ extern u16 join_select_doll_step_table[];
 void join_select_doll_step(void) {
     u16 var_a0;
     reg_d7.w = 0;
-    reg_d7.b[0] = *(u8 *)(reg_a5 + 0xE);
+    reg_d7.b[0] = JOIN_SELECT_TASK(reg_a5)->doll;
     join_select_doll_taken_check();
     if (cond_flag != 0) {
         reg_d7.b[0] -= 1;
         if (0 > reg_d7.sb[0]) {
             reg_d7.b[0] = 2;
         }
-        *(u8 *)(reg_a5 + 0xE) = (u8) reg_d7.b[0];
+        JOIN_SELECT_TASK(reg_a5)->doll = (u8) reg_d7.b[0];
     }
     reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->pressed[0];
     reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->pressed[1];
@@ -425,10 +423,10 @@ void join_select_doll_step(void) {
     reg_call_target = (Fn)reg_a0;
     reg_call_target();
     reg_d7.w = 0;
-    reg_d7.b[0] = *(u8 *)(reg_a5 + 0xE);
+    reg_d7.b[0] = JOIN_SELECT_TASK(reg_a5)->doll;
     reg_d6.h[0] = reg_d7.h[0];
     if (reg_d0.w & 4) {
-        *(s8 *)(reg_a5 + 0xC) = 1;
+        JOIN_SELECT_TASK(reg_a5)->unread_0C = 1;
         do {
             reg_d7.b[0] -= 1;
             if (0 > reg_d7.sb[0]) {
@@ -438,7 +436,7 @@ void join_select_doll_step(void) {
         } while (cond_flag != 0);
     }
     if (reg_d0.w & 8) {
-        *(s8 *)(reg_a5 + 0xC) = 1;
+        JOIN_SELECT_TASK(reg_a5)->unread_0C = 1;
         do {
             reg_d7.b[0] += 1;
             if ((s8) reg_d7.b[0] > 2) {
@@ -450,19 +448,19 @@ void join_select_doll_step(void) {
     if (reg_d6.b[0] != reg_d7.b[0]) {
         sfx_cursor_move();
     }
-    *(u8 *)(reg_a5 + 0xE) = (u8) reg_d7.b[0];
+    JOIN_SELECT_TASK(reg_a5)->doll = (u8) reg_d7.b[0];
     reg_tmp.h[1] = ((JoinSelectSide *)reg_a4)->choice[0];
     reg_tmp.h[0] = ((JoinSelectSide *)reg_a4)->choice[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    *(u8 *)reg_a0 = *(u8 *)(reg_a5 + 0xE);
-    *(u16 *)(reg_a5 + 0x12) -= 1;
-    if ((*(u16 *)(reg_a5 + 0x12) == 0) || (reg_d0.h[0] &= 0x70, (reg_d0.h[0] != 0))) {
+    *(u8 *)reg_a0 = JOIN_SELECT_TASK(reg_a5)->doll;
+    JOIN_SELECT_TASK(reg_a5)->selection_timer.h -= 1;
+    if ((JOIN_SELECT_TASK(reg_a5)->selection_timer.h == 0) || (reg_d0.h[0] &= 0x70, (reg_d0.h[0] != 0))) {
         sfx_confirm();
         join_select_task_finish();
         return;
     }
     reg_d1.w = 0x5BC00000;
-    if (*(u8 *)(reg_a5 + 6) != 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player != 0) {
         reg_d1.w = 0x5BC02600;
     }
     reg_d2.w = 0x1551;
@@ -473,7 +471,7 @@ void join_select_doll_step(void) {
     sprite_draw_with_ship_select_keep();
     reg_d0.w = 0;
     reg_d1.w = reg_d7.w;
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 0xE);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->doll;
     reg_a0 = (u8 *)join_select_doll_step_table;
     reg_d0.h[0] += reg_d0.h[0];
     if (reg_d0.h[0] != 0) {
@@ -483,7 +481,7 @@ void join_select_doll_step(void) {
     }
     reg_d1.h[0] += var_a0;
     reg_a2 = (u8 *)join_cursor_frames[0];
-    if (*(u8 *)(reg_a5 + 6) != 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player != 0) {
         reg_a2 = (u8 *)join_cursor_frames[1];
     }
     reg_d0.h[0] = g_game_frame;
@@ -548,7 +546,7 @@ extern u8 g_setting_coin_mode;
 
 void join_select_prompt_draw(void) {
     p1_credits_get();
-    if (*(u8 *)(reg_a5 + 6) == 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player == 0) {
         goto next_1;
     }
     if (g_setting_chute_type != 1) {
@@ -578,7 +576,7 @@ block_51:
     goto block_54;
 block_53:
     reg_d0.w = 0;
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = JOIN_SELECT_TASK(reg_a5)->player;
     player_panel_step_get();
     if (reg_d0.h[0] == 0xC) {
         return;
@@ -586,7 +584,7 @@ block_53:
     reg_a0 = (u8 *)join_insert_coin_prompt;
     goto block_54;
 block_52:
-    if (*(u8 *)(reg_a5 + 6) == 0) {
+    if (JOIN_SELECT_TASK(reg_a5)->player == 0) {
         goto next_2;
     }
     coins_get();
@@ -1019,6 +1017,8 @@ check_final_frame:
     }
 }
 
+LAYOUT_ASSERT(LAYOUT_OFFSET(JoinSelectTask, selection_timer) == 0x12, "join selection countdown offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(JoinSelectTask, side) == 8, "join selection side address offset");
 LAYOUT_ASSERT(sizeof(JoinSelectSide) == 0x20, "join selection side size");
 LAYOUT_ASSERT(LAYOUT_OFFSET(JoinSelectSide, choice) == 0x10, "join selection choice address");
 

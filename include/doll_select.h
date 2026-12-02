@@ -90,6 +90,28 @@ typedef struct {
     /* 0x1A */ u16 unused_1A[3];
 } JoinSelectSide;
 
+typedef struct {
+    u16 state;
+    /* 0x02 */ u8 other_02;
+    u8 step;
+    /* 0x04 */ u8 other_04[2];
+    u8 player;
+    /* 0x07 */ u8 other_07;
+    PackedGameAddress side;
+    /* 0x0C */ u8 unread_0C;
+    u8 selection_step;
+    u8 doll, ship;
+    /* 0x10 */ u16 other_10;
+    Field16 selection_timer;
+    /* 0x14 */ s16 unread_14;
+} JoinSelectTask;
+
+#define JOIN_SELECT_TASK(pointer) ((JoinSelectTask *)(pointer))
+
+void join_select_ship_get(void);
+void join_select_doll_taken_check(void);
+void join_select_doll_next_free(void);
+
 extern JoinSelectSide join_select_p1_table, join_select_p2_table;
 
 extern JoinChoice g_p1_join_choice;
