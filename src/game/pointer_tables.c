@@ -1,3 +1,5 @@
+#include "sprite_palette_data.h"
+#include "fade.h"
 #include "ship_exhaust.h"
 #include "ship_burst.h"
 #include "ground_enemy_data.h"
@@ -246,8 +248,6 @@ extern u16 hatch_gunner_entities[];
 extern u16 stage1_midboss_entities[];
 extern u16 stage1_midboss_fade_script[];
 extern u16 D_00263030[];
-extern u16 D_002630D0[];
-extern u16 D_00263290[];
 extern u16 D_002638B0[];
 extern u16 D_002639B0[];
 extern u16 D_00263A50[];
@@ -2938,27 +2938,24 @@ void player_tables_init(void) {
     STORE_ARCADE_ADDRESS(ship_burst_sequence.frames[37], &ship_burst_center[1]);
 }
 
-extern u16 D_00261E30[];
-extern u16 D_00261E70[];
-extern u16 D_00261EB0[];
 
 
 void maximum_level_texts_init(void) {
     STORE_ARCADE_ADDRESS(((u16 *)p1_maximum_level_texts), hit_count_high_palette);
-    STORE_ARCADE_ADDRESS(p1_maximum_level_texts + 4, D_00261E30);
-    STORE_ARCADE_ADDRESS(p1_maximum_level_texts + 8, D_00261E70);
+    STORE_ARCADE_ADDRESS(p1_maximum_level_texts + 4, maximum_level_text_colors[0]);
+    STORE_ARCADE_ADDRESS(p1_maximum_level_texts + 8, maximum_level_text_colors[1]);
 #ifdef DDPDOJ_PC
-    STORE_ARCADE_ADDRESS(D_0028C5E8, D_00261EB0);
+    STORE_ARCADE_ADDRESS(D_0028C5E8, maximum_mark_three_color_source);
 #else
-    STORE_POINTER(D_0028C5E0 + 4, D_00261EB0);
+    STORE_POINTER(D_0028C5E0 + 4, maximum_mark_three_color_source);
 #endif
     STORE_ARCADE_ADDRESS(((u16 *)p2_maximum_level_texts), hit_count_high_palette);
-    STORE_ARCADE_ADDRESS(p2_maximum_level_texts + 4, D_00261E30);
-    STORE_ARCADE_ADDRESS(p2_maximum_level_texts + 8, D_00261E70);
+    STORE_ARCADE_ADDRESS(p2_maximum_level_texts + 4, maximum_level_text_colors[0]);
+    STORE_ARCADE_ADDRESS(p2_maximum_level_texts + 8, maximum_level_text_colors[1]);
 #ifdef DDPDOJ_PC
-    STORE_ARCADE_ADDRESS(D_0028C5F0, D_00261EB0);
+    STORE_ARCADE_ADDRESS(D_0028C5F0, maximum_mark_three_color_source);
 #else
-    STORE_POINTER(D_0028C5E0 + 8, D_00261EB0);
+    STORE_POINTER(D_0028C5E0 + 8, maximum_mark_three_color_source);
 #endif
 }
 
@@ -3719,24 +3716,19 @@ extern u16 stage1_midboss_fade_script_at_95[];
 extern u8 stage1_midboss_fade_script_at_11[];
 extern u8 stage1_midboss_fade_script_at_18[];
 extern u8 stage1_midboss_fade_script_at_25[];
-extern u16 D_002610F0[];
-extern u16 D_00261130[];
-extern u16 D_00261170[];
-extern u16 D_002611B0[];
-extern u16 D_002611F0[];
 extern u16 D_0028C0D0[];
 
 
 void stage1_midboss_pointers_store(void) {
     STORE_ARCADE_ADDRESS(stage1_midboss_entities + 243, D_0028C0D0);
-    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 4, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 4, boss_flash_restore_colors);
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 11, ((u16 *)stage1_midboss_fade_script_at_11));
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 18, ((u16 *)stage1_midboss_fade_script_at_18));
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 25, ((u16 *)stage1_midboss_fade_script_at_25));
-    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 32, D_00261170);
-    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 39, D_00261130);
-    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 46, D_002611B0);
-    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 53, D_002611F0);
+    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 32, stage1_midboss_sprite_colors[1]);
+    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 39, stage1_midboss_sprite_colors[0]);
+    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 46, stage1_midboss_sprite_colors[2]);
+    STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 53, stage1_midboss_sprite_colors[3]);
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 60, stage1_midboss_fade_script_at_60);
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 67, stage1_midboss_fade_script_at_67);
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 74, stage1_midboss_fade_script_at_74);
@@ -3770,7 +3762,7 @@ void stage3_midboss_pointers_store(void) {
     if (stage3_midboss_flash_palettes[4] != 0x4) {
         printf("error! st3mbflush0_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(stage3_midboss_flash_palettes + 4, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage3_midboss_flash_palettes + 4, boss_flash_restore_colors);
     if (stage3_midboss_flash_palettes[11] != 0xb) {
         printf("error! st3mbflush0_tbl[11]\n");
     }
@@ -3873,13 +3865,12 @@ void stage3_midboss_pointers_store(void) {
     STORE_ARCADE_ADDRESS(stage3_midboss_shot_routines + 13, stage3_midboss_shot);
 }
 
-extern u16 D_00261D30[];
 
 
 void pointers_store_part_6(void) {
-    STORE_POINTER(D_00265B60 + 91, D_00261D30);
-    STORE_ARCADE_ADDRESS(D_00265F60 + 3, D_00261D30);
-    STORE_ARCADE_ADDRESS(D_00266330 + 3, D_00261D30);
+    STORE_POINTER(D_00265B60 + 91, boss_destruction_glow_colors);
+    STORE_ARCADE_ADDRESS(D_00265F60 + 3, boss_destruction_glow_colors);
+    STORE_ARCADE_ADDRESS(D_00266330 + 3, boss_destruction_glow_colors);
 }
 
 extern void entity_draw_layer1_keep(void);
@@ -3962,19 +3953,6 @@ void pointers_store_part_7(void) {
 }
 
 extern u16 g_stage2_map_palettes[];
-extern u16 D_002469D0[];
-extern u16 D_00246A10[];
-extern u16 D_00246A50[];
-extern u16 D_00246A90[];
-extern u16 D_00246AD0[];
-extern u16 D_00246B10[];
-extern u16 D_00246B50[];
-extern u16 D_00246B90[];
-extern u16 D_00246BD0[];
-extern u16 D_00246C10[];
-extern u16 D_00260270[];
-extern u16 D_002602B0[];
-extern u16 D_002602F0[];
 
 
 void pointers_store_part_8(void) {
@@ -3982,24 +3960,24 @@ void pointers_store_part_8(void) {
     STORE_ARCADE_ADDRESS(D_00263030 + 56, D_0028C0C8);
     STORE_ARCADE_ADDRESS(D_00263030 + 64, large_tank_entities_at_47);
     STORE_ARCADE_ADDRESS(D_00263030 + 72, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_002630D0 + 4, D_00260270);
-    STORE_ARCADE_ADDRESS(D_002630D0 + 11, D_002602B0);
-    STORE_ARCADE_ADDRESS(D_002630D0 + 18, D_002602F0);
-    STORE_ARCADE_ADDRESS(D_00263290 + 4, D_002610F0);
-    STORE_ARCADE_ADDRESS(D_00263290 + 11, D_00260270);
-    STORE_ARCADE_ADDRESS(D_00263290 + 18, D_002602B0);
-    STORE_ARCADE_ADDRESS(D_00263290 + 25, D_002602F0);
-    STORE_ARCADE_ADDRESS(D_00263290 + 32, g_stage2_map_palettes);
-    STORE_ARCADE_ADDRESS(D_00263290 + 39, D_002469D0);
-    STORE_ARCADE_ADDRESS(D_00263290 + 46, D_00246A10);
-    STORE_ARCADE_ADDRESS(D_00263290 + 53, D_00246A50);
-    STORE_ARCADE_ADDRESS(D_00263290 + 60, D_00246A90);
-    STORE_ARCADE_ADDRESS(D_00263290 + 67, D_00246AD0);
-    STORE_ARCADE_ADDRESS(D_00263290 + 74, D_00246B10);
-    STORE_ARCADE_ADDRESS(D_00263290 + 81, D_00246B50);
-    STORE_ARCADE_ADDRESS(D_00263290 + 88, D_00246B90);
-    STORE_ARCADE_ADDRESS(D_00263290 + 95, D_00246BD0);
-    STORE_ARCADE_ADDRESS(D_00263290 + 102, D_00246C10);
+    STORE_ARCADE_ADDRESS(stage2_midboss_entry_fade.runs[0].palette, stage2_midboss_sprite_colors[0]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_entry_fade.runs[1].palette, stage2_midboss_sprite_colors[1]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_entry_fade.runs[2].palette, stage2_midboss_sprite_colors[2]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[0].palette, boss_flash_restore_colors);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[1].palette, stage2_midboss_sprite_colors[0]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[2].palette, stage2_midboss_sprite_colors[1]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[3].palette, stage2_midboss_sprite_colors[2]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[4].palette, g_stage2_map_palettes);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[5].palette, stage2_midboss_map_restore_colors[0]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[6].palette, stage2_midboss_map_restore_colors[1]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[7].palette, stage2_midboss_map_restore_colors[2]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[8].palette, stage2_midboss_map_restore_colors[3]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[9].palette, stage2_midboss_map_restore_colors[4]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[10].palette, stage2_midboss_map_restore_colors[5]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[11].palette, stage2_midboss_map_restore_colors[6]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[12].palette, stage2_midboss_map_restore_colors[7]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[13].palette, stage2_midboss_map_restore_colors[8]);
+    STORE_ARCADE_ADDRESS(stage2_midboss_defeat_flash.runs[14].palette, stage2_midboss_map_restore_colors[9]);
 }
 
 extern u16 D_00249E10[];
@@ -4023,7 +4001,7 @@ void pointers_store_part_9(void) {
     STORE_ARCADE_ADDRESS(D_002638B0 + 54, D_0028C0C8);
     STORE_ARCADE_ADDRESS(D_002638B0 + 61, large_tank_entities_at_47);
     STORE_ARCADE_ADDRESS(D_002638B0 + 68, large_tank_entities_at_47);
-    STORE_ARCADE_ADDRESS(D_002639B0 + 4, D_002610F0);
+    STORE_ARCADE_ADDRESS(D_002639B0 + 4, boss_flash_restore_colors);
     STORE_ARCADE_ADDRESS(D_002639B0 + 11, ((u16 *)stage4_heavy_cannon_start_table));
     STORE_ARCADE_ADDRESS(D_002639B0 + 18, ((u16 *)stage4_heavy_cannon_start_table_2));
     STORE_ARCADE_ADDRESS(D_002639B0 + 25, ((u16 *)stage4_heavy_cannon_start_table_3));
@@ -4039,8 +4017,8 @@ void pointers_store_part_9(void) {
     STORE_ARCADE_ADDRESS(D_00263B80 + 61, large_tank_entities_at_47);
     STORE_ARCADE_ADDRESS(D_00263B80 + 68, large_tank_entities_at_47);
     STORE_ARCADE_ADDRESS(D_00263C70 + 3, ((u16 *)stage4_wave_cannon_table));
-    STORE_ARCADE_ADDRESS(D_00263C80 + 3, D_00261D30);
-    STORE_ARCADE_ADDRESS(D_00263C90 + 4, D_002610F0);
+    STORE_ARCADE_ADDRESS(D_00263C80 + 3, boss_destruction_glow_colors);
+    STORE_ARCADE_ADDRESS(D_00263C90 + 4, boss_flash_restore_colors);
     STORE_ARCADE_ADDRESS(D_00263C90 + 11, ((u16 *)stage4_wave_cannon_table));
     STORE_ARCADE_ADDRESS(D_00263C90 + 18, D_00249E50);
     STORE_ARCADE_ADDRESS(D_00263C90 + 25, stage4_boss_flash_palettes_at_11);

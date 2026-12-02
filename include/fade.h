@@ -43,9 +43,9 @@ typedef struct {
     u16 count;
     FadePaletteRun runs[7];
     /* 0x64 */ u16 unused_64[6];
-} TallyColorFade;
+} SevenPaletteFade;
 
-extern TallyColorFade g_tally_color_fade;
+extern SevenPaletteFade g_tally_color_fade;
 
 typedef struct {
     u16 count;
@@ -54,6 +54,39 @@ typedef struct {
 } TallyWhiteFade;
 
 extern TallyWhiteFade g_tally_white_fade;
+
+extern SevenPaletteFade ranking_entry_fade;
+
+typedef struct {
+    u16 count;
+    FadeToBlackRun runs[8];
+    /* 0x42 */ u16 unused_42[7];
+} RankingExitFade;
+
+extern RankingExitFade ranking_exit_fade;
+
+typedef struct {
+    u16 count;
+    FadePaletteRun runs[1];
+} SinglePaletteFade;
+
+extern SinglePaletteFade game_over_text_fade;
+
+typedef struct {
+    u16 count;
+    FadePaletteRun runs[3];
+    /* 0x2C */ u16 unused_2C[2];
+} ThreePaletteFade;
+
+extern ThreePaletteFade stage2_midboss_entry_fade;
+
+typedef struct {
+    u16 count;
+    FadePaletteRun runs[15];
+    /* 0xD4 */ u16 unused_D4[6];
+} MidbossDefeatFlash;
+
+extern MidbossDefeatFlash stage2_midboss_defeat_flash;
 
 typedef struct {
     u16 count;

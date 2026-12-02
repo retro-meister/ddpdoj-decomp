@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "player.h"
 #include "player_bomb.h"
 #include "common.h"
@@ -1427,7 +1428,6 @@ void stage4_wave_cannon_first(void) {
 }
 
 extern u8 stage4_wave_cannon_start_table[];
-extern u8 D_002618B0[];
 extern u8 stage4_wave_cannon_start_table_2[];
 extern u8 stage4_wave_cannon_start_table_3[];
 extern u8 D_00263B80[];
@@ -1443,7 +1443,7 @@ void stage4_wave_cannon_start(void) {
     enemy_set_task_state();
     enemy_path_start();
     if (enemy_move_end_requested == 0) {
-        reg_a0 = D_002618B0;
+        reg_a0 = (u8 *)wave_cannon_and_reactor_colors;
         reg_d0.h[0] = 0x13;
         sprite_palette_load();
         reg_a0 = stage4_wave_cannon_start_table_2;
@@ -1903,7 +1903,7 @@ void stage4_reactor_start(void) {
     enemy_set_task_state();
     enemy_path_start();
     if (enemy_move_end_requested == 0) {
-        reg_a0 = D_002618B0;
+        reg_a0 = (u8 *)wave_cannon_and_reactor_colors;
         reg_d0.h[0] = 0x12;
         sprite_palette_load();
     }

@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "doll_select.h"
 #include "common.h"
 #include "player_palette.h"
@@ -57,7 +58,6 @@ s32 select_panel_piece_5_draw();
 s32 select_other_side_piece_draw();
 s32 select_panel_piece_9_draw();
 extern u16 select_side_draw_table[];
-extern u8 D_002610B0[];
 extern s16 g_departure_music_started;
 extern s16 g_departure_ships_started;
 extern u8 g_pad_vib_enabled;
@@ -125,7 +125,7 @@ next_31:
     }
     reg_a5[0xB] = bits | 1;
     stack_a0 = reg_a0;
-    reg_a0 = (u8 *)D_002610B0;
+    reg_a0 = (u8 *)stage_sprite_colors_1a;
     reg_d0.w = 0x1A;
     sprite_palette_load();
     reg_d0.w = 0;

@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "common.h"
 #include "black_label.h"
 #include "fade.h"
@@ -42,7 +43,6 @@ s32 sprite_palette_load();
 s32 stage1_boss_damage_init();
 s32 stage1_boss_shield_on();
 s32 stage1_boss_parts_disable();
-extern u8 D_0025FA70[];
 extern u8 stage1_boss_start_table[];
 extern u8 stage1_boss_start_table_2[];
 extern u8 stage1_boss_start_table_3[];
@@ -97,7 +97,7 @@ void stage1_boss_start(void) {
     reg_d0.w = 0;
     boss_phase_start();
     reg_d0.h[0] = 0x15;
-    reg_a0 = (u8 *)D_0025FA70;
+    reg_a0 = (u8 *)stage1_boss_entrance_colors;
     sprite_palette_load();
     reg_d0.h[0] = 0x16;
     reg_a0 = (u8 *)stage1_boss_start_table;

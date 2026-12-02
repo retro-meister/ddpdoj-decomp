@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
@@ -222,11 +223,10 @@ void stage4_boss_explosions_scattered(void) {
 
 s32 boss_part_show();                            /* extern */
 s32 sprite_palette_load();                            /* extern */
-extern u8 D_0025FF30[];
 
 void stage4_boss_mode_enter_start(void) {
     reg_d0.h[0] = 0x15;
-    reg_a0 = (u8 *)((s32 *)D_0025FF30);
+    reg_a0 = (u8 *)stage4_boss_mode_colors;
     sprite_palette_load();
     reg_d0.w = 0;
     boss_movement_start();

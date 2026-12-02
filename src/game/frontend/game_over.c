@@ -1,3 +1,4 @@
+#include "fade.h"
 #include "common.h"
 #include "entity.h"
 #include "sdk/ps2sdk.h"
@@ -12,7 +13,6 @@ s32 text_layer_clear();
 s32 bg_layer_clear();
 s32 fade_in_and_release(s32, s32, s32, s32);
 s32 stage_map_reset();
-extern u8 D_0026A3F0[];
 extern u8 g_replay_file_finalized;
 extern u8 g_stage_jump_state;
 extern u8 g_replay_buffer_state;
@@ -35,7 +35,7 @@ void game_over_task_begin(void) {
     *(s8 *)(reg_a5 + 0x16) = 0;
     *(s16 *)(reg_a5 + 0x18) = 0;
     *(s16 *)(reg_a5 + 4) = 0x1E0;
-    reg_a0 = D_0026A3F0;
+    reg_a0 = (u8 *)&game_over_text_fade;
     fade_in_and_release(0x1E0, 0x1C00, 0x4400, 1);
     *(s16 *)(reg_a5 + 0x1A) = 0x20;
     *(s16 *)(reg_a5 + 0x1C) = 0x20;
@@ -174,6 +174,9 @@ u16 game_over_task_table_3[24] = {
     0x11D8, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-u8 D_0026A3F0[16] = {
-    0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x00, 0x04, 0x00, 0x05, 0x00, 0x1F, 0x00, 0x05, 0x00,
+SinglePaletteFade game_over_text_fade = {
+    1,
+    {
+        {0x0000, 0x0000, 0x0080, {0x0004, 0x0005}, 0x001F, 0x0005},
+    },
 };

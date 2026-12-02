@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "black_label.h"
 #include "common.h"
 #include "arcade_gameplay.h"
@@ -1694,7 +1695,6 @@ void stage5_anim_test_a_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 D_0025FF30[];
 extern u8 stage5_anim_test_a_start_table[];
 extern u8 stage5_anim_test_a_start_table_2[];
 
@@ -1708,7 +1708,7 @@ void stage5_anim_test_a_start(void) {
     ENTITY(reg_a6)->y.h = reg_tmp.h[1];
     ENTITY(reg_a6)->x.h = reg_tmp.h[0];
     reg_d0.h[0] = 0x15;
-    reg_a0 = D_0025FF30;
+    reg_a0 = (u8 *)stage4_boss_mode_colors;
     sprite_palette_load();
 }
 
@@ -1760,7 +1760,7 @@ void stage5_anim_test_b_start(void) {
     ENTITY(reg_a6)->y.h = reg_tmp.h[1];
     ENTITY(reg_a6)->x.h = reg_tmp.h[0];
     reg_d0.h[0] = 0x15;
-    reg_a0 = D_0025FF30;
+    reg_a0 = (u8 *)stage4_boss_mode_colors;
     sprite_palette_load();
 }
 

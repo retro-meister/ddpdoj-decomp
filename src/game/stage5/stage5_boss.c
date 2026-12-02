@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "common.h"
 #include "black_label.h"
 #include "entity.h"
@@ -15,13 +16,10 @@ s32 enemy_set_task_state();
 s32 enemy_init_entities();
 s32 sprite_palette_load();
 s32 stage5_boss_form1_stop_hits();
-extern u8 D_0025FF70[];
-extern u8 D_0025FFB0[];
 extern u16 stage5_boss_palette_slot_12[32];
 extern u8 stage5_boss_flash_palettes_a_at_32[];
 extern u8 stage5_boss_flash_palettes_a_at_39[];
 extern u8 stage5_boss_flash_palettes_a_at_46[];
-extern u8 D_002600F0[];
 extern u8 stage5_boss_flash_palettes_b_at_11[];
 extern u8 stage5_boss_flash_palettes_b_at_18[];
 extern void (*stage5_boss_anim_routines[])(void);
@@ -97,10 +95,10 @@ void stage5_boss_start(void) {
     reg_d0.w = 0;
     boss_phase_start();
     reg_d0.h[0] = 0x10;
-    reg_a0 = D_0025FF70;
+    reg_a0 = (u8 *)stage5_boss_palette_slot_10;
     sprite_palette_load();
     reg_d0.h[0] = 0x11;
-    reg_a0 = D_0025FFB0;
+    reg_a0 = (u8 *)stage5_boss_palette_slot_11;
     sprite_palette_load();
     reg_d0.h[0] = 0x12;
     reg_a0 = (u8 *)stage5_boss_palette_slot_12;
@@ -115,7 +113,7 @@ void stage5_boss_start(void) {
     reg_a0 = stage5_boss_flash_palettes_a_at_46;
     sprite_palette_load();
     reg_d0.h[0] = 0x16;
-    reg_a0 = D_002600F0;
+    reg_a0 = (u8 *)stage5_boss_palette_slot_16;
     sprite_palette_load();
     reg_d0.h[0] = 0x17;
     reg_a0 = stage5_boss_flash_palettes_b_at_11;

@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "black_label.h"
 #include "common.h"
 #include "entity.h"
@@ -79,7 +80,6 @@ s32 enemy_init_entities();
 s32 enemy_path_start();
 s32 sprite_palette_load();
 s32 slowdown_allow_with_boss();
-extern u8 D_00261AF0[];
 extern u8 stage5_midboss3_start_table[];
 extern u8 stage5_midboss3_start_table_2[];
 extern u16 g_enemy_signal_2;
@@ -97,7 +97,7 @@ void stage5_midboss3_start(void) {
         reg_d0.h[0] = 0x10;
         g_bullet_limit_raised_1[0] = 1;
         g_enemy_signal_2 = 1;
-        reg_a0 = D_00261AF0;
+        reg_a0 = (u8 *)stage5_midboss3_sprite_colors;
         sprite_palette_load();
         slowdown_allow_with_boss();
     }
@@ -131,7 +131,7 @@ void stage5_midboss3_main(void) {
     u8 temp_a0_3;
 
     reg_d0.h[0] = 0x10;
-    reg_a0 = D_00261AF0;
+    reg_a0 = (u8 *)stage5_midboss3_sprite_colors;
     sprite_palette_load();
     if (g_enemies_stopped == 0) {
         if (STAGE5_MIDBOSS3_DAMAGE(reg_a6)->gone != 0) {

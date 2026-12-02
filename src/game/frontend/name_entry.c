@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "player.h"
 #include "common.h"
 #include "task.h"
@@ -35,7 +36,6 @@ s32 p1_rank_entry_insert();
 s32 p2_rank_entry_insert();
 s32 stage_map_reset();
 extern u8 name_entry_task_begin_table[];
-extern u16 D_00261F30[];
 extern u8 name_entry_task_begin_table_2[];
 extern u8 name_entry_task_begin_table_3[];
 extern u16 D_0028E4B0;
@@ -57,7 +57,7 @@ void name_entry_task_begin() {
     text_layer_clear();
     *(s8 *)(reg_a5 + 3) = 1;
     memset(&name_entry_state, 0, sizeof(name_entry_state));
-    reg_a0 = (u8 *)((u8 *)D_00261F30);
+    reg_a0 = (u8 *)((u8 *)name_entry_and_tally_colors);
     reg_d0.h[0] = 2;
     sprite_palette_load();
     reg_a0 = (u8 *)name_entry_task_begin_table_2;

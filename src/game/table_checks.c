@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "bullet_preset.h"
 #include "ship_exhaust.h"
 #include "common.h"
@@ -176,13 +177,10 @@ extern u16 name_entry_letter_table_at_48[];
 extern u16 name_entry_letter_table_at_50[];
 extern u16 name_entry_letter_table_at_52[];
 extern u16 name_entry_letter_table_at_54[];
-extern u8 D_0025FF70[];
-extern u8 D_0025FFB0[];
 extern u16 stage5_boss_palette_slot_12[32];
 extern u8 stage5_boss_flash_palettes_a_at_32[];
 extern u8 stage5_boss_flash_palettes_a_at_39[];
 extern u8 stage5_boss_flash_palettes_a_at_46[];
-extern u8 D_002600F0[];
 extern u8 stage5_boss_flash_palettes_b_at_11[];
 extern u8 stage5_boss_flash_palettes_b_at_18[];
 extern u16 stage2_scroll_palettes_at_33[];
@@ -200,14 +198,7 @@ extern u16 stage4_scroll_palettes_at_57[];
 extern u16 stage3_palette_16[];
 extern u16 stage3_scroll_palettes_at_48[];
 extern u16 stage1_palette_13[];
-extern u16 D_00260FF0[];
 extern u16 stage1_palette_18[];
-extern u8 D_002610B0[];
-extern u16 D_002610F0[];
-extern u16 D_00261130[];
-extern u16 D_00261170[];
-extern u16 D_002611B0[];
-extern u16 D_002611F0[];
 extern u16 stage1_scroll_palettes_at_60[];
 extern u16 stage1_scroll_palettes_at_63[];
 extern u16 stage1_scroll_palettes_at_48[];
@@ -237,11 +228,8 @@ extern u16 stage5_scroll_palettes_at_45[];
 extern u16 stage5_scroll_palettes_at_42[];
 extern u16 stage5_scroll_palettes_at_54[];
 extern u16 stage5_scroll_palettes_at_57[];
-extern u16 D_00261D30[];
-extern u16 D_00261D70[];
 extern u16 stage1_palette_10[];
 extern u8 name_entry_task_begin_table[];
-extern u16 D_00261F30[];
 extern u8 name_entry_task_begin_table_2[];
 extern u8 name_entry_task_begin_table_3[];
 extern u16 ending_fade_in_05[];
@@ -1591,7 +1579,7 @@ void checked_pointers_store(void) {
     if (stage1_scroll_palettes[24] != 0x18) {
         printf("error! avram_pal_tbl1[24]\n");
     }
-    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 24, ((u16 *)D_002610B0));
+    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 24, stage_sprite_colors_1a);
     if (stage1_scroll_palettes[27] != 0x1b) {
         printf("error! avram_pal_tbl1[27]\n");
     }
@@ -1599,11 +1587,11 @@ void checked_pointers_store(void) {
     if (stage1_scroll_palettes[30] != 0x1e) {
         printf("error! avram_pal_tbl1[30]\n");
     }
-    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 30, D_00260FF0);
+    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 30, stage_sprite_colors_1c);
     if (stage1_scroll_palettes[33] != 0x21) {
         printf("error! avram_pal_tbl1[33]\n");
     }
-    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 33, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 33, boss_flash_restore_colors);
     if (stage1_scroll_palettes[36] != 0x24) {
         printf("error! avram_pal_tbl1[36]\n");
     }
@@ -1611,15 +1599,15 @@ void checked_pointers_store(void) {
     if (stage1_scroll_palettes[39] != 0x27) {
         printf("error! avram_pal_tbl1[39]\n");
     }
-    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 39, D_00261D70);
+    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 39, stage_sprite_colors_1f);
     if (stage1_scroll_palettes[42] != 0x2a) {
         printf("error! avram_pal_tbl1[42]\n");
     }
-    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 42, D_00261170);
+    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 42, stage1_midboss_sprite_colors[1]);
     if (stage1_scroll_palettes[45] != 0x2d) {
         printf("error! avram_pal_tbl1[45]\n");
     }
-    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 45, D_00261130);
+    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 45, stage1_midboss_sprite_colors[0]);
     if (stage1_scroll_palettes[48] != 0x30) {
         printf("error! avram_pal_tbl1[48]\n");
     }
@@ -1627,11 +1615,11 @@ void checked_pointers_store(void) {
     if (stage1_scroll_palettes[51] != 0x33) {
         printf("error! avram_pal_tbl1[51]\n");
     }
-    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 51, D_002611B0);
+    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 51, stage1_midboss_sprite_colors[2]);
     if (stage1_scroll_palettes[54] != 0x36) {
         printf("error! avram_pal_tbl1[54]\n");
     }
-    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 54, D_002611F0);
+    STORE_ARCADE_ADDRESS(stage1_scroll_palettes + 54, stage1_midboss_sprite_colors[3]);
     if (stage1_scroll_palettes[57] != 0x39) {
         printf("error! avram_pal_tbl1[57]\n");
     }
@@ -1667,7 +1655,7 @@ void checked_pointers_store(void) {
     if (stage2_scroll_palettes[6] != 0x6) {
         printf("error! avram_pal_tbl2[6]\n");
     }
-    STORE_ARCADE_ADDRESS(stage2_scroll_palettes + 6, ((u16 *)D_002610B0));
+    STORE_ARCADE_ADDRESS(stage2_scroll_palettes + 6, stage_sprite_colors_1a);
     if (stage2_scroll_palettes[9] != 0x9) {
         printf("error! avram_pal_tbl2[9]\n");
     }
@@ -1675,11 +1663,11 @@ void checked_pointers_store(void) {
     if (stage2_scroll_palettes[12] != 0xc) {
         printf("error! avram_pal_tbl2[12]\n");
     }
-    STORE_ARCADE_ADDRESS(stage2_scroll_palettes + 12, D_00260FF0);
+    STORE_ARCADE_ADDRESS(stage2_scroll_palettes + 12, stage_sprite_colors_1c);
     if (stage2_scroll_palettes[15] != 0xf) {
         printf("error! avram_pal_tbl2[15]\n");
     }
-    STORE_ARCADE_ADDRESS(stage2_scroll_palettes + 15, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage2_scroll_palettes + 15, boss_flash_restore_colors);
     if (stage2_scroll_palettes[18] != 0x12) {
         printf("error! avram_pal_tbl2[18]\n");
     }
@@ -1687,7 +1675,7 @@ void checked_pointers_store(void) {
     if (stage2_scroll_palettes[21] != 0x15) {
         printf("error! avram_pal_tbl2[21]\n");
     }
-    STORE_ARCADE_ADDRESS(stage2_scroll_palettes + 21, D_00261D70);
+    STORE_ARCADE_ADDRESS(stage2_scroll_palettes + 21, stage_sprite_colors_1f);
     if (stage2_scroll_palettes[24] != 0x18) {
         printf("error! avram_pal_tbl2[24]\n");
     }
@@ -1787,7 +1775,7 @@ void checked_pointers_store(void) {
     if (stage3_scroll_palettes[6] != 0x6) {
         printf("error! avram_pal_tbl3[6]\n");
     }
-    STORE_ARCADE_ADDRESS(stage3_scroll_palettes + 6, ((u16 *)D_002610B0));
+    STORE_ARCADE_ADDRESS(stage3_scroll_palettes + 6, stage_sprite_colors_1a);
     if (stage3_scroll_palettes[9] != 0x9) {
         printf("error! avram_pal_tbl3[9]\n");
     }
@@ -1795,11 +1783,11 @@ void checked_pointers_store(void) {
     if (stage3_scroll_palettes[12] != 0xc) {
         printf("error! avram_pal_tbl3[12]\n");
     }
-    STORE_ARCADE_ADDRESS(stage3_scroll_palettes + 12, D_00260FF0);
+    STORE_ARCADE_ADDRESS(stage3_scroll_palettes + 12, stage_sprite_colors_1c);
     if (stage3_scroll_palettes[15] != 0xf) {
         printf("error! avram_pal_tbl3[15]\n");
     }
-    STORE_ARCADE_ADDRESS(stage3_scroll_palettes + 15, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage3_scroll_palettes + 15, boss_flash_restore_colors);
     if (stage3_scroll_palettes[18] != 0x12) {
         printf("error! avram_pal_tbl3[18]\n");
     }
@@ -1807,7 +1795,7 @@ void checked_pointers_store(void) {
     if (stage3_scroll_palettes[21] != 0x15) {
         printf("error! avram_pal_tbl3[21]\n");
     }
-    STORE_ARCADE_ADDRESS(stage3_scroll_palettes + 21, D_00261D70);
+    STORE_ARCADE_ADDRESS(stage3_scroll_palettes + 21, stage_sprite_colors_1f);
     if (stage3_scroll_palettes[24] != 0x18) {
         printf("error! avram_pal_tbl3[24]\n");
     }
@@ -1899,7 +1887,7 @@ void checked_pointers_store(void) {
     if (stage4_scroll_palettes[6] != 0x6) {
         printf("error! avram_pal_tbl4[6]\n");
     }
-    STORE_ARCADE_ADDRESS(stage4_scroll_palettes + 6, ((u16 *)D_002610B0));
+    STORE_ARCADE_ADDRESS(stage4_scroll_palettes + 6, stage_sprite_colors_1a);
     if (stage4_scroll_palettes[9] != 0x9) {
         printf("error! avram_pal_tbl4[9]\n");
     }
@@ -1907,11 +1895,11 @@ void checked_pointers_store(void) {
     if (stage4_scroll_palettes[12] != 0xc) {
         printf("error! avram_pal_tbl4[12]\n");
     }
-    STORE_ARCADE_ADDRESS(stage4_scroll_palettes + 12, D_00260FF0);
+    STORE_ARCADE_ADDRESS(stage4_scroll_palettes + 12, stage_sprite_colors_1c);
     if (stage4_scroll_palettes[15] != 0xf) {
         printf("error! avram_pal_tbl4[15]\n");
     }
-    STORE_ARCADE_ADDRESS(stage4_scroll_palettes + 15, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage4_scroll_palettes + 15, boss_flash_restore_colors);
     if (stage4_scroll_palettes[18] != 0x12) {
         printf("error! avram_pal_tbl4[18]\n");
     }
@@ -1919,7 +1907,7 @@ void checked_pointers_store(void) {
     if (stage4_scroll_palettes[21] != 0x15) {
         printf("error! avram_pal_tbl4[21]\n");
     }
-    STORE_ARCADE_ADDRESS(stage4_scroll_palettes + 21, D_00261D70);
+    STORE_ARCADE_ADDRESS(stage4_scroll_palettes + 21, stage_sprite_colors_1f);
     if (stage4_scroll_palettes[24] != 0x18) {
         printf("error! avram_pal_tbl4[24]\n");
     }
@@ -2003,7 +1991,7 @@ void checked_pointers_store(void) {
     if (stage5_scroll_palettes[6] != 0x6) {
         printf("error! avram_pal_tbl5[6]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_scroll_palettes + 6, ((u16 *)D_002610B0));
+    STORE_ARCADE_ADDRESS(stage5_scroll_palettes + 6, stage_sprite_colors_1a);
     if (stage5_scroll_palettes[9] != 0x9) {
         printf("error! avram_pal_tbl5[9]\n");
     }
@@ -2011,11 +1999,11 @@ void checked_pointers_store(void) {
     if (stage5_scroll_palettes[12] != 0xc) {
         printf("error! avram_pal_tbl5[12]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_scroll_palettes + 12, D_00260FF0);
+    STORE_ARCADE_ADDRESS(stage5_scroll_palettes + 12, stage_sprite_colors_1c);
     if (stage5_scroll_palettes[15] != 0xf) {
         printf("error! avram_pal_tbl5[15]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_scroll_palettes + 15, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage5_scroll_palettes + 15, boss_flash_restore_colors);
     if (stage5_scroll_palettes[18] != 0x12) {
         printf("error! avram_pal_tbl5[18]\n");
     }
@@ -2023,7 +2011,7 @@ void checked_pointers_store(void) {
     if (stage5_scroll_palettes[21] != 0x15) {
         printf("error! avram_pal_tbl5[21]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_scroll_palettes + 21, D_00261D70);
+    STORE_ARCADE_ADDRESS(stage5_scroll_palettes + 21, stage_sprite_colors_1f);
     if (stage5_scroll_palettes[24] != 0x18) {
         printf("error! avram_pal_tbl5[24]\n");
     }
@@ -2091,7 +2079,7 @@ void checked_pointers_store(void) {
     if (name_entry_side_begin_table[4] != 0x4) {
         printf("error! name_fin_tbl[4]\n");
     }
-    STORE_POINTER(name_entry_side_begin_table + 4, D_00261F30);
+    STORE_POINTER(name_entry_side_begin_table + 4, name_entry_and_tally_colors);
     if (name_entry_side_begin_table[11] != 0xb) {
         printf("error! name_fin_tbl[11]\n");
     }
@@ -2509,15 +2497,15 @@ void checked_pointers_store(void) {
     if (stage5_boss_flash_palettes_a[4] != 0x4) {
         printf("error! st5b_mo1_flush_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_a + 4, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_a + 4, boss_flash_restore_colors);
     if (stage5_boss_flash_palettes_a[11] != 0xb) {
         printf("error! st5b_mo1_flush_tbl[11]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_a + 11, ((u16 *)D_0025FF70));
+    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_a + 11, stage5_boss_palette_slot_10);
     if (stage5_boss_flash_palettes_a[18] != 0x12) {
         printf("error! st5b_mo1_flush_tbl[18]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_a + 18, ((u16 *)D_0025FFB0));
+    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_a + 18, stage5_boss_palette_slot_11);
     if (stage5_boss_flash_palettes_a[25] != 0x19) {
         printf("error! st5b_mo1_flush_tbl[25]\n");
     }
@@ -2537,7 +2525,7 @@ void checked_pointers_store(void) {
     if (stage5_boss_flash_palettes_a[53] != 0x35) {
         printf("error! st5b_mo1_flush_tbl[53]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_a + 53, ((u16 *)D_002600F0));
+    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_a + 53, stage5_boss_palette_slot_16);
     if (stage5_boss_flash_palettes_a[60] != 0x3c) {
         printf("error! st5b_mo1_flush_tbl[60]\n");
     }
@@ -2565,7 +2553,7 @@ void checked_pointers_store(void) {
     if (stage5_boss_flash_palettes_b[4] != 0x4) {
         printf("error! st5b_mo3_flush_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_b + 4, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_b + 4, boss_flash_restore_colors);
     if (stage5_boss_flash_palettes_b[11] != 0xb) {
         printf("error! st5b_mo3_flush_tbl[11]\n");
     }
@@ -2601,7 +2589,7 @@ void checked_pointers_store(void) {
     if (stage5_boss_flash_palettes_c[4] != 0x4) {
         printf("error! st5bflush0_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_c + 4, D_002610F0);
+    STORE_ARCADE_ADDRESS(stage5_boss_flash_palettes_c + 4, boss_flash_restore_colors);
     if (stage5_boss_flash_palettes_c[11] != 0xb) {
         printf("error! st5bflush0_tbl[11]\n");
     }
@@ -2629,19 +2617,19 @@ void checked_pointers_store(void) {
     if (stage5_boss_fade_palettes_a[3] != 0x3) {
         printf("error! st5bmd2_fade_tbl0[3]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_a + 3, D_00261D30);
+    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_a + 3, boss_destruction_glow_colors);
     if (stage5_boss_fade_palettes_a[9] != 0x9) {
         printf("error! st5bmd2_fade_tbl0[9]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_a + 9, D_00261D30);
+    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_a + 9, boss_destruction_glow_colors);
     if (stage5_boss_fade_palettes_b[4] != 0x4) {
         printf("error! st5b_siro_fade_tbl0[4]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_b + 4, ((u16 *)D_0025FF70));
+    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_b + 4, stage5_boss_palette_slot_10);
     if (stage5_boss_fade_palettes_b[11] != 0xb) {
         printf("error! st5b_siro_fade_tbl0[11]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_b + 11, ((u16 *)D_0025FFB0));
+    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_b + 11, stage5_boss_palette_slot_11);
     if (stage5_boss_fade_palettes_b[18] != 0x12) {
         printf("error! st5b_siro_fade_tbl0[18]\n");
     }
@@ -2649,5 +2637,5 @@ void checked_pointers_store(void) {
     if (stage5_boss_fade_palettes_b[25] != 0x19) {
         printf("error! st5b_siro_fade_tbl0[25]\n");
     }
-    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_b + 25, ((u16 *)D_002600F0));
+    STORE_ARCADE_ADDRESS(stage5_boss_fade_palettes_b + 25, stage5_boss_palette_slot_16);
 }

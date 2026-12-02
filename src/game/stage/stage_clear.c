@@ -1,3 +1,4 @@
+#include "sprite_palette_data.h"
 #include "player.h"
 #include "fade.h"
 #include "common.h"
@@ -573,7 +574,6 @@ s32 score_add_masked();
 s32 binary_to_bcd();
 s32 stage_load_step();
 s32 replay_file_finalize();
-extern u16 D_00261F30[];
 extern u16 stage_clear_screen_update_table[];
 extern u16 stage_clear_screen_update_table_2[];
 extern u16 stage_clear_screen_update_table_3[];
@@ -638,7 +638,7 @@ void stage_clear_screen_update(void) {
         t5 = reg_d0.h[0];
         g_side_scroll_x[0] = t5;
         g_side_scroll_step[0] = t5;
-        reg_a0 = (u8 *)(D_00261F30);
+        reg_a0 = (u8 *)(name_entry_and_tally_colors);
         reg_d0.h[0] = 0x11;
         sprite_palette_load();
         reg_a0 = (u8 *)(stage_clear_screen_update_table);
@@ -1061,7 +1061,7 @@ start_results_fade:
     }
 }
 
-TallyColorFade g_tally_color_fade = {
+SevenPaletteFade g_tally_color_fade = {
     7,
     {
         { 0x7fff, 0, 0x440, { 4, 5 }, 31, 3 },
@@ -1165,7 +1165,7 @@ u16 g_stage_clear_saved_p1_lives __attribute__((aligned(4)));
 #endif
 
 #ifdef DDPDOJ_PC
-_Static_assert(sizeof(TallyColorFade) == 112, "tally palette fade size");
+_Static_assert(sizeof(SevenPaletteFade) == 112, "tally palette fade size");
 _Static_assert(sizeof(TallyWhiteFade) == 112, "tally white fade size");
 _Static_assert(sizeof(TallyBlackFade) == 240, "tally black fade size");
 #endif

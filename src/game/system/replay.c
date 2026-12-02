@@ -1,3 +1,4 @@
+#include "fade.h"
 #include "player.h"
 #include "replay_recording.h"
 #include "common.h"
@@ -524,7 +525,6 @@ void replay_start_run_end(void) {
 
 s32 fade_in();                            /* extern */
 s32 result_menu_reset();                            /* extern */
-extern u8 D_0026B580[];
 extern u32 g_replay_fade_id;
 
 void replay_result_menu_begin(void) {
@@ -540,7 +540,7 @@ void replay_result_menu_begin(void) {
     *(s8 *)(reg_a5 + 3) = 1;
     *(s16 *)(reg_a5 + 6) = 0;
     result_menu_reset();
-    reg_a0 = (u8 *)((s32 *)D_0026B580);
+    reg_a0 = (u8 *)&ranking_entry_fade;
     fade_in();
     reg_a0 = (u8 *)temp_s0;
     g_replay_fade_id = reg_d0.w;
@@ -552,7 +552,6 @@ extern void fade_release(void);
 extern void fade_is_running(void);
 extern void ranking_sprite_draw(void);
 extern s32 result_menu_update(void);
-extern u8 D_0026B5F0[];
 extern s8 g_result_menu_step;
 
 void replay_result_menu(void) {
@@ -598,7 +597,7 @@ void replay_result_menu(void) {
     case 200:
     case 300:
     case 400:
-        reg_a0 = (u8 *)D_0026B5F0;
+        reg_a0 = (u8 *)&ranking_exit_fade;
         fade_to_black();
         step++;
         g_replay_fade_id = reg_d0.w;
