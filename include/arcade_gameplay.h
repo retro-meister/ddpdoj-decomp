@@ -1,15 +1,9 @@
 #ifndef DDPDOJ_ARCADE_GAMEPLAY_H
 #define DDPDOJ_ARCADE_GAMEPLAY_H
 
+#include "common.h"
 #include "enemy_routines.h"
 
-/* These arcade routines exchange state through the shared reg_a, reg_d,
- * and condition-code variables. Some PS2 callers also load unused arguments. */
-#ifdef DDPDOJ_PC
-#define ARCADE_REGISTER_ARGS void
-#else
-#define ARCADE_REGISTER_ARGS
-#endif
 void active_players_mask(void);
 void aim256_at_player(ARCADE_REGISTER_ARGS);
 void bcd_to_binary(void);
@@ -55,7 +49,5 @@ void sprite_draw_layer5(void);
 void sprite_draw_with_special_items(void);
 void text_layer_print(void);
 void velocity_from_direction(void);
-
-#undef ARCADE_REGISTER_ARGS
 
 #endif

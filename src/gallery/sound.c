@@ -358,17 +358,15 @@ void sound_init_iop_rpc(void)
 
 s8 g_bgm_stop_pending __attribute__((aligned(4)));
 u8 g_bgm_fade_active __attribute__((aligned(4)));
-#endif
-s32 g_se_last_result;
-s32 g_se_volume;
-s32 g_se_priority;
-
-#ifndef DDPDOJ_PC
 s32 g_sound_rpc_buf[16] __attribute__((aligned(16)));
 sceSifClientData g_sound_rpc_client;
 CdFileEntry g_bgm_files[30];
 CdFileEntry g_stage_bg_files[20];
 #endif
+s32 g_se_last_result;
+s32 g_se_volume;
+s32 g_se_priority;
+
 CdFileEntry g_data_files[20];
 #ifndef DDPDOJ_PC
 BgmFadeState g_bgm_fade_state[2];

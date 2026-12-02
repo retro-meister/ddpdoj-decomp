@@ -1467,15 +1467,18 @@ void gfx_draw_color_box(s32 x, s32 y, s32 w, s32 h, s32 depth, s32 alpha, s32 r,
     sceGsSyncPath(0, 0);
 }
 
-/* Keep the CD routines in the original PS2 translation unit. */
-#ifndef DDPDOJ_PC
-#include "game_cd_io.inc.h"
-#endif
+SpriteEntry g_text_queue[512] __attribute__((aligned(64)));
+SpriteEntry g_overlay_queue[512] __attribute__((aligned(64)));
+PaletteColor g_font_palettes[20][16] __attribute__((aligned(64)));
+PaletteColor g_font_alt_palette[32] __attribute__((aligned(64)));
 
 s8 *g_font_glyph_data;
 s32 g_text_queue_count;
 s32 g_overlay_queue_count;
+/* Keep the CD routines in the original PS2 translation unit. */
 #ifndef DDPDOJ_PC
+#include "game_cd_io.inc.h"
+
 u32 g_cd_last_read_size;
 #endif
 void *g_font_file_buf;
@@ -1484,13 +1487,6 @@ s8 g_cd_retry_timer __attribute__((aligned(4)));
 u32 g_cd_total_bytes_read;
 s8 g_cd_async_busy __attribute__((aligned(4)));
 s8 g_cd_async_state __attribute__((aligned(4)));
-#endif
-
-SpriteEntry g_text_queue[512] __attribute__((aligned(64)));
-SpriteEntry g_overlay_queue[512] __attribute__((aligned(64)));
-PaletteColor g_font_palettes[20][16] __attribute__((aligned(64)));
-PaletteColor g_font_alt_palette[32] __attribute__((aligned(64)));
-#ifndef DDPDOJ_PC
 u8 g_cd_unused[64] __attribute__((aligned(64)));    /* nothing refers to these 64 bytes */
 sceCdlFILE g_cd_file __attribute__((aligned(64)));
 #endif
