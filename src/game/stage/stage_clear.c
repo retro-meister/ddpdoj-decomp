@@ -253,7 +253,7 @@ extern u16 g_p2_lives;
 extern u16 g_p1_lives;
 extern u16 g_stage_clear_saved_p1_lives;
 extern u16 g_stage_clear_saved_p2_lives;
-extern u8 death_D_00290568;
+extern u8 g_clear_bonus_exit_requested;
 #endif
 
 void stage_clear_task(void) {
@@ -342,8 +342,8 @@ update_clear_phase:
     if (temp_v1_2 == 0x16) {
         reg_a6 = (u8 *)&g_stage_clear.display;
         stage_clear_screen_update();
-        if ((g_game_mode == 2) && ((s8)death_D_00290568 == 1)) {
-            death_D_00290568 = 0;
+        if ((g_game_mode == 2) && ((s8)g_clear_bonus_exit_requested == 1)) {
+            g_clear_bonus_exit_requested = 0;
             g_p1_lives = g_stage_clear_saved_p1_lives;
             g_p2_lives = g_stage_clear_saved_p2_lives;
             if ((g_simulation_active != 0) || (g_replay_mode == 2)) {
@@ -604,7 +604,7 @@ s32 p2_hyper_state_clear();
 s32 p1_bomb_stock_draw();
 s32 p2_bomb_stock_draw();
 extern u8 g_game_mode;
-extern u8 death_D_00290568;
+extern u8 g_clear_bonus_exit_requested;
 #endif
 
 void stage_clear_screen_update(void) {
@@ -965,7 +965,7 @@ finish_count_frame:
                     reg_d0.h[0] = 0x13;
                     task_start();
                 } else if (g_game_mode == 2) {
-                    death_D_00290568 = 0;
+                    g_clear_bonus_exit_requested = 0;
                     reg_a0 = (u8 *)&g_tally_black_fade;
                     *(u8 *)(reg_a5 + 7) = 0x16U;
                     hyper_ready_displays_reset();

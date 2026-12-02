@@ -40,6 +40,25 @@ typedef struct {
     StageTally display;
 } StageClearStorage;
 
+typedef struct {
+    /* 0x00 */ u8 unused_00[4];
+    u8 p2_flags, p1_flags;
+    u16 p1_phase, p2_phase;
+    Field16 award_delay;
+    Field16 fade_delay;
+    u16 players_counting;
+    Field16 award_sound_flags;
+    u16 fade_handle[2];
+    /* 0x16 */ u8 unused_16[10];
+} ClearBonusState;
+
+#define CLEAR_BONUS(pointer) ((ClearBonusState *)(pointer))
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(ClearBonusState) == 32, "loop clear bonus state");
+#endif
+
+extern ClearBonusState g_clear_bonus;
 extern Field16 g_stage_clear_flags;
 extern StageClearStorage g_stage_clear;
 

@@ -9,8 +9,8 @@ typedef union {
 } PalettePulseTimer;
 
 extern PalettePulseTimer g_palette_pulse_timer;
-extern u16 D_0028E0B0;
-extern u16 D_0028E0B4;
+extern u16 g_palette_pulse_step;
+extern u16 g_palette_pulse_brightness;
 extern s16 fade_areas_5;
 extern s16 fade_areas_3;
 extern s16 fade_areas_1;
@@ -68,9 +68,9 @@ void palettes_init(void) {
     fade_areas_1 = 0;
     g_palette_pulse_timer.initial_delays = 0x0101;
     fade_areas_3 = 0;
-    D_0028E0B0 = 1;
+    g_palette_pulse_step = 1;
     fade_areas_5 = 0;
-    D_0028E0B4 = 0x20;
+    g_palette_pulse_brightness = 0x20;
 }
 
 
@@ -132,8 +132,8 @@ s32 color_at_brightness();
 s32 text_palette_upload();
 s32 sprite_palette_upload();
 s32 bg_palette_upload();
-extern u16 D_0028E0B0;
-extern u16 D_0028E0B4;
+extern u16 g_palette_pulse_step;
+extern u16 g_palette_pulse_brightness;
 extern u16 g_scroll_line;
 extern u16 g_stage;
 extern s32 g_text_palette[128];
@@ -181,7 +181,7 @@ void palette_banks_flush(void) {
         reg_a0 = (u8 *)g_palette_bank_a;
         reg_a1 += 0x540;
         reg_a0 += 0x540;
-        reg_d1.h[0] = D_0028E0B4;
+        reg_d1.h[0] = g_palette_pulse_brightness;
         reg_d0.h[0] = *(u16 *)(reg_a0 + 6);
         color_at_brightness();
         *(u16 *)(reg_a1 + 6) = (u16) reg_d0.h[0];
@@ -198,17 +198,17 @@ void palette_banks_flush(void) {
         reg_tmp.b[0] = g_palette_pulse_timer.delay.remaining;
         g_palette_pulse_timer.delay.remaining -= 1;
         if ((s32) reg_tmp.b[0] <= 0) {
-            reg_d0.h[0] = D_0028E0B0;
+            reg_d0.h[0] = g_palette_pulse_step;
             g_palette_pulse_timer.delay.remaining = g_palette_pulse_timer.delay.interval;
             if ((s16)(reg_d0.h[0]) < 0) {
-                D_0028E0B4 += reg_d0.h[0];
-                if ((s16) D_0028E0B4 < 0x18) {
-                    D_0028E0B0 *= -1;
+                g_palette_pulse_brightness += reg_d0.h[0];
+                if ((s16) g_palette_pulse_brightness < 0x18) {
+                    g_palette_pulse_step *= -1;
                 }
             } else {
-                D_0028E0B4 += reg_d0.h[0];
-                if ((s16) D_0028E0B4 >= 0x3C) {
-                    D_0028E0B0 *= -1;
+                g_palette_pulse_brightness += reg_d0.h[0];
+                if ((s16) g_palette_pulse_brightness >= 0x3C) {
+                    g_palette_pulse_step *= -1;
                 }
             }
         }
@@ -273,8 +273,8 @@ void sprite_palette_load(void) {
 s16 fade_areas_1 __attribute__((aligned(4)));
 s16 fade_areas_3 __attribute__((aligned(4)));
 s16 fade_areas_5 __attribute__((aligned(4)));
-u16 D_0028E0B4 __attribute__((aligned(4)));
-u16 D_0028E0B0 __attribute__((aligned(4)));
+u16 g_palette_pulse_brightness __attribute__((aligned(4)));
+u16 g_palette_pulse_step __attribute__((aligned(4)));
 PalettePulseTimer g_palette_pulse_timer __attribute__((aligned(4)));
 
 /* .bss (the compiler lays these out in reverse) */
@@ -292,8 +292,8 @@ const PcFrameRegion pc_palette_regions[] = {
     PC_FRAME_REGION(fade_areas_1),
     PC_FRAME_REGION(fade_areas_3),
     PC_FRAME_REGION(fade_areas_5),
-    PC_FRAME_REGION(D_0028E0B4),
-    PC_FRAME_REGION(D_0028E0B0),
+    PC_FRAME_REGION(g_palette_pulse_brightness),
+    PC_FRAME_REGION(g_palette_pulse_step),
     PC_FRAME_REGION(g_palette_pulse_timer.delay.remaining),
     PC_FRAME_REGION(g_palette_pulse_timer.delay.interval),
     PC_FRAME_REGION(g_palette_bank_b),

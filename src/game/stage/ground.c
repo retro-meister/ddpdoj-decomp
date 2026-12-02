@@ -42,7 +42,7 @@ s32 scroll_events_start();
 s32 palette_bank_a_load_run();
 extern u8 stage_map_palettes[];
 extern u8 stage_maps[];
-extern s32 D_0028DF1C;
+extern s32 g_ground_load_wait_frames;
 extern u8 g_slowdown_timer;
 extern u8 g_pause_lock_timer;
 extern u16 g_scroll_line;
@@ -55,7 +55,7 @@ void ground_start(void) {
     u32 temp_a1_2;
     g_pause_lock_timer = 0x3C;
     g_slowdown_timer = 0;
-    D_0028DF1C = 0;
+    g_ground_load_wait_frames = 0;
     g_scroll_line = GROUND_TASK(reg_a5)->start_line;
     memset(&g_ground_state, 0, 0x20);
     reg_d0.w = 0;
@@ -512,9 +512,9 @@ void ground_wait_stage_load(void) {
     }
 #endif
     stage_load_step();
-    D_0028DF1C += 1;
+    g_ground_load_wait_frames += 1;
     if (g_stage_load_finished == 0) {
-        if ((g_loaded_stage == g_stage) && (D_0028DF1C >= 0)) {
+        if ((g_loaded_stage == g_stage) && (g_ground_load_wait_frames >= 0)) {
             g_stage_load_finished = 1;
             frame_counters_reset();
         }
@@ -729,4 +729,4 @@ next_4:
 }
 
 /* .sbss (the compiler lays these out in reverse) */
-s32 D_0028DF1C;
+s32 g_ground_load_wait_frames;

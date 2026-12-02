@@ -12,6 +12,7 @@
 #include "player.h"
 #include "entity.h"
 #include "stage_doors.h"
+#include "stage_tally.h"
 #include "stage4_boss.h"
 #include "sdk/ps2sdk.h"
 #include "continue_screen.h"
@@ -270,32 +271,30 @@ void startup_pointers_store_b(void) {
     STORE_ARCADE_ADDRESS(stage4_boss_enter_flash + 25, stage_sprite_colors_1f);
 }
 
-extern u8 D_002BAE90[];
-
 #ifdef DEATH_LABEL
 extern u8 g_stage_clear_wait_timer;
 #endif
 
 void clear_bonus_state_clear(void) {
-    s32 var_a1;
-    u8 *temp_a2;
+    s32 offset;
+    u8 *chunk;
 
-    var_a1 = 0;
+    offset = 0;
     do {
-        temp_a2 = D_002BAE90 + var_a1;
-        (*(s8 *)((u8 *)(temp_a2) + (0))) = 0;
-        var_a1 += 8;
-        (*(s8 *)((u8 *)(temp_a2) + (1))) = 0;
-        (*(s8 *)((u8 *)(temp_a2) + (2))) = 0;
-        (*(s8 *)((u8 *)(temp_a2) + (3))) = 0;
-        (*(s8 *)((u8 *)(temp_a2) + (4))) = 0;
-        (*(s8 *)((u8 *)(temp_a2) + (5))) = 0;
-        (*(s8 *)((u8 *)(temp_a2) + (6))) = 0;
-        (*(s8 *)((u8 *)(temp_a2) + (7))) = 0;
-    } while (var_a1 < 0x20);
+        chunk = (u8 *)&g_clear_bonus + offset;
+        chunk[0] = 0;
+        offset += 8;
+        chunk[1] = 0;
+        chunk[2] = 0;
+        chunk[3] = 0;
+        chunk[4] = 0;
+        chunk[5] = 0;
+        chunk[6] = 0;
+        chunk[7] = 0;
+    } while (offset < (s32)sizeof(g_clear_bonus));
     *(s8 *)(reg_a5 + 3) = 1;
-    ENTITY(reg_a6)->draw.sh = 0x60;
-    ENTITY(reg_a6)->sprite.sh = 0x10;
+    CLEAR_BONUS(reg_a6)->award_delay.sh = 0x60;
+    CLEAR_BONUS(reg_a6)->fade_delay.sh = 0x10;
 #ifdef DEATH_LABEL
     g_stage_clear_wait_timer = 0x78;
 #endif
@@ -318,14 +317,14 @@ extern u8 g_stage_clear_wait_timer;
 extern u8 g_game_mode;
 extern s16 g_loaded_stage;
 extern u8 g_stage_clear_screen_shown;
-extern u8 death_D_00290568;
+extern u8 g_clear_bonus_exit_requested;
 #endif
 
 void clear_bonus_task() {
     u16 temp_a0;
     u16 temp_v1;
 
-    reg_a6 = D_002BAE90;
+    reg_a6 = (u8 *)&g_clear_bonus;
     clear_bonus_unused();
     if (*(u8 *)(reg_a5 + 3) == 0) {
         clear_bonus_state_clear();
@@ -339,15 +338,15 @@ void clear_bonus_task() {
         stage_load_step();
     }
 #endif
-    temp_v1 = ENTITY(reg_a6)->draw.h;
+    temp_v1 = CLEAR_BONUS(reg_a6)->award_delay.h;
     if (temp_v1 != 0) {
-        ENTITY(reg_a6)->draw.h = (u16) (temp_v1 - 1);
+        CLEAR_BONUS(reg_a6)->award_delay.h = (u16) (temp_v1 - 1);
         return;
     }
     clear_bonus_p1_step();
     clear_bonus_p2_step();
-    if (ENTITY(reg_a6)->look.h == 0) {
-        temp_a0 = ENTITY(reg_a6)->sprite.h;
+    if (CLEAR_BONUS(reg_a6)->players_counting == 0) {
+        temp_a0 = CLEAR_BONUS(reg_a6)->fade_delay.h;
         if (temp_a0 != 0) {
 #ifdef DEATH_LABEL
             if (temp_a0 == 1) {
@@ -355,7 +354,7 @@ void clear_bonus_task() {
                     return;
                 }
                 if ((g_game_mode == 2) && (g_stage_clear_screen_shown == 0)) {
-                    death_D_00290568 = 1;
+                    g_clear_bonus_exit_requested = 1;
                     *(s16 *)reg_a5 = 0;
                     return;
                 }
@@ -364,21 +363,21 @@ void clear_bonus_task() {
 #else
             if ((temp_a0 != 1) || (replay_save_wanted_check() == 0) || (replay_file_finalize() != 0)) {
 #endif
-                ENTITY(reg_a6)->sprite.h -= 1;
-                if (ENTITY(reg_a6)->sprite.h == 0) {
+                CLEAR_BONUS(reg_a6)->fade_delay.h -= 1;
+                if (CLEAR_BONUS(reg_a6)->fade_delay.h == 0) {
                     reg_a0 = (u8 *)&g_tally_black_fade;
                     fade_out();
-                    ENTITY(reg_a6)->hit_y_minus.h = (u16) reg_d0.h[1];
-                    ENTITY(reg_a6)->hit_x_plus.h = (u16) reg_d0.h[0];
+                    CLEAR_BONUS(reg_a6)->fade_handle[0] = (u16) reg_d0.h[1];
+                    CLEAR_BONUS(reg_a6)->fade_handle[1] = (u16) reg_d0.h[0];
                 }
             }
         } else {
-            reg_d0.h[1] = ENTITY(reg_a6)->hit_y_minus.h;
-            reg_d0.h[0] = ENTITY(reg_a6)->hit_x_plus.h;
+            reg_d0.h[1] = CLEAR_BONUS(reg_a6)->fade_handle[0];
+            reg_d0.h[0] = CLEAR_BONUS(reg_a6)->fade_handle[1];
             fade_is_running();
             if (cond_flag == 0) {
-                reg_d0.h[1] = ENTITY(reg_a6)->hit_y_minus.h;
-                reg_d0.h[0] = ENTITY(reg_a6)->hit_x_plus.h;
+                reg_d0.h[1] = CLEAR_BONUS(reg_a6)->fade_handle[0];
+                reg_d0.h[0] = CLEAR_BONUS(reg_a6)->fade_handle[1];
                 fade_release();
                 if (g_replay_mode == 2) {
                     if ((g_loop == 1) && (g_stage == 4)) {
@@ -404,8 +403,6 @@ s32 hud_p1_lives_put();
 extern s32 g_p1_extend_score;
 extern u16 g_p1_score_digits;
 extern u16 g_p1_lives;
-#ifdef DEATH_LABEL
-#endif
 
 #ifdef DDPDOJ_BONUS_FEATURES
 u16 g_loop2_starting_lives[2];
@@ -414,86 +411,86 @@ u16 g_loop2_starting_lives[2];
 void clear_bonus_p1_step(void) {
     u8 *p;
 
-    if (*(u8 *)(reg_a6 + 5) & 1) {
-        goto block_3;
+    if (CLEAR_BONUS(reg_a6)->p1_flags & 1) {
+        goto update_player_bonus;
     }
-    *(u8 *)(reg_a6 + 5) |= 1;
+    CLEAR_BONUS(reg_a6)->p1_flags |= 1;
     if (g_player1.record.ship.flags.sh >= 0) {
-        goto block_2;
+        goto mark_player_done;
     }
     g_p1_extend_score = -1;
     if (g_p1_score_digits != 0) {
-        goto block_2;
+        goto mark_player_done;
     }
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active && g_loop == 0) {
         g_loop2_starting_lives[0] = g_p1_lives;
-        goto block_2;
+        goto mark_player_done;
     }
 #endif
-    *(u16 *)(reg_a6 + 0xE) += 1;
+    CLEAR_BONUS(reg_a6)->players_counting += 1;
     if (g_loop == 0) {
-        *(u16 *)(reg_a6 + 6) = 1;
+        CLEAR_BONUS(reg_a6)->p1_phase = 1;
         return;
     }
-    *(u16 *)(reg_a6 + 6) = 2;
+    CLEAR_BONUS(reg_a6)->p1_phase = 2;
     return;
-block_1:
-    *(u16 *)(reg_a6 + 0xE) -= 1;
-block_2:
-    *(u8 *)(reg_a6 + 5) |= 0x80;
-block_rts:
+finish_counting:
+    CLEAR_BONUS(reg_a6)->players_counting -= 1;
+mark_player_done:
+    CLEAR_BONUS(reg_a6)->p1_flags |= 0x80;
+return_from_bonus:
     return;
-block_3:
-    if (*(u8 *)(reg_a6 + 5) & 0x80) {
-        goto block_rts;
+update_player_bonus:
+    if (CLEAR_BONUS(reg_a6)->p1_flags & 0x80) {
+        goto return_from_bonus;
     }
-    if (*(u16 *)(reg_a6 + 6) == 1) {
+    if (CLEAR_BONUS(reg_a6)->p1_phase == 1) {
         switch (g_p1_lives) {
         case 0:
-            goto block_1;
+            goto finish_counting;
         }
         reg_d0.w = 0x01000000;
         score_add_p1();
         g_p1_lives -= 1;
         hud_p1_lives_put();
-        *(s16 *)(reg_a6 + 0xA) = 0x30;
-        *(u8 *)(reg_a6 + 0x11) |= 1;
+        CLEAR_BONUS(reg_a6)->award_delay.sh = 0x30;
+        CLEAR_BONUS(reg_a6)->award_sound_flags.b[1] |= 1;
         sfx_extend();
         sfx_hyper_pickup();
         sfx_score_item_pickup_2();
-    } else if (*(u16 *)(reg_a6 + 6) == 2) {
+    } else if (CLEAR_BONUS(reg_a6)->p1_phase == 2) {
         if (g_p1_lives != 0) {
             reg_d0.w = MAIN_OR_DEATH_LABEL(0x05000000, 0x07000000);
             score_add_p1();
             g_p1_lives -= 1;
             hud_p1_lives_put();
-            *(s16 *)(reg_a6 + 0xA) = 0x30;
-            *(u8 *)(reg_a6 + 0x11) |= 1;
+            CLEAR_BONUS(reg_a6)->award_delay.sh = 0x30;
+            CLEAR_BONUS(reg_a6)->award_sound_flags.b[1] |= 1;
             sfx_extend();
             sfx_hyper_pickup();
             sfx_score_item_pickup_2();
         } else {
-            *(u16 *)(reg_a6 + 6) = 3;
+            CLEAR_BONUS(reg_a6)->p1_phase = 3;
         }
-    } else if (*(u16 *)(reg_a6 + 6) == 3) {
+    } else if (CLEAR_BONUS(reg_a6)->p1_phase == 3) {
         if (!(g_player1.record.ship.flags.b[1] & 0x40) && g_player_afterimages.p1_maximum.value != 0) {
             reg_d0.w = 0x10000000;
             score_add_p1();
             g_player_afterimages.p1_maximum.value = 0;
             p1_bomb_stock_draw();
-            *(s16 *)(reg_a6 + 0xA) = 0x30;
-            *(u8 *)(reg_a6 + 0x11) |= 1;
+            CLEAR_BONUS(reg_a6)->award_delay.sh = 0x30;
+            CLEAR_BONUS(reg_a6)->award_sound_flags.b[1] |= 1;
             sfx_extend();
             sfx_hyper_pickup();
             sfx_score_item_pickup_2();
         } else {
-            *(u16 *)(reg_a6 + 6) = 4;
+            CLEAR_BONUS(reg_a6)->p1_phase = 4;
         }
     } else {
         p = &g_player1.record.ship.bombs.b.count;
         if (*p == 0) {
-            goto block_1;
+            goto finish_counting;
         }
         reg_d0.w = GAME_RULE(0x01000000, 0x00500000);
 #ifdef DEATH_LABEL
@@ -508,8 +505,8 @@ block_3:
         score_add_p1();
         *p -= 1;
         p1_bomb_stock_draw();
-        *(s16 *)(reg_a6 + 0xA) = 0x30;
-        *(u8 *)(reg_a6 + 0x11) |= 1;
+        CLEAR_BONUS(reg_a6)->award_delay.sh = 0x30;
+        CLEAR_BONUS(reg_a6)->award_sound_flags.b[1] |= 1;
         sfx_extend();
         sfx_hyper_pickup();
         sfx_score_item_pickup_2();
@@ -522,58 +519,56 @@ s32 hud_p2_lives_put();
 extern s32 g_p2_extend_score;
 extern u16 g_p2_score_digits;
 extern u16 g_p2_lives;
-#ifdef DEATH_LABEL
-#endif
 
 void clear_bonus_p2_step(void) {
     u8 *p;
 
-    if (*(u8 *)(reg_a6 + 4) & 1) {
-        goto block_3;
+    if (CLEAR_BONUS(reg_a6)->p2_flags & 1) {
+        goto update_player_bonus;
     }
-    *(u8 *)(reg_a6 + 4) |= 1;
+    CLEAR_BONUS(reg_a6)->p2_flags |= 1;
     if (g_player2.record.ship.flags.sh >= 0) {
-        goto block_2;
+        goto mark_player_done;
     }
     g_p2_extend_score = -1;
     if (g_p2_score_digits != 0) {
-        goto block_2;
+        goto mark_player_done;
     }
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active && g_loop == 0) {
         g_loop2_starting_lives[1] = g_p2_lives;
-        goto block_2;
+        goto mark_player_done;
     }
 #endif
-    *(u16 *)(reg_a6 + 0xE) += 1;
+    CLEAR_BONUS(reg_a6)->players_counting += 1;
     if (g_loop == 0) {
-        *(u16 *)(reg_a6 + 8) = 1;
+        CLEAR_BONUS(reg_a6)->p2_phase = 1;
         return;
     }
-    *(u16 *)(reg_a6 + 8) = 2;
+    CLEAR_BONUS(reg_a6)->p2_phase = 2;
     return;
-block_1:
-    *(u16 *)(reg_a6 + 0xE) -= 1;
-block_2:
-    *(u8 *)(reg_a6 + 4) |= 0x80;
-block_rts:
+finish_counting:
+    CLEAR_BONUS(reg_a6)->players_counting -= 1;
+mark_player_done:
+    CLEAR_BONUS(reg_a6)->p2_flags |= 0x80;
+return_from_bonus:
     return;
-block_3:
-    if (*(u8 *)(reg_a6 + 4) & 0x80) {
-        goto block_rts;
+update_player_bonus:
+    if (CLEAR_BONUS(reg_a6)->p2_flags & 0x80) {
+        goto return_from_bonus;
     }
-    if (*(u16 *)(reg_a6 + 8) == 1) {
+    if (CLEAR_BONUS(reg_a6)->p2_phase == 1) {
         switch (g_p2_lives) {
         case 0:
-            goto block_1;
+            goto finish_counting;
         }
         reg_d0.w = 0x01000000;
         score_add_p2();
         g_p2_lives -= 1;
         hud_p2_lives_put();
-        *(s16 *)(reg_a6 + 0xA) = 0x30;
-        if (*(u16 *)(reg_a6 + 0x10) & 1) {
-            *(u8 *)(reg_a6 + 0x11) &= 0xFE;
+        CLEAR_BONUS(reg_a6)->award_delay.sh = 0x30;
+        if (CLEAR_BONUS(reg_a6)->award_sound_flags.h & 1) {
+            CLEAR_BONUS(reg_a6)->award_sound_flags.b[1] &= 0xFE;
         } else {
             sfx_extend();
             sfx_hyper_pickup();
@@ -581,47 +576,47 @@ block_3:
         }
         return;
     }
-    if (*(u16 *)(reg_a6 + 8) == 2) {
+    if (CLEAR_BONUS(reg_a6)->p2_phase == 2) {
         if (g_p2_lives != 0) {
             reg_d0.w = MAIN_OR_DEATH_LABEL(0x05000000, 0x07000000);
             score_add_p2();
             g_p2_lives -= 1;
             hud_p2_lives_put();
-            if (*(u16 *)(reg_a6 + 0x10) & 1) {
-                *(u8 *)(reg_a6 + 0x11) &= 0xFE;
+            if (CLEAR_BONUS(reg_a6)->award_sound_flags.h & 1) {
+                CLEAR_BONUS(reg_a6)->award_sound_flags.b[1] &= 0xFE;
             } else {
-                *(s16 *)(reg_a6 + 0xA) = 0x30;
+                CLEAR_BONUS(reg_a6)->award_delay.sh = 0x30;
                 sfx_extend();
                 sfx_hyper_pickup();
                 sfx_score_item_pickup_2();
             }
             return;
         }
-        *(u16 *)(reg_a6 + 8) = 3;
+        CLEAR_BONUS(reg_a6)->p2_phase = 3;
         return;
     }
-    if (*(u16 *)(reg_a6 + 8) == 3) {
+    if (CLEAR_BONUS(reg_a6)->p2_phase == 3) {
         if (!(g_player2.record.ship.flags.b[1] & 0x40) && g_player_afterimages.p2_maximum.value != 0) {
             reg_d0.w = 0x10000000;
             score_add_p2();
             g_player_afterimages.p2_maximum.value = 0;
             p2_bomb_stock_draw();
-            if (*(u16 *)(reg_a6 + 0x10) & 1) {
-                *(u8 *)(reg_a6 + 0x11) &= 0xFE;
+            if (CLEAR_BONUS(reg_a6)->award_sound_flags.h & 1) {
+                CLEAR_BONUS(reg_a6)->award_sound_flags.b[1] &= 0xFE;
             } else {
-                *(s16 *)(reg_a6 + 0xA) = 0x30;
+                CLEAR_BONUS(reg_a6)->award_delay.sh = 0x30;
                 sfx_extend();
                 sfx_hyper_pickup();
                 sfx_score_item_pickup_2();
             }
             return;
         }
-        *(u16 *)(reg_a6 + 8) = 4;
+        CLEAR_BONUS(reg_a6)->p2_phase = 4;
         return;
     }
     p = &g_player2.record.ship.bombs.b.count;
     if (*p == 0) {
-        goto block_1;
+        goto finish_counting;
     }
     reg_d0.w = GAME_RULE(0x01000000, 0x00500000);
 #ifdef DEATH_LABEL
@@ -636,10 +631,10 @@ block_3:
     score_add_p2();
     *p -= 1;
     p2_bomb_stock_draw();
-    if (*(u16 *)(reg_a6 + 0x10) & 1) {
-        *(u8 *)(reg_a6 + 0x11) &= 0xFE;
+    if (CLEAR_BONUS(reg_a6)->award_sound_flags.h & 1) {
+        CLEAR_BONUS(reg_a6)->award_sound_flags.b[1] &= 0xFE;
     } else {
-        *(s16 *)(reg_a6 + 0xA) = 0x30;
+        CLEAR_BONUS(reg_a6)->award_delay.sh = 0x30;
         sfx_extend();
         sfx_hyper_pickup();
         sfx_score_item_pickup_2();
@@ -841,22 +836,15 @@ block_3:
     }
 }
 
-#ifdef DDPDOJ_PC
 extern void *wreck_setups[8];
-#else
-extern u8 wreck_setups[];
-#endif
-extern u32 D_0028E9A0;
+#define WRECK_SETUP(offset) (*(void **)((u8 *)wreck_setups + (((offset) & ~3) * (sizeof(void *) / 4))))
+extern u32 g_saved_wreck_spawn_d0;
 
 void wreck_spawn_setup(void) {
-    D_0028E9A0 = reg_d0.w;
+    g_saved_wreck_spawn_d0 = reg_d0.w;
     reg_d3.h[0] = reg_d0.h[0];
     reg_d3.h[0] &= 0x3C;
-#ifdef DDPDOJ_PC
-    reg_a2 = wreck_setups[reg_d3.h[0] / 4];
-#else
-    reg_a2 = (u8 *)(*(u16 **)(wreck_setups + (reg_d3.h[0] & ~3)));
-#endif
+    reg_a2 = WRECK_SETUP(reg_d3.h[0]);
     *(u16 *)(reg_a0 + 0) = *(u16 *)reg_a2;
     reg_a2 += 2;
     *(u16 *)(reg_a0 + 2) = ENTITY(reg_a6)->y.h;
@@ -941,7 +929,7 @@ block_kill:
     reg_d6.w = save_d6;
     reg_d7.w = save_d7;
     reg_a6 = save_a6;
-    reg_d0.w = D_0028E9A0;
+    reg_d0.w = g_saved_wreck_spawn_d0;
     return;
 next_6:
     reg_a6 += 0x30;
@@ -1005,20 +993,16 @@ next_7:
     reg_d0.w = 0;
     reg_a0[0x1E] = reg_d0.b[0];
     cond_flag = 0;
-    reg_d0.w = D_0028E9A0;
+    reg_d0.w = g_saved_wreck_spawn_d0;
     g_wreck_count[0] += 1;
 }
 
 void wreck_spawn_a_init(void) {
-    D_0028E9A0 = reg_d0.w;
+    g_saved_wreck_spawn_d0 = reg_d0.w;
     *(s8 *)(reg_a0 + 0x1E) = 0x1F;
     reg_d3.h[0] = reg_d0.h[0];
     reg_d3.h[0] &= 0x3C;
-#ifdef DDPDOJ_PC
-    reg_a2 = wreck_setups[reg_d3.h[0] / 4];
-#else
-    reg_a2 = *(u8 **)(wreck_setups + (reg_d3.h[0] & ~3));
-#endif
+    reg_a2 = WRECK_SETUP(reg_d3.h[0]);
     *(u16 *)reg_a0 = (u16) *(u16 *)reg_a2;
     reg_a2 += 2;
     reg_d3.h[1] = ENTITY(reg_a6)->y.h;
@@ -1030,15 +1014,11 @@ void wreck_spawn_a_init(void) {
 }
 
 void wreck_spawn_b_init(void) {
-    D_0028E9A0 = reg_d0.w;
+    g_saved_wreck_spawn_d0 = reg_d0.w;
     *(s8 *)(reg_a0 + 0x1E) = 0x1F;
     reg_d3.h[0] = reg_d0.h[0];
     reg_d3.h[0] &= 0x3C;
-#ifdef DDPDOJ_PC
-    reg_a2 = wreck_setups[reg_d3.h[0] / 4];
-#else
-    reg_a2 = (u8 *)(*(u16 **)(wreck_setups + (reg_d3.h[0] & ~3)));
-#endif
+    reg_a2 = WRECK_SETUP(reg_d3.h[0]);
     *(u16 *)(reg_a0 + 0) = *(u16 *)reg_a2;
     reg_a2 += 2;
     *(u16 *)(reg_a0 + 2) = reg_d2.h[1];
@@ -1048,7 +1028,7 @@ void wreck_spawn_b_init(void) {
 
 /* .sbss (the compiler lays these out in reverse) */
 #ifdef DEATH_LABEL
-u8 death_D_00290568 __attribute__((aligned(4)));
+u8 g_clear_bonus_exit_requested __attribute__((aligned(4)));
 #endif
 
 /* .bss (the compiler lays these out in reverse) */
