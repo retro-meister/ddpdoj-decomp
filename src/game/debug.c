@@ -1,3 +1,4 @@
+#include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
 #ifdef DDPDOJ_PC
@@ -376,7 +377,6 @@ s32 delta_encode();
 s32 menu_settings_restore();
 s32 replay_disc_headers_load();
 s32 replay_disc_file_load();
-s32 replay_file_pointers_decode();
 extern u16 attract_picture_palette[];
 extern u8 attract_demo_start_state;
 extern u8 D_0028DEF8;
@@ -397,16 +397,6 @@ extern u8 g_replay_buffer_state;
 extern u8 g_replay_mode;
 #ifndef DDPDOJ_PC
 extern u8 g_replay_file_loaded[];
-extern u8 g_replay_file[];
-extern u8 g_replay_file_id_0[];
-extern u8 g_replay_file_id_1[];
-extern u8 g_replay_file_id_2[];
-extern u8 g_replay_file_id_3[];
-extern u8 g_replay_file_id_4[];
-extern u8 g_replay_file_id_5[];
-extern u8 g_replay_file_id_6[];
-extern u8 g_replay_file_id_7[];
-extern u8 g_replay_snapshot[];
 #endif
 
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -512,19 +502,19 @@ void attract_demo_start(void) {
     case 1:
         if (replay_disc_file_load(attract_demo_start_state_2) != 0) {
             D_0028DF08 += 1;
-            memcpy(g_replay_file, g_replay_file_loaded, 0x202E8);
-            delta_encode(g_replay_snapshot);
-            replay_file_pointers_decode(g_replay_file);
+            memcpy(&g_recorded_replay, g_replay_file_loaded, 0x202E8);
+            delta_encode(((u8 *)&g_recorded_replay.snapshot));
+            replay_file_pointers_decode(&g_recorded_replay);
             g_replay_mode = 2;
-            g_loaded_replay_id_0 = g_replay_file_id_0[0];
+            g_loaded_replay_id_0 = g_recorded_replay.header.session.month;
             reg_d0.h[0] = 0x14;
-            g_loaded_replay_id_1 = g_replay_file_id_1[0];
-            g_loaded_replay_id_2 = g_replay_file_id_2[0];
-            g_loaded_replay_id_3 = g_replay_file_id_3[0];
-            g_loaded_replay_id_4 = g_replay_file_id_4[0];
-            g_loaded_replay_id_5 = g_replay_file_id_5[0];
-            g_loaded_replay_id_6 = g_replay_file_id_6[0];
-            g_loaded_replay_id_7 = g_replay_file_id_7[0];
+            g_loaded_replay_id_1 = g_recorded_replay.header.session.day;
+            g_loaded_replay_id_2 = g_recorded_replay.header.session.hour;
+            g_loaded_replay_id_3 = g_recorded_replay.header.session.minute;
+            g_loaded_replay_id_4 = g_recorded_replay.header.session.second;
+            g_loaded_replay_id_5 = g_recorded_replay.header.session.stage_reached;
+            g_loaded_replay_id_6 = g_recorded_replay.header.session.other_06[0];
+            g_loaded_replay_id_7 = g_recorded_replay.header.session.other_06[1];
             task_start();
             *(s8 *)(reg_a0 + 5) = 3;
         }

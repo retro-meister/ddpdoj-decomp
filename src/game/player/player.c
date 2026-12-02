@@ -1,3 +1,4 @@
+#include "replay_recording.h"
 #include "replay.h"
 #include "ship_exhaust.h"
 #include "ship_burst.h"
@@ -2855,16 +2856,13 @@ void player_roll_recenter(void) {
 
 extern s32 g_replay_position;
 extern s16 g_player1[56];
-#ifndef DDPDOJ_PC
-extern u8 D_006C68B6[];
-#endif
 
 void p1_draw(u8 arg0) {
     u8 var_a0;
 
     var_a0 = arg0;
     if ((g_stage == 0) && (var_a0 = g_replay_mode, (var_a0 == 2)) && (g_replay_position == 0)) {
-        reg_a6 = (u8 *)((u16 *)D_006C68B6);
+        reg_a6 = (u8 *)&g_recorded_replay.snapshot.p1_ship;
         reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
         if ((s16) reg_d0.h[0] < 0) {
             player_draw_plain();
@@ -2879,16 +2877,13 @@ void p1_draw(u8 arg0) {
 }
 
 extern s16 g_player2[56];
-#ifndef DDPDOJ_PC
-extern u8 D_006C6918[];
-#endif
 
 void p2_draw(u8 arg0) {
     u8 var_a0;
 
     var_a0 = arg0;
     if ((g_stage == 0) && (var_a0 = g_replay_mode, (var_a0 == 2)) && (g_replay_position == 0)) {
-        reg_a6 = (u8 *)((u16 *)D_006C6918);
+        reg_a6 = (u8 *)&g_recorded_replay.snapshot.p2_ship;
         reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
         if ((s16) reg_d0.h[0] < 0) {
             player_draw_plain();

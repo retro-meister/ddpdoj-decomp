@@ -1,3 +1,4 @@
+#include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
 #include "simulation.h"
@@ -107,7 +108,6 @@ s32 voice_select();
 s32 text_palette_load();
 s32 join_select_objects_clear();
 s32 slowdown_reset();
-s32 replay_header_clear();
 extern u8 settings_notice_fade_palettes_at_18[];
 extern u8 D_00260930[];
 extern u8 D_00260970[];
@@ -593,9 +593,6 @@ extern u16 g_p2_ship_type;
 extern u16 g_p1_ship_type;
 extern s16 g_player2[];
 extern s16 g_player1[];
-#ifndef DDPDOJ_PC
-extern u8 g_replay_start_state[];
-#endif
 
 void select_step2_task_begin(void) {
     *(s8 *)(reg_a5 + 3) = 1;
@@ -724,7 +721,7 @@ void select_step2_task_begin(void) {
     reg_d0.w = 0x11;
     sprite_palette_load();
     if (g_replay_mode == 1) {
-        replay_start_state_save(g_replay_start_state);
+        replay_start_state_save(g_recorded_replay.stage_start);
     }
     reg_d0.h[0] = TASK_GAME;
     task_start();

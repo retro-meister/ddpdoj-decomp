@@ -48,7 +48,6 @@ g_menu_value_screen_wide_as_s8_a = 0x628e83; // alias of g_menu_value_screen_wid
 D_0068DEF0_as_s16_a = 0x629070; // alias of D_0068DEF0
 D_006A0E40_as_Slot_a = 0x31dd40; // alias of D_006A0E40
 g_mc_save_buf_as_SaveBlock = 0x341df0; // alias of g_mc_save_buf
-g_replay_file_as_SaveHeader = 0x2ac1f0; // alias of g_replay_file
 g_gs_load_image_as_u8_a = 0x61a800; // alias of g_gs_load_image
 g_quad_queue_as_GlyphQuad_a = 0x634380; // alias of g_quad_queue
 reg_call_target_as_fn = 0x2909cc; // alias of reg_call_target

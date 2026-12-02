@@ -1,3 +1,4 @@
+#include "replay_recording.h"
 #include "common.h"
 #include "player_tables.h"
 
@@ -1100,57 +1101,24 @@ typedef struct {
 } Vec4;
 
 typedef struct {
-    s16 h[16];
-} Row16;
-
-typedef struct {
     u8 a[90];
     u8 b[90];
 } Bank90;
 
-typedef struct {
-    u8 f0000[0xC08];
-    u8 padC08[0xE];
-    u8 fC16[98];
-    u8 fC78[98];
-    u8 fCDA[100];
-    u8 fD3E[100];
-    u8 fDA2[0xD80];
-    u8 f1B22[0x600];
-    u8 f2122[0x600];
-    u8 f2722[0x20];
-    u8 f2742[0x20];
-    u8 f2762[0x20];
-    u8 f2782[0x20];
-    u8 f27A2[0x870];
-    u8 pad3012[8];
-    u16 laser_bomb_impact_frame;
-    PlayerWeaponLevels weapon_levels[2];
-    s32 p1_afterimage_positions[16];
-    s32 p2_afterimage_positions[16];
-    s32 p1_afterimage_sprites[16];
-    s32 p2_afterimage_sprites[16];
-    u8 pad312C[0xF2];
-    u8 f321E[0x48];
-    u8 pad3266[0x4E];
-    u8 f32B4[90];
-    u8 f330E[90];
-    u8 f3368[10];
-    u8 f3372[10];
-    u8 pad337C[0xDC];
-    s32 p1_position_trail[16];
-    s32 p2_position_trail[16];
-    u8 pad34D8[0x39];
-    s8 f3511[0x2000];
-    Row16 ground_state;
-} Buf;
+
 
 #ifdef DDPDOJ_PC
+_Static_assert(sizeof(ReplaySnapshot) == 0x5534, "recorded snapshot size");
+_Static_assert(offsetof(ReplayRecording, snapshot) == 0x400, "recorded snapshot offset");
+_Static_assert(offsetof(ReplayRecording, stage_start) == 0x5934, "stage start snapshot offset");
+_Static_assert(offsetof(ReplayRecording, pads) == 0x5CD8, "recorded controller state offset");
+_Static_assert(offsetof(ReplayRecording, inputs) == 0x5D08, "recorded input stream offset");
+_Static_assert(sizeof(ReplayRecording) == 0x202F0, "recording storage size");
 _Static_assert(sizeof(PlayerWeaponLevels) == 8, "shot and option level cursors");
-_Static_assert(offsetof(Buf, weapon_levels) == 0x301C, "replay weapon level cursors");
-_Static_assert(offsetof(Buf, ground_state) == 0x5512, "replay ground state offset");
-_Static_assert(offsetof(Buf, p1_position_trail) == 0x3458, "replay position trail offset");
-_Static_assert(offsetof(Buf, p1_afterimage_positions) == 0x302C, "replay trails follow weapon levels");
+_Static_assert(offsetof(ReplaySnapshot, weapon_levels) == 0x301C, "replay weapon level cursors");
+_Static_assert(offsetof(ReplaySnapshot, ground_state) == 0x5512, "replay ground state offset");
+_Static_assert(offsetof(ReplaySnapshot, p1_position_trail) == 0x3458, "replay position trail offset");
+_Static_assert(offsetof(ReplaySnapshot, p1_afterimage_positions) == 0x302C, "replay trails follow weapon levels");
 #endif
 
 extern u16 g_p2_died_in_hyper;
@@ -1422,28 +1390,6 @@ extern s32 g_p1_position_trail[];
 extern Bank90 g_p1_score_cells_as_Bank90;
 extern u8 g_player_slots[];
 extern u8 g_pickups[];
-#ifndef DDPDOJ_PC
-extern u16 D_006C58AA[];
-extern u16 D_006C58B0[];
-extern u16 D_006C58B2[];
-extern u16 D_006C58B4[];
-extern u16 D_006C58B6[];
-extern u16 D_006C58B8[];
-extern u16 D_006C58BA[];
-extern u16 D_006C58BC[];
-extern u16 D_006C58BE[];
-extern u16 D_006C58C0[];
-extern u16 D_006C58C2[];
-extern u16 D_006C58C6[];
-extern u16 D_006C58C8[];
-extern u16 D_006C58CA[];
-extern u16 D_006C58CC[];
-extern u16 D_006C58CE[];
-extern u16 D_006C58D0[488];
-extern u16 D_006C58D2[];
-extern u16 D_006C58D4[];
-extern u16 D_006C58D6[];
-#endif
 #ifdef DDPDOJ_PC
 /* The replay stores the original address of the HP field in an enemy slot. */
 static const u32 replay_boss_hp_base = MAIN_OR_DEATH_LABEL(0x2be0c0u, 0x690c30u);
@@ -1467,9 +1413,9 @@ static u8 *replay_boss_hp_load(u32 address)
 #endif
 
 #ifdef DDPDOJ_PC
-static void capture_replay_snapshot(Buf *buf, bool update_menu) {
+static void capture_replay_snapshot(ReplaySnapshot *buf, bool update_menu) {
 #else
-void replay_snapshot_save(Buf *buf) {
+void replay_snapshot_save(ReplaySnapshot *buf) {
 #endif
     s32 i;
     s32 v;
@@ -1480,40 +1426,40 @@ void replay_snapshot_save(Buf *buf) {
 #endif
     printf("replay size[%d]\n", 0x5534);
     for (i = 0; i < 0xC08; i++) {
-        buf->f0000[i] = ACTIVE_PICKUPS[i];
+        buf->pickups[i] = ACTIVE_PICKUPS[i];
     }
-    *(u16 *)(p + 0xC08) = g_bullet_count;
-    *(u16 *)(p + 0xC0A) = g_stage_bees_collected;
-    *(u16 *)(p + 0xC0C) = g_bee_value_step;
-    *(u16 *)(p + 0xC0E) = g_p1_stage_stars_large;
-    *(u16 *)(p + 0xC10) = g_p1_stage_stars_small;
-    *(u16 *)(p + 0xC12) = g_p2_stage_stars_large;
-    *(u16 *)(p + 0xC14) = g_p2_stage_stars_small;
+    buf->bullet_count = g_bullet_count;
+    buf->stage_bees_collected = g_stage_bees_collected;
+    buf->bee_value_step = g_bee_value_step;
+    buf->p1_stage_stars_large = g_p1_stage_stars_large;
+    buf->p1_stage_stars_small = g_p1_stage_stars_small;
+    buf->p2_stage_stars_large = g_p2_stage_stars_large;
+    buf->p2_stage_stars_small = g_p2_stage_stars_small;
     for (i = 0; i < 98; i++) {
-        buf->fC16[i] = ((u8 *)g_player1)[i];
-        buf->fC78[i] = ((u8 *)g_player2)[i];
+        buf->p1_ship.bytes[i] = ((u8 *)g_player1)[i];
+        buf->p2_ship.bytes[i] = ((u8 *)g_player2)[i];
     }
     for (i = 0; i < 100; i++) {
-        buf->fCDA[i] = g_p1_options[i];
-        buf->fD3E[i] = g_p2_options[i];
+        buf->p1_options[i] = g_p1_options[i];
+        buf->p2_options[i] = g_p2_options[i];
     }
     for (i = 0; i < 0xD80; i++) {
-        buf->fDA2[i] = D_0029E390[i];
+        buf->other_0DA2[i] = D_0029E390[i];
     }
     for (i = 0; i < 0x600; i++) {
-        buf->f1B22[i] = g_p1_laser_entities[i];
-        buf->f2122[i] = g_p2_laser_entities[i];
+        buf->p1_lasers[i] = g_p1_laser_entities[i];
+        buf->p2_lasers[i] = g_p2_laser_entities[i];
     }
     for (i = 0; i < 0x20; i++) {
-        buf->f2722[i] = g_p1_laser_segments[i];
-        buf->f2742[i] = g_p2_laser_segments[i];
+        buf->p1_laser_segments[i] = g_p1_laser_segments[i];
+        buf->p2_laser_segments[i] = g_p2_laser_segments[i];
     }
     for (i = 0; i < 0x20; i++) {
-        buf->f2762[i] = D_0029D730[i];
-        buf->f2782[i] = D_0029D710[i];
+        buf->other_2762[i] = D_0029D730[i];
+        buf->other_2782[i] = D_0029D710[i];
     }
     for (i = 0; i < 0x870; i++) {
-        buf->f27A2[i] = ((u8 *)g_bomb_entities)[i];
+        buf->bombs[i] = ((u8 *)g_bomb_entities)[i];
     }
     buf->laser_bomb_impact_frame = g_laser_bomb_impact_frame;
     buf->weapon_levels[0].shot.replay_word = g_p1_weapon_levels[0].shot.replay_word;
@@ -1526,108 +1472,108 @@ void replay_snapshot_save(Buf *buf) {
         buf->p1_afterimage_sprites[i] = REPLAY_TRAIL(p1, sprites)[i];
         buf->p2_afterimage_sprites[i] = REPLAY_TRAIL(p2, sprites)[i];
     }
-    *(MaximumBonus *)(p + 0x312C) = g_player_afterimages.p1_maximum;
-    *(MaximumBonus *)(p + 0x313C) = g_player_afterimages.p2_maximum;
-    *(u16 *)(p + 0x314C) = g_p1_maximum_level;
-    *(u16 *)(p + 0x314E) = g_p2_maximum_level;
-    *(u16 *)(p + 0x3150) = g_p1_maximum_anim_delay;
-    *(u16 *)(p + 0x3152) = g_p1_maximum_anim_delay_reset;
-    *(u16 *)(p + 0x3154) = g_p2_maximum_anim_delay;
-    *(u16 *)(p + 0x3156) = g_p2_maximum_anim_delay_reset;
-    *(s32 *)(p + 0x3158) = g_p1_hyper_ready_sprite;
-    *(s32 *)(p + 0x315C) = g_p2_hyper_ready_sprite;
-    *(u16 *)(p + 0x3160) = g_p1_hyper_ready_anim_delay;
-    *(u16 *)(p + 0x3162) = g_p2_hyper_ready_anim_delay;
-    *(u16 *)(p + 0x3164) = g_p1_missed;
-    *(u16 *)(p + 0x3166) = g_p2_missed;
-    *(u16 *)(p + 0x3168) = g_p1_past_first_ship;
-    *(u16 *)(p + 0x316A) = g_p2_past_first_ship;
-    *(u16 *)(p + 0x316C) = g_p1_continued;
-    *(u16 *)(p + 0x316E) = g_p2_continued;
-    *(u16 *)(p + 0x3170) = g_p1_death_count;
-    *(u16 *)(p + 0x3172) = g_p2_death_count;
-    *(u16 *)(p + 0x3174) = g_p1_stage_misses;
-    *(u16 *)(p + 0x3176) = g_p2_stage_misses;
-    *(u16 *)(p + 0x3178) = g_p1_bombs_used;
-    *(u16 *)(p + 0x317A) = g_p2_bombs_used;
-    *(u16 *)(p + 0x317C) = g_p1_stage_bomb_used;
-    *(u16 *)(p + 0x317E) = g_p2_stage_bomb_used;
-    *(u16 *)(p + 0x3180) = g_p1_loop2_extend_ok;
-    *(u16 *)(p + 0x3182) = g_p2_loop2_extend_ok;
-    *(u16 *)(p + 0x3184) = g_p1_laser_bomb_active;
-    *(u16 *)(p + 0x3186) = g_p2_laser_bomb_active;
-    *(u16 *)(p + 0x3188) = g_hyper_bullet_speed;
-    *(u16 *)(p + 0x318A) = g_laser_bomb_hit_position;
-    *(s32 *)(p + 0x318C) = g_laser_bomb_hit_entity;
-    *(u16 *)(p + 0x3190) = g_laser_bomb_pushback;
-    *(u16 *)(p + 0x3192) = g_laser_bomb_hit_flag;
-    *(u16 *)(p + 0x3194) = g_player_shot_count;
-    *(u16 *)(p + 0x3196) = g_player_laser_count;
-    *(u16 *)(p + 0x3198) = g_p1_y_delta;
-    *(u16 *)(p + 0x319A) = g_p2_y_delta;
-    *(u16 *)(p + 0x319C) = g_p1_laser_stop_y;
-    *(u16 *)(p + 0x319E) = g_p2_laser_stop_y;
-    *(u16 *)(p + 0x31A0) = g_laser_bomb_sizzle;
-    *(u16 *)(p + 0x31A2) = g_laser_bomb_sizzle2;
-    *(u16 *)(p + 0x31A4) = g_bomb_afterglow_timer;
-    *(u16 *)(p + 0x31A6) = g_player_shots_disabled;
-    *(u16 *)(p + 0x31A8) = g_players_hidden;
-    *(u16 *)(p + 0x31AA) = g_players_stage_clear;
-    *(u16 *)(p + 0x31AC) = g_p1_died_in_hyper;
-    *(u16 *)(p + 0x31AE) = g_p2_died_in_hyper;
-    *(u16 *)(p + 0x31B0) = g_two_player_game;
-    *(u16 *)(p + 0x31B2) = g_two_player_state;
-    *(u16 *)(p + 0x31B4) = g_two_player_seen;
-    *(u16 *)(p + 0x31B6) = g_stage;
-    *(u16 *)(p + 0x31B8) = g_stage_x2;
-    *(u16 *)(p + 0x31BA) = g_stage_x4;
-    *(u16 *)(p + 0x31BC) = g_loop;
-    *(u16 *)(p + 0x31BE) = g_game_completed;
-    *(u16 *)(p + 0x31C0) = g_true_last_boss;
-    *(u16 *)(p + 0x31C2) = g_rank;
-    *(u16 *)(p + 0x31C4) = g_rank_15_16;
-    *(u16 *)(p + 0x31C6) = g_rank_14_16;
-    *(u16 *)(p + 0x31C8) = g_rank_13_16;
-    *(u16 *)(p + 0x31CA) = g_rank_12_16;
-    *(u16 *)(p + 0x31CC) = g_rank_11_16;
-    *(u16 *)(p + 0x31CE) = g_rank_10_16;
-    *(u16 *)(p + 0x31D0) = g_rank_9_16;
-    *(u16 *)(p + 0x31D2) = g_rank_8_16;
-    *(u16 *)(p + 0x31D4) = g_rank_7_16;
-    *(u16 *)(p + 0x31D6) = g_rank_6_16;
-    *(u16 *)(p + 0x31D8) = g_rank_5_16;
-    *(u16 *)(p + 0x31DA) = g_rank_4_16;
-    *(u16 *)(p + 0x31DC) = g_rank_3_16;
-    *(u16 *)(p + 0x31DE) = g_rank_2_16;
-    *(u16 *)(p + 0x31E0) = g_rank_1_16;
-    *(u16 *)(p + 0x31E2) = g_p1_lives;
-    *(u16 *)(p + 0x31E4) = g_p2_lives;
-    *(s32 *)(p + 0x31E8) = g_play_time;
-    *(u16 *)(p + 0x31EC) = g_damage_blink_counter;
-    p[0x31EE] = g_name_entry_player;
-    p[0x31EF] = g_name_entry_player_pad;
-    *(u16 *)(p + 0x31F0) = g_scroll_line;
-    *(u16 *)(p + 0x31F2) = g_scroll_line_step;
-    *(u16 *)(p + 0x31F4) = g_scroll_line_offset;
-    *(u16 *)(p + 0x31FC) = g_enemy_signal_0;
-    *(u16 *)(p + 0x31FE) = g_enemy_signal_1;
-    *(u16 *)(p + 0x3200) = g_enemy_signal_2;
-    *(u16 *)(p + 0x3202) = g_enemy_signal_3;
-    *(u16 *)(p + 0x3204) = g_enemy_signal_4;
-    *(u16 *)(p + 0x3206) = g_enemy_signal_5;
-    *(u16 *)(p + 0x3208) = g_enemy_signal_6;
-    *(u16 *)(p + 0x320A) = g_enemy_signal_7;
-    *(u16 *)(p + 0x320C) = g_enemy_signal_8;
-    *(u16 *)(p + 0x320E) = g_enemy_signal_9;
-    *(u16 *)(p + 0x3210) = g_enemy_signal_a;
-    *(u16 *)(p + 0x3212) = g_enemy_signal_b;
-    *(u16 *)(p + 0x3214) = g_enemy_signal_c;
-    *(u16 *)(p + 0x3216) = g_enemy_signal_d;
-    *(u16 *)(p + 0x3218) = g_enemy_signal_e;
-    *(u16 *)(p + 0x321A) = g_enemy_signal_f;
-    *(u16 *)(p + 0x321C) = (*(u16 *)&g_boss_present);
+    buf->p1_maximum = g_player_afterimages.p1_maximum;
+    buf->p2_maximum = g_player_afterimages.p2_maximum;
+    buf->p1_maximum_level = g_p1_maximum_level;
+    buf->p2_maximum_level = g_p2_maximum_level;
+    buf->p1_maximum_anim_delay = g_p1_maximum_anim_delay;
+    buf->p1_maximum_anim_delay_reset = g_p1_maximum_anim_delay_reset;
+    buf->p2_maximum_anim_delay = g_p2_maximum_anim_delay;
+    buf->p2_maximum_anim_delay_reset = g_p2_maximum_anim_delay_reset;
+    buf->p1_hyper_ready_sprite = g_p1_hyper_ready_sprite;
+    buf->p2_hyper_ready_sprite = g_p2_hyper_ready_sprite;
+    buf->p1_hyper_ready_anim_delay = g_p1_hyper_ready_anim_delay;
+    buf->p2_hyper_ready_anim_delay = g_p2_hyper_ready_anim_delay;
+    buf->p1_missed = g_p1_missed;
+    buf->p2_missed = g_p2_missed;
+    buf->p1_past_first_ship = g_p1_past_first_ship;
+    buf->p2_past_first_ship = g_p2_past_first_ship;
+    buf->p1_continued = g_p1_continued;
+    buf->p2_continued = g_p2_continued;
+    buf->p1_death_count = g_p1_death_count;
+    buf->p2_death_count = g_p2_death_count;
+    buf->p1_stage_misses = g_p1_stage_misses;
+    buf->p2_stage_misses = g_p2_stage_misses;
+    buf->p1_bombs_used = g_p1_bombs_used;
+    buf->p2_bombs_used = g_p2_bombs_used;
+    buf->p1_stage_bomb_used = g_p1_stage_bomb_used;
+    buf->p2_stage_bomb_used = g_p2_stage_bomb_used;
+    buf->p1_loop2_extend_ok = g_p1_loop2_extend_ok;
+    buf->p2_loop2_extend_ok = g_p2_loop2_extend_ok;
+    buf->p1_laser_bomb_active = g_p1_laser_bomb_active;
+    buf->p2_laser_bomb_active = g_p2_laser_bomb_active;
+    buf->hyper_bullet_speed = g_hyper_bullet_speed;
+    buf->laser_bomb_hit_position = g_laser_bomb_hit_position;
+    buf->laser_bomb_hit_entity = g_laser_bomb_hit_entity;
+    buf->laser_bomb_pushback = g_laser_bomb_pushback;
+    buf->laser_bomb_hit_flag = g_laser_bomb_hit_flag;
+    buf->player_shot_count = g_player_shot_count;
+    buf->player_laser_count = g_player_laser_count;
+    buf->p1_y_delta = g_p1_y_delta;
+    buf->p2_y_delta = g_p2_y_delta;
+    buf->p1_laser_stop_y = g_p1_laser_stop_y;
+    buf->p2_laser_stop_y = g_p2_laser_stop_y;
+    buf->laser_bomb_sizzle = g_laser_bomb_sizzle;
+    buf->laser_bomb_sizzle2 = g_laser_bomb_sizzle2;
+    buf->bomb_afterglow_timer = g_bomb_afterglow_timer;
+    buf->player_shots_disabled = g_player_shots_disabled;
+    buf->players_hidden = g_players_hidden;
+    buf->players_stage_clear = g_players_stage_clear;
+    buf->p1_died_in_hyper = g_p1_died_in_hyper;
+    buf->p2_died_in_hyper = g_p2_died_in_hyper;
+    buf->two_player_game = g_two_player_game;
+    buf->two_player_state = g_two_player_state;
+    buf->two_player_seen = g_two_player_seen;
+    buf->stage = g_stage;
+    buf->stage_x2 = g_stage_x2;
+    buf->stage_x4 = g_stage_x4;
+    buf->loop = g_loop;
+    buf->game_completed = g_game_completed;
+    buf->true_last_boss = g_true_last_boss;
+    buf->rank = g_rank;
+    buf->rank_15_16 = g_rank_15_16;
+    buf->rank_14_16 = g_rank_14_16;
+    buf->rank_13_16 = g_rank_13_16;
+    buf->rank_12_16 = g_rank_12_16;
+    buf->rank_11_16 = g_rank_11_16;
+    buf->rank_10_16 = g_rank_10_16;
+    buf->rank_9_16 = g_rank_9_16;
+    buf->rank_8_16 = g_rank_8_16;
+    buf->rank_7_16 = g_rank_7_16;
+    buf->rank_6_16 = g_rank_6_16;
+    buf->rank_5_16 = g_rank_5_16;
+    buf->rank_4_16 = g_rank_4_16;
+    buf->rank_3_16 = g_rank_3_16;
+    buf->rank_2_16 = g_rank_2_16;
+    buf->rank_1_16 = g_rank_1_16;
+    buf->p1_lives = g_p1_lives;
+    buf->p2_lives = g_p2_lives;
+    buf->play_time = g_play_time;
+    buf->damage_blink_counter = g_damage_blink_counter;
+    buf->name_entry_player = g_name_entry_player;
+    buf->name_entry_player_pad = g_name_entry_player_pad;
+    buf->scroll_line = g_scroll_line;
+    buf->scroll_line_step = g_scroll_line_step;
+    buf->scroll_line_offset = g_scroll_line_offset;
+    buf->enemy_signal_0 = g_enemy_signal_0;
+    buf->enemy_signal_1 = g_enemy_signal_1;
+    buf->enemy_signal_2 = g_enemy_signal_2;
+    buf->enemy_signal_3 = g_enemy_signal_3;
+    buf->enemy_signal_4 = g_enemy_signal_4;
+    buf->enemy_signal_5 = g_enemy_signal_5;
+    buf->enemy_signal_6 = g_enemy_signal_6;
+    buf->enemy_signal_7 = g_enemy_signal_7;
+    buf->enemy_signal_8 = g_enemy_signal_8;
+    buf->enemy_signal_9 = g_enemy_signal_9;
+    buf->enemy_signal_a = g_enemy_signal_a;
+    buf->enemy_signal_b = g_enemy_signal_b;
+    buf->enemy_signal_c = g_enemy_signal_c;
+    buf->enemy_signal_d = g_enemy_signal_d;
+    buf->enemy_signal_e = g_enemy_signal_e;
+    buf->enemy_signal_f = g_enemy_signal_f;
+    buf->boss_present = (*(u16 *)&g_boss_present);
     for (i = 0; i < 0x48; i++) {
-        buf->f321E[i] = g_player_slots[i];
+        buf->player_slots[i] = g_player_slots[i];
     }
     *(u16 *)(p + 0x3266) = g_continue_pending_count;
     *(s32 *)(p + 0x327C) = (s32)g_p1_score;
@@ -1650,16 +1596,16 @@ void replay_snapshot_save(Buf *buf) {
     *(s32 *)(p + 0x32AC) = g_p1_score_pending;
     *(s32 *)(p + 0x32B0) = g_p2_score_pending;
     for (i = 0; i < 90; i++) {
-        buf->f32B4[i] = g_p1_score_cells_as_Bank90.a[i];
+        buf->p1_score_cells[i] = g_p1_score_cells_as_Bank90.a[i];
     }
     for (i = 0; i < 90; i++) {
-        buf->f330E[i] = g_p1_score_cells_as_Bank90.b[i];
+        buf->p2_score_cells[i] = g_p1_score_cells_as_Bank90.b[i];
     }
     for (i = 0; i < 10; i++) {
-        buf->f3368[i] = g_extra_score_cells.pair.bytes.p1[i];
+        buf->p1_extra_score[i] = g_extra_score_cells.pair.bytes.p1[i];
     }
     for (i = 0; i < 10; i++) {
-        buf->f3372[i] = g_extra_score_cells.pair.bytes.p2[i];
+        buf->p2_extra_score[i] = g_extra_score_cells.pair.bytes.p2[i];
     }
     *(s32 *)(p + 0x337C) = g_score_check_scratch;
     *(u16 *)(p + 0x3380) = g_score_check_billions;
@@ -1758,109 +1704,109 @@ void replay_snapshot_save(Buf *buf) {
     for (i = 0; i < 16; i++) {
         buf->p2_position_trail[i] = g_p2_position_trail[i];
     }
-    *(u16 *)(p + 0x34D8) = g_p1_hyper_items_pending;
-    *(u16 *)(p + 0x34DA) = g_p2_hyper_items_pending;
-    *(u16 *)(p + 0x34DC) = g_boss_hyper_wait;
-    *(u16 *)(p + 0x34DE) = g_hyper_hit_scratch;
-    *(u16 *)(p + 0x34E0) = g_hyper_level_hit_scratch;
-    *(u16 *)(p + 0x34E2) = g_boss_double_speed;
-    *(u16 *)(p + 0x34E4) = g_hyper_debug_check;
-    *(u16 *)(p + 0x34E6) = g_score_panel_intro;
-    *(u16 *)(p + 0x34E8) = g_score_task_active;
-    *(s32 *)(p + 0x34EC) = g_p1_hyper_effect_sprite;
-    *(s32 *)(p + 0x34F0) = g_p2_hyper_effect_sprite;
-    *(u16 *)(p + 0x34F4) = g_p1_hyper_effect_frame;
-    *(u16 *)(p + 0x34F6) = g_p2_hyper_effect_frame;
-    *(u16 *)(p + 0x34F8) = g_p1_hyper_effect_flag;
-    *(u16 *)(p + 0x34FA) = g_p2_hyper_effect_flag;
-    *(u16 *)(p + 0x34FC) = g_p1_hyper_effect_delay;
-    *(u16 *)(p + 0x34FE) = g_p2_hyper_effect_delay;
-    p[0x350C] = g_setting_difficulty;
-    p[0x350D] = g_setting_extend;
-    p[0x350E] = g_setting_ship_stock;
-    p[0x350F] = g_setting_loop_count;
-    p[0x3510] = g_setting_start_round;
-    *(u16 *)(p + 0x3500) = g_game_frame;
-    *(u16 *)(p + 0x3502) = g_frame_mod2;
-    *(u16 *)(p + 0x3504) = g_frame_mod3;
-    *(u16 *)(p + 0x3506) = g_frame_mod4;
-    *(u16 *)(p + 0x3508) = g_frame_mod8;
-    *(u16 *)(p + 0x350A) = g_frame_mod16;
-    *(Row16 *)(p + 0x5512) = *(Row16 *)&g_ground_state;
+    buf->p1_hyper_items_pending = g_p1_hyper_items_pending;
+    buf->p2_hyper_items_pending = g_p2_hyper_items_pending;
+    buf->boss_hyper_wait = g_boss_hyper_wait;
+    buf->hyper_hit_scratch = g_hyper_hit_scratch;
+    buf->hyper_level_hit_scratch = g_hyper_level_hit_scratch;
+    buf->boss_double_speed = g_boss_double_speed;
+    buf->hyper_debug_check = g_hyper_debug_check;
+    buf->score_panel_intro = g_score_panel_intro;
+    buf->score_task_active = g_score_task_active;
+    buf->p1_hyper_effect_sprite = g_p1_hyper_effect_sprite;
+    buf->p2_hyper_effect_sprite = g_p2_hyper_effect_sprite;
+    buf->p1_hyper_effect_frame = g_p1_hyper_effect_frame;
+    buf->p2_hyper_effect_frame = g_p2_hyper_effect_frame;
+    buf->p1_hyper_effect_flag = g_p1_hyper_effect_flag;
+    buf->p2_hyper_effect_flag = g_p2_hyper_effect_flag;
+    buf->p1_hyper_effect_delay = g_p1_hyper_effect_delay;
+    buf->p2_hyper_effect_delay = g_p2_hyper_effect_delay;
+    buf->difficulty = g_setting_difficulty;
+    buf->extend = g_setting_extend;
+    buf->ship_stock = g_setting_ship_stock;
+    buf->loop_count = g_setting_loop_count;
+    buf->start_round = g_setting_start_round;
+    buf->game_frame = g_game_frame;
+    buf->frame_mod2 = g_frame_mod2;
+    buf->frame_mod3 = g_frame_mod3;
+    buf->frame_mod4 = g_frame_mod4;
+    buf->frame_mod8 = g_frame_mod8;
+    buf->frame_mod16 = g_frame_mod16;
+    *(ReplayGroundState *)(p + 0x5512) = *(ReplayGroundState *)&g_ground_state;
     for (i = 0; i < 0x2000; i++) {
-        buf->f3511[i] = ((s8 *)g_text_layer)[i];
+        buf->text_layer[i] = ((s8 *)g_text_layer)[i];
     }
-    p[0x5532] = g_p1_stage_start_timer;
-    p[0x5533] = g_p2_stage_start_timer;
+    buf->p1_stage_start_timer = g_p1_stage_start_timer;
+    buf->p2_stage_start_timer = g_p2_stage_start_timer;
 #ifdef DDPDOJ_PC
     if (!update_menu) return;
 #endif
-    ((s16 *)D_006C58D6)[0] = MAIN_OR_DEATH_LABEL(0xCB, 0x6E);
-    ((s16 *)D_006C58AA)[0] = g_setting_difficulty;
-    ((s16 *)D_006C58C8)[0] = g_setting_extend;
+    g_recorded_replay.header.format_version = MAIN_OR_DEATH_LABEL(0xCB, 0x6E);
+    g_recorded_replay.header.difficulty = g_setting_difficulty;
+    g_recorded_replay.header.extend = g_setting_extend;
     if (*(s16 *)((u8 *)g_player1) < 0) {
-        D_006C58C6[0] = g_p1_lives;
+        g_recorded_replay.header.ship_stock = g_p1_lives;
     } else {
-        D_006C58C6[0] = g_p2_lives;
+        g_recorded_replay.header.ship_stock = g_p2_lives;
     }
-    ((s16 *)D_006C58B8)[0] = 0;
-    ((s16 *)D_006C58C2)[0] = 1;
-    ((s16 *)D_006C58BA)[0] = 0;
+    g_recorded_replay.header.start = 0;
+    g_recorded_replay.header.custom_rank = 1;
+    g_recorded_replay.header.death = 0;
 #ifdef DEATH_LABEL
-    D_006C58D4[0] = 0;
+    g_recorded_replay.header.dropped_powerups = 0;
 #endif
-    D_006C58C0[0] = g_rank;
+    g_recorded_replay.header.rank = g_rank;
     if (*(s16 *)((u8 *)g_player1) < 0) {
 #ifndef DEATH_LABEL
-        D_006C58D4[0] = g_p1_death_count;
-        if (D_006C58D4[0] > 8) {
-            D_006C58D4[0] = 8;
+        g_recorded_replay.header.dropped_powerups = g_p1_death_count;
+        if (g_recorded_replay.header.dropped_powerups > 8) {
+            g_recorded_replay.header.dropped_powerups = 8;
         }
 #endif
         v = PLAYER(((u8 *)g_player1))->shot_power.h;
         if (v != 0) {
             v /= 2;
         }
-        D_006C58B2[0] = v;
+        g_recorded_replay.header.shot_level = v;
         v = PLAYER(((u8 *)g_player1))->laser_power.h;
         if (v != 0) {
             v /= 2;
         }
-        D_006C58B0[0] = v;
-        D_006C58D2[0] = g_p1_hyper_total;
+        g_recorded_replay.header.laser_level = v;
+        g_recorded_replay.header.hyper_uses = g_p1_hyper_total;
         if (g_p1_hyper_gauge != 0) {
             v = (u16)g_p1_hyper_gauge * 100 / 2400;
         } else {
             v = MAIN_OR_DEATH_LABEL(0, 1);
         }
         v += g_p1_hyper_items_pending * 100;
-        D_006C58BE[0] = v;
+        g_recorded_replay.header.hyper_gauge = v;
         if (g_p1_hyper_time != 0) {
             v = (u16)g_p1_hyper_time * 100 / 2400;
         } else {
             v = 0;
         }
-        ((s16 *)D_006C58CC)[0] = v;
+        g_recorded_replay.header.hyper_time_percent = v;
         if (g_p1_hyper_in_effect != 0) {
-            ((s16 *)D_006C58CA)[0] = 1;
-            D_006C58BC[0] = g_p1_hyper_level;
+            g_recorded_replay.header.hyper_active = 1;
+            g_recorded_replay.header.hyper_stock = g_p1_hyper_level;
         } else {
-            ((s16 *)D_006C58CA)[0] = 0;
-            ((s16 *)D_006C58CC)[0] = 0;
-            D_006C58BC[0] = g_p1_hyper_items;
+            g_recorded_replay.header.hyper_active = 0;
+            g_recorded_replay.header.hyper_time_percent = 0;
+            g_recorded_replay.header.hyper_stock = g_p1_hyper_items;
         }
-        D_006C58B4[0] = PLAYER(((u8 *)g_player1))->bombs.b.capacity;
-        if (D_006C58B4[0] != 0) {
-            D_006C58B4[0] -= 1;
+        g_recorded_replay.header.max_bomb = PLAYER(((u8 *)g_player1))->bombs.b.capacity;
+        if (g_recorded_replay.header.max_bomb != 0) {
+            g_recorded_replay.header.max_bomb -= 1;
         }
-        ((s16 *)D_006C58B6)[0] = PLAYER(((u8 *)g_player1))->bombs.b.count;
+        g_recorded_replay.header.stock_bomb = PLAYER(((u8 *)g_player1))->bombs.b.count;
 #ifdef DEATH_LABEL
         if (((u8 *)g_player1)[0] & 2) {
-            ((s16 *)D_006C58B6)[0] = 7;
+            g_recorded_replay.header.stock_bomb = 7;
         }
 #else
         if ((((u8 *)g_player1)[0] & 2) && !(PLAYER(((u8 *)g_player1))->flags.b[1] & 0x40) && g_player_afterimages.p1_maximum.value != 0) {
-            ((s16 *)D_006C58B6)[0] = 7;
+            g_recorded_replay.header.stock_bomb = 7;
         }
         if (*(u8 *)((u8 *)g_player1) & 2) {
             printf("------1  on-\n");
@@ -1879,64 +1825,64 @@ void replay_snapshot_save(Buf *buf) {
         } else {
             v = 0;
         }
-        ((s16 *)D_006C58D0)[0] = v;
+        g_recorded_replay.header.maximum_multiplier = v;
         if (g_p1_maximum_level != 0) {
             v = (u16)g_p1_maximum_level / 4;
         } else {
             v = 0;
         }
-        ((s16 *)D_006C58CE)[0] = v;
+        g_recorded_replay.header.maximum_level = v;
     } else {
 #ifndef DEATH_LABEL
-        D_006C58D4[0] = g_p2_death_count;
-        if (D_006C58D4[0] > 8) {
-            D_006C58D4[0] = 8;
+        g_recorded_replay.header.dropped_powerups = g_p2_death_count;
+        if (g_recorded_replay.header.dropped_powerups > 8) {
+            g_recorded_replay.header.dropped_powerups = 8;
         }
 #endif
         v = PLAYER(((u8 *)g_player2))->shot_power.h;
         if (v != 0) {
             v /= 2;
         }
-        D_006C58B2[0] = v;
+        g_recorded_replay.header.shot_level = v;
         v = PLAYER(((u8 *)g_player2))->laser_power.h;
         if (v != 0) {
             v /= 2;
         }
-        D_006C58B0[0] = v;
-        D_006C58D2[0] = g_p2_hyper_total;
+        g_recorded_replay.header.laser_level = v;
+        g_recorded_replay.header.hyper_uses = g_p2_hyper_total;
         if (g_p2_hyper_gauge != 0) {
             v = (u16)g_p2_hyper_gauge * 100 / 2400;
         } else {
             v = MAIN_OR_DEATH_LABEL(0, 1);
         }
         v += g_p2_hyper_items_pending * 100;
-        D_006C58BE[0] = v;
+        g_recorded_replay.header.hyper_gauge = v;
         if (g_p2_hyper_time != 0) {
             v = (u16)g_p2_hyper_time * 100 / 2400;
         } else {
             v = 0;
         }
-        ((s16 *)D_006C58CC)[0] = v;
+        g_recorded_replay.header.hyper_time_percent = v;
         if (g_p2_hyper_in_effect != 0) {
-            ((s16 *)D_006C58CA)[0] = 1;
-            D_006C58BC[0] = g_p2_hyper_level;
+            g_recorded_replay.header.hyper_active = 1;
+            g_recorded_replay.header.hyper_stock = g_p2_hyper_level;
         } else {
-            ((s16 *)D_006C58CA)[0] = 0;
-            ((s16 *)D_006C58CC)[0] = 0;
-            D_006C58BC[0] = g_p2_hyper_items;
+            g_recorded_replay.header.hyper_active = 0;
+            g_recorded_replay.header.hyper_time_percent = 0;
+            g_recorded_replay.header.hyper_stock = g_p2_hyper_items;
         }
-        D_006C58B4[0] = PLAYER(((u8 *)g_player2))->bombs.b.capacity;
-        if (D_006C58B4[0] != 0) {
-            D_006C58B4[0] -= 1;
+        g_recorded_replay.header.max_bomb = PLAYER(((u8 *)g_player2))->bombs.b.capacity;
+        if (g_recorded_replay.header.max_bomb != 0) {
+            g_recorded_replay.header.max_bomb -= 1;
         }
-        ((s16 *)D_006C58B6)[0] = PLAYER(((u8 *)g_player2))->bombs.b.count;
+        g_recorded_replay.header.stock_bomb = PLAYER(((u8 *)g_player2))->bombs.b.count;
 #ifdef DEATH_LABEL
         if (((u8 *)g_player2)[0] & 2) {
-            ((s16 *)D_006C58B6)[0] = 7;
+            g_recorded_replay.header.stock_bomb = 7;
         }
 #else
         if ((((u8 *)g_player2)[0] & 2) && !(PLAYER(((u8 *)g_player2))->flags.b[1] & 0x40) && g_player_afterimages.p2_maximum.value != 0) {
-            ((s16 *)D_006C58B6)[0] = 7;
+            g_recorded_replay.header.stock_bomb = 7;
         }
         if (*(u8 *)((u8 *)g_player2) & 2) {
             printf("------1  on-\n");
@@ -1955,13 +1901,13 @@ void replay_snapshot_save(Buf *buf) {
         } else {
             v = 0;
         }
-        ((s16 *)D_006C58D0)[0] = v;
+        g_recorded_replay.header.maximum_multiplier = v;
         if (g_p2_maximum_level != 0) {
             v = (u16)g_p2_maximum_level / 4;
         } else {
             v = 0;
         }
-        ((s16 *)D_006C58CE)[0] = v;
+        g_recorded_replay.header.maximum_level = v;
     }
 }
 
@@ -1971,13 +1917,13 @@ void replay_snapshot_load(u8 *p) {
     for (i = 0; i < 0xC08; i++) {
         ACTIVE_PICKUPS[i] = p[0x0 + i];
     }
-    g_bullet_count = *(u16 *)(p + 0xC08);
-    g_stage_bees_collected = *(u16 *)(p + 0xC0A);
-    g_bee_value_step = *(u16 *)(p + 0xC0C);
-    g_p1_stage_stars_large = *(u16 *)(p + 0xC0E);
-    g_p1_stage_stars_small = *(u16 *)(p + 0xC10);
-    g_p2_stage_stars_large = *(u16 *)(p + 0xC12);
-    g_p2_stage_stars_small = *(u16 *)(p + 0xC14);
+    g_bullet_count = ((ReplaySnapshot *)p)->bullet_count;
+    g_stage_bees_collected = ((ReplaySnapshot *)p)->stage_bees_collected;
+    g_bee_value_step = ((ReplaySnapshot *)p)->bee_value_step;
+    g_p1_stage_stars_large = ((ReplaySnapshot *)p)->p1_stage_stars_large;
+    g_p1_stage_stars_small = ((ReplaySnapshot *)p)->p1_stage_stars_small;
+    g_p2_stage_stars_large = ((ReplaySnapshot *)p)->p2_stage_stars_large;
+    g_p2_stage_stars_small = ((ReplaySnapshot *)p)->p2_stage_stars_small;
     for (i = 0; i < 98; i++) {
         ((u8 *)g_player1)[i] = p[0xC16 + i];
         ((u8 *)g_player2)[i] = p[0xC78 + i];
@@ -2004,117 +1950,117 @@ void replay_snapshot_load(u8 *p) {
     for (i = 0; i < 0x870; i++) {
         ((u8 *)g_bomb_entities)[i] = p[0x27A2 + i];
     }
-    g_laser_bomb_impact_frame = ((Buf *)p)->laser_bomb_impact_frame;
+    g_laser_bomb_impact_frame = ((ReplaySnapshot *)p)->laser_bomb_impact_frame;
     for (i = 0; i < 16; i++) {
-        REPLAY_TRAIL(p1, positions)[i] = ((Buf *)p)->p1_afterimage_positions[i];
-        REPLAY_TRAIL(p2, positions)[i] = ((Buf *)p)->p2_afterimage_positions[i];
-        REPLAY_TRAIL(p1, sprites)[i] = ((Buf *)p)->p1_afterimage_sprites[i];
-        REPLAY_TRAIL(p2, sprites)[i] = ((Buf *)p)->p2_afterimage_sprites[i];
+        REPLAY_TRAIL(p1, positions)[i] = ((ReplaySnapshot *)p)->p1_afterimage_positions[i];
+        REPLAY_TRAIL(p2, positions)[i] = ((ReplaySnapshot *)p)->p2_afterimage_positions[i];
+        REPLAY_TRAIL(p1, sprites)[i] = ((ReplaySnapshot *)p)->p1_afterimage_sprites[i];
+        REPLAY_TRAIL(p2, sprites)[i] = ((ReplaySnapshot *)p)->p2_afterimage_sprites[i];
     }
-    g_p1_weapon_levels[0].shot.replay_word = ((Buf *)p)->weapon_levels[0].shot.replay_word;
-    g_p2_weapon_levels[0].shot.replay_word = ((Buf *)p)->weapon_levels[1].shot.replay_word;
-    g_p1_weapon_levels[0].option.replay_word = ((Buf *)p)->weapon_levels[0].option.replay_word;
-    g_p2_weapon_levels[0].option.replay_word = ((Buf *)p)->weapon_levels[1].option.replay_word;
-    g_player_afterimages.p1_maximum = *(MaximumBonus *)(p + 0x312C);
-    g_player_afterimages.p2_maximum = *(MaximumBonus *)(p + 0x313C);
-    g_p1_maximum_level = *(u16 *)(p + 0x314C);
-    g_p2_maximum_level = *(u16 *)(p + 0x314E);
-    g_p1_maximum_anim_delay = *(u16 *)(p + 0x3150);
-    g_p1_maximum_anim_delay_reset = *(u16 *)(p + 0x3152);
-    g_p2_maximum_anim_delay = *(u16 *)(p + 0x3154);
-    g_p2_maximum_anim_delay_reset = *(u16 *)(p + 0x3156);
-    g_p1_hyper_ready_sprite = *(s32 *)(p + 0x3158);
-    g_p2_hyper_ready_sprite = *(s32 *)(p + 0x315C);
-    g_p1_hyper_ready_anim_delay = *(u16 *)(p + 0x3160);
-    g_p2_hyper_ready_anim_delay = *(u16 *)(p + 0x3162);
-    g_p1_missed = *(u16 *)(p + 0x3164);
-    g_p2_missed = *(u16 *)(p + 0x3166);
-    g_p1_past_first_ship = *(u16 *)(p + 0x3168);
-    g_p2_past_first_ship = *(u16 *)(p + 0x316A);
-    g_p1_continued = *(u16 *)(p + 0x316C);
-    g_p2_continued = *(u16 *)(p + 0x316E);
-    g_p1_death_count = *(u16 *)(p + 0x3170);
-    g_p2_death_count = *(u16 *)(p + 0x3172);
-    g_p1_stage_misses = *(u16 *)(p + 0x3174);
-    g_p2_stage_misses = *(u16 *)(p + 0x3176);
-    g_p1_bombs_used = *(u16 *)(p + 0x3178);
-    g_p2_bombs_used = *(u16 *)(p + 0x317A);
-    g_p1_stage_bomb_used = *(u16 *)(p + 0x317C);
-    g_p2_stage_bomb_used = *(u16 *)(p + 0x317E);
-    g_p1_loop2_extend_ok = *(u16 *)(p + 0x3180);
-    g_p2_loop2_extend_ok = *(u16 *)(p + 0x3182);
-    g_p1_laser_bomb_active = *(u16 *)(p + 0x3184);
-    g_p2_laser_bomb_active = *(u16 *)(p + 0x3186);
-    g_hyper_bullet_speed = *(u16 *)(p + 0x3188);
-    g_laser_bomb_hit_position = *(u16 *)(p + 0x318A);
-    g_laser_bomb_hit_entity = *(s32 *)(p + 0x318C);
-    g_laser_bomb_pushback = *(u16 *)(p + 0x3190);
-    g_laser_bomb_hit_flag = *(u16 *)(p + 0x3192);
-    g_player_shot_count = *(u16 *)(p + 0x3194);
-    g_player_laser_count = *(u16 *)(p + 0x3196);
-    g_p1_y_delta = *(u16 *)(p + 0x3198);
-    g_p2_y_delta = *(u16 *)(p + 0x319A);
-    g_p1_laser_stop_y = *(u16 *)(p + 0x319C);
-    g_p2_laser_stop_y = *(u16 *)(p + 0x319E);
-    g_laser_bomb_sizzle = *(u16 *)(p + 0x31A0);
-    g_laser_bomb_sizzle2 = *(u16 *)(p + 0x31A2);
-    g_bomb_afterglow_timer = *(u16 *)(p + 0x31A4);
-    g_player_shots_disabled = *(u16 *)(p + 0x31A6);
-    g_players_hidden = *(u16 *)(p + 0x31A8);
-    g_players_stage_clear = *(u16 *)(p + 0x31AA);
-    g_p1_died_in_hyper = *(u16 *)(p + 0x31AC);
-    g_p2_died_in_hyper = *(u16 *)(p + 0x31AE);
-    g_two_player_game = *(u16 *)(p + 0x31B0);
-    g_two_player_state = *(u16 *)(p + 0x31B2);
-    g_two_player_seen = *(u16 *)(p + 0x31B4);
-    g_stage = *(u16 *)(p + 0x31B6);
-    g_stage_x2 = *(u16 *)(p + 0x31B8);
-    g_stage_x4 = *(u16 *)(p + 0x31BA);
-    g_loop = *(u16 *)(p + 0x31BC);
-    g_game_completed = *(u16 *)(p + 0x31BE);
-    g_true_last_boss = *(u16 *)(p + 0x31C0);
-    g_rank = *(u16 *)(p + 0x31C2);
-    g_rank_15_16 = *(u16 *)(p + 0x31C4);
-    g_rank_14_16 = *(u16 *)(p + 0x31C6);
-    g_rank_13_16 = *(u16 *)(p + 0x31C8);
-    g_rank_12_16 = *(u16 *)(p + 0x31CA);
-    g_rank_11_16 = *(u16 *)(p + 0x31CC);
-    g_rank_10_16 = *(u16 *)(p + 0x31CE);
-    g_rank_9_16 = *(u16 *)(p + 0x31D0);
-    g_rank_8_16 = *(u16 *)(p + 0x31D2);
-    g_rank_7_16 = *(u16 *)(p + 0x31D4);
-    g_rank_6_16 = *(u16 *)(p + 0x31D6);
-    g_rank_5_16 = *(u16 *)(p + 0x31D8);
-    g_rank_4_16 = *(u16 *)(p + 0x31DA);
-    g_rank_3_16 = *(u16 *)(p + 0x31DC);
-    g_rank_2_16 = *(u16 *)(p + 0x31DE);
-    g_rank_1_16 = *(u16 *)(p + 0x31E0);
-    g_p1_lives = *(u16 *)(p + 0x31E2);
-    g_p2_lives = *(u16 *)(p + 0x31E4);
-    g_play_time = *(s32 *)(p + 0x31E8);
-    g_damage_blink_counter = *(u16 *)(p + 0x31EC);
-    g_name_entry_player = p[0x31EE];
-    g_name_entry_player_pad = p[0x31EF];
-    g_scroll_line = *(u16 *)(p + 0x31F0);
-    g_scroll_line_step = *(u16 *)(p + 0x31F2);
-    g_scroll_line_offset = *(u16 *)(p + 0x31F4);
-    g_enemy_signal_0 = *(u16 *)(p + 0x31FC);
-    g_enemy_signal_1 = *(u16 *)(p + 0x31FE);
-    g_enemy_signal_2 = *(u16 *)(p + 0x3200);
-    g_enemy_signal_3 = *(u16 *)(p + 0x3202);
-    g_enemy_signal_4 = *(u16 *)(p + 0x3204);
-    g_enemy_signal_5 = *(u16 *)(p + 0x3206);
-    g_enemy_signal_6 = *(u16 *)(p + 0x3208);
-    g_enemy_signal_7 = *(u16 *)(p + 0x320A);
-    g_enemy_signal_8 = *(u16 *)(p + 0x320C);
-    g_enemy_signal_9 = *(u16 *)(p + 0x320E);
-    g_enemy_signal_a = *(u16 *)(p + 0x3210);
-    g_enemy_signal_b = *(u16 *)(p + 0x3212);
-    g_enemy_signal_c = *(u16 *)(p + 0x3214);
-    g_enemy_signal_d = *(u16 *)(p + 0x3216);
-    g_enemy_signal_e = *(u16 *)(p + 0x3218);
-    g_enemy_signal_f = *(u16 *)(p + 0x321A);
-    (*(u16 *)&g_boss_present) = *(u16 *)(p + 0x321C);
+    g_p1_weapon_levels[0].shot.replay_word = ((ReplaySnapshot *)p)->weapon_levels[0].shot.replay_word;
+    g_p2_weapon_levels[0].shot.replay_word = ((ReplaySnapshot *)p)->weapon_levels[1].shot.replay_word;
+    g_p1_weapon_levels[0].option.replay_word = ((ReplaySnapshot *)p)->weapon_levels[0].option.replay_word;
+    g_p2_weapon_levels[0].option.replay_word = ((ReplaySnapshot *)p)->weapon_levels[1].option.replay_word;
+    g_player_afterimages.p1_maximum = ((ReplaySnapshot *)p)->p1_maximum;
+    g_player_afterimages.p2_maximum = ((ReplaySnapshot *)p)->p2_maximum;
+    g_p1_maximum_level = ((ReplaySnapshot *)p)->p1_maximum_level;
+    g_p2_maximum_level = ((ReplaySnapshot *)p)->p2_maximum_level;
+    g_p1_maximum_anim_delay = ((ReplaySnapshot *)p)->p1_maximum_anim_delay;
+    g_p1_maximum_anim_delay_reset = ((ReplaySnapshot *)p)->p1_maximum_anim_delay_reset;
+    g_p2_maximum_anim_delay = ((ReplaySnapshot *)p)->p2_maximum_anim_delay;
+    g_p2_maximum_anim_delay_reset = ((ReplaySnapshot *)p)->p2_maximum_anim_delay_reset;
+    g_p1_hyper_ready_sprite = ((ReplaySnapshot *)p)->p1_hyper_ready_sprite;
+    g_p2_hyper_ready_sprite = ((ReplaySnapshot *)p)->p2_hyper_ready_sprite;
+    g_p1_hyper_ready_anim_delay = ((ReplaySnapshot *)p)->p1_hyper_ready_anim_delay;
+    g_p2_hyper_ready_anim_delay = ((ReplaySnapshot *)p)->p2_hyper_ready_anim_delay;
+    g_p1_missed = ((ReplaySnapshot *)p)->p1_missed;
+    g_p2_missed = ((ReplaySnapshot *)p)->p2_missed;
+    g_p1_past_first_ship = ((ReplaySnapshot *)p)->p1_past_first_ship;
+    g_p2_past_first_ship = ((ReplaySnapshot *)p)->p2_past_first_ship;
+    g_p1_continued = ((ReplaySnapshot *)p)->p1_continued;
+    g_p2_continued = ((ReplaySnapshot *)p)->p2_continued;
+    g_p1_death_count = ((ReplaySnapshot *)p)->p1_death_count;
+    g_p2_death_count = ((ReplaySnapshot *)p)->p2_death_count;
+    g_p1_stage_misses = ((ReplaySnapshot *)p)->p1_stage_misses;
+    g_p2_stage_misses = ((ReplaySnapshot *)p)->p2_stage_misses;
+    g_p1_bombs_used = ((ReplaySnapshot *)p)->p1_bombs_used;
+    g_p2_bombs_used = ((ReplaySnapshot *)p)->p2_bombs_used;
+    g_p1_stage_bomb_used = ((ReplaySnapshot *)p)->p1_stage_bomb_used;
+    g_p2_stage_bomb_used = ((ReplaySnapshot *)p)->p2_stage_bomb_used;
+    g_p1_loop2_extend_ok = ((ReplaySnapshot *)p)->p1_loop2_extend_ok;
+    g_p2_loop2_extend_ok = ((ReplaySnapshot *)p)->p2_loop2_extend_ok;
+    g_p1_laser_bomb_active = ((ReplaySnapshot *)p)->p1_laser_bomb_active;
+    g_p2_laser_bomb_active = ((ReplaySnapshot *)p)->p2_laser_bomb_active;
+    g_hyper_bullet_speed = ((ReplaySnapshot *)p)->hyper_bullet_speed;
+    g_laser_bomb_hit_position = ((ReplaySnapshot *)p)->laser_bomb_hit_position;
+    g_laser_bomb_hit_entity = ((ReplaySnapshot *)p)->laser_bomb_hit_entity;
+    g_laser_bomb_pushback = ((ReplaySnapshot *)p)->laser_bomb_pushback;
+    g_laser_bomb_hit_flag = ((ReplaySnapshot *)p)->laser_bomb_hit_flag;
+    g_player_shot_count = ((ReplaySnapshot *)p)->player_shot_count;
+    g_player_laser_count = ((ReplaySnapshot *)p)->player_laser_count;
+    g_p1_y_delta = ((ReplaySnapshot *)p)->p1_y_delta;
+    g_p2_y_delta = ((ReplaySnapshot *)p)->p2_y_delta;
+    g_p1_laser_stop_y = ((ReplaySnapshot *)p)->p1_laser_stop_y;
+    g_p2_laser_stop_y = ((ReplaySnapshot *)p)->p2_laser_stop_y;
+    g_laser_bomb_sizzle = ((ReplaySnapshot *)p)->laser_bomb_sizzle;
+    g_laser_bomb_sizzle2 = ((ReplaySnapshot *)p)->laser_bomb_sizzle2;
+    g_bomb_afterglow_timer = ((ReplaySnapshot *)p)->bomb_afterglow_timer;
+    g_player_shots_disabled = ((ReplaySnapshot *)p)->player_shots_disabled;
+    g_players_hidden = ((ReplaySnapshot *)p)->players_hidden;
+    g_players_stage_clear = ((ReplaySnapshot *)p)->players_stage_clear;
+    g_p1_died_in_hyper = ((ReplaySnapshot *)p)->p1_died_in_hyper;
+    g_p2_died_in_hyper = ((ReplaySnapshot *)p)->p2_died_in_hyper;
+    g_two_player_game = ((ReplaySnapshot *)p)->two_player_game;
+    g_two_player_state = ((ReplaySnapshot *)p)->two_player_state;
+    g_two_player_seen = ((ReplaySnapshot *)p)->two_player_seen;
+    g_stage = ((ReplaySnapshot *)p)->stage;
+    g_stage_x2 = ((ReplaySnapshot *)p)->stage_x2;
+    g_stage_x4 = ((ReplaySnapshot *)p)->stage_x4;
+    g_loop = ((ReplaySnapshot *)p)->loop;
+    g_game_completed = ((ReplaySnapshot *)p)->game_completed;
+    g_true_last_boss = ((ReplaySnapshot *)p)->true_last_boss;
+    g_rank = ((ReplaySnapshot *)p)->rank;
+    g_rank_15_16 = ((ReplaySnapshot *)p)->rank_15_16;
+    g_rank_14_16 = ((ReplaySnapshot *)p)->rank_14_16;
+    g_rank_13_16 = ((ReplaySnapshot *)p)->rank_13_16;
+    g_rank_12_16 = ((ReplaySnapshot *)p)->rank_12_16;
+    g_rank_11_16 = ((ReplaySnapshot *)p)->rank_11_16;
+    g_rank_10_16 = ((ReplaySnapshot *)p)->rank_10_16;
+    g_rank_9_16 = ((ReplaySnapshot *)p)->rank_9_16;
+    g_rank_8_16 = ((ReplaySnapshot *)p)->rank_8_16;
+    g_rank_7_16 = ((ReplaySnapshot *)p)->rank_7_16;
+    g_rank_6_16 = ((ReplaySnapshot *)p)->rank_6_16;
+    g_rank_5_16 = ((ReplaySnapshot *)p)->rank_5_16;
+    g_rank_4_16 = ((ReplaySnapshot *)p)->rank_4_16;
+    g_rank_3_16 = ((ReplaySnapshot *)p)->rank_3_16;
+    g_rank_2_16 = ((ReplaySnapshot *)p)->rank_2_16;
+    g_rank_1_16 = ((ReplaySnapshot *)p)->rank_1_16;
+    g_p1_lives = ((ReplaySnapshot *)p)->p1_lives;
+    g_p2_lives = ((ReplaySnapshot *)p)->p2_lives;
+    g_play_time = ((ReplaySnapshot *)p)->play_time;
+    g_damage_blink_counter = ((ReplaySnapshot *)p)->damage_blink_counter;
+    g_name_entry_player = ((ReplaySnapshot *)p)->name_entry_player;
+    g_name_entry_player_pad = ((ReplaySnapshot *)p)->name_entry_player_pad;
+    g_scroll_line = ((ReplaySnapshot *)p)->scroll_line;
+    g_scroll_line_step = ((ReplaySnapshot *)p)->scroll_line_step;
+    g_scroll_line_offset = ((ReplaySnapshot *)p)->scroll_line_offset;
+    g_enemy_signal_0 = ((ReplaySnapshot *)p)->enemy_signal_0;
+    g_enemy_signal_1 = ((ReplaySnapshot *)p)->enemy_signal_1;
+    g_enemy_signal_2 = ((ReplaySnapshot *)p)->enemy_signal_2;
+    g_enemy_signal_3 = ((ReplaySnapshot *)p)->enemy_signal_3;
+    g_enemy_signal_4 = ((ReplaySnapshot *)p)->enemy_signal_4;
+    g_enemy_signal_5 = ((ReplaySnapshot *)p)->enemy_signal_5;
+    g_enemy_signal_6 = ((ReplaySnapshot *)p)->enemy_signal_6;
+    g_enemy_signal_7 = ((ReplaySnapshot *)p)->enemy_signal_7;
+    g_enemy_signal_8 = ((ReplaySnapshot *)p)->enemy_signal_8;
+    g_enemy_signal_9 = ((ReplaySnapshot *)p)->enemy_signal_9;
+    g_enemy_signal_a = ((ReplaySnapshot *)p)->enemy_signal_a;
+    g_enemy_signal_b = ((ReplaySnapshot *)p)->enemy_signal_b;
+    g_enemy_signal_c = ((ReplaySnapshot *)p)->enemy_signal_c;
+    g_enemy_signal_d = ((ReplaySnapshot *)p)->enemy_signal_d;
+    g_enemy_signal_e = ((ReplaySnapshot *)p)->enemy_signal_e;
+    g_enemy_signal_f = ((ReplaySnapshot *)p)->enemy_signal_f;
+    (*(u16 *)&g_boss_present) = ((ReplaySnapshot *)p)->boss_present;
     for (i = 0; i < 0x48; i++) {
         g_player_slots[i] = p[0x321E + i];
     }
@@ -2244,48 +2190,48 @@ void replay_snapshot_load(u8 *p) {
     g_p1_hyper_items = *(u16 *)(p + 0x3452);
     g_p2_hyper_items = *(u16 *)(p + 0x3454);
     for (i = 0; i < 16; i++) {
-        g_p1_position_trail[i] = ((Buf *)p)->p1_position_trail[i];
+        g_p1_position_trail[i] = ((ReplaySnapshot *)p)->p1_position_trail[i];
     }
     for (i = 0; i < 16; i++) {
-        g_p2_position_trail[i] = ((Buf *)p)->p2_position_trail[i];
+        g_p2_position_trail[i] = ((ReplaySnapshot *)p)->p2_position_trail[i];
     }
-    g_p1_hyper_items_pending = *(u16 *)(p + 0x34D8);
-    g_p2_hyper_items_pending = *(u16 *)(p + 0x34DA);
-    g_boss_hyper_wait = *(u16 *)(p + 0x34DC);
-    g_hyper_hit_scratch = *(u16 *)(p + 0x34DE);
-    g_hyper_level_hit_scratch = *(u16 *)(p + 0x34E0);
-    g_boss_double_speed = *(u16 *)(p + 0x34E2);
-    g_hyper_debug_check = *(u16 *)(p + 0x34E4);
-    g_score_panel_intro = *(u16 *)(p + 0x34E6);
-    g_score_task_active = *(u16 *)(p + 0x34E8);
-    g_p1_hyper_effect_sprite = *(s32 *)(p + 0x34EC);
-    g_p2_hyper_effect_sprite = *(s32 *)(p + 0x34F0);
-    g_p1_hyper_effect_frame = *(u16 *)(p + 0x34F4);
-    g_p2_hyper_effect_frame = *(u16 *)(p + 0x34F6);
-    g_p1_hyper_effect_flag = *(u16 *)(p + 0x34F8);
-    g_p2_hyper_effect_flag = *(u16 *)(p + 0x34FA);
-    g_p1_hyper_effect_delay = *(u16 *)(p + 0x34FC);
-    g_p2_hyper_effect_delay = *(u16 *)(p + 0x34FE);
-    g_setting_difficulty = p[0x350C];
-    g_setting_extend = p[0x350D];
-    g_setting_ship_stock = p[0x350E];
-    g_setting_loop_count = p[0x350F];
-    g_setting_start_round = p[0x3510];
-    g_game_frame = *(u16 *)(p + 0x3500);
-    g_frame_mod2 = *(u16 *)(p + 0x3502);
-    g_frame_mod3 = *(u16 *)(p + 0x3504);
-    g_frame_mod4 = *(u16 *)(p + 0x3506);
-    g_frame_mod8 = *(u16 *)(p + 0x3508);
-    g_frame_mod16 = *(u16 *)(p + 0x350A);
-    *(Row16 *)&g_ground_state = ((Buf *)p)->ground_state;
-    g_p1_stage_start_timer = p[0x5532];
-    g_p2_stage_start_timer = p[0x5533];
+    g_p1_hyper_items_pending = ((ReplaySnapshot *)p)->p1_hyper_items_pending;
+    g_p2_hyper_items_pending = ((ReplaySnapshot *)p)->p2_hyper_items_pending;
+    g_boss_hyper_wait = ((ReplaySnapshot *)p)->boss_hyper_wait;
+    g_hyper_hit_scratch = ((ReplaySnapshot *)p)->hyper_hit_scratch;
+    g_hyper_level_hit_scratch = ((ReplaySnapshot *)p)->hyper_level_hit_scratch;
+    g_boss_double_speed = ((ReplaySnapshot *)p)->boss_double_speed;
+    g_hyper_debug_check = ((ReplaySnapshot *)p)->hyper_debug_check;
+    g_score_panel_intro = ((ReplaySnapshot *)p)->score_panel_intro;
+    g_score_task_active = ((ReplaySnapshot *)p)->score_task_active;
+    g_p1_hyper_effect_sprite = ((ReplaySnapshot *)p)->p1_hyper_effect_sprite;
+    g_p2_hyper_effect_sprite = ((ReplaySnapshot *)p)->p2_hyper_effect_sprite;
+    g_p1_hyper_effect_frame = ((ReplaySnapshot *)p)->p1_hyper_effect_frame;
+    g_p2_hyper_effect_frame = ((ReplaySnapshot *)p)->p2_hyper_effect_frame;
+    g_p1_hyper_effect_flag = ((ReplaySnapshot *)p)->p1_hyper_effect_flag;
+    g_p2_hyper_effect_flag = ((ReplaySnapshot *)p)->p2_hyper_effect_flag;
+    g_p1_hyper_effect_delay = ((ReplaySnapshot *)p)->p1_hyper_effect_delay;
+    g_p2_hyper_effect_delay = ((ReplaySnapshot *)p)->p2_hyper_effect_delay;
+    g_setting_difficulty = ((ReplaySnapshot *)p)->difficulty;
+    g_setting_extend = ((ReplaySnapshot *)p)->extend;
+    g_setting_ship_stock = ((ReplaySnapshot *)p)->ship_stock;
+    g_setting_loop_count = ((ReplaySnapshot *)p)->loop_count;
+    g_setting_start_round = ((ReplaySnapshot *)p)->start_round;
+    g_game_frame = ((ReplaySnapshot *)p)->game_frame;
+    g_frame_mod2 = ((ReplaySnapshot *)p)->frame_mod2;
+    g_frame_mod3 = ((ReplaySnapshot *)p)->frame_mod3;
+    g_frame_mod4 = ((ReplaySnapshot *)p)->frame_mod4;
+    g_frame_mod8 = ((ReplaySnapshot *)p)->frame_mod8;
+    g_frame_mod16 = ((ReplaySnapshot *)p)->frame_mod16;
+    *(ReplayGroundState *)&g_ground_state = ((ReplaySnapshot *)p)->ground_state;
+    g_p1_stage_start_timer = ((ReplaySnapshot *)p)->p1_stage_start_timer;
+    g_p2_stage_start_timer = ((ReplaySnapshot *)p)->p2_stage_start_timer;
     replay_text_layer_load((const Src *)p);
 }
 
 
 #ifdef DDPDOJ_PC
-void replay_snapshot_save(Buf *buf) {
+void replay_snapshot_save(ReplaySnapshot *buf) {
     capture_replay_snapshot(buf, true);
 }
 
@@ -2293,7 +2239,7 @@ extern u8 *g_stage_base_ranks;
 
 void pc_player_state_capture(PcPlayerState *state) {
     memset(state, 0, sizeof(*state));
-    capture_replay_snapshot((Buf *)state->replay, false);
+    capture_replay_snapshot((ReplaySnapshot *)state->replay, false);
     memcpy(state->player_tail[0], g_player1 + 98, sizeof(state->player_tail[0]));
     memcpy(state->player_tail[1], g_player2 + 98, sizeof(state->player_tail[1]));
     memcpy(state->option_tail[0], g_p1_options + 100, sizeof(state->option_tail[0]));
@@ -3143,10 +3089,10 @@ void replay_snapshot_pointers_encode(u8 *base) {
     for (off = 0x7E0; off < 0x870; off += 0x30) {
         pointer_to_table_index((void *)(base + off + 0x27C0), (void *)replay_targets_bomb, 0x36);
     }
-    pointer_to_block_offset((void *)&((Buf *)base)->weapon_levels[0].shot, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
-    pointer_to_block_offset((void *)&((Buf *)base)->weapon_levels[0].option, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
-    pointer_to_block_offset((void *)&((Buf *)base)->weapon_levels[1].shot, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
-    pointer_to_block_offset((void *)&((Buf *)base)->weapon_levels[1].option, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
+    pointer_to_block_offset((void *)&((ReplaySnapshot *)base)->weapon_levels[0].shot, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
+    pointer_to_block_offset((void *)&((ReplaySnapshot *)base)->weapon_levels[0].option, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
+    pointer_to_block_offset((void *)&((ReplaySnapshot *)base)->weapon_levels[1].shot, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
+    pointer_to_block_offset((void *)&((ReplaySnapshot *)base)->weapon_levels[1].option, (void *)replay_blocks_weapon_levels, (void *)replay_block_sizes_weapon_levels, 0xC);
     pointer_to_array_offset_swapped((void *)(base + 0x318C), (void *)g_enemy_entities_second, 0x32, 0x20);
     pointer_to_table_index((void *)(base + 0x3226), (void *)replay_targets_lives, 2);
     pointer_to_table_index((void *)(base + 0x324A), (void *)replay_targets_lives, 2);
@@ -3182,7 +3128,6 @@ void replay_text_pointers_encode(s32 baseAddress)
 }
 #pragma pop
 
-s32 replay_snapshot_checksum();
 
 void replay_file_pointers_encode(u8 *arg0) {
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -3393,10 +3338,10 @@ void replay_snapshot_pointers_decode(u8 *base) {
     for (off = 0x7E0; off < 0x870; off += 0x30) {
         REPLAY_TABLE_DECODE(base + off + 0x27C0, replay_targets_bomb, 0x36);
     }
-    REPLAY_BLOCK_DECODE((u8 *)&((Buf *)base)->weapon_levels[0].shot, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
-    REPLAY_BLOCK_DECODE((u8 *)&((Buf *)base)->weapon_levels[0].option, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
-    REPLAY_BLOCK_DECODE((u8 *)&((Buf *)base)->weapon_levels[1].shot, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
-    REPLAY_BLOCK_DECODE((u8 *)&((Buf *)base)->weapon_levels[1].option, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
+    REPLAY_BLOCK_DECODE((u8 *)&((ReplaySnapshot *)base)->weapon_levels[0].shot, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
+    REPLAY_BLOCK_DECODE((u8 *)&((ReplaySnapshot *)base)->weapon_levels[0].option, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
+    REPLAY_BLOCK_DECODE((u8 *)&((ReplaySnapshot *)base)->weapon_levels[1].shot, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
+    REPLAY_BLOCK_DECODE((u8 *)&((ReplaySnapshot *)base)->weapon_levels[1].option, replay_blocks_weapon_levels, replay_block_sizes_weapon_levels, 0xc);
     pointer_decode(base + 0x318C, ((u16 *)g_enemy_entities_second), 0x83);
     REPLAY_TABLE_DECODE(base + 0x3226, replay_targets_lives, 0x2);
     REPLAY_TABLE_DECODE(base + 0x324A, replay_targets_lives, 0x2);
@@ -3423,11 +3368,6 @@ void replay_text_pointers_decode(u8 *base)
     } while (offset < 0x5A);
 }
 
-#ifdef DDPDOJ_PC
-s32 replay_snapshot_checksum(const u8 *data);
-#else
-s32 replay_snapshot_checksum(s32);                             /* extern */
-#endif
 extern s32 g_replay_checksum;
 
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -3442,26 +3382,15 @@ static void replay_bee_pickups_decode(u8 *file) {
 }
 #endif
 
-#ifdef DDPDOJ_PC
 void replay_file_pointers_decode(void *data) {
-    u8 *base = data;
+    ReplayRecording *recording = (ReplayRecording *)data;
 #ifdef DDPDOJ_BONUS_FEATURES
-    replay_bee_pickups_decode(base);
+    replay_bee_pickups_decode((u8 *)recording);
 #endif
-    g_replay_checksum = replay_snapshot_checksum(base + 0x400);
-    replay_snapshot_pointers_decode(base + 0x400);
-    replay_text_pointers_decode(base + 0x5934);
+    g_replay_checksum = replay_snapshot_checksum((u8 *)&recording->snapshot);
+    replay_snapshot_pointers_decode((u8 *)&recording->snapshot);
+    replay_text_pointers_decode(recording->stage_start);
 }
-#else
-void replay_file_pointers_decode(s32 arg0) {
-#ifdef DDPDOJ_BONUS_FEATURES
-    replay_bee_pickups_decode((u8 *)arg0);
-#endif
-    g_replay_checksum = replay_snapshot_checksum(arg0 + 0x400);
-    replay_snapshot_pointers_decode((void *)(arg0 + 0x400));
-    replay_text_pointers_decode((void *)(arg0 + 0x5934));
-}
-#endif
 
 extern u8 g_player1[];
 extern u8 g_player2[];

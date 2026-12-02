@@ -1,3 +1,4 @@
+#include "replay_recording.h"
 #include "replay.h"
 #include "common.h"
 #include "coin_slot.h"
@@ -7858,7 +7859,6 @@ s32 replay_slots_card_save(void) {
 s32 mc_replay_load_begin(s32);                         /* extern */
 s32 memcard_watch_recheck();                            /* extern */
 #ifndef DDPDOJ_PC
-s32 replay_file_pointers_decode(s32 *);                   /* extern */
 #endif
 extern s8 g_replay_slot_loaded;
 extern s32 g_mc_load_succeeded;
@@ -7872,16 +7872,6 @@ extern u8 g_loaded_replay_id_6;
 extern u8 g_loaded_replay_id_7;
 #ifndef DDPDOJ_PC
 extern u8 g_replay_file_loaded[];
-extern u8 g_replay_file[];
-extern u8 g_replay_file_id_0[];
-extern u8 g_replay_file_id_1[];
-extern u8 g_replay_file_id_2[];
-extern u8 g_replay_file_id_3[];
-extern u8 g_replay_file_id_4[];
-extern u8 g_replay_file_id_5[];
-extern u8 g_replay_file_id_6[];
-extern u8 g_replay_file_id_7[];
-extern u8 g_replay_snapshot[];
 #endif
 
 s32 replay_slots_card_load(void) {
@@ -7901,17 +7891,17 @@ s32 replay_slots_card_load(void) {
             g_menu_alpha = 0x40;
             g_replay_slot_loaded = g_replay_slots_cursor;
             if (g_mc_load_succeeded != 0) {
-                memcpy(((s32 *)g_replay_file), ((s32 *)g_replay_file_loaded), 0x202E8);
-                delta_encode((u8 *)((s32 *)g_replay_snapshot));
-                replay_file_pointers_decode(((s32 *)g_replay_file));
-                g_loaded_replay_id_0 = g_replay_file_id_0[0];
-                g_loaded_replay_id_1 = g_replay_file_id_1[0];
-                g_loaded_replay_id_2 = g_replay_file_id_2[0];
-                g_loaded_replay_id_3 = g_replay_file_id_3[0];
-                g_loaded_replay_id_4 = g_replay_file_id_4[0];
-                g_loaded_replay_id_5 = g_replay_file_id_5[0];
-                g_loaded_replay_id_6 = g_replay_file_id_6[0];
-                g_loaded_replay_id_7 = g_replay_file_id_7[0];
+                memcpy(&g_recorded_replay, g_replay_file_loaded, 0x202E8);
+                delta_encode((u8 *)&g_recorded_replay.snapshot);
+                replay_file_pointers_decode(&g_recorded_replay);
+                g_loaded_replay_id_0 = g_recorded_replay.header.session.month;
+                g_loaded_replay_id_1 = g_recorded_replay.header.session.day;
+                g_loaded_replay_id_2 = g_recorded_replay.header.session.hour;
+                g_loaded_replay_id_3 = g_recorded_replay.header.session.minute;
+                g_loaded_replay_id_4 = g_recorded_replay.header.session.second;
+                g_loaded_replay_id_5 = g_recorded_replay.header.session.stage_reached;
+                g_loaded_replay_id_6 = g_recorded_replay.header.session.other_06[0];
+                g_loaded_replay_id_7 = g_recorded_replay.header.session.other_06[1];
                 return 3;
             }
         }
@@ -8036,36 +8026,25 @@ extern u8 g_loaded_replay_id_6;
 extern u8 g_loaded_replay_id_7;
 #ifndef DDPDOJ_PC
 extern u8 g_replay_file_loaded[];
-extern u8 g_replay_file[];
-extern u8 g_replay_file_id_0[];
-extern u8 g_replay_file_id_1[];
-extern u8 g_replay_file_id_2[];
-extern u8 g_replay_file_id_3[];
-extern u8 g_replay_file_id_4[];
-extern u8 g_replay_file_id_5[];
-extern u8 g_replay_file_id_6[];
-extern u8 g_replay_file_id_7[];
-extern u8 g_replay_snapshot[];
 #endif
 s32 replay_slots_disc_load(void) {
 #ifndef DDPDOJ_PC
-    s32 replay_file_pointers_decode();
 #endif
     if (replay_disc_file_load((u8)g_replay_slots_cursor) != 0) {
         g_replay_slot_loaded = *(s8 *)&(*(u8 *)&g_replay_slots_cursor);
         g_menu_fade_state = 1;
         g_menu_alpha = 0x40;
-        memcpy(g_replay_file, g_replay_file_loaded, 0x202E8);
-        delta_encode(g_replay_snapshot);
-        replay_file_pointers_decode(g_replay_file);
-        g_loaded_replay_id_0 = g_replay_file_id_0[0];
-        g_loaded_replay_id_1 = g_replay_file_id_1[0];
-        g_loaded_replay_id_2 = g_replay_file_id_2[0];
-        g_loaded_replay_id_3 = g_replay_file_id_3[0];
-        g_loaded_replay_id_4 = g_replay_file_id_4[0];
-        g_loaded_replay_id_5 = g_replay_file_id_5[0];
-        g_loaded_replay_id_6 = g_replay_file_id_6[0];
-        g_loaded_replay_id_7 = g_replay_file_id_7[0];
+        memcpy(&g_recorded_replay, g_replay_file_loaded, 0x202E8);
+        delta_encode(((u8 *)&g_recorded_replay.snapshot));
+        replay_file_pointers_decode(&g_recorded_replay);
+        g_loaded_replay_id_0 = g_recorded_replay.header.session.month;
+        g_loaded_replay_id_1 = g_recorded_replay.header.session.day;
+        g_loaded_replay_id_2 = g_recorded_replay.header.session.hour;
+        g_loaded_replay_id_3 = g_recorded_replay.header.session.minute;
+        g_loaded_replay_id_4 = g_recorded_replay.header.session.second;
+        g_loaded_replay_id_5 = g_recorded_replay.header.session.stage_reached;
+        g_loaded_replay_id_6 = g_recorded_replay.header.session.other_06[0];
+        g_loaded_replay_id_7 = g_recorded_replay.header.session.other_06[1];
         return 3;
     }
     return 1;
@@ -8294,31 +8273,6 @@ extern s8 D_002714FA[];
 extern u8 g_stage_select_unlocked;
 extern u8 g_stage_select_choice;
 extern s8 g_menu_replay_chosen;
-#ifndef DDPDOJ_PC
-extern u16 D_006C58A2[];
-extern u16 g_replay_file_kind[];
-extern u16 D_006C58A6[];
-extern u16 D_006C58A8[];
-extern u16 D_006C58AA[];
-extern u16 D_006C58B0[];
-extern u16 D_006C58B2[];
-extern u16 D_006C58B4[];
-extern u16 D_006C58B6[];
-extern u16 D_006C58B8[];
-extern u16 D_006C58BA[];
-extern u16 D_006C58BC[];
-extern u16 D_006C58BE[];
-extern u16 D_006C58C0[];
-extern u16 D_006C58C2[];
-extern u16 D_006C58C6[];
-extern u16 D_006C58C8[];
-extern u16 D_006C58CA[];
-extern u16 D_006C58CC[];
-extern u16 D_006C58CE[];
-extern u16 D_006C58D0[];
-extern u16 D_006C58D2[];
-extern u16 D_006C58D4[];
-#endif
 extern s8 D_002714F8[];
 extern s8 D_00271501[];
 extern s8 D_00271502[];
@@ -8833,52 +8787,52 @@ void menu_settings_load_apply(void) {
     memcpy(&g_sim_menu_options.editing.start, &sim_default_start, sizeof(SimStartOptions));
     memcpy(&g_sim_menu_options.editing.ship, &sim_default_ship, sizeof(SimShipOptions));
     memcpy(&g_sim_menu_options.editing.power, &sim_default_power, sizeof(SimPowerOptions));
-    g_sim_menu_options.editing.ship.difficulty = D_006C58AA[0];
-    g_sim_menu_options.editing.ship.ship_stock = D_006C58C6[0];
-    g_sim_menu_options.editing.ship.extend = D_006C58C8[0];
-    if (D_006C58A2[0] == 0xFF) {
-        if (D_006C58A6[0] == 0) {
+    g_sim_menu_options.editing.ship.difficulty = g_recorded_replay.header.difficulty;
+    g_sim_menu_options.editing.ship.ship_stock = g_recorded_replay.header.ship_stock;
+    g_sim_menu_options.editing.ship.extend = g_recorded_replay.header.extend;
+    if (g_recorded_replay.header.p1_type == 0xFF) {
+        if (g_recorded_replay.header.p2_type == 0) {
             g_sim_menu_options.editing.ship.ship_type = 0;
         } else {
             g_sim_menu_options.editing.ship.ship_type = 1;
         }
-        if (D_006C58A8[0] == 2) {
+        if (g_recorded_replay.header.p2_doll == 2) {
             g_sim_menu_options.editing.ship.doll_type = 0;
-        } else if (D_006C58A8[0] == 4) {
+        } else if (g_recorded_replay.header.p2_doll == 4) {
             g_sim_menu_options.editing.ship.doll_type = 1;
         } else {
             g_sim_menu_options.editing.ship.doll_type = 2;
         }
     } else {
-        if (D_006C58A2[0] == 0) {
+        if (g_recorded_replay.header.p1_type == 0) {
             g_sim_menu_options.editing.ship.ship_type = 0;
         } else {
             g_sim_menu_options.editing.ship.ship_type = 1;
         }
-        if (g_replay_file_kind[0] == 2) {
+        if (g_recorded_replay.header.p1_doll == 2) {
             g_sim_menu_options.editing.ship.doll_type = 0;
-        } else if (g_replay_file_kind[0] == 4) {
+        } else if (g_recorded_replay.header.p1_doll == 4) {
             g_sim_menu_options.editing.ship.doll_type = 1;
         } else {
             g_sim_menu_options.editing.ship.doll_type = 2;
         }
     }
-    g_sim_menu_options.editing.start.start_point = D_006C58B8[0];
-    g_sim_menu_options.editing.start.keep_power_on_death = D_006C58BA[0];
-    g_sim_menu_options.editing.start.rank = D_006C58C0[0];
-    g_sim_menu_options.editing.start.custom_rank = D_006C58C2[0];
-    g_sim_menu_options.editing.start.bomb_capacity = D_006C58B4[0];
-    g_sim_menu_options.editing.start.bomb_stock = D_006C58B6[0];
-    g_sim_menu_options.editing.start.hyper_active = D_006C58CA[0];
-    g_sim_menu_options.editing.start.hyper_stock = D_006C58BC[0];
-    g_sim_menu_options.editing.start.hyper_gauge = D_006C58BE[0];
-    g_sim_menu_options.editing.start.hyper_time = D_006C58CC[0];
-    g_sim_menu_options.editing.power.maximum_level = D_006C58CE[0];
-    g_sim_menu_options.editing.power.maximum_multiplier = D_006C58D0[0];
-    g_sim_menu_options.editing.power.hyper_uses = D_006C58D2[0];
-    g_sim_menu_options.editing.power.laser_level = D_006C58B0[0];
-    g_sim_menu_options.editing.power.shot_level = D_006C58B2[0];
-    g_sim_menu_options.editing.power.dropped_powerups = D_006C58D4[0];
+    g_sim_menu_options.editing.start.start_point = g_recorded_replay.header.start;
+    g_sim_menu_options.editing.start.keep_power_on_death = g_recorded_replay.header.death;
+    g_sim_menu_options.editing.start.rank = g_recorded_replay.header.rank;
+    g_sim_menu_options.editing.start.custom_rank = g_recorded_replay.header.custom_rank;
+    g_sim_menu_options.editing.start.bomb_capacity = g_recorded_replay.header.max_bomb;
+    g_sim_menu_options.editing.start.bomb_stock = g_recorded_replay.header.stock_bomb;
+    g_sim_menu_options.editing.start.hyper_active = g_recorded_replay.header.hyper_active;
+    g_sim_menu_options.editing.start.hyper_stock = g_recorded_replay.header.hyper_stock;
+    g_sim_menu_options.editing.start.hyper_gauge = g_recorded_replay.header.hyper_gauge;
+    g_sim_menu_options.editing.start.hyper_time = g_recorded_replay.header.hyper_time_percent;
+    g_sim_menu_options.editing.power.maximum_level = g_recorded_replay.header.maximum_level;
+    g_sim_menu_options.editing.power.maximum_multiplier = g_recorded_replay.header.maximum_multiplier;
+    g_sim_menu_options.editing.power.hyper_uses = g_recorded_replay.header.hyper_uses;
+    g_sim_menu_options.editing.power.laser_level = g_recorded_replay.header.laser_level;
+    g_sim_menu_options.editing.power.shot_level = g_recorded_replay.header.shot_level;
+    g_sim_menu_options.editing.power.dropped_powerups = g_recorded_replay.header.dropped_powerups;
     if (g_sim_menu_options.editing.ship.difficulty > 3) {
         g_sim_menu_options.editing.ship.difficulty = 1;
     }
@@ -10025,10 +9979,6 @@ void result_notice_finish() {
 
 extern s8 D_002714FC[];
 extern u8 D_00684CD7[];
-#ifndef DDPDOJ_PC
-extern u16 D_006C58AC[];
-extern u16 D_006C58AE[];
-#endif
 
 void menu_ranking_draw(void) {
     extern void glyph_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
@@ -10063,8 +10013,8 @@ void menu_ranking_draw(void) {
         }
         break;
     }
-    page = D_006C58AE[0] + D_006C58AC[0] * 5;
-    sel = D_006C58AA[0];
+    page = g_recorded_replay.header.stage + g_recorded_replay.header.round * 5;
+    sel = g_recorded_replay.header.difficulty;
     menu_ranking_scores_format(page, sel);
     menu_ranking_box_draw();
     glyph_queue_clear();
@@ -10248,7 +10198,6 @@ extern u8 D_006A4C00[];
 
 
 void replay_loaded_file_adopt(void) {
-    extern void replay_file_pointers_decode(void *data);
     s32 count;
     s32 i;
     SaveBody *data;
@@ -10272,7 +10221,7 @@ void replay_loaded_file_adopt(void) {
         if (g_replay_start_p1_score_digits == data->count1 && g_replay_start_p1_score == data->score1 &&
             g_replay_start_p1_score_billions == data->stage1 && g_replay_start_p2_score_digits == data->count2 &&
             g_replay_start_p2_score == data->score2 && g_replay_start_p2_score_billions == data->stage2) {
-            memcpy(g_replay_file, g_replay_file_loaded, 0x202E8);
+            memcpy(&g_recorded_replay, g_replay_file_loaded, 0x202E8);
             g_replay_watch_after_run = 1;
         }
     }
@@ -10366,7 +10315,7 @@ extern u8 g_replay_file_finalized;
 extern s32 g_menu_left_panel_alpha;
 
 s32 replay_file_finalize(void) {
-    u8 *save = g_replay_file;
+    u8 *save = ((u8 *)&g_recorded_replay);
     s32 state;
 
     switch (state = g_replay_save_prompt_step) {

@@ -1,3 +1,4 @@
+#include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
 s32 sceMcGetInfo(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3, s32 *arg4);
@@ -5588,65 +5589,37 @@ extern u16 D_006A0E80[];
 extern u16 D_006A0E82[];
 extern u16 D_006A0E86[];
 extern u16 replay_slot_info_fill_buffer[];
-#ifndef DDPDOJ_PC
-extern u8 g_replay_file[48];
-extern u16 D_006C58A2[];
-extern u16 g_replay_file_kind[];
-extern u16 D_006C58A6[];
-extern u16 D_006C58A8[];
-extern u16 D_006C58AA[];
-extern u16 D_006C58AC[];
-extern u16 D_006C58AE[];
-extern u16 D_006C58B0[];
-extern u16 D_006C58B2[];
-extern u16 D_006C58B4[];
-extern u16 D_006C58B6[];
-extern u16 D_006C58B8[];
-extern u16 D_006C58BA[];
-extern u16 D_006C58BC[];
-extern u16 D_006C58BE[];
-extern u16 D_006C58C0[];
-extern u16 D_006C58C2[];
-extern u16 D_006C58C6[];
-extern u16 D_006C58C8[];
-extern u16 D_006C58CA[];
-extern u16 D_006C58CC[];
-extern u16 D_006C58CE[];
-extern u16 D_006C58D0[];
-extern u16 D_006C58D2[];
-extern u16 D_006C58D6[];
-#endif
 
 void replay_slot_info_fill(s32 slot) {
     s32 off;
 
     off = slot * 512;
-    D_006A0E52[off] = D_006C58A2[0];
-    D_006A0E54[off] = g_replay_file_kind[0];
-    D_006A0E56[off] = D_006C58A6[0];
-    D_006A0E58[off] = D_006C58A8[0];
-    D_006A0E5A[off] = D_006C58AA[0];
-    D_006A0E5C[off] = D_006C58AC[0];
-    D_006A0E5E[off] = D_006C58AE[0];
-    ((u16 *)g_replay_slot_infos)[off] = ((u16 *)g_replay_file)[0];
-    D_006A0E60[off] = D_006C58B0[0];
-    D_006A0E62[off] = D_006C58B2[0];
-    D_006A0E6C[off] = D_006C58BC[0];
-    D_006A0E6E[off] = D_006C58BE[0];
-    D_006A0E70[off] = D_006C58C0[0];
-    D_006A0E68[off] = D_006C58B8[0];
-    D_006A0E6A[off] = D_006C58BA[0];
-    D_006A0E64[off] = D_006C58B4[0];
-    D_006A0E66[off] = D_006C58B6[0];
-    D_006A0E72[off] = D_006C58C2[0];
-    D_006A0E76[off] = D_006C58C6[0];
-    D_006A0E78[off] = D_006C58C8[0];
-    D_006A0E7A[off] = D_006C58CA[0];
-    D_006A0E7C[off] = D_006C58CC[0];
-    D_006A0E7E[off] = D_006C58CE[0];
-    D_006A0E80[off] = D_006C58D0[0];
-    D_006A0E82[off] = D_006C58D2[0];
-    D_006A0E86[off] = D_006C58D6[0];
+    D_006A0E52[off] = g_recorded_replay.header.p1_type;
+    D_006A0E54[off] = g_recorded_replay.header.p1_doll;
+    D_006A0E56[off] = g_recorded_replay.header.p2_type;
+    D_006A0E58[off] = g_recorded_replay.header.p2_doll;
+    D_006A0E5A[off] = g_recorded_replay.header.difficulty;
+    D_006A0E5C[off] = g_recorded_replay.header.round;
+    D_006A0E5E[off] = g_recorded_replay.header.stage;
+    ((u16 *)g_replay_slot_infos)[off] = g_recorded_replay.header.status;
+    D_006A0E60[off] = g_recorded_replay.header.laser_level;
+    D_006A0E62[off] = g_recorded_replay.header.shot_level;
+    D_006A0E6C[off] = g_recorded_replay.header.hyper_stock;
+    D_006A0E6E[off] = g_recorded_replay.header.hyper_gauge;
+    D_006A0E70[off] = g_recorded_replay.header.rank;
+    D_006A0E68[off] = g_recorded_replay.header.start;
+    D_006A0E6A[off] = g_recorded_replay.header.death;
+    D_006A0E64[off] = g_recorded_replay.header.max_bomb;
+    D_006A0E66[off] = g_recorded_replay.header.stock_bomb;
+    D_006A0E72[off] = g_recorded_replay.header.custom_rank;
+    D_006A0E76[off] = g_recorded_replay.header.ship_stock;
+    D_006A0E78[off] = g_recorded_replay.header.extend;
+    D_006A0E7A[off] = g_recorded_replay.header.hyper_active;
+    D_006A0E7C[off] = g_recorded_replay.header.hyper_time_percent;
+    D_006A0E7E[off] = g_recorded_replay.header.maximum_level;
+    D_006A0E80[off] = g_recorded_replay.header.maximum_multiplier;
+    D_006A0E82[off] = g_recorded_replay.header.hyper_uses;
+    D_006A0E86[off] = g_recorded_replay.header.format_version;
     ((u16 *)g_replay_slot_infos)[off] = 1;
     replay_slot_info_fill_buffer[off] = 0;
 }

@@ -1,3 +1,4 @@
+#include "replay_recording.h"
 #include "common.h"
 #include "player_palette.h"
 #include "pickups.h"
@@ -50,12 +51,6 @@ extern u8 g_replay_buffer_state;
 extern u8 g_replay_mode_begun;
 extern u8 g_replay_mode;
 extern u8 g_simulation_active;
-#ifndef DDPDOJ_PC
-extern u16 g_replay_file_kind[];
-extern u16 D_006C58A8[];
-extern u8 death_D_002B1ED8[];
-extern u8 g_replay_inputs[];
-#endif
 
 void replay_filter_input(void) {
     u32 save_d6;
@@ -112,10 +107,10 @@ void replay_filter_input(void) {
             if (g_replay_taken_over != 0) {
                 swap = 0;
                 if (g_menu_pad == 0) {
-                    if (g_replay_file_kind[0] == 0xFF) {
+                    if (g_recorded_replay.header.p1_doll == 0xFF) {
                         swap = 1;
                     }
-                } else if (D_006C58A8[0] == 0xFF) {
+                } else if (g_recorded_replay.header.p2_doll == 0xFF) {
                     swap = 1;
                 }
                 if (swap) {
@@ -130,10 +125,10 @@ void replay_filter_input(void) {
                 if (g_replay_mode_begun != g_replay_mode) {
                     g_replay_mode = 0;
                 }
-                if (g_replay_file_kind[0] != 0xFF) {
-                    reg_d0.b[0] = g_replay_inputs[(u32)g_replay_position] ^ death_D_002B1ED8[(u32)g_replay_position & 0x1F];
+                if (g_recorded_replay.header.p1_doll != 0xFF) {
+                    reg_d0.b[0] = g_recorded_replay.inputs[(u32)g_replay_position] ^ g_recorded_replay.input_mask[(u32)g_replay_position & 0x1F];
                 } else {
-                    reg_d1.b[0] = g_replay_inputs[(u32)g_replay_position] ^ death_D_002B1ED8[(u32)g_replay_position & 0x1F];
+                    reg_d1.b[0] = g_recorded_replay.inputs[(u32)g_replay_position] ^ g_recorded_replay.input_mask[(u32)g_replay_position & 0x1F];
                 }
                 (*(u32 *)&g_replay_position)++;
             }
@@ -142,12 +137,12 @@ void replay_filter_input(void) {
             if (g_replay_mode_begun != g_replay_mode) {
                 g_replay_mode = 0;
             }
-            if (g_replay_file_kind[0] != 0xFF) {
-                g_replay_inputs[(u32)g_replay_position] = reg_d0.b[0];
+            if (g_recorded_replay.header.p1_doll != 0xFF) {
+                g_recorded_replay.inputs[(u32)g_replay_position] = reg_d0.b[0];
             } else {
-                g_replay_inputs[(u32)g_replay_position] = reg_d1.b[0];
+                g_recorded_replay.inputs[(u32)g_replay_position] = reg_d1.b[0];
             }
-            g_replay_inputs[(u32)g_replay_position] ^= death_D_002B1ED8[(u32)g_replay_position & 0x1F];
+            g_recorded_replay.inputs[(u32)g_replay_position] ^= g_recorded_replay.input_mask[(u32)g_replay_position & 0x1F];
             (*(u32 *)&g_replay_position)++;
             if (g_two_player_seen == 3 || g_p1_score_digits != 0 || g_p2_score_digits != 0) {
                 g_replay_mode = 0;
@@ -177,12 +172,6 @@ extern u8 g_replay_buffer_state;
 extern u8 g_replay_mode_begun;
 extern u8 g_replay_mode;
 extern u8 g_simulation_active;
-#ifndef DDPDOJ_PC
-extern u16 g_replay_file_kind[];
-extern u16 D_006C58A8[];
-extern u8 D_006CB588[];
-extern u8 g_replay_inputs[];
-#endif
 
 void replay_filter_input(void) {
     u32 save_d6;
@@ -233,10 +222,10 @@ void replay_filter_input(void) {
             if (g_replay_taken_over != 0) {
                 swap = 0;
                 if (g_menu_pad == 0) {
-                    if (g_replay_file_kind[0] == 0xFF) {
+                    if (g_recorded_replay.header.p1_doll == 0xFF) {
                         swap = 1;
                     }
-                } else if (D_006C58A8[0] == 0xFF) {
+                } else if (g_recorded_replay.header.p2_doll == 0xFF) {
                     swap = 1;
                 }
                 if (swap) {
@@ -251,10 +240,10 @@ void replay_filter_input(void) {
                 if (g_replay_mode_begun != g_replay_mode) {
                     g_replay_mode = 0;
                 }
-                if (g_replay_file_kind[0] != 0xFF) {
-                    reg_d0.b[0] = g_replay_inputs[(u32)g_replay_position] ^ D_006CB588[(u32)g_replay_position & 0x1F];
+                if (g_recorded_replay.header.p1_doll != 0xFF) {
+                    reg_d0.b[0] = g_recorded_replay.inputs[(u32)g_replay_position] ^ g_recorded_replay.input_mask[(u32)g_replay_position & 0x1F];
                 } else {
-                    reg_d1.b[0] = g_replay_inputs[(u32)g_replay_position] ^ D_006CB588[(u32)g_replay_position & 0x1F];
+                    reg_d1.b[0] = g_recorded_replay.inputs[(u32)g_replay_position] ^ g_recorded_replay.input_mask[(u32)g_replay_position & 0x1F];
                 }
                 (*(u32 *)&g_replay_position)++;
             }
@@ -263,12 +252,12 @@ void replay_filter_input(void) {
             if (g_replay_mode_begun != g_replay_mode) {
                 g_replay_mode = 0;
             }
-            if (g_replay_file_kind[0] != 0xFF) {
-                g_replay_inputs[(u32)g_replay_position] = reg_d0.b[0];
+            if (g_recorded_replay.header.p1_doll != 0xFF) {
+                g_recorded_replay.inputs[(u32)g_replay_position] = reg_d0.b[0];
             } else {
-                g_replay_inputs[(u32)g_replay_position] = reg_d1.b[0];
+                g_recorded_replay.inputs[(u32)g_replay_position] = reg_d1.b[0];
             }
-            g_replay_inputs[(u32)g_replay_position] ^= D_006CB588[(u32)g_replay_position & 0x1F];
+            g_recorded_replay.inputs[(u32)g_replay_position] ^= g_recorded_replay.input_mask[(u32)g_replay_position & 0x1F];
             (*(u32 *)&g_replay_position)++;
             if (g_two_player_seen == 3 || g_p1_score_digits != 0 || g_p2_score_digits != 0) {
                 g_replay_mode = 0;
@@ -655,7 +644,6 @@ void replay_result_menu(void) {
 
 extern void srand(u32 seed);
 extern s32 rand(void);
-extern void replay_snapshot_save(u8 *data);
 extern u16 g_input_p2_previous;
 extern u16 g_input_p2_pressed;
 extern u16 g_input_p2_held;
@@ -673,79 +661,63 @@ extern u8 g_game_over_after_continue;
 extern s32 g_replay_position;
 extern u8 g_replay_buffer_state;
 extern u8 g_replay_mode_begun;
-#ifndef DDPDOJ_PC
-extern u8 g_replay_file[48];
-extern u16 D_006C58A2[];
-extern u16 g_replay_file_kind[];
-extern u16 D_006C58A6[];
-extern u16 D_006C58A8[];
-extern u8 g_replay_snapshot[];
-extern u8 g_replay_start_state[];
-extern u16 D_006CB578[];
-extern u16 D_006CB57A[];
-extern u16 D_006CB57C[];
-extern u16 D_006CB57E[];
-extern u16 D_006CB580[];
-extern u16 D_006CB582[];
-extern u8 g_replay_inputs[];
-#endif
 
 void replay_record_begin() {
     s32 i;
-    u16 *data;
-    u16 *save;
+    ReplaySnapshot *data;
+    ReplayHeader *save;
 
     if (g_simulation_active == 0 && g_replay_buffer_state == 2) {
-        data = ((u16 *)g_replay_snapshot);
-        save = ((u16 *)g_replay_file);
+        data = &g_recorded_replay.snapshot;
+        save = &g_recorded_replay.header;
     g_replay_mode_begun = 1;
     g_replay_buffer_state = 1;
     g_game_over_after_continue = 0;
     g_replay_position = 0;
     printf((const char *)"replay recording start!!\n");
-    memset(save, 0, 0x400);
-    memset(g_replay_inputs, 0, 0x1A5E0);
-    memset(data, 0, 0x5534);
-    replay_snapshot_save((u8 *)data);
+    memset(&g_recorded_replay, 0, 0x400);
+    memset(g_recorded_replay.inputs, 0, 0x1A5E0);
+    memset(data, 0, sizeof(*data));
+    replay_snapshot_save(data);
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active) {
-        memcpy((u8 *)save + REPLAY_BEE_PICKUPS_OFFSET, black_label_pickups + PICKUP_COUNT * PICKUP_SIZE,
+        memcpy((u8 *)&g_recorded_replay + REPLAY_BEE_PICKUPS_OFFSET, black_label_pickups + PICKUP_COUNT * PICKUP_SIZE,
                BEE_PICKUP_COUNT * PICKUP_SIZE);
     }
 #endif
     if (g_stage != 0 || g_loop == 0) {
-        memset(g_replay_start_state, 0, 0x3A4);
+        memset(g_recorded_replay.stage_start, 0, 0x3A4);
     }
     srand(g_session_date_4 * g_session_date_3);
     for (i = 0; i < 0x20; i++) {
-        ((u8 *)((u16 *)g_replay_file))[0x5CE8 + i] = rand();
+        g_recorded_replay.input_mask[i] = rand();
     }
-    D_006CB57A[0] = g_input_p1_pressed;
-    D_006CB578[0] = g_input_p1_held;
-    D_006CB57C[0] = g_input_p1_previous;
-    D_006CB580[0] = g_input_p2_pressed;
-    D_006CB57E[0] = g_input_p2_held;
-    D_006C58A2[0] = 0xFF;
-    g_replay_file_kind[0] = 0xFF;
-    D_006C58A6[0] = 0xFF;
-    D_006C58A8[0] = 0xFF;
-    D_006CB582[0] = g_input_p2_previous;
-    save[6] = data[0x31BC / 2];
-    save[7] = data[0x31B6 / 2];
-    save[1] = data[0xC6E / 2];
-    save[2] = data[0xC70 / 2];
-    if (save[2] == 0) {
-        save[2] = 0xFF;
-        save[1] = 0xFF;
+    g_recorded_replay.pads[0].pressed = g_input_p1_pressed;
+    g_recorded_replay.pads[0].held = g_input_p1_held;
+    g_recorded_replay.pads[0].previous = g_input_p1_previous;
+    g_recorded_replay.pads[1].pressed = g_input_p2_pressed;
+    g_recorded_replay.pads[1].held = g_input_p2_held;
+    g_recorded_replay.header.p1_type = 0xFF;
+    g_recorded_replay.header.p1_doll = 0xFF;
+    g_recorded_replay.header.p2_type = 0xFF;
+    g_recorded_replay.header.p2_doll = 0xFF;
+    g_recorded_replay.pads[1].previous = g_input_p2_previous;
+    save->round = data->loop;
+    save->stage = data->stage;
+    save->p1_type = data->p1_ship.ship.ship_type.h;
+    save->p1_doll = data->p1_ship.ship.power_style.h;
+    if (save->p1_doll == 0) {
+        save->p1_doll = 0xFF;
+        save->p1_type = 0xFF;
     }
-    save[3] = data[0xCD0 / 2];
-    save[4] = data[0xCD2 / 2];
-    if (save[4] == 0) {
-        save[4] = 0xFF;
-        save[3] = 0xFF;
+    save->p2_type = data->p2_ship.ship.ship_type.h;
+    save->p2_doll = data->p2_ship.ship.power_style.h;
+    if (save->p2_doll == 0) {
+        save->p2_doll = 0xFF;
+        save->p2_type = 0xFF;
     }
-    save[5] = g_setting_difficulty;
-    save[18] = g_no_enemy_bullets;
+    save->difficulty = g_setting_difficulty;
+    save->bullet = g_no_enemy_bullets;
     printf((const char *)"real_l[%d] real_l_scr[%d]\n", g_scroll_line, g_scroll_line_offset);
     }
 }
@@ -776,33 +748,29 @@ void replay_begin_pending(void) {
     }
 }
 
-s32 replay_snapshot_load(s32 *);                   /* extern */
 extern s32 g_replay_checksum;
-#ifndef DDPDOJ_PC
-extern s32 g_replay_file_checksum[];
-#endif
 
 void replay_input_playback_begin() {
     g_replay_mode_begun = 2;
-    replay_snapshot_load(((s32 *)g_replay_snapshot));
+    replay_snapshot_load((u8 *)&g_recorded_replay.snapshot);
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active) {
-        memcpy(black_label_pickups + PICKUP_COUNT * PICKUP_SIZE, (u8 *)g_replay_file + REPLAY_BEE_PICKUPS_OFFSET,
+        memcpy(black_label_pickups + PICKUP_COUNT * PICKUP_SIZE, (u8 *)&g_recorded_replay + REPLAY_BEE_PICKUPS_OFFSET,
                BEE_PICKUP_COUNT * PICKUP_SIZE);
     }
 #endif
-    if (g_replay_file_checksum[0] == g_replay_checksum) {
+    if (g_recorded_replay.checksum == g_replay_checksum) {
         g_replay_buffer_state = 1;
         g_replay_position = 0;
-        g_input_p1_pressed = D_006CB57A[0];
-        g_input_p1_held = D_006CB578[0];
-        g_input_p1_previous = D_006CB57C[0];
-        g_input_p2_pressed = D_006CB580[0];
-        g_input_p2_held = D_006CB57E[0];
-        g_input_p2_previous = D_006CB582[0];
+        g_input_p1_pressed = g_recorded_replay.pads[0].pressed;
+        g_input_p1_held = g_recorded_replay.pads[0].held;
+        g_input_p1_previous = g_recorded_replay.pads[0].previous;
+        g_input_p2_pressed = g_recorded_replay.pads[1].pressed;
+        g_input_p2_held = g_recorded_replay.pads[1].held;
+        g_input_p2_previous = g_recorded_replay.pads[1].previous;
         return;
     }
-    replay_start_result(g_replay_file_checksum[0]);
+    replay_start_result(g_recorded_replay.checksum);
 }
 
 extern void label_draw(s32 a, s32 b, s32 c, s32 d);
@@ -816,11 +784,6 @@ extern u16 g_attract_demo;
 extern s8 g_bomb_panel_seen;
 extern u8 g_replay_taken_over;
 extern u8 g_replay_start_pending;
-extern ReplayHeader g_replay_file_as_SaveHeader; /* the header at the start of the save buffer */
-#ifndef DDPDOJ_PC
-extern u16 D_006C8E56[];
-extern u16 D_006C8E5C[];
-#endif
 
 void replay_playback_begin(void) {
     extern void text_layer_clear(void);
@@ -865,17 +828,17 @@ void replay_playback_begin(void) {
     save_a4 = reg_a4;
     save_a5 = reg_a5;
     save_a6 = reg_a6;
-    g_replay_header = g_replay_file_as_SaveHeader;
+    g_replay_header = g_recorded_replay.header;
     *(u8 *)(reg_a5 + 3) = 1;
     *(u16 *)(reg_a5 + 10) = 0;
-    if (D_006C8E56[0] == 0 && D_006C8E5C[0] != 0) {
-        replay_start_state_load(g_replay_start_state);
+    if (g_recorded_replay.snapshot.stage == 0 && g_recorded_replay.snapshot.loop != 0) {
+        replay_start_state_load(g_recorded_replay.stage_start);
     }
 #ifndef DEATH_LABEL
     if (g_attract_demo == 0)
 #endif
     {
-        if (g_replay_file_kind[0] != 0xFF) {
+        if (g_recorded_replay.header.p1_doll != 0xFF) {
             g_p2_continue_count = 0;
             g_p1_continue_count = 9;
         } else {
@@ -936,21 +899,6 @@ extern u16 g_p1_lives;
 extern s8 g_stage_load_finished;
 extern s16 g_player2[56];
 extern s16 g_player1[56];
-#ifndef DDPDOJ_PC
-extern u8 D_006C58C4[];
-extern u8 g_replay_snapshot[];
-extern u8 D_006C68B6[];
-extern u8 D_006C6918[];
-extern s32 D_006C8E88[];
-extern u16 replay_playback_start_buffer[];
-extern u16 D_006C8E94[];
-extern u16 replay_playback_start_buffer_2[];
-extern u8 D_006C91AC[];
-extern u8 D_006C91AD[];
-extern u8 D_006C91AE[];
-extern u8 D_006C91AF[];
-extern u8 replay_playback_start_buffer_3[];
-#endif
 
 void replay_playback_start(void) {
     s32 base;
@@ -991,19 +939,19 @@ void replay_playback_start(void) {
         g_p2_ship_palette_override = -1;
         g_p1_ship_palette_override = -1;
         reg_d0.h[0] = 0;
-        reg_d1.h[0] = D_006C58A2[0];
+        reg_d1.h[0] = g_recorded_replay.header.p1_type;
         ship_palettes_load();
         reg_d0.h[0] = 1;
-        reg_d1.h[0] = D_006C58A6[0];
+        reg_d1.h[0] = g_recorded_replay.header.p2_type;
         ship_palettes_load();
-        replay_text_layer_load(g_replay_snapshot);
+        replay_text_layer_load(((u8 *)&g_recorded_replay.snapshot));
         g_score_task_active = 0;
         return;
     }
     if (step < 0xC8) {
         g_replay_file_finalized = 0;
         g_score_task_active = 0;
-        if ((D_006C8E56[0] != 0) && (step < 0x65)) {
+        if ((g_recorded_replay.snapshot.stage != 0) && (step < 0x65)) {
             deferred_text_reset();
 #ifndef DEATH_LABEL
             if (g_attract_demo != 0) {
@@ -1027,12 +975,12 @@ void replay_playback_start(void) {
         }
         break;
     case 0x10:
-        g_setting_difficulty = D_006C91AC[0];
-        g_setting_ship_stock = D_006C91AE[0];
-        g_setting_extend = D_006C91AD[0];
-        g_setting_loop_count = D_006C91AF[0];
-        g_setting_start_round = replay_playback_start_buffer_3[0];
-        g_no_enemy_bullets = D_006C58C4[0];
+        g_setting_difficulty = g_recorded_replay.snapshot.difficulty;
+        g_setting_ship_stock = g_recorded_replay.snapshot.ship_stock;
+        g_setting_extend = g_recorded_replay.snapshot.extend;
+        g_setting_loop_count = g_recorded_replay.snapshot.loop_count;
+        g_setting_start_round = g_recorded_replay.snapshot.start_round;
+        g_no_enemy_bullets = *(u8 *)&g_recorded_replay.header.bullet;
         replay_header_apply();
         enemies_stop();
         step = 0x64;
@@ -1047,7 +995,7 @@ void replay_playback_start(void) {
         }
         break;
     }
-    if (D_006C8E56[0] == 0) {
+    if (g_recorded_replay.snapshot.stage == 0) {
         switch (step) {
         case 0x64:
             if (g_stage_load_finished != 0) {
@@ -1062,8 +1010,8 @@ void replay_playback_start(void) {
                 enemies_resume();
                 g_replay_start_pending = 0;
                 if (g_loop == 0) {
-                    memcpy(((u16 *)g_player1), D_006C68B6, 0x62);
-                    memcpy(((u16 *)g_player2), D_006C6918, 0x62);
+                    memcpy(g_player1, &g_recorded_replay.snapshot.p1_ship, sizeof(Player));
+                    memcpy(g_player2, &g_recorded_replay.snapshot.p2_ship, sizeof(Player));
                     ((u16 *)g_player1)[0] = 0;
                     ((u16 *)g_player2)[0] = 0;
                 } else {
@@ -1073,8 +1021,8 @@ void replay_playback_start(void) {
             break;
         case 0x65:
             if ((g_loop != 0) && (g_scroll_line == 0x69) && (g_scroll_line_offset == 0x140)) {
-                memcpy(((u16 *)g_player1), D_006C68B6, 0x62);
-                memcpy(((u16 *)g_player2), D_006C6918, 0x62);
+                memcpy(g_player1, &g_recorded_replay.snapshot.p1_ship, sizeof(Player));
+                memcpy(g_player2, &g_recorded_replay.snapshot.p2_ship, sizeof(Player));
                 g_players_hidden = 0;
                 g_replay_start_pending = 0;
             }
@@ -1085,10 +1033,10 @@ void replay_playback_start(void) {
                 g_frame_mod2 = 0;
                 g_frame_mod16 = 0xA;
                 g_frame_mod3 = 0;
-                base = replay_playback_start_buffer_2[0] - 0x11A;
-                g_play_time = D_006C8E88[0] - base + 1;
+                base = g_recorded_replay.snapshot.game_frame - 0x11A;
+                g_play_time = g_recorded_replay.snapshot.play_time - base + 1;
             }
-            if ((g_scroll_line == replay_playback_start_buffer[0]) && (g_scroll_line_offset == D_006C8E94[0])) {
+            if ((g_scroll_line == g_recorded_replay.snapshot.scroll_line) && (g_scroll_line_offset == g_recorded_replay.snapshot.scroll_line_offset)) {
                 g_score_task_active = 1;
                 g_replay_begin_pending = 1;
                 step = 0xC8;
@@ -1494,19 +1442,13 @@ s32 g_replay_checksum;
 ReplayHeader g_replay_header;
 ReplayHeader g_replay_header_saved;
 #ifndef DDPDOJ_PC
-u16 D_006CB580[54024];
-u8 replay_playback_start_buffer_3[9168];
-u16 replay_playback_start_buffer_2[8];
-u16 replay_playback_start_buffer[392];
-u8 g_replay_snapshot[12784];
-u16 D_006C58D0[488];
-u8 g_replay_file[48];
+ReplayRecording g_recorded_replay;
 #endif
 
 #ifdef DDPDOJ_PC
 
 void pc_replay_frame_capture(PcReplayFrame *state) {
-    state->recording = pc_replay;
+    state->recording = g_recorded_replay;
     memcpy(state->loaded_file, g_replay_file_loaded, sizeof(state->loaded_file));
     state->header = g_replay_header;
     state->header_saved = g_replay_header_saved;
@@ -1533,7 +1475,7 @@ void pc_replay_frame_capture(PcReplayFrame *state) {
 
 bool pc_replay_frame_restore(const PcReplayFrame *state) {
     if ((u32)state->replay_position > PC_REPLAY_FILE_SIZE - 0x5D08) return false;
-    pc_replay = state->recording;
+    g_recorded_replay = state->recording;
     memcpy(g_replay_file_loaded, state->loaded_file, sizeof(state->loaded_file));
     g_replay_header = state->header;
     g_replay_header_saved = state->header_saved;

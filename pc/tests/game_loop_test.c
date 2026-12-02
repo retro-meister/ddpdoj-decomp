@@ -1,3 +1,4 @@
+#include "replay_recording.h"
 #include "common.h"
 #include "game_loop.h"
 #include "pc_replay_storage.h"
@@ -134,15 +135,15 @@ void pause_update(void) {
 }
 
 int main(void) {
-    memset(g_replay_file, 0xAD, sizeof(g_replay_file));
+    memset(&g_recorded_replay, 0xAD, sizeof(g_recorded_replay));
     memset(g_replay_file_loaded, 0xBE, sizeof(g_replay_file_loaded));
     game_boot_begin();
-    require(g_replay_snapshot == g_replay_file + PC_REPLAY_BODY_OFFSET &&
+    require(((u8 *)&g_recorded_replay.snapshot) == ((u8 *)&g_recorded_replay) + PC_REPLAY_BODY_OFFSET &&
             D_006A4C00 == g_replay_file_loaded + PC_REPLAY_BODY_OFFSET,
             "Replay snapshots are backed by their original file offsets");
-    require(g_replay_file[PC_REPLAY_FILE_SIZE - 1] == 0 &&
+    require(((u8 *)&g_recorded_replay)[PC_REPLAY_FILE_SIZE - 1] == 0 &&
             g_replay_file_loaded[PC_REPLAY_FILE_SIZE - 1] == 0 &&
-            g_replay_file[PC_REPLAY_FILE_SIZE] == 0xAD &&
+            ((u8 *)&g_recorded_replay)[PC_REPLAY_FILE_SIZE] == 0xAD &&
             g_replay_file_loaded[PC_REPLAY_FILE_SIZE] == 0xBE,
             "Boot clears the replay payload without clearing adjacent bytes");
 #ifdef DEATH_LABEL

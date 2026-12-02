@@ -1,12 +1,13 @@
 #ifndef DDPDOJ_PC_REPLAY_FRAME_H
 #define DDPDOJ_PC_REPLAY_FRAME_H
 
+#include "replay_recording.h"
 #include "pc_replay_storage.h"
 #include "replay.h"
 #include <stdbool.h>
 
 typedef struct {
-    PcReplayStorage recording;
+    ReplayRecording recording;
     u8 loaded_file[PC_REPLAY_CARD_SIZE];
     ReplayHeader header, header_saved;
     u32 replay_fade_id;
