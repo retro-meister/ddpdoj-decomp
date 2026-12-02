@@ -31,7 +31,6 @@ extern u16 option_style_params[];
 extern u16 option_strong_params[];
 extern u16 option_hyper_params[];
 
-extern u16 stage3_midboss_table[];
 extern u16 stage3_midboss_flash_palettes[];
 extern u16 stage3_midboss2_state_routines_0[];
 
@@ -3664,10 +3663,10 @@ extern PackedGameAddress stage3_midboss_mode_routines[8];
 extern PackedGameAddress stage3_midboss2_state_routines_1[8];
 
 void stage3_midboss_pointers_store(void) {
-    if (stage3_midboss_table[103] != 0x67) {
+    if (stage3_midboss_setup.damage_script[0] != 0x67) {
         printf("error! st3mb_tbl[103]\n");
     }
-    STORE_ARCADE_ADDRESS(stage3_midboss_table + 103, midboss_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(stage3_midboss_setup.damage_script, midboss_damage_small_medium_large);
     if (stage3_midboss_flash_palettes[4] != 0x4) {
         printf("error! st3mbflush0_tbl[4]\n");
     }

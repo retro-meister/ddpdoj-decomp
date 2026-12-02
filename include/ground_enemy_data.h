@@ -58,6 +58,22 @@ typedef struct {
 
 extern Stage2MidbossSetup stage2_midboss_setup;
 
+typedef struct {
+    GroundEntityInit entities[7];
+    u16 damage_hp;
+    s16 damage_y;
+    union {
+        u32 retail_text_address;
+        struct { s16 offset_x; u16 draw_layer; } placement;
+    } damage_placement;
+    u16 damage_flip;
+    PackedGameAddress damage_script;
+    u16 end_hp;
+    /* 0xD4 */ u16 unused_D4[6];
+} Stage3MidbossSetup;
+
+extern Stage3MidbossSetup stage3_midboss_setup;
+
 #ifdef DDPDOJ_PC
 _Static_assert(sizeof(Stage2MidbossSetup) == 0xA0, "stage two midboss setup size");
 #endif

@@ -13,6 +13,8 @@
 
 _Static_assert(sizeof(BossBarFlags) == 2 && offsetof(BossBarFlags, b.entering) == 1, "boss HUD transition flags");
 _Static_assert(sizeof(FrameTimer) == 2 && offsetof(FrameTimer, b.countdown) == 1, "HUD countdown byte");
+_Static_assert(sizeof(Stage3MidbossSetup) == 0xE0, "stage three midboss setup size");
+_Static_assert(offsetof(Stage3MidbossSetup, damage_script) == 0xCE, "stage three damage script relocation");
 _Static_assert(sizeof(GroundEntityInit) == 28, "ground Entity initializer");
 _Static_assert(sizeof(BattleshipSetup) == 0x110, "battleship setup size");
 _Static_assert(offsetof(BattleshipSetup, damage_animations) == 0xC4, "battleship damage triggers");
