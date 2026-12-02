@@ -1,9 +1,6 @@
 /* Tables of the game task. */
 #include "common.h"
 #include "enemy_animation.h"
-#ifdef DDPDOJ_PC
-#include "pc_enemy_animation.h"
-#endif
 
 void entity_draw_layer1();
 void entity_draw_layer2();
@@ -67,23 +64,22 @@ EnemyAnimationTables g_enemy_animation_tables = {
 #ifdef DDPDOJ_PC
 #include <stddef.h>
 
-u8 *pc_enemy_animation_definition(u16 offset)
+u16 enemy_animation_definition_offset(u16 offset)
 {
     unsigned index = offset / 4;
     if (offset % 4 || index >= sizeof(g_enemy_animation_tables.definitions) / sizeof(u8 *) ||
         !g_enemy_animation_tables.definitions[index]) {
         pc_arcade_address_invalid(offset);
     }
-    return g_enemy_animation_tables.definitions[index];
+    return offset;
 }
 
-void (*pc_enemy_animation_draw(u16 offset))(void)
+u16 enemy_animation_draw_offset(u16 offset)
 {
-    unsigned index = offset / 4;
-    if (offset % 4 || index >= sizeof(g_enemy_animation_tables.draw) / sizeof(g_enemy_animation_tables.draw[0])) {
+    if (offset % 4 || offset / 4 >= sizeof(g_enemy_animation_tables.draw) / sizeof(g_enemy_animation_tables.draw[0])) {
         pc_arcade_address_invalid(offset);
     }
-    return g_enemy_animation_tables.draw[index];
+    return offset;
 }
 
 _Static_assert(sizeof(EnemyAnimationSetup) == 16, "animation setup size");

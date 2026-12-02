@@ -6,7 +6,6 @@
 #include "common.h"
 #include "explosion_scripts.h"
 #include "replay_recording.h"
-#include "pc_enemy_animation.h"
 #include "enemy_animation.h"
 
 #include <stddef.h>
@@ -51,14 +50,19 @@ static int same_address(const void *volatile actual, const void *expected, const
     return 0;
 }
 
+static u8 *enemy_animation_definition_at(u16 offset)
+{
+    return ARCADE_POINTER_TABLE_AT(u8 *, g_enemy_animation_tables.definitions, enemy_animation_definition_offset(offset));
+}
+
 static int check_enemy_animation(void)
 {
-    pc_enemy_animation_draw(0x14)();
+    g_enemy_animation_tables.draw[enemy_animation_draw_offset(0x14) / 4]();
     return selected_draw == 5 && g_enemy_animation_tables.tank_small.flags == 0x8000 &&
-           same_address(pc_enemy_animation_definition(0), &g_enemy_animation_tables.tank_small, "first enemy animation") &&
-           same_address(pc_enemy_animation_definition(4), &g_enemy_animation_tables.tank_medium, "second enemy animation") &&
-           same_address(pc_enemy_animation_definition(24), empty_enemy_animation_definitions[0], "empty enemy animation entry") &&
-           same_address(pc_enemy_animation_definition(0x3C), &g_enemy_animation_tables.parent_layer[5],
+           same_address(enemy_animation_definition_at(0), &g_enemy_animation_tables.tank_small, "first enemy animation") &&
+           same_address(enemy_animation_definition_at(4), &g_enemy_animation_tables.tank_medium, "second enemy animation") &&
+           same_address(enemy_animation_definition_at(24), empty_enemy_animation_definitions[0], "empty enemy animation entry") &&
+           same_address(enemy_animation_definition_at(0x3C), &g_enemy_animation_tables.parent_layer[5],
                         "animation using its parent draw layer");
 }
 

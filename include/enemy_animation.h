@@ -17,8 +17,10 @@ typedef struct {
     u16 draw, sprite;
 } EnemyAnimationFrame;
 
+typedef void (*EnemyAnimationDraw)(void);
+
 typedef struct {
-    void (*draw[6])(void);
+    EnemyAnimationDraw draw[6];
     EnemyAnimationSetup tank_small;
     /* 0x10 from the first setup */ u16 unread_10[4];
     EnemyAnimationFrame tank_small_frames[4];
@@ -42,5 +44,14 @@ extern u16 tank_damage_small_medium_large[];
 extern u16 midboss_damage_small_medium_large[];
 
 extern EnemyAnimationTables g_enemy_animation_tables;
+
+/* Script offsets address four-byte PS2 pointer slots. */
+#ifdef DDPDOJ_PC
+u16 enemy_animation_definition_offset(u16 offset);
+u16 enemy_animation_draw_offset(u16 offset);
+#else
+#define enemy_animation_definition_offset(offset) (offset)
+#define enemy_animation_draw_offset(offset) (offset)
+#endif
 
 #endif

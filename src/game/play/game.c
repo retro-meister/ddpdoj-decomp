@@ -10,9 +10,6 @@
 #include "simulation.h"
 #include "black_label.h"
 #include "player_slot.h"
-#ifdef DDPDOJ_PC
-#include "pc_enemy_animation.h"
-#endif
 
 #include "enemy.h"
 #include "task.h"
@@ -1278,12 +1275,8 @@ void enemy_anim_init(void) {
     save = reg_a0;
     reg_d0.h[0] = *(u16 *)reg_a2;
     reg_a2 += 2;
-#ifdef DDPDOJ_PC
-    reg_a3 = pc_enemy_animation_definition(reg_d0.h[0]);
-#else
     reg_a3 = (u8 *)g_enemy_animation_tables.definitions;
-    reg_a3 = *(u8 **)(reg_a3 + reg_d0.h[0]);
-#endif
+    reg_a3 = ARCADE_POINTER_TABLE_AT(u8 *, (u8 **)reg_a3, enemy_animation_definition_offset(reg_d0.h[0]));
     reg_d0.h[0] = *(u16 *)reg_a3;
     reg_a3 += 2;
     if (0 <= (s64)*(s16 *)reg_a2) goto next_0;
@@ -1508,15 +1501,10 @@ draw_at_parent:
     reg_d0.b[0] = *(u8 *)(reg_a0 + 0x1F);
     reg_d0.h[0] <<= 2;
 draw_animation:
-#ifdef DDPDOJ_PC
-    reg_call_target = pc_enemy_animation_draw(reg_d0.h[0]);
-    reg_a0 = (u8 *)reg_call_target;
-#else
     reg_a0 = (u8 *)g_enemy_animation_tables.draw;
-    reg_a0 += reg_d0.h[0];
-    reg_a0 = *(u8 **)reg_a0;
-    reg_call_target = (Fn)(reg_a0);
-#endif
+    reg_a0 += ARCADE_POINTER_OFFSET(enemy_animation_draw_offset(reg_d0.h[0]));
+    reg_a0 = (u8 *)*(EnemyAnimationDraw *)reg_a0;
+    reg_call_target = (Fn)reg_a0;
     reg_call_target();
     reg_a6 += sizeof(EnemyAnimationEntity);
     count = reg_d7.h[0] - 1;
