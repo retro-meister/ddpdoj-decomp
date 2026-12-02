@@ -64,10 +64,10 @@ void enemies_reset(void) {
     g_enemy_count_second = 0;
     g_enemy_count = 0;
     g_occupied_enemy_slots = 0;
-    for (i = 0; i < 0xC80; i++) {
+    for (i = 0; i < (s32)sizeof(g_spawn_requests); i++) {
         ((s8 *)g_spawn_requests)[i] = 0;
     }
-    for (i = 0; i < 0x50; i++) {
+    for (i = 0; i < (s32)sizeof(g_spawn_request_spare); i++) {
         ((s8 *)&g_spawn_request_spare)[i] = 0;
     }
     stage_enemies_select();
@@ -131,11 +131,11 @@ next_placement:
     reg_d0.w = 0;
     reg_d0.b[0] = ((EnemyPlacement *)reg_a2)->kind;
     reg_d1.h[1] = *(u16 *) (reg_a2 + 4);
-    reg_d1.h[0] = *(u16 *) (reg_a2 + 6);
+    reg_d1.h[0] = ((EnemyPlacement *)reg_a2)->path;
     reg_d1.w &= 0xFFF000;
     reg_d7.w = 0x10;
     reg_d1.w = (u32) reg_d1.w >> reg_d7.w;
-    reg_d7.h[0] = *(u16 *) (reg_a2 + 6);
+    reg_d7.h[0] = ((EnemyPlacement *)reg_a2)->path;
     reg_d7.h[0] &= 0xFFF;
     reg_tmp.h[1] = ((StageEnemyCursor *)reg_a3)->path_offsets[0];
     reg_tmp.h[0] = ((StageEnemyCursor *)reg_a3)->path_offsets[1];
@@ -148,10 +148,10 @@ next_placement:
     reg_a1 += reg_d7.h[0];
     enemy_slot_claim();
     if (cond_flag != 0) goto skip_placement;
-    *(u16 *) (reg_a0 + 0xA) = *(u16 *) (reg_a2 + 2);
+    ENEMY_STATE(reg_a0)->line_step = *(u16 *)&((EnemyPlacement *)reg_a2)->line_step;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a1);
-    *(u16 *) (reg_a0 + 0x12) = reg_tmp.h[1];
-    *(u16 *) (reg_a0 + 0x14) = reg_tmp.h[0];
+    ENEMY_STATE(reg_a0)->path[0] = reg_tmp.h[1];
+    ENEMY_STATE(reg_a0)->path[1] = reg_tmp.h[0];
     save_a2 = reg_a2;
     save_a3 = reg_a3;
     reg_a5 = reg_a0;
@@ -169,43 +169,43 @@ next_request:
     reg_d6.h[0] = g_spawn_request_end;
     if (g_spawn_request_end != 0) {
         reg_a4 = (u8 *)g_spawn_requests;
-        reg_d6.h[0] -= 0x50;
+        reg_d6.h[0] -= sizeof(EnemyState);
         reg_a4 += reg_d6.h[0];
         reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
         reg_d0.h[0] = (u16) reg_d0.b[0];
-        reg_d1.h[0] = *(u16 *)(reg_a4 + 4);
+        reg_d1.h[0] = ENEMY_STATE(reg_a4)->entity_count;
         enemy_slot_claim();
         if (cond_flag == 0) {
-            *(u8 *)(reg_a0 + 3) = (u8) *(u8 *)(reg_a4 + 3);
-            *(u16 *)(reg_a0 + 0x12) = (u16) *(u16 *)(reg_a4 + 0x12);
-            *(u16 *)(reg_a0 + 0x14) = (u16) *(u16 *)(reg_a4 + 0x14);
-            *(u16 *)(reg_a0 + 0x16) = (u16) *(u16 *)(reg_a4 + 0x16);
-            *(u16 *)(reg_a0 + 0x18) = (u16) *(u16 *)(reg_a4 + 0x18);
-            *(u16 *)(reg_a0 + 0x1A) = (u16) *(u16 *)(reg_a4 + 0x1A);
-            *(u16 *)(reg_a0 + 0x1C) = (u16) *(u16 *)(reg_a4 + 0x1C);
-            *(u16 *)(reg_a0 + 0x1E) = (u16) *(u16 *)(reg_a4 + 0x1E);
-            *(u16 *)(reg_a0 + 0x20) = (u16) *(u16 *)(reg_a4 + 0x20);
-            *(u16 *)(reg_a0 + 0x22) = (u16) *(u16 *)(reg_a4 + 0x22);
-            *(u16 *)(reg_a0 + 0x24) = (u16) *(u16 *)(reg_a4 + 0x24);
-            *(u16 *)(reg_a0 + 0x26) = (u16) *(u16 *)(reg_a4 + 0x26);
-            *(u16 *)(reg_a0 + 0x28) = (u16) *(u16 *)(reg_a4 + 0x28);
-            *(u16 *)(reg_a0 + 0x2A) = (u16) *(u16 *)(reg_a4 + 0x2A);
-            *(u16 *)(reg_a0 + 0x2C) = (u16) *(u16 *)(reg_a4 + 0x2C);
-            *(u16 *)(reg_a0 + 0x2E) = (u16) *(u16 *)(reg_a4 + 0x2E);
-            *(u16 *)(reg_a0 + 0x30) = (u16) *(u16 *)(reg_a4 + 0x30);
-            *(u16 *)(reg_a0 + 0x32) = (u16) *(u16 *)(reg_a4 + 0x32);
-            *(u16 *)(reg_a0 + 0x34) = (u16) *(u16 *)(reg_a4 + 0x34);
-            *(u16 *)(reg_a0 + 0x36) = (u16) *(u16 *)(reg_a4 + 0x36);
-            *(u16 *)(reg_a0 + 0x38) = (u16) *(u16 *)(reg_a4 + 0x38);
-            *(u16 *)(reg_a0 + 0x3A) = (u16) *(u16 *)(reg_a4 + 0x3A);
-            *(u16 *)(reg_a0 + 0x3C) = (u16) *(u16 *)(reg_a4 + 0x3C);
-            *(u16 *)(reg_a0 + 0x3E) = (u16) *(u16 *)(reg_a4 + 0x3E);
-            *(u16 *)(reg_a0 + 0x40) = (u16) *(u16 *)(reg_a4 + 0x40);
-            *(u16 *)(reg_a0 + 0x42) = (u16) *(u16 *)(reg_a4 + 0x42);
-            *(u16 *)(reg_a0 + 0x44) = (u16) *(u16 *)(reg_a4 + 0x44);
-            *(u16 *)(reg_a0 + 0x46) = (u16) *(u16 *)(reg_a4 + 0x46);
-            *(u16 *)(reg_a0 + 0x48) = (u16) *(u16 *)(reg_a4 + 0x48);
-            *(u16 *)(reg_a0 + 0x4A) = (u16) *(u16 *)(reg_a4 + 0x4A);
+            ENEMY_STATE(reg_a0)->flags = ENEMY_STATE(reg_a4)->flags;
+            ENEMY_STATE(reg_a0)->path[0] = ENEMY_STATE(reg_a4)->path[0];
+            ENEMY_STATE(reg_a0)->path[1] = ENEMY_STATE(reg_a4)->path[1];
+            ENEMY_STATE(reg_a0)->own[0] = ENEMY_STATE(reg_a4)->own[0];
+            ENEMY_STATE(reg_a0)->own[1] = ENEMY_STATE(reg_a4)->own[1];
+            ENEMY_STATE(reg_a0)->own[2] = ENEMY_STATE(reg_a4)->own[2];
+            ENEMY_STATE(reg_a0)->own[3] = ENEMY_STATE(reg_a4)->own[3];
+            ENEMY_STATE(reg_a0)->own[4] = ENEMY_STATE(reg_a4)->own[4];
+            ENEMY_STATE(reg_a0)->own[5] = ENEMY_STATE(reg_a4)->own[5];
+            ENEMY_STATE(reg_a0)->own[6] = ENEMY_STATE(reg_a4)->own[6];
+            ENEMY_STATE(reg_a0)->own[7] = ENEMY_STATE(reg_a4)->own[7];
+            ENEMY_STATE(reg_a0)->own[8] = ENEMY_STATE(reg_a4)->own[8];
+            ENEMY_STATE(reg_a0)->own[9] = ENEMY_STATE(reg_a4)->own[9];
+            ENEMY_STATE(reg_a0)->own[10] = ENEMY_STATE(reg_a4)->own[10];
+            ENEMY_STATE(reg_a0)->own[11] = ENEMY_STATE(reg_a4)->own[11];
+            ENEMY_STATE(reg_a0)->own[12] = ENEMY_STATE(reg_a4)->own[12];
+            ENEMY_STATE(reg_a0)->own[13] = ENEMY_STATE(reg_a4)->own[13];
+            ENEMY_STATE(reg_a0)->own[14] = ENEMY_STATE(reg_a4)->own[14];
+            ENEMY_STATE(reg_a0)->own[15] = ENEMY_STATE(reg_a4)->own[15];
+            ENEMY_STATE(reg_a0)->own[16] = ENEMY_STATE(reg_a4)->own[16];
+            ENEMY_STATE(reg_a0)->own[17] = ENEMY_STATE(reg_a4)->own[17];
+            ENEMY_STATE(reg_a0)->own[18] = ENEMY_STATE(reg_a4)->own[18];
+            ENEMY_STATE(reg_a0)->own[19] = ENEMY_STATE(reg_a4)->own[19];
+            ENEMY_STATE(reg_a0)->own[20] = ENEMY_STATE(reg_a4)->own[20];
+            ENEMY_STATE(reg_a0)->path_speed_y = ENEMY_STATE(reg_a4)->path_speed_y;
+            ENEMY_STATE(reg_a0)->path_speed_x = ENEMY_STATE(reg_a4)->path_speed_x;
+            ENEMY_STATE(reg_a0)->next_damage_trigger[0] = ENEMY_STATE(reg_a4)->next_damage_trigger[0];
+            ENEMY_STATE(reg_a0)->next_damage_trigger[1] = ENEMY_STATE(reg_a4)->next_damage_trigger[1];
+            ENEMY_STATE(reg_a0)->start_y = ENEMY_STATE(reg_a4)->start_y;
+            ENEMY_STATE(reg_a0)->start_x = ENEMY_STATE(reg_a4)->start_x;
         }
         g_spawn_request_end = reg_d6.h[0];
         if (((u8 *)&g_enemy_slots.slot.none) != reg_a0) {
@@ -349,7 +349,7 @@ void enemy_start(void) {
     s64 var_a0;
 
     reg_d7.w = 0;
-    reg_d7.b[0] = *(u8 *)(reg_a5 + 0xD);
+    reg_d7.b[0] = ENEMY_STATE(reg_a5)->kind;
     var_a0 = 0;
     if ((s16)(reg_d7.h[0]) >= 0x80) {
         var_a0 = 1;
@@ -361,45 +361,45 @@ void enemy_start(void) {
     } else {
         g_enemy_first_routines_high[reg_d7.h[0]]();
     }
-    reg_d0.h[0] = *(u16 *)(reg_a5 + 4);
+    reg_d0.h[0] = ENEMY_STATE(reg_a5)->entity_count;
     if (enemy_entities_claim() == 0) {
         reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a6);
-        *(u16 *)(reg_a5 + 6) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[0];
+        ENEMY_STATE(reg_a5)->entities[0] = (u16) reg_tmp.h[1];
+        ENEMY_STATE(reg_a5)->entities[1] = (u16) reg_tmp.h[0];
         reg_d7.h[0] *= 2;
         if (temp_s0 == 0) {
             reg_tmp.w = ARCADE_ADDRESS_ENCODE(*(Fn *)((u8 *)&g_enemy_routines[0].run + reg_d7.h[0] * sizeof(Fn)));
         } else {
             reg_tmp.w = ARCADE_ADDRESS_ENCODE(*(Fn *)((u8 *)&g_enemy_routines_high[0].run + reg_d7.h[0] * sizeof(Fn)));
         }
-        *(u16 *)(reg_a5 + 0x4C) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a5 + 0x4E) = (u16) reg_tmp.h[0];
+        ENEMY_STATE(reg_a5)->routine[0] = (u16) reg_tmp.h[1];
+        ENEMY_STATE(reg_a5)->routine[1] = (u16) reg_tmp.h[0];
         reg_a0 = g_player1.bytes;
         reg_d0.w = 0;
-        if (*(u8 *)reg_a5 & 1) {
+        if (ENEMY_STATE(reg_a5)->state.b[0] & 1) {
             reg_a0 = g_player2.bytes;
             reg_d0.w = 1;
         }
-        *(u8 *)(reg_a5 + 2) = (u8) reg_d0.b[0];
-        *(s16 *)(reg_a5 + 0x3E) = 0;
+        ENEMY_STATE(reg_a5)->target_player = (u8) reg_d0.b[0];
+        ENEMY_STATE(reg_a5)->own[20] = 0;
         if (temp_s0 == 0) {
             ((EnemyRoutines *)((u8 *)g_enemy_routines + reg_d7.h[0] * sizeof(Fn)))->start();
         } else {
             ((EnemyRoutines *)((u8 *)g_enemy_routines_high + reg_d7.h[0] * sizeof(Fn)))->start();
         }
-        reg_d0.b[0] = *(u8 *)(reg_a5 + 0xC);
+        reg_d0.b[0] = ENEMY_STATE(reg_a5)->start_flags;
         if (reg_d0.b[0] & 1) {
-            reg_tmp.h[1] = *(u16 *)(reg_a5 + 6);
-            reg_tmp.h[0] = *(u16 *)(reg_a5 + 8);
+            reg_tmp.h[1] = ENEMY_STATE(reg_a5)->entities[0];
+            reg_tmp.h[0] = ENEMY_STATE(reg_a5)->entities[1];
             reg_d0.h[0] = g_ground_state.side_x;
             reg_a6 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
             ENTITY(reg_a6)->x.h -= reg_d0.h[0];
         }
-        reg_d0.h[0] = *(u16 *)(reg_a5 + 4);
+        reg_d0.h[0] = ENEMY_STATE(reg_a5)->entity_count;
         reg_d0.h[0] += 1;
         return;
     }
-    *(u16 *)reg_a5 = 0;
+    ENEMY_STATE(reg_a5)->state.h = 0;
 }
 
 typedef struct { u32 d2, d1, d0; } SpawnRequestRegisters;

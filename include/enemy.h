@@ -25,7 +25,7 @@ typedef struct {
     /* 0x0E */ u8 other_0E[2];       /* not identified yet */
     /* 0x10 */ Field16 path_frames;  /* b[1]: frames spent on the present step of the path */
     /* 0x12 */ u16 path[2];          /* address of the next step of its path, high word first */
-    /* 0x16 */ u8 own[0x2A];
+    /* 0x16 */ u16 own[21];
     /* 0x40 */ u16 path_speed_y;     /* what the present step moves it by every frame */
     /* 0x42 */ u16 path_speed_x;
     /* 0x44 */ PackedGameAddress next_damage_trigger;
