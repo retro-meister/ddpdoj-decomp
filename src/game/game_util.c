@@ -5,7 +5,7 @@
 #include "task.h"
 #include "credits_roll.h"
 
-extern u16 decimal_place_values[16];
+extern s64 decimal_place_values[4];
 
 #ifdef DEATH_LABEL
 extern u8 g_death_label_round;
@@ -97,11 +97,6 @@ void credits_task() {
     }
 }
 
-#ifndef DDPDOJ_PC
-s64 __divdi3(s64, s64);
-s64 __moddi3(s64, s64);
-#endif
-
 void binary_to_bcd(void) {
     s8 buf[4];
     u8 *a0;
@@ -110,7 +105,7 @@ void binary_to_bcd(void) {
     u32 s3;
     u32 s4;
     s32 i;
-    s32 off;
+    s32 place_offset;
     s64 t;
     s64 x;
 
@@ -120,10 +115,10 @@ void binary_to_bcd(void) {
     s4 = reg_d4.w;
     a0 = reg_a0;
     reg_d2.w = 0;
-    off = 0;
+    place_offset = 0;
     for (i = 0; i < 4; i++) {
         x = (s32) reg_d0.h[0];
-        t = *(s64 *)((u8 *)((s64 *)decimal_place_values) + off);
+        t = *(s64 *)((u8 *)decimal_place_values + place_offset);
         if (x >= t) {
             buf[i] = x / t;
             reg_d0.h[0] = x % t;
@@ -132,7 +127,7 @@ void binary_to_bcd(void) {
         }
         reg_d2.w |= buf[i];
         reg_d2.w <<= 4;
-        off += 8;
+        place_offset += sizeof(decimal_place_values[0]);
     }
     reg_d2.w |= reg_d0.h[0];
     reg_d1.w = s1;
@@ -592,10 +587,7 @@ s8 rng_values[256] = {
     0x06, 0x05, 0xFB, 0x02, 0x03, 0x07, 0x04, 0xFE, 0xF9, 0x00, 0xFF, 0x02, 0x07, 0xFA, 0xFD, 0xFB,
 };
 
-u16 decimal_place_values[16] = {
-    0x2710, 0x0000, 0x0000, 0x0000, 0x03E8, 0x0000, 0x0000, 0x0000,
-    0x0064, 0x0000, 0x0000, 0x0000, 0x000A, 0x0000, 0x0000, 0x0000,
-};
+s64 decimal_place_values[4] = { 10000, 1000, 100, 10 };
 
 u16 shot_limits_y[16] = {
     0xC800, 0x3400, 0xC600, 0x3200, 0xC200, 0x3000, 0xC000, 0x2E00,
