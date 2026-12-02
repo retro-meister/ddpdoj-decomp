@@ -254,7 +254,6 @@ void scroll_events_run(void) {
     scroll_events_run_line();
 }
 
-extern u8 scroll_event_routines[];
 
 void scroll_events_run_line(void) {
     u16 temp_a0;
@@ -413,7 +412,6 @@ void scroll_event_scenery(void) {
     }
 }
 
-extern u8 scroll_sound_routines[];
 
 void scroll_event_sounds(void) {
     u32 temp_a1;

@@ -1,3 +1,4 @@
+#include "scroll_events.h"
 #include "sprite_palette_data.h"
 #include "bullet_preset.h"
 #include "stage5_boss.h"
@@ -21,10 +22,6 @@ extern u16 ending_fade_in_group_1[];
 extern u16 ending_fade_in_group_2[];
 extern u16 ending_fade_in_group_3[];
 extern u16 ending_fade_in_group_4[];
-extern u16 scroll_event_routines[];
-extern u16 scroll_sound_routines[];
-extern u16 stage_map_palettes[];
-extern u16 stage_maps[];
 
 extern u16 debris_random_patterns[];
 extern u16 spark_spans_by_laser_power[];
@@ -311,10 +308,6 @@ extern void music_play_bgm5(void);
 extern void music_play_bgm6(void);
 extern void music_play_bgm7(void);
 extern void music_play_bgm8(void);
-extern u16 D_002526D2[];
-extern u16 D_002526F2[];
-extern u16 D_00252702[];
-extern u16 D_00252722[];
 extern u16 stage_scroll_event_lists[];
 extern u16 name_entry_side_begin_table[32];
 extern u16 name_entry_letter_table[];
@@ -1392,94 +1385,86 @@ void checked_pointers_store(void) {
     STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[32].text, credits_text_32);
     STORE_ARCADE_ADDRESS_DIRECT(g_credits_script.lines[33].text, credits_text_33);
 #endif
-    if (scroll_event_routines[0] != 0x0) {
+    if (scroll_event_routines[0][0] != 0x0) {
         printf("error! groevent_tbl[0]\n");
     }
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE(scroll_event_palettes);
-    ((u16 *)scroll_event_routines)[0] = reg_tmp.h[1];
-    D_002526D2[0] = reg_tmp.h[0];
-    if (scroll_event_routines[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(scroll_event_routines[0], scroll_event_palettes);
+    if (scroll_event_routines[1][0] != 0x2) {
         printf("error! groevent_tbl[2]\n");
     }
-    STORE_ARCADE_ADDRESS(scroll_event_routines + 2, scroll_event_map_loop);
-    if (scroll_event_routines[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(scroll_event_routines[1], scroll_event_map_loop);
+    if (scroll_event_routines[2][0] != 0x4) {
         printf("error! groevent_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(scroll_event_routines + 4, scroll_event_speed);
-    if (scroll_event_routines[6] != 0x6) {
+    STORE_ARCADE_ADDRESS(scroll_event_routines[2], scroll_event_speed);
+    if (scroll_event_routines[3][0] != 0x6) {
         printf("error! groevent_tbl[6]\n");
     }
-    STORE_ARCADE_ADDRESS(scroll_event_routines + 6, scroll_event_line_hold);
-    if (scroll_event_routines[8] != 0x8) {
+    STORE_ARCADE_ADDRESS(scroll_event_routines[3], scroll_event_line_hold);
+    if (scroll_event_routines[4][0] != 0x8) {
         printf("error! groevent_tbl[8]\n");
     }
-    STORE_ARCADE_ADDRESS(scroll_event_routines + 8, scroll_event_scenery);
-    if (scroll_event_routines[10] != 0xa) {
+    STORE_ARCADE_ADDRESS(scroll_event_routines[4], scroll_event_scenery);
+    if (scroll_event_routines[5][0] != 0xa) {
         printf("error! groevent_tbl[10]\n");
     }
-    STORE_ARCADE_ADDRESS(scroll_event_routines + 10, scroll_event_sounds);
-    if (scroll_event_routines[12] != 0xc) {
+    STORE_ARCADE_ADDRESS(scroll_event_routines[5], scroll_event_sounds);
+    if (scroll_event_routines[6][0] != 0xc) {
         printf("error! groevent_tbl[12]\n");
     }
-    STORE_ARCADE_ADDRESS(scroll_event_routines + 12, scroll_event_flags);
-    if (scroll_sound_routines[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(scroll_event_routines[6], scroll_event_flags);
+    if (scroll_sound_routines[0][0] != 0x0) {
         printf("error! gev_snd_proc_tbl[0]\n");
     }
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE(scroll_sound_call);
-    ((u16 *)scroll_sound_routines)[0] = reg_tmp.h[1];
-    D_002526F2[0] = reg_tmp.h[0];
-    if (scroll_sound_routines[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(scroll_sound_routines[0], scroll_sound_call);
+    if (scroll_sound_routines[1][0] != 0x2) {
         printf("error! gev_snd_proc_tbl[2]\n");
     }
-    STORE_ARCADE_ADDRESS(scroll_sound_routines + 2, scroll_sound_music_stop);
-    if (scroll_sound_routines[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(scroll_sound_routines[1], scroll_sound_music_stop);
+    if (scroll_sound_routines[2][0] != 0x4) {
         printf("error! gev_snd_proc_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(scroll_sound_routines + 4, scroll_sound_music_fade);
-    if (stage_map_palettes[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(scroll_sound_routines[2], scroll_sound_music_fade);
+    if (stage_map_palettes[0][0] != 0x0) {
         printf("error! bg_pal_tbl[0]\n");
     }
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_stage1_map_palettes);
-    ((u16 *)stage_map_palettes)[0] = reg_tmp.h[1];
-    D_00252702[0] = reg_tmp.h[0];
-    if (stage_map_palettes[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(stage_map_palettes[0], g_stage1_map_palettes);
+    if (stage_map_palettes[1][0] != 0x2) {
         printf("error! bg_pal_tbl[2]\n");
     }
-    STORE_ARCADE_ADDRESS(stage_map_palettes + 2, g_stage2_map_palettes);
-    if (stage_map_palettes[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(stage_map_palettes[1], g_stage2_map_palettes);
+    if (stage_map_palettes[2][0] != 0x4) {
         printf("error! bg_pal_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(stage_map_palettes + 4, g_stage3_map_palettes);
-    if (stage_map_palettes[6] != 0x6) {
+    STORE_ARCADE_ADDRESS(stage_map_palettes[2], g_stage3_map_palettes);
+    if (stage_map_palettes[3][0] != 0x6) {
         printf("error! bg_pal_tbl[6]\n");
     }
-    STORE_ARCADE_ADDRESS(stage_map_palettes + 6, g_stage4_map_palettes);
-    if (stage_map_palettes[8] != 0x8) {
+    STORE_ARCADE_ADDRESS(stage_map_palettes[3], g_stage4_map_palettes);
+    if (stage_map_palettes[4][0] != 0x8) {
         printf("error! bg_pal_tbl[8]\n");
     }
-    STORE_ARCADE_ADDRESS(stage_map_palettes + 8, g_stage5_map_palettes);
-    if (stage_maps[0] != 0x0) {
+    STORE_ARCADE_ADDRESS(stage_map_palettes[4], g_stage5_map_palettes);
+    if (stage_maps[0][0] != 0x0) {
         printf("error! stg_tbl[0]\n");
     }
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_stage1_map);
-    ((u16 *)stage_maps)[0] = reg_tmp.h[1];
-    D_00252722[0] = reg_tmp.h[0];
-    if (stage_maps[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(stage_maps[0], g_stage1_map);
+    if (stage_maps[1][0] != 0x2) {
         printf("error! stg_tbl[2]\n");
     }
-    STORE_ARCADE_ADDRESS(stage_maps + 2, g_stage2_map);
-    if (stage_maps[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(stage_maps[1], g_stage2_map);
+    if (stage_maps[2][0] != 0x4) {
         printf("error! stg_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(stage_maps + 4, g_stage3_map);
-    if (stage_maps[6] != 0x6) {
+    STORE_ARCADE_ADDRESS(stage_maps[2], g_stage3_map);
+    if (stage_maps[3][0] != 0x6) {
         printf("error! stg_tbl[6]\n");
     }
-    STORE_ARCADE_ADDRESS(stage_maps + 6, g_stage4_map);
-    if (stage_maps[8] != 0x8) {
+    STORE_ARCADE_ADDRESS(stage_maps[3], g_stage4_map);
+    if (stage_maps[4][0] != 0x8) {
         printf("error! stg_tbl[8]\n");
     }
-    STORE_ARCADE_ADDRESS(stage_maps + 8, g_stage5_map);
+    STORE_ARCADE_ADDRESS(stage_maps[4], g_stage5_map);
     if (stage1_scroll_event_lists[0] != 0x0) {
         printf("error! gro_stg1_tbl[0]\n");
     }

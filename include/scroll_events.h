@@ -1,7 +1,12 @@
 #ifndef DDPDOJ_SCROLL_EVENTS_H
 #define DDPDOJ_SCROLL_EVENTS_H
 
-#include "types.h"
+#include "game_address.h"
+
+extern PackedGameAddress scroll_event_routines[7];
+extern PackedGameAddress scroll_sound_routines[3];
+extern PackedGameAddress stage_map_palettes[5];
+extern PackedGameAddress stage_maps[5];
 
 /*
  * A stage has two lists of scroll events, one for each scrolling plane. A list is a run of 16-bit words: two

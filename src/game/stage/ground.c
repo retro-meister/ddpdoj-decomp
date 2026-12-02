@@ -1,3 +1,4 @@
+#include "scroll_events.h"
 #include "player.h"
 #include "replay.h"
 #include "common.h"
@@ -40,8 +41,6 @@ s32 layer_b_scroll();
 s32 scenery_reset();
 s32 scroll_events_start();
 s32 palette_bank_a_load_run();
-extern u8 stage_map_palettes[];
-extern u8 stage_maps[];
 extern s32 g_ground_load_wait_frames;
 extern u8 g_slowdown_timer;
 extern u8 g_pause_lock_timer;

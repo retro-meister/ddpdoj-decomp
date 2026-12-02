@@ -125,15 +125,23 @@ ScenerySetup *stage_scenery_setups[5] = {
 
 /* The tables up to the stages' own hold pointer slots: the start-up routine checks the numbers and puts the addresses in. */
 /* The routines of the events, by event number: scroll_event_palettes, _map_loop, _speed, _line_hold, _object, _sounds, _flags. */
-u16 scroll_event_routines[14] = { POINTER_SLOT(0), POINTER_SLOT(2), POINTER_SLOT(4), POINTER_SLOT(6), POINTER_SLOT(8), POINTER_SLOT(10), POINTER_SLOT(12) };
+PackedGameAddress scroll_event_routines[7] = {
+    {POINTER_SLOT(0)}, {POINTER_SLOT(2)}, {POINTER_SLOT(4)}, {POINTER_SLOT(6)}, {POINTER_SLOT(8)}, {POINTER_SLOT(10)}, {POINTER_SLOT(12)},
+};
 
 /* The routines of the sound commands: scroll_sound_call, _music_stop, _music_fade. */
-u16 scroll_sound_routines[6] = { POINTER_SLOT(0), POINTER_SLOT(2), POINTER_SLOT(4) };
+PackedGameAddress scroll_sound_routines[3] = {
+    {POINTER_SLOT(0)}, {POINTER_SLOT(2)}, {POINTER_SLOT(4)},
+};
 
 /* By stage: the 32 palettes of the map, and the map. */
-u16 stage_map_palettes[10] = { POINTER_SLOT(0), POINTER_SLOT(2), POINTER_SLOT(4), POINTER_SLOT(6), POINTER_SLOT(8) };
+PackedGameAddress stage_map_palettes[5] = {
+    {POINTER_SLOT(0)}, {POINTER_SLOT(2)}, {POINTER_SLOT(4)}, {POINTER_SLOT(6)}, {POINTER_SLOT(8)},
+};
 
-u16 stage_maps[10] = { POINTER_SLOT(0), POINTER_SLOT(2), POINTER_SLOT(4), POINTER_SLOT(6), POINTER_SLOT(8) };
+PackedGameAddress stage_maps[5] = {
+    {POINTER_SLOT(0)}, {POINTER_SLOT(2)}, {POINTER_SLOT(4)}, {POINTER_SLOT(6)}, {POINTER_SLOT(8)},
+};
 
 /* By stage: the stage's two lists of events. */
 u16 stage_scroll_event_lists[10] = { POINTER_SLOT(0), POINTER_SLOT(2), POINTER_SLOT(4), POINTER_SLOT(6), POINTER_SLOT(8) };
@@ -563,15 +571,3 @@ u16 stage2_scroll_event_lists[4] = { POINTER_SLOT(0), POINTER_SLOT(2) };
 u16 stage3_scroll_event_lists[4] = { POINTER_SLOT(0), POINTER_SLOT(2) };
 u16 stage4_scroll_event_lists[4] = { POINTER_SLOT(0), POINTER_SLOT(2) };
 u16 stage5_scroll_event_lists[4] = { POINTER_SLOT(0), POINTER_SLOT(2) };
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_002526D2, scroll_event_routines, 0x2);
-
-PC_DATA_ALIAS(D_002526F2, scroll_sound_routines, 0x2);
-
-PC_DATA_ALIAS(D_00252702, stage_map_palettes, 0x2);
-
-PC_DATA_ALIAS(D_00252722, stage_maps, 0x2);
-#endif
