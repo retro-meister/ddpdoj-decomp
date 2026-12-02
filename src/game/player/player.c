@@ -347,8 +347,6 @@ extern u16 g_laser_bomb_impact_frame;
 extern u16 g_bomb_entities[];
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
-extern u8 g_p2_laser_entities[];
-extern u8 g_p1_laser_entities[];
 extern s16 g_player2[56];
 extern s16 g_player1[56];
 void players_clear(void) {
@@ -428,8 +426,8 @@ void players_clear(void) {
     } while (var_a2 < 0xD80);
     var_t0_2 = 0;
     do {
-        temp_a2_3 = (u8 *)(g_p1_laser_entities + var_t0_2);
-        temp_a3_2 = (u8 *)(g_p2_laser_entities + var_t0_2);
+        temp_a2_3 = (u8 *)(g_p1_laser_entities.bytes + var_t0_2);
+        temp_a3_2 = (u8 *)(g_p2_laser_entities.bytes + var_t0_2);
         (*(s8 *)((u8 *)(temp_a2_3) + (0))) = 0;
         var_t0_2 += 8;
         (*(s8 *)((u8 *)(temp_a3_2) + (0))) = 0;
@@ -3232,19 +3230,8 @@ s16 g_player2[56];
 PlayerOptionStorage g_p1_options __attribute__((aligned(16)));
 PlayerOptionStorage g_p2_options __attribute__((aligned(16)));
 PlayerShotPool g_player_shots __attribute__((aligned(16)));
-#ifdef DDPDOJ_PC
-_Alignas(16) u8 g_p1_laser_entities[0x600];
-_Alignas(16) u8 g_p2_laser_entities[0x600];
-#else
-u8 D_0029E330[96];
-u8 D_0029E2D0[96];
-u8 objects_task_buffer_2[48];
-u8 g_p1_laser_entities[1296];
-u8 D_0029DD30[96];
-u8 D_0029DCD0[96];
-u8 objects_task_buffer[48];
-u8 g_p2_laser_entities[1296];
-#endif
+PlayerLaserPool g_p1_laser_entities __attribute__((aligned(16)));
+PlayerLaserPool g_p2_laser_entities __attribute__((aligned(16)));
 u8 g_p1_laser_segments[32];
 u8 g_p2_laser_segments[32];
 LaserImpactState g_p1_laser_impact __attribute__((aligned(16)));
@@ -3259,6 +3246,9 @@ PlayerAfterimageStorage g_player_afterimages __attribute__((aligned(16)));
 
 #ifdef DDPDOJ_PC
 #include <stddef.h>
+_Static_assert(sizeof(PlayerLaserEntity) == 48, "laser part stride");
+_Static_assert(offsetof(PlayerLaserEntity, source) == 0x28, "laser part source");
+_Static_assert(sizeof(PlayerLaserPool) == 0x600, "complete player laser pool");
 _Static_assert(sizeof(PlayerShotEntity) == 0x30, "player shot stride");
 _Static_assert(offsetof(PlayerShotEntity, velocity_y) == 0x2c, "player shot vertical motion");
 _Static_assert(sizeof(PlayerShotPool) == 0xd80, "both player shot pools");
@@ -3291,12 +3281,6 @@ PC_DATA_ALIAS(D_0029F1F1, g_player2, 0x1);
 PC_DATA_ALIAS(D_0029F261, g_player1, 0x1);
 
 
-PC_DATA_ALIAS(objects_task_buffer_2, g_p1_laser_entities, 0x510);
-PC_DATA_ALIAS(D_0029E2D0, g_p1_laser_entities, 0x540);
-PC_DATA_ALIAS(D_0029E330, g_p1_laser_entities, 0x5a0);
-PC_DATA_ALIAS(objects_task_buffer, g_p2_laser_entities, 0x510);
-PC_DATA_ALIAS(D_0029DCD0, g_p2_laser_entities, 0x540);
-PC_DATA_ALIAS(D_0029DD30, g_p2_laser_entities, 0x5a0);
 PC_DATA_ALIAS(g_bomb_entities_1, g_bomb_entities, 0x30);
 
 

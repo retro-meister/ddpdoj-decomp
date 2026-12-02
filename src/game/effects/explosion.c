@@ -64,10 +64,6 @@ extern u16 g_true_last_boss;
 extern u16 g_two_player_game;
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
-extern u8 objects_task_buffer[];
-extern u8 D_0029DD30[];
-extern u8 objects_task_buffer_2[];
-extern u8 D_0029E330[];
 extern s16 g_player2[56];
 extern s16 g_player1[56];
 
@@ -113,8 +109,8 @@ void objects_task(void) {
         if (((u16 *)g_player1)[0] != 0) {
             reg_a0 = (u8 *)g_player_shots.slots[0];
             reg_a1 = (u8 *)g_p1_laser_segments;
-            reg_a2 = (u8 *)objects_task_buffer_2;
-            reg_a3 = (u8 *)D_0029E330;
+            reg_a2 = (u8 *)&g_p1_laser_entities.slots[LASER_COLLISION_SLOT];
+            reg_a3 = (u8 *)&g_p1_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
             reg_a4 = (u8 *)(((u16 *)g_player1));
             reg_d0.h[0] = 0x1000;
             t2 = g_p1_hyper_active;
@@ -131,8 +127,8 @@ void objects_task(void) {
         if (((u16 *)g_player2)[0] != 0) {
             reg_a0 = (u8 *)g_player_shots.slots[1];
             reg_a1 = (u8 *)g_p2_laser_segments;
-            reg_a2 = (u8 *)objects_task_buffer;
-            reg_a3 = (u8 *)D_0029DD30;
+            reg_a2 = (u8 *)&g_p2_laser_entities.slots[LASER_COLLISION_SLOT];
+            reg_a3 = (u8 *)&g_p2_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
             reg_a4 = (u8 *)(((u16 *)g_player2));
             reg_d0.h[0] = 0x800;
             t2 = g_p2_hyper_active;
@@ -155,8 +151,8 @@ next_1:
         if (g_frame_mod2 == 0) {
             reg_a0 = (u8 *)g_player_shots.slots[0];
             reg_a1 = (u8 *)g_p1_laser_segments;
-            reg_a2 = (u8 *)objects_task_buffer_2;
-            reg_a3 = (u8 *)D_0029E330;
+            reg_a2 = (u8 *)&g_p1_laser_entities.slots[LASER_COLLISION_SLOT];
+            reg_a3 = (u8 *)&g_p1_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
             reg_a4 = (u8 *)(((u16 *)g_player1));
             reg_d0.h[0] = 0x1000;
             reg_d1.h[0] = g_p1_hyper_active;
@@ -166,8 +162,8 @@ next_1:
         }
         reg_a0 = (u8 *)g_player_shots.slots[1];
         reg_a1 = (u8 *)g_p2_laser_segments;
-        reg_a2 = (u8 *)objects_task_buffer;
-        reg_a3 = (u8 *)D_0029DD30;
+        reg_a2 = (u8 *)&g_p2_laser_entities.slots[LASER_COLLISION_SLOT];
+        reg_a3 = (u8 *)&g_p2_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
         reg_a4 = (u8 *)(((u16 *)g_player2));
         reg_d0.h[0] = 0x800;
         reg_d1.h[0] = g_p2_hyper_active;

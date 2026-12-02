@@ -399,8 +399,6 @@ extern u16 g_player_laser_count;
 extern u16 g_hyper_hit_scratch;
 extern u16 g_p2_hyper_active;
 extern u16 g_p1_hyper_active;
-extern u8 g_p2_laser_entities[1296];
-extern u8 g_p1_laser_entities[1296];
 extern s16 g_player2[];
 extern s16 g_player1[];
 
@@ -409,8 +407,8 @@ void player_lasers_update(void) {
     g_hyper_hit_scratch = 0;
     g_player_laser_count = 0;
     if (g_player1[0] < 0) {
-        reg_a6 = (u8 *)(((u16 *)g_p1_laser_entities));
-        reg_d7.w = 0x1F;
+        reg_a6 = g_p1_laser_entities.bytes;
+        reg_d7.w = PLAYER_LASER_SLOTS - 1;
         g_hyper_hit_scratch = g_p1_hyper_active;
         do {
             reg_d0.h[0] = ENTITY(reg_a6)->flags.h;
@@ -420,12 +418,12 @@ void player_lasers_update(void) {
                 reg_d1.h[0] &= reg_d0.h[0];
                 p1_laser_part_routines[reg_d1.h[0]]();
             }
-            reg_a6 += 0x30;
+            reg_a6 += sizeof(PlayerLaserEntity);
         } while ((s16)(--reg_d7.h[0]) >= 0);
     }
     if (g_player2[0] < 0) {
-        reg_a6 = (u8 *)(((u16 *)g_p2_laser_entities));
-        reg_d7.w = 0x1F;
+        reg_a6 = g_p2_laser_entities.bytes;
+        reg_d7.w = PLAYER_LASER_SLOTS - 1;
         g_hyper_hit_scratch = g_p2_hyper_active;
         do {
             reg_d0.h[0] = ENTITY(reg_a6)->flags.h;
@@ -435,7 +433,7 @@ void player_lasers_update(void) {
                 reg_d1.h[0] &= reg_d0.h[0];
                 p2_laser_part_routines[reg_d1.h[0]]();
             }
-            reg_a6 += 0x30;
+            reg_a6 += sizeof(PlayerLaserEntity);
         } while ((s16)(--reg_d7.h[0]) >= 0);
     }
     reg_a5 = (u8 *)temp_s0;
@@ -558,16 +556,16 @@ void laser_front_update() {
     reg_d1.h[0] += 0x800;
     ENTITY(reg_a6)->y.h += reg_d1.h[0];
     ENTITY(reg_a6)->x.h = reg_d2.h[0];
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_offset;
     reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_address_lo;
     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a2 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a2;
     ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a2 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a2;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x24);
-    *(u16 *)(reg_a6 + 0x24) -= 4;
+    reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_offset;
+    ((PlayerLaserEntity *)reg_a6)->frame_offset -= 4;
     if ((s32)reg_tmp.h[0] < 4) {
-        *(u16 *)(reg_a6 + 0x24) = 4;
+        ((PlayerLaserEntity *)reg_a6)->frame_offset = 4;
     }
     if (ENTITY(reg_a6)->flags.b[1] & 1) goto block_1;
     if (ENTITY(reg_a6)->flags.sb[0] >= 0) {
@@ -575,10 +573,10 @@ void laser_front_update() {
             case 0:
                 break;
             default:
-                reg_tmp.b[0] = *(u8 *)(reg_a6 + 0x27);
-                *(u8 *)(reg_a6 + 0x27) -= 1;
+                reg_tmp.b[0] = ((PlayerLaserEntity *)reg_a6)->cycle.sparks.wait;
+                ((PlayerLaserEntity *)reg_a6)->cycle.sparks.wait -= 1;
                 if ((s32)reg_tmp.b[0] <= 0) {
-                    *(u8 *)(reg_a6 + 0x27) = *(u8 *)(reg_a6 + 0x26);
+                    ((PlayerLaserEntity *)reg_a6)->cycle.sparks.wait = ((PlayerLaserEntity *)reg_a6)->cycle.sparks.interval;
                     sparks_spawn_for_laser();
                 }
                 break;
@@ -657,14 +655,14 @@ void laser_muzzle_update() {
     ENTITY(reg_a6)->y.h = (u16) reg_d0.h[1];
     ENTITY(reg_a6)->x.h = (u16) reg_d0.h[0];
     reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_address_lo;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    *(u16 *)(reg_a6 + 0x22) = (u16) *(u16 *)reg_a0;
+    ((PlayerLaserEntity *)reg_a6)->step.muzzle_command = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
-    temp_v1 = (s64) ((s64) *(u16 *)(reg_a6 + 0x22) << 0x30) >> 0x30;
+    temp_v1 = (s64) ((s64) ((PlayerLaserEntity *)reg_a6)->step.muzzle_command << 0x30) >> 0x30;
     if (temp_v1 < 0) {
-        *(u16 *)(reg_a6 + 0x22) = (u16) ~temp_v1;
-        temp_a0 = *(u16 *)(reg_a6 + 0x22);
+        ((PlayerLaserEntity *)reg_a6)->step.muzzle_command = (u16) ~temp_v1;
+        temp_a0 = ((PlayerLaserEntity *)reg_a6)->step.muzzle_command;
         if (temp_a0 == 0x7F) {
             ENTITY(reg_a6)->flags.sh = 0;
             return;
@@ -690,8 +688,8 @@ block_9:
     reg_a0 += 2;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     ENTITY(reg_a6)->misc.h = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x20) = (u16) reg_tmp.h[0];
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x26);
+    ((PlayerLaserEntity *)reg_a6)->frame_address_lo = (u16) reg_tmp.h[0];
+    reg_d0.h[0] = ((PlayerLaserEntity *)reg_a6)->cycle.muzzle_y_offset;
     ENTITY(reg_a6)->y.h += reg_d0.h[0];
     laser_draw_alternating();
 }
@@ -761,14 +759,14 @@ void laser_muzzle_update_strong() {
     ENTITY(reg_a6)->y.h = (u16) reg_d0.h[1];
     ENTITY(reg_a6)->x.h = (u16) reg_d0.h[0];
     reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_address_lo;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    *(u16 *)(reg_a6 + 0x22) = (u16) *(u16 *)reg_a0;
+    ((PlayerLaserEntity *)reg_a6)->step.muzzle_command = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
-    temp_v1 = (s64) ((s64) *(u16 *)(reg_a6 + 0x22) << 0x30) >> 0x30;
+    temp_v1 = (s64) ((s64) ((PlayerLaserEntity *)reg_a6)->step.muzzle_command << 0x30) >> 0x30;
     if (temp_v1 < 0) {
-        *(u16 *)(reg_a6 + 0x22) = (u16) ~temp_v1;
-        temp_a0 = *(u16 *)(reg_a6 + 0x22);
+        ((PlayerLaserEntity *)reg_a6)->step.muzzle_command = (u16) ~temp_v1;
+        temp_a0 = ((PlayerLaserEntity *)reg_a6)->step.muzzle_command;
         if (temp_a0 == 0x7F) {
             ENTITY(reg_a6)->flags.sh = 0;
             return;
@@ -794,8 +792,8 @@ block_9:
     reg_a0 += 2;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     ENTITY(reg_a6)->misc.h = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x20) = (u16) reg_tmp.h[0];
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x26);
+    ((PlayerLaserEntity *)reg_a6)->frame_address_lo = (u16) reg_tmp.h[0];
+    reg_d0.h[0] = ((PlayerLaserEntity *)reg_a6)->cycle.muzzle_y_offset;
     ENTITY(reg_a6)->y.h += reg_d0.h[0];
     laser_draw_alternating();
 }
@@ -850,16 +848,16 @@ void laser_ship_glow_update(void) {
         reg_d0.w = 1;
     }
     if (g_frame_mod2 != reg_d0.h[0]) {
-        reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+        reg_d0.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_offset;
         reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-        reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+        reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_address_lo;
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
         ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-        reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x24);
-        *(u16 *)(reg_a6 + 0x24) -= 4;
+        reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_offset;
+        ((PlayerLaserEntity *)reg_a6)->frame_offset -= 4;
         if ((s32) reg_tmp.h[0] < 4) {
-            *(u16 *)(reg_a6 + 0x24) = (u16) *(u16 *)(reg_a6 + 0x22);
+            ((PlayerLaserEntity *)reg_a6)->frame_offset = (u16) ((PlayerLaserEntity *)reg_a6)->step.restart_offset;
         }
         if (ENTITY(reg_a6)->move.h != 0) {
             if (g_p1_laser_bomb_active != 0) {
@@ -919,18 +917,18 @@ void p2_laser_option_glow_hyper(void) {
 void laser_option_glow_update() {
     *(u16 *) (reg_a6 + 2) = reg_d0.h[1];
     *(u16 *) (reg_a6 + 4) = reg_d0.h[0];
-    if (*(u16 *) (reg_a6 + 0x28) == reg_d1.h[0]) goto next_1;
-    *(u16 *) (reg_a6 + 0x28) = reg_d1.h[0];
+    if (((PlayerLaserEntity *)reg_a6)->source.glow.laser_power == reg_d1.h[0]) goto next_1;
+    ((PlayerLaserEntity *)reg_a6)->source.glow.laser_power = reg_d1.h[0];
     reg_d1.h[0] *= 2;
     reg_tmp.h[1] = *(u16 *) (reg_a6 + 0x1E);
-    reg_tmp.h[0] = *(u16 *) (reg_a6 + 0x20);
+    reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_address_lo;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_tmp.h[1] = (reg_d1.h[0]) ? *(u16 *) (reg_a0 + ((s16) reg_d1.h[0] & ~1)) : *(u16 *) reg_a0;
     reg_tmp.h[0] = ((u16) reg_d1.h[0] + 2) ? *(u16 *) (reg_a0 + ((s16) ((u16) reg_d1.h[0] + 2) & ~1)) : *(u16 *) reg_a0;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    *(u16 *) (reg_a6 + 0x2A) = *(u16 *) reg_a0;
+    ((PlayerLaserEntity *)reg_a6)->source.glow.frames[0] = *(u16 *) reg_a0;
     reg_a0 += 2;
-    *(u16 *) (reg_a6 + 0x2C) = *(u16 *) reg_a0;
+    ((PlayerLaserEntity *)reg_a6)->source.glow.frames[1] = *(u16 *) reg_a0;
     reg_a0 += 2;
     *(u16 *) (reg_a6 + 6) = *(u16 *) reg_a0;
     reg_a0 += 2;
@@ -938,23 +936,23 @@ void laser_option_glow_update() {
     reg_a0 += 2;
     *(u16 *) (reg_a6 + 0xE) = *(u16 *) reg_a0;
     reg_a0 += 2;
-    *(u8 *) (reg_a6 + 0x23) = 0;
-    *(u16 *) (reg_a6 + 0x24) = *(u16 *) (reg_a6 + 0x26);
+    ((PlayerLaserEntity *)reg_a6)->step.animation.wait = 0;
+    ((PlayerLaserEntity *)reg_a6)->frame_offset = ((PlayerLaserEntity *)reg_a6)->cycle.restart_offset;
 next_1:
-    reg_tmp.b[0] = *(u8 *) (reg_a6 + 0x23);
-    *(u8 *) (reg_a6 + 0x23) -= 1;
+    reg_tmp.b[0] = ((PlayerLaserEntity *)reg_a6)->step.animation.wait;
+    ((PlayerLaserEntity *)reg_a6)->step.animation.wait -= 1;
     if ((s32) reg_tmp.b[0] > 0) goto next_2;
-    *(u8 *) (reg_a6 + 0x23) = *(u8 *) (reg_a6 + 0x22);
-    reg_d0.h[0] = *(u16 *) (reg_a6 + 0x24);
-    reg_tmp.h[1] = *(u16 *) (reg_a6 + 0x2A);
-    reg_tmp.h[0] = *(u16 *) (reg_a6 + 0x2C);
+    ((PlayerLaserEntity *)reg_a6)->step.animation.wait = ((PlayerLaserEntity *)reg_a6)->step.animation.interval;
+    reg_d0.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_offset;
+    reg_tmp.h[1] = ((PlayerLaserEntity *)reg_a6)->source.glow.frames[0];
+    reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->source.glow.frames[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     *(u16 *) (reg_a6 + 0xA) = (reg_d0.h[0]) ? *(u16 *) (reg_a0 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *) reg_a0;
     *(u16 *) (reg_a6 + 0xC) = (reg_d0.h[0] + 2) ? *(u16 *) (reg_a0 + ((s16) (reg_d0.h[0] + 2) & ~1)) : *(u16 *) reg_a0;
-    reg_tmp.h[0] = *(u16 *) (reg_a6 + 0x24);
-    *(u16 *) (reg_a6 + 0x24) -= 4;
+    reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->frame_offset;
+    ((PlayerLaserEntity *)reg_a6)->frame_offset -= 4;
     if ((s32) reg_tmp.h[0] >= 4) goto next_2;
-    *(u16 *) (reg_a6 + 0x24) = *(u16 *) (reg_a6 + 0x26);
+    ((PlayerLaserEntity *)reg_a6)->frame_offset = ((PlayerLaserEntity *)reg_a6)->cycle.restart_offset;
 next_2:
     switch (*(u16 *) (reg_a6 + 0x1A)) { case 0: goto next_3; }
     if (g_p1_laser_bomb_active == 0) goto next_4;
@@ -1018,8 +1016,8 @@ void laser_segment_move_hyper() {
 }
 
 void laser_parts_spawn(void) {
-    reg_tmp.h[1] = *(u16 *)(reg_a6 + 0x28);
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x2A);
+    reg_tmp.h[1] = ((PlayerLaserEntity *)reg_a6)->source.spawn.parts[0];
+    reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->source.spawn.parts[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     *(u16 *)reg_a3 = (u16) *(u16 *)reg_a1;
     reg_a1 += 2;
@@ -1100,8 +1098,6 @@ void laser_parts_spawn(void) {
 extern u8 laser_segment_spawn_table[];
 extern u16 g_p2_laser_stop_y;
 extern u16 g_p1_laser_stop_y;
-extern u8 D_0029DD30[];
-extern u8 D_0029E330[];
 
 void laser_segment_spawn(void) {
     u8 *temp_a3;
@@ -1111,17 +1107,17 @@ void laser_segment_spawn(void) {
     temp_a3 = (u8 *)(reg_a4);
     (*(u8 *)((u8 *)(temp_a3) + (1))) |= 0x20;
     reg_a2 = (u8 *)g_p1_laser_segments;
-    reg_a3 = (u8 *)D_0029E330;
+    reg_a3 = (u8 *)&g_p1_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
     reg_a4 = &(*(u8 *)&g_p1_laser_stop_y);
     reg_a5 = (u8 *)((u8 *)g_player1);
     if (ENTITY(reg_a6)->move.h == 0) {
         reg_a2 = (u8 *)g_p2_laser_segments;
-        reg_a3 = (u8 *)D_0029DD30;
+        reg_a3 = (u8 *)&g_p2_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
         reg_a4 = &(*(u8 *)&g_p2_laser_stop_y);
         reg_a5 = (u8 *)((u8 *)g_player2);
     }
-    reg_tmp.h[1] = *(u16 *)(reg_a6 + 0x2C);
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x2E);
+    reg_tmp.h[1] = ((PlayerLaserEntity *)reg_a6)->source.spawn.segment[0];
+    reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->source.spawn.segment[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     *(u16 *)reg_a2 = (u16) *(u16 *)reg_a1;
     reg_a1 += 2;

@@ -1013,13 +1013,11 @@ void option_frames_load(void) {
 }
 
 extern u16 option_power_values[];
-extern u8 D_0029DCD0[];
-extern u8 D_0029E2D0[];
 
 void option_power_values_load(void) {
-    reg_a1 = D_0029E2D0;
+    reg_a1 = (u8 *)&g_p1_laser_entities.slots[LASER_OPTION_SLOT];
     if (reg_d7.h[0] == 0) {
-        reg_a1 = D_0029DCD0;
+        reg_a1 = (u8 *)&g_p2_laser_entities.slots[LASER_OPTION_SLOT];
     }
     reg_d0.h[0] = *(u16 *)(reg_a4 + 0x58);
     if (reg_d0.h[0] != 0) {
@@ -1036,9 +1034,9 @@ void option_power_values_load(void) {
 }
 
 void option_table_load(void) {
-    reg_a1 = D_0029E2D0;
+    reg_a1 = (u8 *)&g_p1_laser_entities.slots[LASER_OPTION_SLOT];
     if (reg_d7.h[0] == 0) {
-        reg_a1 = D_0029DCD0;
+        reg_a1 = (u8 *)&g_p2_laser_entities.slots[LASER_OPTION_SLOT];
     }
     reg_d0.h[0] = *(u16 *)(reg_a4 + 0x22);
     reg_d0.h[0] += reg_d0.h[0];
@@ -1058,8 +1056,6 @@ extern u16 g_p2_laser_stop_y;
 extern u16 g_p1_laser_stop_y;
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
-extern u8 g_p2_laser_entities[];
-extern u8 g_p1_laser_entities[];
 
 
 void options_laser_fire(void) {
@@ -1070,13 +1066,13 @@ void options_laser_fire(void) {
         goto next_100;
     }
     reg_a0 = (u8 *)&g_p1_laser_stop_y;
-    reg_a1 = (u8 *)g_p1_laser_entities;
+    reg_a1 = g_p1_laser_entities.bytes;
     reg_a2 = (u8 *)&g_p1_laser_impact;
     reg_a3 = (u8 *)g_p1_laser_segments;
     reg_d4.h[0] = PLAYER(((s32 *)g_player1))->moved_y.h;
     if (reg_d7.h[0] != 0) goto next_10;
     reg_a0 = (u8 *)&g_p2_laser_stop_y;
-    reg_a1 = (u8 *)g_p2_laser_entities;
+    reg_a1 = g_p2_laser_entities.bytes;
     reg_a2 = (u8 *)&g_p2_laser_impact;
     reg_a3 = (u8 *)g_p2_laser_segments;
     reg_d4.h[0] = PLAYER(((u8 *)g_player2))->moved_y.h;

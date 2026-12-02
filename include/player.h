@@ -82,6 +82,39 @@ typedef union {
 extern PlayerShotPool g_player_shots;
 
 typedef struct {
+    Entity entity;
+    u16 frame_address_lo; /* high half in entity.misc */
+    union {
+        u16 muzzle_command;
+        u16 restart_offset;
+        struct { u8 interval, wait; } animation;
+    } step;
+    u16 frame_offset;
+    union {
+        u16 muzzle_y_offset;
+        u16 restart_offset;
+        struct { u8 interval, wait; } sparks;
+    } cycle;
+    union {
+        struct { u16 parts[2], segment[2]; } spawn;
+        struct { u16 laser_power, frames[2]; /* 0x2E */ u16 other_2E; } glow;
+    } source;
+} PlayerLaserEntity;
+
+enum {
+    LASER_COLLISION_SLOT = 27,
+    LASER_OPTION_SLOT = 28,
+    LASER_SPAWNED_PARTS_SLOT = 30,
+    PLAYER_LASER_SLOTS = 32
+};
+typedef union {
+    PlayerLaserEntity slots[PLAYER_LASER_SLOTS];
+    u8 bytes[PLAYER_LASER_SLOTS * sizeof(PlayerLaserEntity)];
+} PlayerLaserPool;
+
+extern PlayerLaserPool g_p1_laser_entities, g_p2_laser_entities;
+
+typedef struct {
     Entity satellites[2];
     Field16 input;
     u8 animation_interval;

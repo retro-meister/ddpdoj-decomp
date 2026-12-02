@@ -29,8 +29,8 @@ typedef struct {
     PlayerOptionState p1_options;
     PlayerOptionState p2_options;
     /* 0x0DA2 */ PlayerShotPool player_shots;
-    u8 p1_lasers[0x600];
-    u8 p2_lasers[0x600];
+    PlayerLaserPool p1_lasers;
+    PlayerLaserPool p2_lasers;
     u8 p1_laser_segments[0x20];
     u8 p2_laser_segments[0x20];
     /* 0x2762 */ LaserImpactState p1_laser_impact;
