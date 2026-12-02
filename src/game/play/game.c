@@ -1,3 +1,4 @@
+#include "enemy_animation.h"
 #include "replay.h"
 #include "common.h"
 #include "player_palette.h"
@@ -1272,7 +1273,6 @@ initialize_slot:
 }
 
 s32 rng_next_bit();
-extern u16 enemy_anim_definitions[];
 
 void enemy_anim_init(void) {
     u8 *save;
@@ -1283,7 +1283,7 @@ void enemy_anim_init(void) {
 #ifdef DDPDOJ_PC
     reg_a3 = pc_enemy_animation_definition(reg_d0.h[0]);
 #else
-    reg_a3 = (u8 *)enemy_anim_definitions;
+    reg_a3 = (u8 *)g_enemy_animation_tables.definitions;
     reg_a3 = *(u8 **)(reg_a3 + reg_d0.h[0]);
 #endif
     reg_d0.h[0] = *(u16 *)reg_a3;
@@ -1358,13 +1358,6 @@ next_3:
     cond_flag = 0;
 }
 
-extern u8 enemy_anims_update_value[];
-extern u8 D_0024F3F0[];
-extern u8 D_0024F410[];
-extern u8 D_0024F430[];
-extern u8 D_0024F460[];
-extern u8 D_0024F480[];
-extern u8 D_0024F4A0[];
 extern u16 g_frame_mod2;
 extern u8 g_boss_present_b1;
 
@@ -1414,22 +1407,22 @@ select_frames:
     reg_d0.w = 0x7C;
     reg_d0.h[0] &= reg_d2.h[0];
     switch (reg_d0.h[0]) {
-    case 0x00: goto block_a0;
-    case 0x04: goto block_a1;
-    case 0x08: goto block_a2;
-    case 0x0C: goto block_a3;
-    case 0x10: goto block_a4;
-    case 0x14: goto block_a5;
+    case 0x00: goto animate_tank_small;
+    case 0x04: goto animate_tank_medium;
+    case 0x08: goto animate_tank_large;
+    case 0x0C: goto animate_midboss_small;
+    case 0x10: goto animate_midboss_medium;
+    case 0x14: goto animate_midboss_large;
     case 0x18: goto draw_at_parent;
     case 0x1C: goto draw_at_parent;
     case 0x20: goto draw_at_parent;
     case 0x24: goto draw_at_parent;
-    case 0x28: goto block_a0;
-    case 0x2C: goto block_a1;
-    case 0x30: goto block_a2;
-    case 0x34: goto block_a3;
-    case 0x38: goto block_a4;
-    case 0x3C: goto block_a5;
+    case 0x28: goto animate_tank_small;
+    case 0x2C: goto animate_tank_medium;
+    case 0x30: goto animate_tank_large;
+    case 0x34: goto animate_midboss_small;
+    case 0x38: goto animate_midboss_medium;
+    case 0x3C: goto animate_midboss_large;
     case 0x40: goto draw_at_parent;
     case 0x44: goto draw_at_parent;
     case 0x48: goto draw_at_parent;
@@ -1449,54 +1442,54 @@ release_animation:
     reg_d7.h[0] = count;
     if (((s64)((s64)(count & 0xFFFF) << 0x30) >> 0x30) >= 0) goto visit_animation;
     return;
-block_a0:
+animate_tank_small:
     reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
-    reg_a0 = (u8 *)D_0024F3F0;
+    reg_a0 = (u8 *)g_enemy_animation_tables.tank_small_frames;
     ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
     if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0xC;
     goto draw_at_parent;
-block_a1:
+animate_tank_medium:
     reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
-    reg_a0 = (u8 *)D_0024F410;
+    reg_a0 = (u8 *)g_enemy_animation_tables.tank_medium_frames;
     ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
     if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0xC;
     goto draw_at_parent;
-block_a2:
+animate_tank_large:
     reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
-    reg_a0 = (u8 *)D_0024F430;
+    reg_a0 = (u8 *)g_enemy_animation_tables.tank_large_frames;
     ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
     if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0x1C;
     goto draw_at_parent;
-block_a3:
+animate_midboss_small:
     reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
-    reg_a0 = (u8 *)D_0024F460;
+    reg_a0 = (u8 *)g_enemy_animation_tables.midboss_small_frames;
     ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
     if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0xC;
     goto draw_at_parent;
-block_a4:
+animate_midboss_medium:
     reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
-    reg_a0 = (u8 *)D_0024F480;
+    reg_a0 = (u8 *)g_enemy_animation_tables.midboss_medium_frames;
     ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
     if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0xC;
     goto draw_at_parent;
-block_a5:
+animate_midboss_large:
     reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
-    reg_a0 = (u8 *)D_0024F4A0;
+    reg_a0 = (u8 *)g_enemy_animation_tables.midboss_large_frames;
     ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
@@ -1522,7 +1515,7 @@ draw_animation:
     reg_call_target = pc_enemy_animation_draw(reg_d0.h[0]);
     reg_a0 = (u8 *)reg_call_target;
 #else
-    reg_a0 = (u8 *)enemy_anims_update_value;
+    reg_a0 = (u8 *)g_enemy_animation_tables.draw;
     reg_a0 += reg_d0.h[0];
     reg_a0 = *(u8 **)reg_a0;
     reg_call_target = (Fn)(reg_a0);

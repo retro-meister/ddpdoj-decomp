@@ -1,21 +1,10 @@
 /* Tables of the game task. */
 #include "common.h"
+#include "enemy_animation.h"
 #ifdef DDPDOJ_PC
 #include "pc_enemy_animation.h"
 #endif
 
-extern u8 D_0024F3D8[];
-extern u8 D_0024F400[];
-extern u8 D_0024F420[];
-extern u8 D_0024F450[];
-extern u8 D_0024F470[];
-extern u8 D_0024F490[];
-extern u8 D_0024F4C0[];
-extern u8 D_0024F4D0[];
-extern u8 D_0024F4E0[];
-extern u8 D_0024F4F0[];
-extern u8 D_0024F500[];
-extern u8 D_0024F510[];
 extern u8 D_0028C0E0[];
 extern u8 D_0028C0E4[];
 void entity_draw_layer1();
@@ -24,21 +13,11 @@ void entity_draw_layer3();
 void entity_draw_layer4();
 void entity_draw_layer5();
 
-struct D0024f3c0Record {
-    void (*draw[6])(void);
-    u16 frames[164];
-    u8 *definitions[8];
-    u16 reserved[4];
-    u8 *sprites[6];
-    u16 tail[8];
-};
-extern struct D0024f3c0Record enemy_anims_update_value;
-
 u16 g_starting_reserves_by_stock_setting[MAIN_OR_DEATH_LABEL(7, 8)] = {
     2, 3, 4, 0, 1,
 };
 
-struct D0024f3c0Record enemy_anims_update_value = {
+EnemyAnimationTables g_enemy_animation_tables = {
     {
         entity_draw_layer2,
         entity_draw_layer1,
@@ -47,70 +26,70 @@ struct D0024f3c0Record enemy_anims_update_value = {
         entity_draw_layer4,
         entity_draw_layer5
     },
-    { 0x8000, 0xFC00, 0xFE00, 0x0410, 0x001E, 0x00B4, 0x000C, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x13DB, 0x0000, 0x13DA, 0x0000, 0x13D9, 0x0000, 0x13D8, 0x8004, 0xFA00, 0xFD00, 0x0618, 0x001E, 0x00B4, 0x000C, 0x0000, 0x0000, 0x13D3, 0x0000, 0x13D2, 0x0000, 0x13D1, 0x0000, 0x13D0, 0x8008, 0xF800, 0xFB00, 0x0828, 0x001E, 0x00B4, 0x001C, 0x0000, 0x0000, 0x13C7, 0x0000, 0x13C6, 0x0000, 0x13C5, 0x0000, 0x13C4, 0x0000, 0x13C3, 0x0000, 0x13C2, 0x0000, 0x13C1, 0x0000, 0x13C0, 0x800C, 0xFC00, 0xFE00, 0x0410, 0x001E, 0x00B4, 0x000C, 0x0000, 0x0000, 0x13DF, 0x0000, 0x13DE, 0x0000, 0x13DD, 0x0000, 0x13DC, 0x8010, 0xFA00, 0xFC00, 0x0620, 0x001E, 0x00B4, 0x000C, 0x0000, 0x0000, 0x13D7, 0x0000, 0x13D6, 0x0000, 0x13D5, 0x0000, 0x13D4, 0x8014, 0xF800, 0xFA00, 0x0830, 0x001E, 0x00B4, 0x001C, 0x0000, 0x0000, 0x13CF, 0x0000, 0x13CE, 0x0000, 0x13CD, 0x0000, 0x13CC, 0x0000, 0x13CB, 0x0000, 0x13CA, 0x0000, 0x13C9, 0x0000, 0x13C8, 0x8128, 0xFC00, 0xFE00, 0x0410, 0x001E, 0x00B4, 0x000C, 0x0000, 0x812C, 0xFA00, 0xFD00, 0x0618, 0x001E, 0x00B4, 0x000C, 0x0000, 0x8130, 0xF800, 0xFB00, 0x0828, 0x001E, 0x00B4, 0x001C, 0x0000, 0x8134, 0xFC00, 0xFE00, 0x0410, 0x001E, 0x00B4, 0x000C, 0x0000, 0x8138, 0xFA00, 0xFC00, 0x0620, 0x001E, 0x00B4, 0x000C, 0x0000, 0x813C, 0xF800, 0xFA00, 0x0830, 0x001E, 0x00B4, 0x001C, 0x0000 },
+    { 0x8000, -1024, -512, 0x410, 0x1e, 0xb4, 0xc, 0x0 },
+    { 0 },
+    { { 0, 0x13db }, { 0, 0x13da }, { 0, 0x13d9 }, { 0, 0x13d8 } },
+    { 0x8004, -1536, -768, 0x618, 0x1e, 0xb4, 0xc, 0x0 },
+    { { 0, 0x13d3 }, { 0, 0x13d2 }, { 0, 0x13d1 }, { 0, 0x13d0 } },
+    { 0x8008, -2048, -1280, 0x828, 0x1e, 0xb4, 0x1c, 0x0 },
+    { { 0, 0x13c7 }, { 0, 0x13c6 }, { 0, 0x13c5 }, { 0, 0x13c4 }, { 0, 0x13c3 }, { 0, 0x13c2 }, { 0, 0x13c1 }, { 0, 0x13c0 } },
+    { 0x800c, -1024, -512, 0x410, 0x1e, 0xb4, 0xc, 0x0 },
+    { { 0, 0x13df }, { 0, 0x13de }, { 0, 0x13dd }, { 0, 0x13dc } },
+    { 0x8010, -1536, -1024, 0x620, 0x1e, 0xb4, 0xc, 0x0 },
+    { { 0, 0x13d7 }, { 0, 0x13d6 }, { 0, 0x13d5 }, { 0, 0x13d4 } },
+    { 0x8014, -2048, -1536, 0x830, 0x1e, 0xb4, 0x1c, 0x0 },
+    { { 0, 0x13cf }, { 0, 0x13ce }, { 0, 0x13cd }, { 0, 0x13cc }, { 0, 0x13cb }, { 0, 0x13ca }, { 0, 0x13c9 }, { 0, 0x13c8 } },
     {
-        D_0024F3D8,
-        D_0024F400,
-        D_0024F420,
-        D_0024F450,
-        D_0024F470,
-        D_0024F490,
-        D_0028C0E0,
-        D_0028C0E4
+        { 0x8128, -1024, -512, 0x410, 0x1e, 0xb4, 0xc, 0x0 },
+        { 0x812c, -1536, -768, 0x618, 0x1e, 0xb4, 0xc, 0x0 },
+        { 0x8130, -2048, -1280, 0x828, 0x1e, 0xb4, 0x1c, 0x0 },
+        { 0x8134, -1024, -512, 0x410, 0x1e, 0xb4, 0xc, 0x0 },
+        { 0x8138, -1536, -1024, 0x620, 0x1e, 0xb4, 0xc, 0x0 },
+        { 0x813c, -2048, -1536, 0x830, 0x1e, 0xb4, 0x1c, 0x0 },
     },
-    { 0x0000, 0x0000, 0x0000, 0x0000 },
     {
-        D_0024F4C0,
-        D_0024F4D0,
-        D_0024F4E0,
-        D_0024F4F0,
-        D_0024F500,
-        D_0024F510
+        (u8 *)&g_enemy_animation_tables.tank_small,
+        (u8 *)&g_enemy_animation_tables.tank_medium,
+        (u8 *)&g_enemy_animation_tables.tank_large,
+        (u8 *)&g_enemy_animation_tables.midboss_small,
+        (u8 *)&g_enemy_animation_tables.midboss_medium,
+        (u8 *)&g_enemy_animation_tables.midboss_large,
+        D_0028C0E0, D_0028C0E4, NULL, NULL,
+        (u8 *)&g_enemy_animation_tables.parent_layer[0],
+        (u8 *)&g_enemy_animation_tables.parent_layer[1],
+        (u8 *)&g_enemy_animation_tables.parent_layer[2],
+        (u8 *)&g_enemy_animation_tables.parent_layer[3],
+        (u8 *)&g_enemy_animation_tables.parent_layer[4],
+        (u8 *)&g_enemy_animation_tables.parent_layer[5],
+        NULL, NULL, NULL, NULL,
     },
-    { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 },
 };
 
 
 #ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
 #include <stddef.h>
 
 u8 *pc_enemy_animation_definition(u16 offset)
 {
     unsigned index = offset / 4;
-    if (offset % 4 || index >= sizeof(enemy_anims_update_value.definitions) / sizeof(u8 *)) {
+    if (offset % 4 || index >= sizeof(g_enemy_animation_tables.definitions) / sizeof(u8 *) ||
+        !g_enemy_animation_tables.definitions[index]) {
         pc_arcade_address_invalid(offset);
     }
-    return enemy_anims_update_value.definitions[index];
+    return g_enemy_animation_tables.definitions[index];
 }
 
 void (*pc_enemy_animation_draw(u16 offset))(void)
 {
     unsigned index = offset / 4;
-    if (offset % 4 || index >= sizeof(enemy_anims_update_value.draw) / sizeof(enemy_anims_update_value.draw[0])) {
+    if (offset % 4 || index >= sizeof(g_enemy_animation_tables.draw) / sizeof(g_enemy_animation_tables.draw[0])) {
         pc_arcade_address_invalid(offset);
     }
-    return enemy_anims_update_value.draw[index];
+    return g_enemy_animation_tables.draw[index];
 }
 
-/* The 16-bit frame records keep their original layout after the six callbacks. */
-_Static_assert(offsetof(struct D0024f3c0Record, frames) == 0x30, "Desktop animation frame offset");
-PC_DATA_ALIAS(D_0024F3D8, enemy_anims_update_value, 0x30);
-PC_DATA_ALIAS(D_0024F3F0, enemy_anims_update_value, 0x48);
-PC_DATA_ALIAS(D_0024F400, enemy_anims_update_value, 0x58);
-PC_DATA_ALIAS(D_0024F410, enemy_anims_update_value, 0x68);
-PC_DATA_ALIAS(D_0024F420, enemy_anims_update_value, 0x78);
-PC_DATA_ALIAS(D_0024F430, enemy_anims_update_value, 0x88);
-PC_DATA_ALIAS(D_0024F450, enemy_anims_update_value, 0xa8);
-PC_DATA_ALIAS(D_0024F460, enemy_anims_update_value, 0xb8);
-PC_DATA_ALIAS(D_0024F470, enemy_anims_update_value, 0xc8);
-PC_DATA_ALIAS(D_0024F480, enemy_anims_update_value, 0xd8);
-PC_DATA_ALIAS(D_0024F490, enemy_anims_update_value, 0xe8);
-PC_DATA_ALIAS(D_0024F4A0, enemy_anims_update_value, 0xf8);
-PC_DATA_ALIAS(D_0024F4C0, enemy_anims_update_value, 0x118);
-PC_DATA_ALIAS(D_0024F4D0, enemy_anims_update_value, 0x128);
-PC_DATA_ALIAS(D_0024F4E0, enemy_anims_update_value, 0x138);
-PC_DATA_ALIAS(D_0024F4F0, enemy_anims_update_value, 0x148);
-PC_DATA_ALIAS(D_0024F500, enemy_anims_update_value, 0x158);
-PC_DATA_ALIAS(D_0024F510, enemy_anims_update_value, 0x168);
+_Static_assert(sizeof(EnemyAnimationSetup) == 16, "animation setup size");
+_Static_assert(sizeof(EnemyAnimationFrame) == 4, "animation draw and sprite pair");
+_Static_assert(offsetof(EnemyAnimationTables, definitions) - offsetof(EnemyAnimationTables, tank_small) == 0x148,
+               "animation data before definition pointers");
 #endif

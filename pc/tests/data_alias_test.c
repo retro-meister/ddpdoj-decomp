@@ -3,6 +3,7 @@
 #include "explosion_scripts.h"
 #include "pc_replay_storage.h"
 #include "pc_enemy_animation.h"
+#include "enemy_animation.h"
 
 #include <stddef.h>
 #include <stdio.h>
@@ -23,8 +24,6 @@ extern u16 D_00242058[];
 extern u16 bullet_move_routines[];
 extern u16 D_0024EBC0[];
 extern s32 D_006C4AE8[];
-extern u16 D_0024F3D8[];
-extern u16 D_0024F400[];
 extern u16 D_0028C0E0[];
 
 extern s8 g_boss_hp_bar_flags;
@@ -49,10 +48,12 @@ static int same_address(const void *volatile actual, const void *expected, const
 static int check_enemy_animation(void)
 {
     pc_enemy_animation_draw(0x14)();
-    return selected_draw == 5 && D_0024F3D8[0] == 0x8000 &&
-           same_address(pc_enemy_animation_definition(0), D_0024F3D8, "first enemy animation") &&
-           same_address(pc_enemy_animation_definition(4), D_0024F400, "second enemy animation") &&
-           same_address(pc_enemy_animation_definition(24), D_0028C0E0, "last enemy animation pair");
+    return selected_draw == 5 && g_enemy_animation_tables.tank_small.flags == 0x8000 &&
+           same_address(pc_enemy_animation_definition(0), &g_enemy_animation_tables.tank_small, "first enemy animation") &&
+           same_address(pc_enemy_animation_definition(4), &g_enemy_animation_tables.tank_medium, "second enemy animation") &&
+           same_address(pc_enemy_animation_definition(24), D_0028C0E0, "empty enemy animation entry") &&
+           same_address(pc_enemy_animation_definition(0x3C), &g_enemy_animation_tables.parent_layer[5],
+                        "animation using its parent draw layer");
 }
 
 int main(void)
