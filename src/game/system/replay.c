@@ -684,7 +684,7 @@ void replay_record_begin() {
     }
 #endif
     if (g_stage != 0 || g_loop == 0) {
-        memset(g_recorded_replay.payload.stage_start, 0, 0x3A4);
+        memset(&g_recorded_replay.payload.stage_start, 0, sizeof(ReplayStageStart));
     }
     srand(g_session_date.second * g_session_date.minute);
     for (i = 0; i < 0x20; i++) {
@@ -772,7 +772,6 @@ void replay_input_playback_begin() {
 }
 
 extern void label_draw(s32 a, s32 b, s32 c, s32 d);
-extern void replay_start_state_load(u8 *arg);
 extern u8 g_default_text_palette[];
 extern u16 g_p2_continue_count;
 extern u16 g_p1_continue_count;
@@ -830,7 +829,7 @@ void replay_playback_begin(void) {
     *(u8 *)(reg_a5 + 3) = 1;
     *(u16 *)(reg_a5 + 10) = 0;
     if (g_recorded_replay.payload.snapshot.stage == 0 && g_recorded_replay.payload.snapshot.loop != 0) {
-        replay_start_state_load(g_recorded_replay.payload.stage_start);
+        replay_start_state_load(&g_recorded_replay.payload.stage_start);
     }
 #ifndef DEATH_LABEL
     if (g_attract_demo == 0)
