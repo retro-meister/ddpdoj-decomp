@@ -188,11 +188,6 @@ extern u16 option_shot_list_1_00_03[];
 extern u16 option_shot_list_2_00_03[];
 extern u16 option_shot_list_1_00_04[];
 extern u16 option_shot_list_2_00_04[];
-extern u16 option_shot_list_3_00_00[];
-extern u16 option_shot_list_3_00_01[];
-extern u16 option_shot_list_3_00_02[];
-extern u16 option_shot_list_3_00_03[];
-extern u16 option_shot_list_3_00_04[];
 extern u16 option_shot_list_4_00_00[];
 extern u16 option_shot_list_4_00_01[];
 extern u16 option_shot_list_4_00_02[];
@@ -208,11 +203,6 @@ extern u16 option_shot_list_1_02_03[];
 extern u16 option_shot_list_2_02_03[];
 extern u16 option_shot_list_1_02_04[];
 extern u16 option_shot_list_2_02_04[];
-extern u16 option_shot_list_3_02_00[];
-extern u16 option_shot_list_3_02_01[];
-extern u16 option_shot_list_3_02_02[];
-extern u16 option_shot_list_3_02_03[];
-extern u16 option_shot_list_3_02_04[];
 extern u16 option_shot_list_4_02_00[];
 extern u16 option_shot_list_4_02_01[];
 extern u16 option_shot_list_4_02_02[];
@@ -228,11 +218,6 @@ extern u16 option_shot_list_1_03_03[];
 extern u16 option_shot_list_2_03_03[];
 extern u16 option_shot_list_1_03_04[];
 extern u16 option_shot_list_2_03_04[];
-extern u16 option_shot_list_3_03_00[];
-extern u16 option_shot_list_3_03_01[];
-extern u16 option_shot_list_3_03_02[];
-extern u16 option_shot_list_3_03_03[];
-extern u16 option_shot_list_3_03_04[];
 extern u16 option_shot_list_4_03_00[];
 extern u16 option_shot_list_4_03_01[];
 extern u16 option_shot_list_4_03_02[];
@@ -1511,16 +1496,16 @@ void player_shot_3_tables_init(void) {
     STORE_ARCADE_ADDRESS(option_shot_list_1_00_04 + 15, option_shot_list_1_00_04_07);
     STORE_ARCADE_ADDRESS(option_shot_list_2_00_04 + 5, option_shot_list_1_00_04_02);
     STORE_ARCADE_ADDRESS(option_shot_list_2_00_04 + 15, option_shot_list_1_00_04_07);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_00 + 1, option_shot_list_3_00_00_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_00 + 5, option_shot_list_3_00_00_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_01 + 1, option_shot_list_3_00_01_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_01 + 5, option_shot_list_3_00_00_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_02 + 1, option_shot_list_3_00_02_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_02 + 5, option_shot_list_3_00_02_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_03 + 1, option_shot_list_3_00_03_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_03 + 5, option_shot_list_3_00_02_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_04 + 1, option_shot_list_3_00_04_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00_04 + 5, option_shot_list_3_00_04_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[0].placements, option_shot_list_3_00_00_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[0].sprite.frames, option_shot_list_3_00_00_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[1].placements, option_shot_list_3_00_01_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[1].sprite.frames, option_shot_list_3_00_00_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[2].placements, option_shot_list_3_00_02_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[2].sprite.frames, option_shot_list_3_00_02_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[3].placements, option_shot_list_3_00_03_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[3].sprite.frames, option_shot_list_3_00_02_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[4].placements, option_shot_list_3_00_04_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_3[4].sprite.frames, option_shot_list_3_00_04_02);
     STORE_ARCADE_ADDRESS(option_shot_list_4_00_00 + 5, option_shot_list_4_00_00_02);
     STORE_ARCADE_ADDRESS(option_shot_list_4_00_00 + 15, option_shot_list_4_00_00_07);
     STORE_ARCADE_ADDRESS(option_shot_list_4_00_00 + 24, option_shot_list_4_00_00_02);
@@ -1953,16 +1938,16 @@ void player_shot_4_tables_init(void) {
     STORE_ARCADE_ADDRESS(option_shot_list_1_02_04 + 15, option_shot_list_1_02_04_07);
     STORE_ARCADE_ADDRESS(option_shot_list_2_02_04 + 5, option_shot_list_1_02_04_02);
     STORE_ARCADE_ADDRESS(option_shot_list_2_02_04 + 15, option_shot_list_1_02_04_07);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_00 + 1, option_shot_list_3_02_00_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_00 + 5, option_shot_list_3_02_00_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_01 + 1, option_shot_list_3_02_01_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_01 + 5, option_shot_list_3_02_00_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_02 + 1, option_shot_list_3_02_02_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_02 + 5, option_shot_list_3_02_02_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_03 + 1, option_shot_list_3_02_03_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_03 + 5, option_shot_list_3_02_02_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_04 + 1, option_shot_list_3_02_04_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02_04 + 5, option_shot_list_3_02_04_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[0].placements, option_shot_list_3_02_00_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[0].sprite.frames, option_shot_list_3_02_00_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[1].placements, option_shot_list_3_02_01_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[1].sprite.frames, option_shot_list_3_02_00_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[2].placements, option_shot_list_3_02_02_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[2].sprite.frames, option_shot_list_3_02_02_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[3].placements, option_shot_list_3_02_03_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[3].sprite.frames, option_shot_list_3_02_02_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[4].placements, option_shot_list_3_02_04_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_4[4].sprite.frames, option_shot_list_3_02_04_02);
     STORE_ARCADE_ADDRESS(option_shot_list_4_02_00 + 5, option_shot_list_4_02_00_02);
     STORE_ARCADE_ADDRESS(option_shot_list_4_02_00 + 15, option_shot_list_4_02_00_07);
     STORE_ARCADE_ADDRESS(option_shot_list_4_02_00 + 24, option_shot_list_4_02_00_02);
@@ -2295,16 +2280,16 @@ void player_shot_8_tables_init(void) {
     STORE_ARCADE_ADDRESS(option_shot_list_1_03_04 + 15, option_shot_list_1_03_00_07);
     STORE_ARCADE_ADDRESS(option_shot_list_2_03_04 + 5, option_shot_list_1_03_00_02);
     STORE_ARCADE_ADDRESS(option_shot_list_2_03_04 + 15, option_shot_list_1_03_00_07);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_00 + 1, option_shot_list_3_03_00_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_00 + 5, option_shot_list_3_03_00_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_01 + 1, option_shot_list_3_03_00_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_01 + 5, option_shot_list_3_03_00_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_02 + 1, option_shot_list_3_03_00_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_02 + 5, option_shot_list_3_03_00_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_03 + 1, option_shot_list_3_03_00_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_03 + 5, option_shot_list_3_03_00_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_04 + 1, option_shot_list_3_03_00_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03_04 + 5, option_shot_list_3_03_00_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[0].placements, option_shot_list_3_03_00_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[0].sprite.frames, option_shot_list_3_03_00_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[1].placements, option_shot_list_3_03_00_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[1].sprite.frames, option_shot_list_3_03_00_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[2].placements, option_shot_list_3_03_00_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[2].sprite.frames, option_shot_list_3_03_00_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[3].placements, option_shot_list_3_03_00_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[3].sprite.frames, option_shot_list_3_03_00_02);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[4].placements, option_shot_list_3_03_00_00);
+    STORE_ARCADE_ADDRESS(wide_option_shots_8[4].sprite.frames, option_shot_list_3_03_00_02);
     STORE_ARCADE_ADDRESS(option_shot_list_4_03_00 + 5, option_shot_list_4_03_00_02);
     STORE_ARCADE_ADDRESS(option_shot_list_4_03_00 + 15, option_shot_list_4_03_00_07);
     STORE_ARCADE_ADDRESS(option_shot_list_4_03_00 + 24, option_shot_list_4_03_00_02);
@@ -3613,11 +3598,6 @@ extern u16 option_shot_list_1_00_03[];
 extern u16 option_shot_list_2_00_03[];
 extern u16 option_shot_list_1_00_04[];
 extern u16 option_shot_list_2_00_04[];
-extern u16 option_shot_list_3_00_00[];
-extern u16 option_shot_list_3_00_01[];
-extern u16 option_shot_list_3_00_02[];
-extern u16 option_shot_list_3_00_03[];
-extern u16 option_shot_list_3_00_04[];
 extern u16 option_shot_list_4_00_00[];
 extern u16 option_shot_list_4_00_01[];
 extern u16 option_shot_list_4_00_02[];
@@ -3633,11 +3613,6 @@ extern u16 option_shot_list_1_02_03[];
 extern u16 option_shot_list_2_02_03[];
 extern u16 option_shot_list_1_02_04[];
 extern u16 option_shot_list_2_02_04[];
-extern u16 option_shot_list_3_02_00[];
-extern u16 option_shot_list_3_02_01[];
-extern u16 option_shot_list_3_02_02[];
-extern u16 option_shot_list_3_02_03[];
-extern u16 option_shot_list_3_02_04[];
 extern u16 option_shot_list_4_02_00[];
 extern u16 option_shot_list_4_02_01[];
 extern u16 option_shot_list_4_02_02[];
@@ -3653,11 +3628,6 @@ extern u16 option_shot_list_1_01_03[];
 extern u16 option_shot_list_2_01_03[];
 extern u16 option_shot_list_1_01_04[];
 extern u16 option_shot_list_2_01_04[];
-extern u16 option_shot_list_3_01_00[];
-extern u16 option_shot_list_3_01_01[];
-extern u16 option_shot_list_3_01_02[];
-extern u16 option_shot_list_3_01_03[];
-extern u16 option_shot_list_3_01_04[];
 extern u16 option_shot_list_4_01_00[];
 extern u16 option_shot_list_4_01_01[];
 extern u16 option_shot_list_4_01_02[];
@@ -3673,11 +3643,6 @@ extern u16 option_shot_list_1_03_03[];
 extern u16 option_shot_list_2_03_03[];
 extern u16 option_shot_list_1_03_04[];
 extern u16 option_shot_list_2_03_04[];
-extern u16 option_shot_list_3_03_00[];
-extern u16 option_shot_list_3_03_01[];
-extern u16 option_shot_list_3_03_02[];
-extern u16 option_shot_list_3_03_03[];
-extern u16 option_shot_list_3_03_04[];
 extern u16 option_shot_list_4_03_00[];
 extern u16 option_shot_list_4_03_01[];
 extern u16 option_shot_list_4_03_02[];
@@ -3754,26 +3719,26 @@ void option_shot_lists_init(void) {
     STORE_ARCADE_ADDRESS(option_shot_lists_3 + 2, option_shot_list_3_01);
     STORE_ARCADE_ADDRESS(option_shot_lists_3 + 4, option_shot_list_3_02);
     STORE_ARCADE_ADDRESS(option_shot_lists_3 + 6, option_shot_list_3_03);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00, option_shot_list_3_00_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00 + 2, option_shot_list_3_00_01);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00 + 4, option_shot_list_3_00_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00 + 6, option_shot_list_3_00_03);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_00 + 8, option_shot_list_3_00_04);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02, option_shot_list_3_02_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02 + 2, option_shot_list_3_02_01);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02 + 4, option_shot_list_3_02_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02 + 6, option_shot_list_3_02_03);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_02 + 8, option_shot_list_3_02_04);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01, option_shot_list_3_01_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01 + 2, option_shot_list_3_01_01);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01 + 4, option_shot_list_3_01_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01 + 6, option_shot_list_3_01_03);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01 + 8, option_shot_list_3_01_04);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03, option_shot_list_3_03_00);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03 + 2, option_shot_list_3_03_01);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03 + 4, option_shot_list_3_03_02);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03 + 6, option_shot_list_3_03_03);
-    STORE_ARCADE_ADDRESS(option_shot_list_3_03 + 8, option_shot_list_3_03_04);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_00, &wide_option_shots_3[0]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_00 + 2, &wide_option_shots_3[1]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_00 + 4, &wide_option_shots_3[2]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_00 + 6, &wide_option_shots_3[3]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_00 + 8, &wide_option_shots_3[4]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_02, &wide_option_shots_4[0]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_02 + 2, &wide_option_shots_4[1]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_02 + 4, &wide_option_shots_4[2]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_02 + 6, &wide_option_shots_4[3]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_02 + 8, &wide_option_shots_4[4]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_01, &wide_option_shots_7[0]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_01 + 2, &wide_option_shots_7[1]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_01 + 4, &wide_option_shots_7[2]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_01 + 6, &wide_option_shots_7[3]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_01 + 8, &wide_option_shots_7[4]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_03, &wide_option_shots_8[0]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_03 + 2, &wide_option_shots_8[1]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_03 + 4, &wide_option_shots_8[2]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_03 + 6, &wide_option_shots_8[3]);
+    STORE_ARCADE_ADDRESS(option_shot_list_3_03 + 8, &wide_option_shots_8[4]);
     STORE_ARCADE_ADDRESS(((u16 *)option_shot_lists_4), option_shot_list_4_00);
     STORE_ARCADE_ADDRESS(option_shot_lists_4 + 2, option_shot_list_4_01);
     STORE_ARCADE_ADDRESS(option_shot_lists_4 + 4, option_shot_list_4_02);
@@ -4261,7 +4226,7 @@ void pointers_store_part_11(void) {
 
 
 extern u16 option_shot_list_1_01_00_02[];
-extern u16 D_0025D800[];
+extern u16 wide_option_shot_7_sprite_frames[];
 extern u16 option_shot_list_4_01_00_02[];
 extern u16 option_shot_list_1_01_00_07[];
 extern u16 player_shot_7_flight_028_01[];
@@ -4311,11 +4276,6 @@ extern u16 player_shot_7_flight_019[];
 extern u16 player_shot_7_flight_021[];
 extern u16 player_shot_7_flight_023[];
 
-extern u16 D_0025DB94[];
-extern u16 D_0025DBC4[];
-extern u16 D_0025DBF4[];
-extern u16 D_0025DC24[];
-extern u16 D_0025DC54[];
 extern u16 player_shot_7_flight_table[];
 extern u16 player_shot_7_impact_table[];
 
@@ -4400,46 +4360,46 @@ void player_shot_7_tables_init(void) {
         printf("error! hoshot_a_sh_l_p5[15]\n");
     }
     STORE_ARCADE_ADDRESS(option_shot_list_2_01_04 + 15, option_shot_list_1_01_00_07);
-    if (option_shot_list_3_01_00[1] != 0x1) {
+    if (wide_option_shots_7[0].placements[0] != 0x1) {
         printf("error! hoshot_a_la_p1[1]\n");
     }
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01_00 + 1, player_shot_7_directions_5);
-    if (D_0025DB94[3] != 0x5) {
+    STORE_ARCADE_ADDRESS(wide_option_shots_7[0].placements, player_shot_7_directions_5);
+    if (wide_option_shots_7[0].sprite.frames[0] != 0x5) {
         printf("error! hoshot_a_la_p1[5]\n");
     }
-    STORE_POINTER(D_0025DB94 + 3, D_0025D800);
-    if (option_shot_list_3_01_01[1] != 0x1) {
+    STORE_POINTER(wide_option_shots_7[0].sprite.frames, wide_option_shot_7_sprite_frames);
+    if (wide_option_shots_7[1].placements[0] != 0x1) {
         printf("error! hoshot_a_la_p2[1]\n");
     }
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01_01 + 1, player_shot_7_directions_5);
-    if (D_0025DBC4[3] != 0x5) {
+    STORE_ARCADE_ADDRESS(wide_option_shots_7[1].placements, player_shot_7_directions_5);
+    if (wide_option_shots_7[1].sprite.frames[0] != 0x5) {
         printf("error! hoshot_a_la_p2[5]\n");
     }
-    STORE_POINTER(D_0025DBC4 + 3, D_0025D800);
-    if (option_shot_list_3_01_02[1] != 0x1) {
+    STORE_POINTER(wide_option_shots_7[1].sprite.frames, wide_option_shot_7_sprite_frames);
+    if (wide_option_shots_7[2].placements[0] != 0x1) {
         printf("error! hoshot_a_la_p3[1]\n");
     }
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01_02 + 1, player_shot_7_directions_5);
-    if (D_0025DBF4[3] != 0x5) {
+    STORE_ARCADE_ADDRESS(wide_option_shots_7[2].placements, player_shot_7_directions_5);
+    if (wide_option_shots_7[2].sprite.frames[0] != 0x5) {
         printf("error! hoshot_a_la_p3[5]\n");
     }
-    STORE_POINTER(D_0025DBF4 + 3, D_0025D800);
-    if (option_shot_list_3_01_03[1] != 0x1) {
+    STORE_POINTER(wide_option_shots_7[2].sprite.frames, wide_option_shot_7_sprite_frames);
+    if (wide_option_shots_7[3].placements[0] != 0x1) {
         printf("error! hoshot_a_la_p4[1]\n");
     }
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01_03 + 1, player_shot_7_directions_5);
-    if (D_0025DC24[3] != 0x5) {
+    STORE_ARCADE_ADDRESS(wide_option_shots_7[3].placements, player_shot_7_directions_5);
+    if (wide_option_shots_7[3].sprite.frames[0] != 0x5) {
         printf("error! hoshot_a_la_p4[5]\n");
     }
-    STORE_POINTER(D_0025DC24 + 3, D_0025D800);
-    if (option_shot_list_3_01_04[1] != 0x1) {
+    STORE_POINTER(wide_option_shots_7[3].sprite.frames, wide_option_shot_7_sprite_frames);
+    if (wide_option_shots_7[4].placements[0] != 0x1) {
         printf("error! hoshot_a_la_p5[1]\n");
     }
-    STORE_ARCADE_ADDRESS(option_shot_list_3_01_04 + 1, player_shot_7_directions_5);
-    if (D_0025DC54[3] != 0x5) {
+    STORE_ARCADE_ADDRESS(wide_option_shots_7[4].placements, player_shot_7_directions_5);
+    if (wide_option_shots_7[4].sprite.frames[0] != 0x5) {
         printf("error! hoshot_a_la_p5[5]\n");
     }
-    STORE_POINTER(D_0025DC54 + 3, D_0025D800);
+    STORE_POINTER(wide_option_shots_7[4].sprite.frames, wide_option_shot_7_sprite_frames);
     if (option_shot_list_4_01_00[5] != 0x5) {
         printf("error! hoshot_a_ex_p1[5]\n");
     }
