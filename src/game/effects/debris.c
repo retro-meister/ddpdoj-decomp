@@ -1,4 +1,5 @@
 #include "common.h"
+#include "direction_vector.h"
 #include "entity.h"
 #include "sdk/ps2sdk.h"
 
@@ -89,7 +90,6 @@ s32 entity_advance256();
 extern u8 debris_update_loop_value[];
 extern u8 D_002507A0[];
 #endif
-extern u8 D_00262570[];
 extern u16 g_frame_mod8;
 extern u16 g_frame_mod2;
 extern u16 g_game_frame;
@@ -102,7 +102,7 @@ void debris_update_loop(void) {
     s32 cnt2;
     u16 swp;
     u8 *save;
-    u8 *p;
+    DirectionVector *vector;
     s32 idx;
 
     reg_d7.h[0] = g_debris_count[0];
@@ -305,9 +305,9 @@ next_speed:
 #else
     reg_d3.h[0] = *(u16 *)(D_002507A0 + idx);
 #endif
-    p = D_00262570 + reg_d3.h[0] * 2;
-    reg_d2.w = reg_d0.h[0] * *(u16 *)(p + 0);
-    reg_d3.w = reg_d0.h[0] * *(u16 *)(p + 2);
+    vector = (DirectionVector *)((u8 *)quadrant_velocity + reg_d3.h[0] * 2);
+    reg_d2.w = reg_d0.h[0] * vector->y;
+    reg_d3.w = reg_d0.h[0] * vector->x;
     reg_d2.w = (s32) reg_d2.w >> 4;
     reg_d1.h[0] &= 0xC0;
     reg_d3.w = (s32) reg_d3.w >> 4;

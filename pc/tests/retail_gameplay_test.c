@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "cdvd.h"
 #include "enemy.h"
 #include "fade.h"
@@ -70,6 +71,8 @@ static void require(bool condition, const char *message)
     }
 }
 
+_Static_assert(sizeof(DirectionVector) == 4, "direction vector size");
+_Static_assert(offsetof(DirectionVector, x) == 2, "horizontal velocity offset");
 _Static_assert(sizeof(StagePaletteEntry) == 8, "stage palette entry size");
 _Static_assert(offsetof(OptionOffsetsRecord, stage_colors) == 0x30, "stage palette list offset");
 _Static_assert(sizeof(Stage3DroneSettings) == 8, "drone settings size");

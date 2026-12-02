@@ -1,4 +1,5 @@
 #include "common.h"
+#include "direction_vector.h"
 #include "sprite_queue.h"
 #include "entity.h"
 #include "black_label.h"
@@ -98,7 +99,6 @@ void direction256_to_entity();
 void bullet_target_player_get();
 extern u16 bullet_type_records[];
 extern u8 D_0024F0F0[];
-extern u8 D_00262570[];
 extern u32 g_bullet_spawn_saved_d7;
 extern u16 g_frame_mod2;
 extern u16 g_boss_present_as_u16;
@@ -230,7 +230,7 @@ void bullets_update_loop(void) {
     u8 temp_v1_46;
     u8 temp_v1_53;
     u8 var_a0_2;
-    u8 *temp_a3_2;
+    DirectionVector *vector;
     u8 *var_a1_2;
 
 
@@ -1375,9 +1375,9 @@ block_202:
                                         reg_d0.b[0] = ENTITY(reg_a6)->move.b.speed;
                                         reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
                                         reg_d3.h[0] = *(u16 *)(D_0024F0F0 + (reg_d1.h[0] * 2));
-                                        temp_a3_2 = D_00262570 + (reg_d3.h[0] * 2);
-                                        reg_d2.w = reg_d0.h[0] * (*(u16 *)(temp_a3_2 + 0));
-                                        reg_d3.w = reg_d0.h[0] * (*(u16 *)(temp_a3_2 + 2));
+                                        vector = (DirectionVector *)((u8 *)quadrant_velocity + reg_d3.h[0] * 2);
+                                        reg_d2.w = reg_d0.h[0] * vector->y;
+                                        reg_d3.w = reg_d0.h[0] * vector->x;
                                         reg_d2.w = (u32) ((s32) reg_d2.w >> 4);
                                         reg_d3.w = (u32) ((s32) reg_d3.w >> 4);
                                         reg_d1.h[0] &= 0xC0;
@@ -1992,15 +1992,13 @@ void velocity_octant_negate_x(void) {
     reg_d3.h[0] *= 0xFFFF;
 }
 
-extern u8 D_00262572[];
-
 void bullet_velocity_from_dir256(void) {
-    s32 off;
+    s32 offset;
 
     reg_d3.h[0] = *(u16 *)(D_0024F0F0 + reg_d1.h[0] * 2);
-    off = reg_d3.h[0] * 2;
-    reg_d2.w = reg_d0.h[0] * *(u16 *)(D_00262570 + off);
-    reg_d3.w = reg_d0.h[0] * *(u16 *)(D_00262572 + off);
+    offset = reg_d3.h[0] * 2;
+    reg_d2.w = reg_d0.h[0] * ((DirectionVector *)((u8 *)quadrant_velocity + offset))->y;
+    reg_d3.w = reg_d0.h[0] * QUADRANT_VELOCITY_X(offset);
     reg_d2.w = (s32)reg_d2.w >> 4;
     reg_d1.h[0] &= 0xC0;
     reg_d3.w = (s32)reg_d3.w >> 4;
