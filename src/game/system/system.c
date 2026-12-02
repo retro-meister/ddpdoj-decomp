@@ -2,9 +2,6 @@
 #include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
-#ifdef DDPDOJ_PC
-#include "pc_gs_game.h"
-#endif
 #include "sdk/ps2sdk.h"
 #include "pad.h"
 #include "gfx.h"
@@ -55,10 +52,7 @@ void iop_reboot_and_load_modules(void) {
     } while (sceSifLoadModule("cdrom0:\\MODULE\\EZBGM.IRX;1", 0, 0) < 0);
     printf("cd modules ok!\n");
 }
-#endif
 
-
-#ifndef DDPDOJ_PC
 void sys_reset_gs_path(void) {
     sceDevVif0Reset();
     sceDevVu0Reset();
@@ -80,8 +74,18 @@ void sys_init_display(void) {
     g_gs_dbuff.clear0.rgbaq = 0;
     g_gs_dbuff.clear1.rgbaq = 0;
 }
-#endif
 
+static inline void sys_boot_hardware(void)
+{
+    iop_reboot_and_load_modules();
+    sys_reset_gs_path();
+    sys_init_display();
+    vram_clear_all();
+}
+#else
+#include "pc_gs_game.h"
+#define sys_boot_hardware() pc_gs_game_reset()
+#endif
 
 void sys_start(void) {
     printf("--start--\n");
@@ -97,14 +101,7 @@ extern u8 sys_init_state;
 extern s8 g_menu_exit_code;
 extern u8 g_pad_dma_area[];
 void sys_init(void) {
-#ifdef DDPDOJ_PC
-    pc_gs_game_reset();
-#else
-    iop_reboot_and_load_modules();
-    sys_reset_gs_path();
-    sys_init_display();
-    vram_clear_all();
-#endif
+    sys_boot_hardware();
     g_dma_gif = sceDmaGetChan(2);
     display_reset();
     render_target_init(&g_render_target, g_gif_buf, 0x12C0, 0x200, 0x100);
