@@ -10,32 +10,32 @@ void slowdown_reset(void);
 void stage_clear_screen_update(void);
 
 s32 sfx_bonus_count();                            /* extern */
-extern u16 D_0028E954;
+extern u16 g_p1_tally_sound_delay;
 
 void stage_clear_delay_a_tick(void) {
-    if (D_0028E954 != 0) {
-        D_0028E954 -= 1;
+    if (g_p1_tally_sound_delay != 0) {
+        g_p1_tally_sound_delay -= 1;
         return;
     }
-    D_0028E954 = 3;
+    g_p1_tally_sound_delay = 3;
     sfx_bonus_count();
 }
 
-extern u16 D_0028E950;
+extern u16 g_p2_tally_sound_delay;
 
 void stage_clear_delay_b_tick(void) {
-    if (D_0028E950 != 0) {
-        D_0028E950 -= 1;
+    if (g_p2_tally_sound_delay != 0) {
+        g_p2_tally_sound_delay -= 1;
         return;
     }
-    D_0028E950 = 3;
+    g_p2_tally_sound_delay = 3;
     sfx_bonus_count();
 }
 
-extern u16 D_0028E95C;
+extern u16 g_stage_clear_running;
 
 void stage_clear_running_check(void) {
-    if (D_0028E95C != 0) {
+    if (g_stage_clear_running != 0) {
         cond_flag = 1;
         return;
     }
@@ -44,8 +44,7 @@ void stage_clear_running_check(void) {
 
 extern s16 g_game_task_handle;
 extern s16 stage_clear_state_clear_state;
-extern s16 D_0028E958;
-extern u16 D_0028E960;
+extern s16 g_discard_hyper_pickups;
 void stage_clear_state_clear(void) {
     s32 var_a1;
     u8 *temp_a2;
@@ -71,11 +70,11 @@ void stage_clear_state_clear(void) {
     var_t1 = 0;
     stage_clear_state_clear_state = 0;
     var_a2 = 0;
-    D_0028E950 = 0;
-    D_0028E954 = 0;
-    D_0028E958 = 0;
-    D_0028E95C = 0;
-    D_0028E960 = 0;
+    g_p2_tally_sound_delay = 0;
+    g_p1_tally_sound_delay = 0;
+    g_discard_hyper_pickups = 0;
+    g_stage_clear_running = 0;
+    g_stage_clear_flags.h = 0;
     do {
         temp_a3 = (u8 *)g_stage_clear.original + var_a2;
         temp_t0 = (u8 *)g_stage_clear.dimmed + var_a2;
@@ -109,7 +108,6 @@ s32 vibration_stop_all(s32, s32);
 s32 stage_map_hide();
 extern u16 g_players_hidden;
 extern u8 g_stage_jump_state;
-extern u8 D_0028E961;
 extern u8 g_stage_clear_screen_shown;
 extern u8 g_replay_buffer_state;
 extern s16 g_bullet_limit_raised_1[];
@@ -120,8 +118,8 @@ extern u16 g_bullets_clear_request[];
 #ifdef DEATH_LABEL
 extern u16 g_p2_lives;
 extern u16 g_p1_lives;
-extern u16 death_D_00290434;
-extern u16 death_D_00290438;
+extern u16 g_stage_clear_saved_p1_lives;
+extern u16 g_stage_clear_saved_p2_lives;
 #endif
 
 void stage_clear_task_begin(void) {
@@ -134,13 +132,13 @@ void stage_clear_task_begin(void) {
     fades_reset();
     stage_clear_state_clear();
     chain_states_clear();
-    D_0028E961 |= 1;
-    D_0028E961 |= 8;
+    g_stage_clear_flags.b[1] |= 1;
+    g_stage_clear_flags.b[1] |= 8;
     stage_doors_clear();
     g_bullet_limit_raised_1[0] = 0;
-    D_0028E95C = 1;
+    g_stage_clear_running = 1;
     g_bullet_limit_raised_2[0] = 0;
-    D_0028E958 = 1;
+    g_discard_hyper_pickups = 1;
     ((s16 *)g_bullet_limit_raised_3)[0] = 0;
     ((s16 *)g_bullets_clear_request)[0] = 0;
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -155,17 +153,16 @@ void stage_clear_task_begin(void) {
     g_players_hidden = 1;
     g_replay_buffer_state = 2;
 #ifdef DEATH_LABEL
-    death_D_00290434 = g_p1_lives;
-    death_D_00290438 = g_p2_lives;
+    g_stage_clear_saved_p1_lives = g_p1_lives;
+    g_stage_clear_saved_p2_lives = g_p2_lives;
 #endif
 }
 
-extern u16 D_0028E960;
 
 
 void stage_clear_task_finish(void) {
-    D_0028E960 = 0;
-    D_0028E95C = 0;
+    g_stage_clear_flags.h = 0;
+    g_stage_clear_running = 0;
     task_stop_self();
 }
 
@@ -252,8 +249,8 @@ s32 music_fade_out();
 extern u8 g_game_mode;
 extern u16 g_p2_lives;
 extern u16 g_p1_lives;
-extern u16 death_D_00290434;
-extern u16 death_D_00290438;
+extern u16 g_stage_clear_saved_p1_lives;
+extern u16 g_stage_clear_saved_p2_lives;
 extern u8 death_D_00290568;
 #endif
 
@@ -307,7 +304,7 @@ void stage_clear_task(void) {
                 g_replay_begin_pending = 1;
             }
             g_players_stage_clear = 0;
-            D_0028E961 &= 0xFC;
+            g_stage_clear_flags.b[1] &= 0xFC;
         }
         if (g_game_frame_ran != 0) {
             printf((const char *)"begin sco1up  [%x]\n", (s32)g_p1_score);
@@ -328,7 +325,7 @@ check_stage_transition:
         reg_d0.h[0] = *(u16 *)(reg_a5 + 4);
         game_stage_set();
         stage_counts_reset();
-        D_0028E958 = 0;
+        g_discard_hyper_pickups = 0;
         stage_clear_colors_stop();
         g_game_frame_ran = 0;
         stage_doors_open_request();
@@ -345,8 +342,8 @@ update_clear_phase:
         stage_clear_screen_update();
         if ((g_game_mode == 2) && ((s8)death_D_00290568 == 1)) {
             death_D_00290568 = 0;
-            g_p1_lives = death_D_00290434;
-            g_p2_lives = death_D_00290438;
+            g_p1_lives = g_stage_clear_saved_p1_lives;
+            g_p2_lives = g_stage_clear_saved_p2_lives;
             if ((g_simulation_active != 0) || (g_replay_mode == 2)) {
                 reg_a0 = (u8 *)&g_tally_black_fade;
             } else {
@@ -386,7 +383,7 @@ update_clear_phase:
             p2_next_stage_setup();
             (*(s16 *)&g_boss_present) = 0;
             g_player_shots_disabled = 0;
-            D_0028E961 &= 0xF7;
+            g_stage_clear_flags.b[1] &= 0xF7;
             *(u8 *)(reg_a5 + 7) = 2U;
             return;
         }
@@ -644,7 +641,7 @@ void stage_clear_screen_update(void) {
     v4 = (u8 *)&STAGE_TALLY(reg_a6)->flags;
     if (!(v1 & 1)) {
         STAGE_TALLY(reg_a6)->flags = (u8) (v1 | 1);
-        D_0028E961 |= 2;
+        g_stage_clear_flags.b[1] |= 2;
         reg_d0.w = 0;
         t5 = reg_d0.h[0];
         g_side_scroll_x[0] = t5;
@@ -1172,8 +1169,8 @@ u16 tally_bonus_sprite_draw_table_4[24] = {
 
 /* .sbss (the compiler lays these out in reverse) */
 #ifdef DEATH_LABEL
-u16 death_D_00290438 __attribute__((aligned(4)));
-u16 death_D_00290434 __attribute__((aligned(4)));
+u16 g_stage_clear_saved_p2_lives __attribute__((aligned(4)));
+u16 g_stage_clear_saved_p1_lives __attribute__((aligned(4)));
 #endif
 
 #ifdef DDPDOJ_PC

@@ -1,3 +1,4 @@
+#include "stage_tally.h"
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
@@ -285,7 +286,6 @@ void hud_update(void) {
 }
 
 extern u8 g_boss_present;
-extern u8 D_0028E961;
 
 void hud_update_playing(void) {
     hud_p1_hyper_update();
@@ -295,7 +295,7 @@ void hud_update_playing(void) {
         hud_boss_bar_enter();
         return;
     }
-    if (D_0028E961 & 8) {
+    if (g_stage_clear_flags.b[1] & 8) {
         hud_boss_bar_enter();
         return;
     }

@@ -687,7 +687,7 @@ extern PickupCollectionAnimation hyper_collection_animation;
 extern u16 g_frame_mod2;
 extern u16 g_p1_hyper_items;
 extern u16 g_p1_hyper_active;
-extern s16 D_0028E958;
+extern s16 g_discard_hyper_pickups;
 
 void item_hyper_p1(void) {
     u32 saved_d7;
@@ -701,7 +701,7 @@ void item_hyper_p1(void) {
         ENTITY(reg_a6)->sprite.sh = 0x202;
         ENTITY(reg_a6)->look.sh = 0;
     }
-    if ((u16)D_0028E958 != 0) {
+    if ((u16)g_discard_hyper_pickups != 0) {
         item_release();
         return;
     }
@@ -956,7 +956,7 @@ void item_hyper_p2(void) {
         ENTITY(reg_a6)->sprite.sh = 0x202;
         ENTITY(reg_a6)->look.sh = 0;
     }
-    if ((u16)D_0028E958 != 0) {
+    if ((u16)g_discard_hyper_pickups != 0) {
         item_release();
         return;
     }

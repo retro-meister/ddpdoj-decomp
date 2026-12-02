@@ -40,6 +40,7 @@ typedef struct {
     StageTally display;
 } StageClearStorage;
 
+extern Field16 g_stage_clear_flags;
 extern StageClearStorage g_stage_clear;
 
 #endif

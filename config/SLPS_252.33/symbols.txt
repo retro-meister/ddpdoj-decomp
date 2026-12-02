@@ -4401,7 +4401,6 @@ D_0028E5DD = 0x28e5dd;
 D_0028E705 = 0x28e705;
 g_settings_notice_fade_flags = 0x28e7d1;
 D_0028E87D = 0x28e87d;
-D_0028E961 = 0x28e961;
 D_00295E1C = 0x295e1c;
 D_00295E1E = 0x295e1e;
 D_00295E1F = 0x295e1f;
