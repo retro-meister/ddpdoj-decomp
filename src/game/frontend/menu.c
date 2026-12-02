@@ -1,3 +1,4 @@
+#include "menu_wallpaper.h"
 #include "replay_recording.h"
 #include "replay.h"
 #include "common.h"
@@ -36,7 +37,6 @@ s32 start_buttons_take_credits();
 void text_flush(void);
 void text_queue_clear(void);
 void text_queue_glyph(s16 x, s16 y, s32 glyph, s32 w, s32 a4, s32 h, u16 attr, s32 z);
-void wallpaper_load(s32 a, s32 b);
 #endif
 
 /* One line of a menu screen: where it is drawn, and the slide that brings it there. Positions of the
@@ -66,11 +66,6 @@ typedef struct {
 } Point16;
 
 typedef struct {
-    s32 a;
-    s32 b;
-} Pair;
-
-typedef struct {
     u8 step;
     s8 state;
     s8 cursor;
@@ -93,11 +88,6 @@ typedef struct {
 } SaveBody;
 
 extern MenuItem g_menu_items[40][MENU_ITEMS_PER_PAGE];
-
-typedef struct {
-    s32 image;
-    u16 *palette;
-} Wallpaper;
 
 /* The screens of the menu (`g_menu_page`). */
 enum {
@@ -361,7 +351,6 @@ extern char *g_menu_pause_help_b[10];
 #endif
 extern char *g_menu_pause_help_c[];
 extern char g_menu_screen_adjust_help[128];
-extern Wallpaper g_menu_wallpapers[5];
 extern Point16 g_pause_menu_positions[12];
 extern char *g_menu_confirm_cancel_text;
 extern char *g_menu_cancel_text;
@@ -2006,17 +1995,6 @@ Wallpaper g_menu_wallpapers[5] = {
     { 0x14b9, (void *)g_menu_wallpapers_9 },
 };
 
-#ifdef DDPDOJ_PC
-void wallpaper_load(s32 image, u16 *palette);
-
-void menu_wallpaper_load(u16 selection)
-{
-    if (selection < sizeof(g_menu_wallpapers) / sizeof(g_menu_wallpapers[0])) {
-        const Wallpaper *wallpaper = &g_menu_wallpapers[selection];
-        wallpaper_load(wallpaper->image, wallpaper->palette);
-    }
-}
-#endif
 
 Point16 g_pause_menu_positions[12] = {
     { 0x160, 0x5c },
@@ -3753,15 +3731,10 @@ void menu_system_option_adjust(void) {
     }
 }
 
-extern u8 D_00271C64[];
 extern u8 g_p1_btn_map_a;
 extern u16 g_setting_wallpaper;
 extern s8 g_display_reset_pending;
 void menu_system_option_commit(void) {
-#ifndef DDPDOJ_PC
-    extern void wallpaper_load(s32, s32);
-    s32 temp_a0;
-#endif
 
     if (g_setting_screen_mode != g_menu_item_indices.options.system.screen_mode) {
         g_setting_screen_variant = 0;
@@ -3787,12 +3760,7 @@ void menu_system_option_commit(void) {
     if (g_setting_wallpaper != g_menu_item_indices.options.system.wallpaper) {
         g_setting_wallpaper = (u16) (s8)(g_menu_item_indices.options.system.wallpaper);
         if (g_setting_wallpaper != 5) {
-#ifdef DDPDOJ_PC
-            menu_wallpaper_load(g_setting_wallpaper);
-#else
-            temp_a0 = (g_setting_wallpaper & 0xFFFF) * 8;
-            wallpaper_load(*(s32 *)((u8 *)g_menu_wallpapers + temp_a0), *(s32 *)(D_00271C64 + temp_a0));
-#endif
+            menu_wallpaper_load_columns(g_setting_wallpaper);
         }
     }
     g_p1_btn_map_a = g_menu_item_indices.options.system.p1_btn_a;
@@ -6035,7 +6003,6 @@ extern s8 g_pause_confirm_cursor;
 extern void stage_clear_from_menu(void);
 extern void vibration_start_pad1(s32 a, s32 b);
 extern void vibration_start_pad2(s32 a, s32 b);
-extern Pair g_menu_wallpapers_as_Pair_a[];
 extern u16 g_pause_player;
 extern u8 g_stage_jump_state;
 #ifdef DEATH_LABEL
@@ -6114,11 +6081,7 @@ void pause_menu_update(void) {
                 g_setting_wallpaper = 5;
             }
             if (g_setting_wallpaper != 5) {
-#ifdef DDPDOJ_PC
                 menu_wallpaper_load(g_setting_wallpaper);
-#else
-                wallpaper_load(g_menu_wallpapers_as_Pair_a[g_setting_wallpaper].a, g_menu_wallpapers_as_Pair_a[g_setting_wallpaper].b);
-#endif
             }
         } else if (pad & 0x2000) {
             sfx_menu_tick();
@@ -6127,11 +6090,7 @@ void pause_menu_update(void) {
                 g_setting_wallpaper = 0;
             }
             if (g_setting_wallpaper != 5) {
-#ifdef DDPDOJ_PC
                 menu_wallpaper_load(g_setting_wallpaper);
-#else
-                wallpaper_load(g_menu_wallpapers_as_Pair_a[g_setting_wallpaper].a, g_menu_wallpapers_as_Pair_a[g_setting_wallpaper].b);
-#endif
             }
         }
         break;

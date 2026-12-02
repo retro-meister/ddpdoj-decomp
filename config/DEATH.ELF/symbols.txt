@@ -5631,7 +5631,6 @@ g_font_highlight_luma_table = 0x262140;
 g_font_palette_rgb = 0x262150;
 g_font_alt_palette_rgb = 0x262190;
 D_0026F860 = 0x2621c0;
-D_00271C64 = 0x2635e4;
 quadrant_velocity_x = 0x267192;
 D_0026F700 = 0x267f80;
 D_0026F740 = 0x267fc0;

@@ -1,3 +1,4 @@
+#include "menu_wallpaper.h"
 #include "replay_recording.h"
 #include "common.h"
 #include "sdk/libmc.h"
@@ -5022,13 +5023,6 @@ void save_block_to_settings(void) {
 }
 
 extern void display_set_offset(s8, s8);
-#ifdef DDPDOJ_PC
-extern void menu_wallpaper_load(u16 selection);
-#else
-extern void wallpaper_load(s32, s32);
-extern s32 g_menu_wallpapers_as_s32_a[];
-extern u8 D_00271C64[];
-#endif
 extern s8 g_display_reset_pending;
 
 void display_settings_apply(void)
@@ -5040,13 +5034,7 @@ void display_settings_apply(void)
 
     selection = g_setting_wallpaper;
     if (selection != 5) {
-#ifdef DDPDOJ_PC
-        menu_wallpaper_load(selection);
-#else
-        s32 tableIndex = (selection & 0xFFFF) * 2;
-
-        wallpaper_load(g_menu_wallpapers_as_s32_a[tableIndex], ((s32 *)D_00271C64)[tableIndex]);
-#endif
+        menu_wallpaper_load_columns(selection);
     }
 }
 
