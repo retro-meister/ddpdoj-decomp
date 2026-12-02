@@ -125,6 +125,26 @@ typedef union {
 extern PlayerLaserPool g_p1_laser_entities, g_p2_laser_entities;
 
 typedef struct {
+    Field16 flags;
+    u16 y, x;
+    u16 reach, hit_x_plus, hit_x_minus;
+    u16 segment_ended;
+    u16 damage;
+    u16 nearest_y, last_stop_y;
+    /* 0x14 */ u16 other_14[2];
+    u16 ship_type, power_style_offset;
+    u16 base_damage;
+    /* 0x1E */ u16 other_1E;
+} PlayerLaserBeam;
+
+typedef union {
+    PlayerLaserBeam beam;
+    u8 bytes[sizeof(PlayerLaserBeam)];
+} PlayerLaserBeamState;
+
+extern PlayerLaserBeamState g_p1_laser_beam, g_p2_laser_beam;
+
+typedef struct {
     Entity satellites[2];
     Field16 input;
     u8 animation_interval;

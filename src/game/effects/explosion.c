@@ -63,8 +63,6 @@ extern u16 g_p1_hyper_active;
 extern u16 g_loop;
 extern u16 g_true_last_boss;
 extern u16 g_two_player_game;
-extern u8 g_p2_laser_segments[];
-extern u8 g_p1_laser_segments[];
 
 void objects_task(void) {
     u16 t1;
@@ -107,7 +105,7 @@ void objects_task(void) {
         reg_d4.h[0] = g_player1.record.ship.flags.h;
         if (g_player1.record.ship.flags.h != 0) {
             reg_a0 = (u8 *)g_player_shots.slots[0];
-            reg_a1 = (u8 *)g_p1_laser_segments;
+            reg_a1 = (u8 *)g_p1_laser_beam.bytes;
             reg_a2 = (u8 *)&g_p1_laser_entities.slots[LASER_COLLISION_SLOT];
             reg_a3 = (u8 *)&g_p1_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
             reg_a4 = (u8 *)(((u16 *)g_player1.bytes));
@@ -125,7 +123,7 @@ void objects_task(void) {
         reg_d4.h[0] = g_player2.record.ship.flags.h;
         if (g_player2.record.ship.flags.h != 0) {
             reg_a0 = (u8 *)g_player_shots.slots[1];
-            reg_a1 = (u8 *)g_p2_laser_segments;
+            reg_a1 = (u8 *)g_p2_laser_beam.bytes;
             reg_a2 = (u8 *)&g_p2_laser_entities.slots[LASER_COLLISION_SLOT];
             reg_a3 = (u8 *)&g_p2_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
             reg_a4 = (u8 *)(((u16 *)g_player2.bytes));
@@ -149,7 +147,7 @@ next_1:
     } else {
         if (g_frame_mod2 == 0) {
             reg_a0 = (u8 *)g_player_shots.slots[0];
-            reg_a1 = (u8 *)g_p1_laser_segments;
+            reg_a1 = (u8 *)g_p1_laser_beam.bytes;
             reg_a2 = (u8 *)&g_p1_laser_entities.slots[LASER_COLLISION_SLOT];
             reg_a3 = (u8 *)&g_p1_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
             reg_a4 = (u8 *)(((u16 *)g_player1.bytes));
@@ -160,7 +158,7 @@ next_1:
             return;
         }
         reg_a0 = (u8 *)g_player_shots.slots[1];
-        reg_a1 = (u8 *)g_p2_laser_segments;
+        reg_a1 = (u8 *)g_p2_laser_beam.bytes;
         reg_a2 = (u8 *)&g_p2_laser_entities.slots[LASER_COLLISION_SLOT];
         reg_a3 = (u8 *)&g_p2_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
         reg_a4 = (u8 *)(((u16 *)g_player2.bytes));

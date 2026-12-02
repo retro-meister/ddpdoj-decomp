@@ -489,12 +489,11 @@ void p1_laser_front_strong(void) {
     p1_laser_front_hyper();
 }
 
-extern u8 g_p1_laser_segments[];
 void p1_laser_front_hyper(void)
 {
   u16 value = g_player1.record.ship.moved_y.h;
   int new_var;
-  reg_a0 = g_p1_laser_segments;
+  reg_a0 = g_p1_laser_beam.bytes;
   if ((!new_var) && (!new_var))
   {
   }
@@ -517,7 +516,6 @@ void p2_laser_front_strong(void) {
     p2_laser_front_hyper();
 }
 
-extern u8 g_p2_laser_segments[];
 inline int inline_fn(u16 arg0, u16 arg1, u16 arg2)
 {
   return (arg0 && arg1) && arg2;
@@ -529,7 +527,7 @@ void p2_laser_front_hyper(void)
   u16 new_var;
   u16 new_var3;
   int new_var2;
-  reg_a0 = g_p2_laser_segments;
+  reg_a0 = g_p2_laser_beam.bytes;
   new_var = sourceValue;
   new_var2 = 0;
   new_var3 = g_player2.record.ship.x.h;
@@ -1103,12 +1101,12 @@ void laser_segment_spawn(void) {
     u16 var_a0;
     temp_a3 = (u8 *)(reg_a4);
     (*(u8 *)((u8 *)(temp_a3) + (1))) |= 0x20;
-    reg_a2 = (u8 *)g_p1_laser_segments;
+    reg_a2 = (u8 *)g_p1_laser_beam.bytes;
     reg_a3 = (u8 *)&g_p1_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
     reg_a4 = &(*(u8 *)&g_p1_laser_stop_y);
     reg_a5 = g_player1.bytes;
     if (ENTITY(reg_a6)->move.h == 0) {
-        reg_a2 = (u8 *)g_p2_laser_segments;
+        reg_a2 = (u8 *)g_p2_laser_beam.bytes;
         reg_a3 = (u8 *)&g_p2_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
         reg_a4 = &(*(u8 *)&g_p2_laser_stop_y);
         reg_a5 = g_player2.bytes;
@@ -1116,7 +1114,7 @@ void laser_segment_spawn(void) {
     reg_tmp.h[1] = ((PlayerLaserEntity *)reg_a6)->source.spawn.segment[0];
     reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->source.spawn.segment[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    *(u16 *)reg_a2 = (u16) *(u16 *)reg_a1;
+    ((PlayerLaserBeam *)reg_a2)->flags.h = (u16) *(u16 *)reg_a1;
     reg_a1 += 2;
     reg_d1.h[1] = *(u16 *)(reg_a5 + 2);
     reg_d1.h[0] = *(u16 *)(reg_a5 + 4);
@@ -1127,16 +1125,16 @@ void laser_segment_spawn(void) {
     reg_tmp.h[0] = temp_a2_2;
     reg_a1 += 2;
     reg_d1.w += reg_tmp.w;
-    *(u16 *)(reg_a2 + 2) = (u16) reg_d1.h[1];
-    *(u16 *)(reg_a2 + 4) = (u16) reg_d1.h[0];
-    *(u16 *)(reg_a2 + 6) = (u16) *(u16 *)reg_a1;
+    ((PlayerLaserBeam *)reg_a2)->y = (u16) reg_d1.h[1];
+    ((PlayerLaserBeam *)reg_a2)->x = (u16) reg_d1.h[0];
+    ((PlayerLaserBeam *)reg_a2)->reach = (u16) *(u16 *)reg_a1;
     reg_a1 += 2;
-    *(u16 *)(reg_a2 + 8) = (u16) *(u16 *)reg_a1;
+    ((PlayerLaserBeam *)reg_a2)->hit_x_plus = (u16) *(u16 *)reg_a1;
     reg_a1 += 2;
-    *(u16 *)(reg_a2 + 0xA) = (u16) *(u16 *)reg_a1;
+    ((PlayerLaserBeam *)reg_a2)->hit_x_minus = (u16) *(u16 *)reg_a1;
     reg_a1 += 2;
     var_a0 = *(u16 *)reg_a1;
-    *(u16 *)(reg_a2 + 0xC) = var_a0;
+    ((PlayerLaserBeam *)reg_a2)->segment_ended = var_a0;
     reg_a1 = (u8 *)((LaserRegisterAddress) laser_segment_spawn_table);
     reg_d0.h[0] = *(u16 *)(reg_a5 + 0x22);
     if (*(u8 *)reg_a5 & 1) {
@@ -1162,21 +1160,21 @@ void laser_segment_spawn(void) {
         if (reg_d3.h[0] == 4 && reg_d2.h[0] == 0) reg_d0.h[0] += 4;
     }
 #endif
-    *(u16 *)(reg_a2 + 0xE) = (u16) reg_d0.h[0];
-    *(u16 *)(reg_a2 + 0x18) = (u16) reg_d2.h[0];
-    *(u16 *)(reg_a2 + 0x1A) = (u16) reg_d3.h[0];
-    *(u16 *)(reg_a2 + 0x1C) = (u16) reg_d0.h[0];
+    ((PlayerLaserBeam *)reg_a2)->damage = (u16) reg_d0.h[0];
+    ((PlayerLaserBeam *)reg_a2)->ship_type = (u16) reg_d2.h[0];
+    ((PlayerLaserBeam *)reg_a2)->power_style_offset = (u16) reg_d3.h[0];
+    ((PlayerLaserBeam *)reg_a2)->base_damage = (u16) reg_d0.h[0];
     laser_parts_spawn();
 }
 
 void laser_segment_end(void) {
-    reg_a0 = g_p1_laser_segments;
+    reg_a0 = g_p1_laser_beam.bytes;
     if (ENTITY(reg_a6)->move.h == 0) {
-        reg_a0 = g_p2_laser_segments;
+        reg_a0 = g_p2_laser_beam.bytes;
     }
-    if (*(u16 *)(reg_a0 + 0xC) == 0) {
-        *(u8 *)reg_a0 |= 1;
-        *(u16 *)(reg_a0 + 0xC) = 1U;
+    if (((PlayerLaserBeam *)reg_a0)->segment_ended == 0) {
+        ((PlayerLaserBeam *)reg_a0)->flags.b[0] |= 1;
+        ((PlayerLaserBeam *)reg_a0)->segment_ended = 1U;
     }
     ENTITY(reg_a6)->flags.sh = 0;
 }
@@ -1187,15 +1185,15 @@ extern u16 g_p1_laser_stop_y;
 void laser_segment_hit_check(void) {
     reg_d1.h[0] = g_p1_laser_stop_y;
     reg_a0 = (u8 *)&g_p1_laser_impact;
-    reg_a2 = (u8 *)g_p1_laser_segments;
+    reg_a2 = (u8 *)g_p1_laser_beam.bytes;
     reg_a5 = g_player1.bytes;
     if (ENTITY(reg_a6)->move.h != 0) goto check_contact;
     reg_d1.h[0] = g_p2_laser_stop_y;
     reg_a0 = (u8 *)&g_p2_laser_impact;
-    reg_a2 = (u8 *)g_p2_laser_segments;
+    reg_a2 = (u8 *)g_p2_laser_beam.bytes;
     reg_a5 = g_player2.bytes;
 check_contact:
-    switch (*(u8 *)(reg_a2 + 1) & 0x10) {
+    switch (((PlayerLaserBeam *)reg_a2)->flags.b[1] & 0x10) {
     case 0:
         goto check_linger;
     }

@@ -1,3 +1,4 @@
+#include "player.h"
 #include "player_bomb.h"
 #include "black_label.h"
 #include "common.h"
@@ -1236,28 +1237,28 @@ loop_5:
     if ((s16) --reg_d6.h[0] >= 0) goto loop_5;
 }
 
-extern u16 D_0028E098;
+extern u16 g_laser_damage_suppressed;
 
 void laser_collisions() {
-    D_0028E098 = 0;
+    g_laser_damage_suppressed = 0;
     reg_a2 = reg_a1;
-    if (*(s16 *)reg_a1 < 0) {
-        reg_tmp.b[0] = *(u8 *)(reg_a1 + 1);
-        *(u8 *)(reg_a1 + 1) |= 2;
+    if (((PlayerLaserBeam *)reg_a1)->flags.sh < 0) {
+        reg_tmp.b[0] = ((PlayerLaserBeam *)reg_a1)->flags.b[1];
+        ((PlayerLaserBeam *)reg_a1)->flags.b[1] |= 2;
         if (reg_tmp.b[0] & 2) {
             laser_vs_enemies();
         }
     }
 }
 
-extern u16 D_0028E098;
+extern u16 g_laser_damage_suppressed;
 extern u16 g_bullet_cancel[];
 
 void laser_vs_enemies(void) {
-    *(u8 *) (reg_a1 + 1) &= 0xEF;
-    *(u16 *) (reg_a1 + 0x10) = 0x7400;
-    *(u16 *) (reg_a1 + 0x10) += reg_d6.h[0];
-    reg_a0 = reg_a1 + 2;
+    ((PlayerLaserBeam *)reg_a1)->flags.b[1] &= 0xEF;
+    ((PlayerLaserBeam *)reg_a1)->nearest_y = 0x7400;
+    ((PlayerLaserBeam *)reg_a1)->nearest_y += reg_d6.h[0];
+    reg_a0 = (u8 *)&((PlayerLaserBeam *)reg_a1)->y;
     reg_d0.h[0] = *(u16 *) reg_a0;
     reg_a0 += 2;
     reg_d2.h[0] = *(u16 *) reg_a0;
@@ -1273,9 +1274,9 @@ void laser_vs_enemies(void) {
     reg_a0 += 2;
     reg_d3.h[0] -= *(u16 *) reg_a0;
     reg_a0 += 2;
-    if (g_hyper_hit_scratch == 0) goto next_30;
-    if (g_bullet_cancel[0] != 0) goto next_30;
-    reg_d5.h[0] = *(u16 *) (reg_a1 + 0x1C);
+    if (g_hyper_hit_scratch == 0) goto scan_first_pool;
+    if (g_bullet_cancel[0] != 0) goto scan_first_pool;
+    reg_d5.h[0] = ((PlayerLaserBeam *)reg_a1)->base_damage;
     reg_d4.h[0] = reg_d5.h[0];
     reg_d4.h[0] >>= 2;
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -1285,80 +1286,80 @@ void laser_vs_enemies(void) {
 #endif
     reg_d7.h[0] = g_hyper_level_hit_scratch;
     reg_d7.h[0] -= 1;
-loop_20:
+add_hyper_damage:
     reg_d5.h[0] += reg_d4.h[0];
-    if ((s16) --reg_d7.h[0] >= 0) goto loop_20;
-    *(u16 *) (reg_a1 + 0xE) = reg_d5.h[0];
-next_30:
+    if ((s16) --reg_d7.h[0] >= 0) goto add_hyper_damage;
+    ((PlayerLaserBeam *)reg_a1)->damage = reg_d5.h[0];
+scan_first_pool:
     reg_a5 = (u8 *)g_enemy_entities;
     reg_d7.h[0] = 0x63;
-    goto loop_10;
-skip_2:
+    goto check_enemy;
+skip_enemy:
     reg_a5 += 0x20;
-    if ((s16) --reg_d7.h[0] < 0) goto next_70;
-loop_10:
+    if ((s16) --reg_d7.h[0] < 0) goto scan_second_pool;
+check_enemy:
     reg_d4.b[0] = ENTITY(reg_a5)->flags.b[1];
-    if ((s8) reg_d4.b[0] >= 0) goto skip_2;
+    if ((s8) reg_d4.b[0] >= 0) goto skip_enemy;
     reg_d4.h[1] = ENTITY(reg_a5)->y.h;
     reg_d4.h[0] = ENTITY(reg_a5)->x.h;
     reg_d4.h[0] += reg_d6.h[0];
     reg_d5.h[0] = reg_d4.h[0];
     reg_d4.h[0] += ENTITY(reg_a5)->hit_x_plus.h;
-    if ((s32) reg_d3.h[0] > (s32) reg_d4.h[0]) goto skip_2;
+    if ((s32) reg_d3.h[0] > (s32) reg_d4.h[0]) goto skip_enemy;
     reg_d5.h[0] -= ENTITY(reg_a5)->hit_x_minus.h;
-    if ((s32) reg_d5.h[0] > (s32) reg_d2.h[0]) goto skip_2;
+    if ((s32) reg_d5.h[0] > (s32) reg_d2.h[0]) goto skip_enemy;
     reg_tmp4.h[0] = reg_d4.h[0];
     reg_d4.h[0] = reg_d4.h[1];
     reg_d4.h[1] = reg_tmp4.h[0];
     reg_d4.h[0] += reg_d6.h[0];
     reg_d5.h[0] = reg_d4.h[0];
     reg_d4.h[0] -= ENTITY(reg_a5)->hit_y_minus.h;
-    if ((s32) reg_d4.h[0] > (s32) reg_d0.h[0]) goto skip_2;
+    if ((s32) reg_d4.h[0] > (s32) reg_d0.h[0]) goto skip_enemy;
     reg_d5.h[0] += ENTITY(reg_a5)->hit_y_plus.h;
-    if ((s32) reg_d1.h[0] > (s32) reg_d5.h[0]) goto skip_2;
-    if (reg_d4.h[0] >= 0x9800) goto skip_2;
+    if ((s32) reg_d1.h[0] > (s32) reg_d5.h[0]) goto skip_enemy;
+    if (reg_d4.h[0] >= 0x9800) goto skip_enemy;
     reg_tmp4.h[0] = reg_d4.h[0];
     reg_d4.h[0] = reg_d4.h[1];
     reg_d4.h[1] = reg_tmp4.h[0];
-    if (!(ENTITY(reg_a5)->flags.b[1] & 0x20)) goto skip_2;
-    if (ENTITY(reg_a5)->hp.sh < 0) goto next_60;
-    reg_d5.h[0] = *(u16 *) (reg_a1 + 0xE);
-    if (g_hyper_hit_scratch == 0) goto next_13;
-    if (g_bullet_cancel[0] != 0) goto next_20;
-next_13:
-    if (*(u16 *) (reg_a1 + 0x1A) == 0) goto next_20;
-    if (!(ENTITY(reg_a5)->flags.b[1] & 2)) goto next_20;
+    if (!(ENTITY(reg_a5)->flags.b[1] & 0x20)) goto skip_enemy;
+    if (ENTITY(reg_a5)->hp.sh < 0) goto advance_enemy;
+    reg_d5.h[0] = ((PlayerLaserBeam *)reg_a1)->damage;
+    if (g_hyper_hit_scratch == 0) goto check_extra_damage;
+    if (g_bullet_cancel[0] != 0) goto check_nearest;
+check_extra_damage:
+    if (((PlayerLaserBeam *)reg_a1)->power_style_offset == 0) goto check_nearest;
+    if (!(ENTITY(reg_a5)->flags.b[1] & 2)) goto check_nearest;
     reg_d5.h[0] += reg_d5.h[0];
-    goto next_40;
-next_20:
+    goto apply_hit;
+check_nearest:
     reg_tmp4.h[0] = reg_d4.h[0];
     reg_d4.h[0] = reg_d4.h[1];
     reg_d4.h[1] = reg_tmp4.h[0];
-    if (!((s32) *(u16 *) (reg_a1 + 0x10) > (s32) reg_d4.h[0])) goto next_60;
-    *(u16 *) (reg_a1 + 0) |= 0x1001;
-    *(u16 *) (reg_a1 + 0xC) = 0;
-    if (!((s32) reg_d1.h[0] > (s32) reg_d4.h[0])) goto next_35;
+    if (!((s32) ((PlayerLaserBeam *)reg_a1)->nearest_y > (s32) reg_d4.h[0])) goto advance_enemy;
+    ((PlayerLaserBeam *)reg_a1)->flags.h |= 0x1001;
+    ((PlayerLaserBeam *)reg_a1)->segment_ended = 0;
+    if (!((s32) reg_d1.h[0] > (s32) reg_d4.h[0])) goto set_stop_y;
     reg_d4.h[0] = reg_d1.h[0];
     reg_d4.h[0] += 0x400;
-next_35:
-    *(u16 *) (reg_a1 + 0x10) = reg_d4.h[0];
+set_stop_y:
+    ((PlayerLaserBeam *)reg_a1)->nearest_y = reg_d4.h[0];
     reg_d0.h[0] = reg_d4.h[0];
-next_40:
-    if (D_0028E098 != 0) goto next_60;
-    if (g_two_player_game != 0) goto next_50;
+apply_hit:
+    if (g_laser_damage_suppressed != 0) goto advance_enemy;
+    if (g_two_player_game != 0) goto mark_hit;
     reg_d4.h[0] = reg_d5.h[0];
     reg_d4.h[0] >>= 2;
     reg_d5.h[0] -= reg_d4.h[0];
-next_50:
+mark_hit:
     reg_d4.h[0] = g_collision_hit_bits;
     reg_d4.h[0] |= 0x400;
     ENTITY(reg_a5)->flags.h |= reg_d4.h[0];
-    if (ENTITY(reg_a5)->y.h >= 0x6F00) goto next_60;
+    if (ENTITY(reg_a5)->y.h >= 0x6F00) goto advance_enemy;
     ENTITY(reg_a5)->hp.h -= reg_d5.h[0];
-next_60:
+advance_enemy:
     reg_a5 += 0x20;
-    if ((s16) --reg_d7.h[0] >= 0) goto loop_10;
-next_70:
+    if ((s16) --reg_d7.h[0] >= 0) goto check_enemy;
+scan_second_pool:
     laser_vs_enemies_second();
 }
 
@@ -1366,98 +1367,98 @@ extern u8 g_boss_present_b1;
 
 void laser_vs_enemies_second(void) {
     reg_a1 = reg_a2;
-    if (g_hyper_hit_scratch == 0 || GAME_RULE(0, (s16)g_true_last_boss < 0)) goto next_10;
-    if (g_bullet_cancel[0] == 0) goto next_5;
-    *(u16 *) (reg_a1 + 0xE) = 0;
-    goto next_10;
-next_5:
+    if (g_hyper_hit_scratch == 0 || GAME_RULE(0, (s16)g_true_last_boss < 0)) goto scan_second_pool;
+    if (g_bullet_cancel[0] == 0) goto scale_hyper_damage;
+    ((PlayerLaserBeam *)reg_a1)->damage = 0;
+    goto scan_second_pool;
+scale_hyper_damage:
     reg_d7.h[0] = g_hyper_level_hit_scratch;
     reg_d7.h[0] -= 1;
-    reg_d5.h[0] = *(u16 *) (reg_a1 + 0x1C);
+    reg_d5.h[0] = ((PlayerLaserBeam *)reg_a1)->base_damage;
     reg_d4.h[0] = reg_d5.h[0];
     reg_d4.h[0] >>= 1;
-    if (g_boss_present_b1 & 1) goto loop_6;
+    if (g_boss_present_b1 & 1) goto add_hyper_damage;
     reg_d4.h[0] >>= 1;
-loop_6:
+add_hyper_damage:
     reg_d5.h[0] += reg_d4.h[0];
-    if ((s16) --reg_d7.h[0] >= 0) goto loop_6;
-    *(u16 *) (reg_a1 + 0xE) = reg_d5.h[0];
-next_10:
+    if ((s16) --reg_d7.h[0] >= 0) goto add_hyper_damage;
+    ((PlayerLaserBeam *)reg_a1)->damage = reg_d5.h[0];
+scan_second_pool:
     reg_a5 = (u8 *)g_enemy_entities_second;
     reg_d7.h[0] = 0x31;
-    goto loop_20;
-skip_2:
+    goto check_enemy;
+skip_enemy:
     reg_a5 += 0x20;
-    if ((s16) --reg_d7.h[0] < 0) goto next_70;
-loop_20:
+    if ((s16) --reg_d7.h[0] < 0) goto finish_scan;
+check_enemy:
     reg_d4.b[0] = ENTITY(reg_a5)->flags.b[1];
-    if ((s8) reg_d4.b[0] >= 0) goto skip_2;
+    if ((s8) reg_d4.b[0] >= 0) goto skip_enemy;
     reg_d4.h[1] = ENTITY(reg_a5)->y.h;
     reg_d4.h[0] = ENTITY(reg_a5)->x.h;
     reg_d4.h[0] += reg_d6.h[0];
     reg_d5.h[0] = reg_d4.h[0];
     reg_d4.h[0] += ENTITY(reg_a5)->hit_x_plus.h;
-    if ((s32) reg_d3.h[0] > (s32) reg_d4.h[0]) goto skip_2;
+    if ((s32) reg_d3.h[0] > (s32) reg_d4.h[0]) goto skip_enemy;
     reg_d5.h[0] -= ENTITY(reg_a5)->hit_x_minus.h;
-    if ((s32) reg_d5.h[0] > (s32) reg_d2.h[0]) goto skip_2;
+    if ((s32) reg_d5.h[0] > (s32) reg_d2.h[0]) goto skip_enemy;
     reg_tmp4.h[0] = reg_d4.h[0];
     reg_d4.h[0] = reg_d4.h[1];
     reg_d4.h[1] = reg_tmp4.h[0];
     reg_d4.h[0] += reg_d6.h[0];
     reg_d5.h[0] = reg_d4.h[0];
     reg_d4.h[0] -= ENTITY(reg_a5)->hit_y_minus.h;
-    if ((s32) reg_d4.h[0] > (s32) reg_d0.h[0]) goto skip_2;
+    if ((s32) reg_d4.h[0] > (s32) reg_d0.h[0]) goto skip_enemy;
     reg_d5.h[0] += ENTITY(reg_a5)->hit_y_plus.h;
-    if ((s32) reg_d1.h[0] > (s32) reg_d5.h[0]) goto skip_2;
-    if (reg_d4.h[0] >= 0x9800) goto skip_2;
+    if ((s32) reg_d1.h[0] > (s32) reg_d5.h[0]) goto skip_enemy;
+    if (reg_d4.h[0] >= 0x9800) goto skip_enemy;
     reg_tmp4.h[0] = reg_d4.h[0];
     reg_d4.h[0] = reg_d4.h[1];
     reg_d4.h[1] = reg_tmp4.h[0];
-    if (!(ENTITY(reg_a5)->flags.b[1] & 0x20)) goto skip_2;
-    if (ENTITY(reg_a5)->hp.sh < 0) goto next_60;
-    reg_d5.h[0] = *(u16 *) (reg_a1 + 0xE);
+    if (!(ENTITY(reg_a5)->flags.b[1] & 0x20)) goto skip_enemy;
+    if (ENTITY(reg_a5)->hp.sh < 0) goto advance_enemy;
+    reg_d5.h[0] = ((PlayerLaserBeam *)reg_a1)->damage;
     reg_tmp4.h[0] = reg_d4.h[0];
     reg_d4.h[0] = reg_d4.h[1];
     reg_d4.h[1] = reg_tmp4.h[0];
-    if (!((s32) *(u16 *) (reg_a1 + 0x10) > (s32) reg_d4.h[0])) goto next_60;
-    *(u16 *) (reg_a1 + 0) |= 0x1001;
-    *(u16 *) (reg_a1 + 0xC) = 0;
-    if (!((s32) reg_d1.h[0] > (s32) reg_d4.h[0])) goto next_35;
+    if (!((s32) ((PlayerLaserBeam *)reg_a1)->nearest_y > (s32) reg_d4.h[0])) goto advance_enemy;
+    ((PlayerLaserBeam *)reg_a1)->flags.h |= 0x1001;
+    ((PlayerLaserBeam *)reg_a1)->segment_ended = 0;
+    if (!((s32) reg_d1.h[0] > (s32) reg_d4.h[0])) goto set_stop_y;
     reg_d4.h[0] = reg_d1.h[0];
     reg_d4.h[0] += 0x400;
-next_35:
-    *(u16 *) (reg_a1 + 0x10) = reg_d4.h[0];
+set_stop_y:
+    ((PlayerLaserBeam *)reg_a1)->nearest_y = reg_d4.h[0];
     reg_d0.h[0] = reg_d4.h[0];
-    if (D_0028E098 != 0) goto next_60;
+    if (g_laser_damage_suppressed != 0) goto advance_enemy;
     reg_d4.h[0] = reg_d5.h[0];
-    if ((s16) reg_d4.h[0] >= 0) goto next_42;
+    if ((s16) reg_d4.h[0] >= 0) goto reduce_next_damage;
     reg_d5.h[0] *= 0xFFFF;
-    goto next_44;
-next_42:
+    goto scale_solo_damage;
+reduce_next_damage:
     reg_d4.h[0] >>= 3;
     reg_d4.h[0] *= 0xFFFF;
-    *(u16 *) (reg_a1 + 0xE) = reg_d4.h[0];
-next_44:
-    if (g_two_player_game != 0) goto next_50;
+    ((PlayerLaserBeam *)reg_a1)->damage = reg_d4.h[0];
+scale_solo_damage:
+    if (g_two_player_game != 0) goto mark_hit;
     reg_d4.h[0] = reg_d5.h[0];
     reg_d4.h[0] >>= 2;
     reg_d5.h[0] -= reg_d4.h[0];
-next_50:
+mark_hit:
     reg_d4.h[0] = g_collision_hit_bits;
     reg_d4.h[0] |= 0x400;
     ENTITY(reg_a5)->flags.h |= reg_d4.h[0];
     ENTITY(reg_a5)->hp.h -= reg_d5.h[0];
-next_60:
+advance_enemy:
     reg_a5 += 0x20;
-    if ((s16) --reg_d7.h[0] >= 0) goto loop_20;
-next_70:
-    *(u16 *) (reg_a1 + 0x10) -= reg_d6.h[0];
+    if ((s16) --reg_d7.h[0] >= 0) goto check_enemy;
+finish_scan:
+    ((PlayerLaserBeam *)reg_a1)->nearest_y -= reg_d6.h[0];
 }
 
 /* .sbss (the compiler lays these out in reverse) */
 u16 g_collision_hit_bits;
 u8 g_collision_bounds[8];
-u16 D_0028E098 __attribute__((aligned(4)));
+u16 g_laser_damage_suppressed __attribute__((aligned(4)));
 u16 g_player_was_hit __attribute__((aligned(4)));
 u16 collision_reset_state_2 __attribute__((aligned(4)));
 u16 collision_reset_state __attribute__((aligned(4)));
@@ -1468,7 +1469,7 @@ u16 collision_reset_state __attribute__((aligned(4)));
 const PcFrameRegion pc_collision_regions[] = {
     PC_FRAME_REGION(g_collision_hit_bits),
     PC_FRAME_REGION(g_collision_bounds),
-    PC_FRAME_REGION(D_0028E098),
+    PC_FRAME_REGION(g_laser_damage_suppressed),
     PC_FRAME_REGION(g_player_was_hit),
     PC_FRAME_REGION(collision_reset_state_2),
     PC_FRAME_REGION(collision_reset_state),

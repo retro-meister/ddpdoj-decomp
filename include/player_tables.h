@@ -32,7 +32,7 @@ typedef struct {
 typedef struct {
     u16 flags, offset_y, offset_x;
     u16 reach, hit_x_plus, hit_x_minus;
-    /* 0x0C */ u16 other_0C;
+    u16 segment_ended;
     /* 0x0E */ u16 unused_0E;
 } LaserSegmentSpawn;
 

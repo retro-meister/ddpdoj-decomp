@@ -1052,8 +1052,6 @@ extern u16 option_sprites_b_tables[2];
 extern u16 option_strong_sprites_b_tables[2];
 extern u16 g_p2_laser_stop_y;
 extern u16 g_p1_laser_stop_y;
-extern u8 g_p2_laser_segments[];
-extern u8 g_p1_laser_segments[];
 
 
 void options_laser_fire(void) {
@@ -1066,47 +1064,47 @@ void options_laser_fire(void) {
     reg_a0 = (u8 *)&g_p1_laser_stop_y;
     reg_a1 = g_p1_laser_entities.bytes;
     reg_a2 = (u8 *)&g_p1_laser_impact;
-    reg_a3 = (u8 *)g_p1_laser_segments;
+    reg_a3 = (u8 *)g_p1_laser_beam.bytes;
     reg_d4.h[0] = g_player1.record.ship.moved_y.h;
     if (reg_d7.h[0] != 0) goto next_10;
     reg_a0 = (u8 *)&g_p2_laser_stop_y;
     reg_a1 = g_p2_laser_entities.bytes;
     reg_a2 = (u8 *)&g_p2_laser_impact;
-    reg_a3 = (u8 *)g_p2_laser_segments;
+    reg_a3 = (u8 *)g_p2_laser_beam.bytes;
     reg_d4.h[0] = g_player2.record.ship.moved_y.h;
 next_10:
     reg_d4.h[0] += 0x300;
     reg_d0.h[1] = *(u16 *)(reg_a4 + 2);
     reg_d0.h[0] = *(u16 *)(reg_a4 + 4);
     reg_d0.w += 0x8000000;
-    *(u16 *)(reg_a3 + 2) = reg_d0.h[1];
-    *(u16 *)(reg_a3 + 4) = reg_d0.h[0];
-    if (reg_a3[1] & 0x10) goto next_30;
-    if (*(u16 *)(reg_a3 + 0xC) != 0) goto next_40;
+    ((PlayerLaserBeam *)reg_a3)->y = reg_d0.h[1];
+    ((PlayerLaserBeam *)reg_a3)->x = reg_d0.h[0];
+    if (((PlayerLaserBeam *)reg_a3)->flags.b[1] & 0x10) goto next_30;
+    if (((PlayerLaserBeam *)reg_a3)->segment_ended != 0) goto next_40;
     if (((LaserImpactEntity *)reg_a2)->linger_frames == 0) goto next_20;
     ((LaserImpactEntity *)reg_a2)->linger_frames -= 1;
     if (((LaserImpactEntity *)reg_a2)->linger_frames != 0) goto next_60;
 next_20:
-    *(u16 *)(reg_a3 + 6) += 0x800;
+    ((PlayerLaserBeam *)reg_a3)->reach += 0x800;
     reg_tmp.b[0] = ENTITY(reg_a6)->flags.b[0];
     ENTITY(reg_a6)->flags.b[0] |= 0x80;
     if (!(reg_tmp.b[0] & 0x80)) goto block_sen;
     goto next_60;
 next_30:
     *(u16 *)(reg_a6 + 0x4E) = 0;
-    *(u16 *)(reg_a3 + 0xE) = *(u16 *)(reg_a3 + 0x1C);
-    *(u16 *)(reg_a3 + 0xC) = 0;
+    ((PlayerLaserBeam *)reg_a3)->damage = ((PlayerLaserBeam *)reg_a3)->base_damage;
+    ((PlayerLaserBeam *)reg_a3)->segment_ended = 0;
 next_40:
     ENTITY(reg_a6)->flags.b[0] &= 0x7F;
-    reg_d0.h[0] = *(u16 *)(reg_a3 + 0x10);
+    reg_d0.h[0] = ((PlayerLaserBeam *)reg_a3)->nearest_y;
     reg_d1.h[0] = reg_d0.h[0];
     *(u16 *)reg_a0 = reg_d1.h[0];
-    *(u16 *)(reg_a3 + 0x12) = reg_d1.h[0];
-    reg_d0.h[0] -= *(u16 *)(reg_a3 + 2);
+    ((PlayerLaserBeam *)reg_a3)->last_stop_y = reg_d1.h[0];
+    reg_d0.h[0] -= ((PlayerLaserBeam *)reg_a3)->y;
     if ((s16)reg_d0.h[0] >= 0) goto next_50;
     reg_d0.w = 0;
 next_50:
-    *(u16 *)(reg_a3 + 6) = reg_d0.h[0];
+    ((PlayerLaserBeam *)reg_a3)->reach = reg_d0.h[0];
 next_60:
     reg_d0.w = 0x1D;
     if (reg_a4[0] & 1) {

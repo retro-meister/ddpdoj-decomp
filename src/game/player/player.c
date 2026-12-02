@@ -345,8 +345,6 @@ extern u16 g_p1_maximum_anim_delay;
 extern u16 g_p2_maximum_level;
 extern u16 g_p1_maximum_level;
 extern u16 g_laser_bomb_impact_frame;
-extern u8 g_p2_laser_segments[];
-extern u8 g_p1_laser_segments[];
 void players_clear(void) {
     s8 *temp_v1;
     u8 *temp_a1;
@@ -446,8 +444,8 @@ void players_clear(void) {
     } while (var_t0_2 < 0x600);
     var_t0_3 = 0;
     do {
-        temp_a2_4 = (u8 *)(g_p1_laser_segments + var_t0_3);
-        temp_a3_3 = (u8 *)(g_p2_laser_segments + var_t0_3);
+        temp_a2_4 = (u8 *)(g_p1_laser_beam.bytes + var_t0_3);
+        temp_a3_3 = (u8 *)(g_p2_laser_beam.bytes + var_t0_3);
         (*(s8 *)((u8 *)(temp_a2_4) + (0))) = 0;
         var_t0_3 += 8;
         (*(s8 *)((u8 *)(temp_a3_3) + (0))) = 0;
@@ -3228,8 +3226,11 @@ PlayerOptionStorage g_p2_options __attribute__((aligned(16)));
 PlayerShotPool g_player_shots __attribute__((aligned(16)));
 PlayerLaserPool g_p1_laser_entities __attribute__((aligned(16)));
 PlayerLaserPool g_p2_laser_entities __attribute__((aligned(16)));
-u8 g_p1_laser_segments[32];
-u8 g_p2_laser_segments[32];
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(PlayerLaserBeamState) == 32, "laser beam replay span");
+#endif
+PlayerLaserBeamState g_p1_laser_beam;
+PlayerLaserBeamState g_p2_laser_beam;
 LaserImpactState g_p1_laser_impact __attribute__((aligned(16)));
 LaserImpactState g_p2_laser_impact __attribute__((aligned(16)));
 PlayerBombPool g_bomb_entities __attribute__((aligned(16)));
