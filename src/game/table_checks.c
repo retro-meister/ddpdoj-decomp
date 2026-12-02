@@ -16,12 +16,7 @@
 #include "doll_captions.h"
 
 #include "credits_roll.h"
-extern u16 ending_fade_in_table[];
-extern u16 ending_fade_in_group_0[];
-extern u16 ending_fade_in_group_1[];
-extern u16 ending_fade_in_group_2[];
-extern u16 ending_fade_in_group_3[];
-extern u16 ending_fade_in_group_4[];
+#include "ending_data.h"
 
 #include "effect_tables.h"
 extern u16 spark_spans_by_laser_power[];
@@ -75,7 +70,6 @@ extern u16 stage5_boss_flash_palettes_a_37[];
 extern u16 stage5_boss_flash_palettes_a_40[];
 extern u16 stage5_boss_flash_palettes_a_44[];
 extern u16 stage5_boss_flash_palettes_a_47[];
-extern u8 ending_fade_in_table_at_4[64];
 extern u16 credits_text_01[];
 extern u16 credits_text_02[];
 extern u16 credits_text_03[];
@@ -1184,58 +1178,58 @@ void checked_pointers_store(void) {
     }
     STORE_POINTER_DIRECT(wreck_frames_11 + 68, wreck_frames_11);
 #endif
-    if (ending_fade_in_table[4] != 0x4) {
+    if (ending_initial_palette_fade.runs[0].palette[0] != 0x4) {
         printf("error! end_fadein_tbl[4]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_table + 4, ((u16 *)ending_fade_in_table_at_4));
-    if (ending_fade_in_table[11] != 0xb) {
+    STORE_POINTER_DIRECT(ending_initial_palette_fade.runs[0].palette, ending_glyph_grayscale);
+    if (ending_initial_palette_fade.runs[1].palette[0] != 0xb) {
         printf("error! end_fadein_tbl[11]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_table + 11, ending_fade_in_05);
-    if (ending_fade_in_table[18] != 0x12) {
+    STORE_POINTER_DIRECT(ending_initial_palette_fade.runs[1].palette, ending_fade_in_05);
+    if (ending_initial_palette_fade.runs[2].palette[0] != 0x12) {
         printf("error! end_fadein_tbl[18]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_table + 18, ending_fade_in_09);
-    if (ending_fade_in_group_0[4] != 0x4) {
+    STORE_POINTER_DIRECT(ending_initial_palette_fade.runs[2].palette, ending_fade_in_09);
+    if (ending_picture_palette_fades[0].runs[0].palette[0] != 0x4) {
         printf("error! end_fadein_g_tbl0[4]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_0 + 4, ending_fade_in_05);
-    if (ending_fade_in_group_0[11] != 0xb) {
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[0].runs[0].palette, ending_fade_in_05);
+    if (ending_picture_palette_fades[0].runs[1].palette[0] != 0xb) {
         printf("error! end_fadein_g_tbl0[11]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_0 + 11, ending_fade_in_09);
-    if (ending_fade_in_group_1[4] != 0x4) {
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[0].runs[1].palette, ending_fade_in_09);
+    if (ending_picture_palette_fades[1].runs[0].palette[0] != 0x4) {
         printf("error! end_fadein_g_tbl1[4]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_1 + 4, ending_fade_in_05);
-    if (ending_fade_in_group_1[11] != 0xb) {
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[1].runs[0].palette, ending_fade_in_05);
+    if (ending_picture_palette_fades[1].runs[1].palette[0] != 0xb) {
         printf("error! end_fadein_g_tbl1[11]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_1 + 11, ending_fade_in_09);
-    if (ending_fade_in_group_2[4] != 0x4) {
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[1].runs[1].palette, ending_fade_in_09);
+    if (ending_picture_palette_fades[2].runs[0].palette[0] != 0x4) {
         printf("error! end_fadein_g_tbl2[4]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_2 + 4, ending_fade_in_05);
-    if (ending_fade_in_group_2[11] != 0xb) {
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[2].runs[0].palette, ending_fade_in_05);
+    if (ending_picture_palette_fades[2].runs[1].palette[0] != 0xb) {
         printf("error! end_fadein_g_tbl2[11]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_2 + 11, ending_fade_in_09);
-    if (ending_fade_in_group_3[4] != 0x4) {
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[2].runs[1].palette, ending_fade_in_09);
+    if (ending_picture_palette_fades[3].runs[0].palette[0] != 0x4) {
         printf("error! end_fadein_g_tbl3[4]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_3 + 4, ending_fade_in_05);
-    if (ending_fade_in_group_3[11] != 0xb) {
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[3].runs[0].palette, ending_fade_in_05);
+    if (ending_picture_palette_fades[3].runs[1].palette[0] != 0xb) {
         printf("error! end_fadein_g_tbl3[11]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_3 + 11, ending_fade_in_09);
-    if (ending_fade_in_group_4[4] != 0x4) {
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[3].runs[1].palette, ending_fade_in_09);
+    if (ending_picture_palette_fades[4].runs[0].palette[0] != 0x4) {
         printf("error! end_fadein_g_tbl4[4]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_4 + 4, ending_fade_in_05);
-    if (ending_fade_in_group_4[11] != 0xb) {
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[4].runs[0].palette, ending_fade_in_05);
+    if (ending_picture_palette_fades[4].runs[1].palette[0] != 0xb) {
         printf("error! end_fadein_g_tbl4[11]\n");
     }
-    STORE_POINTER_DIRECT(ending_fade_in_group_4 + 11, ending_fade_in_09);
+    STORE_POINTER_DIRECT(ending_picture_palette_fades[4].runs[1].palette, ending_fade_in_09);
     if (g_credits_script.lines[0].text[0] != 0x3) {
         printf("error! stf_tbl[3]\n");
     }

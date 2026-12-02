@@ -5,6 +5,7 @@
 #include "black_label.h"
 #include "enemy.h"
 #include "ending_data.h"
+#include "ground_enemy_data.h"
 #include "player.h"
 #include "task.h"
 #include "entity.h"
@@ -235,8 +236,6 @@ void ending_mode_set(void) {
     ENDING_STATE->phase = 0;
 }
 
-extern u8 ending_fade_in_table_at_4[];
-
 void ending_text_lines_clear(void) {
     reg_a3 = (u8 *)g_enemy_entity_pools.spare.ending_glyphs;
     reg_d7.h[0] = 0xC7;
@@ -248,7 +247,7 @@ void ending_text_lines_clear(void) {
         reg_a3 += sizeof(EndingGlyph);
     } while ((s16)(--reg_d7.h[0]) >= 0);
     g_ending.sequence.text_offset = 0;
-    reg_a0 = ending_fade_in_table_at_4;
+    reg_a0 = (u8 *)ending_glyph_grayscale;
     g_ending.sequence.glyph_delay.pair = 0;
     reg_d0.h[0] = 0;
     g_ending.sequence.pause_frames = 0;
@@ -358,8 +357,8 @@ void ending_text_script_event(void) {
         g_ending.sequence.glyph_delay.pair = *(u16 *)reg_a2;
 #ifdef DDPDOJ_BONUS_FEATURES
         {
-            extern u8 *ending_mode_doll_a_table_4[];
-            if (g_black_label_active && reg_a0 == ending_mode_doll_a_table_4[0]) {
+            extern u8 *ending_loop_choice_pages[];
+            if (g_black_label_active && reg_a0 == ending_loop_choice_pages[0]) {
                 u16 delay = *(u16 *)reg_a2;
                 g_ending.sequence.glyph_delay.pair = delay == 0x4004 ? 0x4002 : (delay & 0xfefe) >> 1;
             }
@@ -591,11 +590,10 @@ void ending_mode_common(void) {
 s32 sfx_confirm();
 s32 sfx_cursor_move();
 s32 sprite_draw_layer5_keep();
-extern u32 ending_mode_doll_a_table[];
-extern u32 ending_mode_doll_a_table_2[];
+extern GroundSpriteFrame ending_countdown_digits[12];
 extern u16 settings_notice_fade_palettes_at_18[32];
-extern u32 ending_mode_doll_a_table_3;
-extern u8 *ending_mode_doll_a_table_4[2];
+extern u16 ending_loop_cursor_positions[2][2];
+extern u8 *ending_loop_choice_pages[2];
 void input_get_p1_pressed();
 void input_get_p2_pressed();
 
@@ -614,7 +612,7 @@ void ending_mode_doll_a(void) {
     sprite_palette_load();
 check_text_phase:
     if (ENDING_STATE->phase != 1) goto check_choice_phase;
-    reg_a0 = (u8 *) &ending_mode_doll_a_table_4;
+    reg_a0 = (u8 *) &ending_loop_choice_pages;
     reg_a0 += ENDING_POINTER_OFFSET(ENDING_STATE->page_offset);
     reg_d0.w = ENDING_PAGE_WORD(reg_a0);
     if (reg_d0.w != -1U) goto advance_dialogue;
@@ -659,7 +657,7 @@ check_confirmation:
     if (reg_d0.h[0] == 0) goto tick_choice_timer;
 confirm_choice:
     sfx_confirm();
-    reg_a0 = (u8 *) ending_mode_doll_a_table;
+    reg_a0 = (u8 *) &ending_choice_exit_fade;
     fade_to_black();
     ENDING_STATE->choice_fade[0] = reg_d0.h[1];
     ENDING_STATE->choice_fade[1] = reg_d0.h[0];
@@ -678,7 +676,7 @@ check_fade_phase:
     *(s8 *)(reg_a5 + 3) = 2;
 draw_choice:
     if ((s16) ENDING_STATE->phase < 2) goto choice_done;
-    reg_a0 = (u8 *) &ending_mode_doll_a_table_3;
+    reg_a0 = (u8 *) ending_loop_cursor_positions;
     reg_d0.h[0] = g_ending.sequence.loop_choice;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
@@ -694,7 +692,7 @@ draw_choice:
     reg_d0.w = 0;
     reg_d0.h[0] = g_ending.sequence.choice_frames;
     reg_d0.w /= 0x3C;
-    reg_a0 = (u8 *) ending_mode_doll_a_table_2;
+    reg_a0 = (u8 *) ending_countdown_digits;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
     reg_d2.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
@@ -797,6 +795,7 @@ void ending_mode_second_loop_message(void) {
 EndingStorage g_ending;
 
 #ifdef DDPDOJ_PC
+_Static_assert(sizeof(EndingTextBlackFade) == 16, "ending text fade stride");
 _Static_assert(sizeof(EndingGlyph) == 8, "ending glyph stride");
 _Static_assert(sizeof(EndingSequence) == 0x44, "ending reset span");
 _Static_assert(offsetof(EndingSequence, text_offset) == 0x1c, "text script offset");

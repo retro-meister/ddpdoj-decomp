@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "game_address.h"
+#include "fade.h"
 
 #define ENDING_PAGE_END ((u8 *)-1)
 
@@ -62,12 +63,19 @@ typedef struct {
 extern EndingStorage g_ending;
 
 typedef struct {
-    u16 *groups[6];
-    u8 commands[88];
+    u16 count;
+    FadeToBlackRun run;
+    /* 0x0A */ u16 unused_0A[3];
+} EndingTextBlackFade;
+
+typedef struct {
+    TwoPaletteFade *groups[6];
+    EndingTextBlackFade text_fades[5];
+    /* PS2 0x68 */ u16 unused_68[4];
 } EndingPictureFades;
 
 typedef struct {
-    u8 *fades[8];
+    EndingTextBlackFade *fades[8];
     u8 text[0x270];
     u8 *doll_a_pages[8];
     u8 *doll_b_pages[8];
@@ -85,6 +93,11 @@ typedef struct {
     u8 *pages[8];
     u8 text[592];
 } EndingDollCData;
+
+extern u16 ending_glyph_grayscale[32];
+extern ThreePaletteFade ending_initial_palette_fade;
+extern TwoPaletteFade ending_picture_palette_fades[5];
+extern EndingPictureBlackFade ending_choice_exit_fade;
 
 extern EndingPictureFades ending_picture_fades;
 extern EndingCommonData ending_common;
