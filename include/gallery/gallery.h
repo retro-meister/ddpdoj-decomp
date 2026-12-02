@@ -5,12 +5,8 @@
 #include "sdk/ps2sdk.h"
 #include "gfx_types.h"
 
-#ifdef DDPDOJ_PC
 /* Gallery can draw UI elements at negative screen coordinates. */
-#define GALLERY_COORD_SHIFT(value, bits) ((value) * (1 << (bits)))
-#else
-#define GALLERY_COORD_SHIFT(value, bits) ((value) << (bits))
-#endif
+#define GALLERY_COORD_SHIFT(value, bits) ((s32)((u32)(value) << (bits)))
 
 typedef enum {
     GALLERY_MODE_LOADING = 0,

@@ -4645,8 +4645,6 @@ extern u16 g_unlocked_options;
 extern u16 g_setting_wallpaper;
 extern u8 g_setting_screen_variant;
 extern u8 g_setting_screen_mode;
-extern u8 g_pad_vib_state_p2;
-extern u8 g_pad_vib_state_p1;
 extern u8 g_slowdown_setting;
 extern u8 g_setting_rapid_fire;
 extern u8 g_setting_ship_stock;

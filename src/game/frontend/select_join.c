@@ -1,6 +1,7 @@
 #include "sprite_palette_data.h"
 #include "doll_select.h"
 #include "common.h"
+#include "pad.h"
 #include "player_palette.h"
 #include "entity.h"
 extern u16 g_loop;
@@ -61,12 +62,6 @@ extern u16 select_side_draw_table[];
 extern s16 g_departure_music_started;
 extern s16 g_departure_ships_started;
 extern u8 g_pad_vib_enabled;
-extern u16 g_pad_vib_power_p2;
-extern u16 g_pad_vib_power_p1;
-extern u16 g_pad_vib_timer_p2;
-extern u16 g_pad_vib_timer_p1;
-extern u8 g_pad_vib_state_p2;
-extern u8 g_pad_vib_state_p1;
 
 
 void select_side_draw(void) {

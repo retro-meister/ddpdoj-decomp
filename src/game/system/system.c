@@ -9,7 +9,6 @@
 #include "sdk/ps2sdk.h"
 #include "pad.h"
 #include "gfx.h"
-#include "pad.h"
 #include "system.h"
 
 void sys_init(void);
@@ -768,11 +767,6 @@ void vram_clear_all(void)
 
 
 #include "screen_fade.inc.h"
-
-
-extern u8 g_pad_vib_state_p1, g_pad_vib_state_p2;
-extern u16 g_pad_vib_power_p1, g_pad_vib_power_p2;
-extern u16 g_pad_vib_timer_p1, g_pad_vib_timer_p2;
 
 void vibration_stop_all(void)
 {

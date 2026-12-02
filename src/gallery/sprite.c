@@ -1,11 +1,5 @@
 #include "gallery/gallery.h"
 
-#ifdef DDPDOJ_PC
-#define SEND_GALLERY_GIF_CHAIN(buffer) pc_dma_send_chain(g_dma_gif, buffer, sizeof(g_gif_buf[0]))
-#else
-#define SEND_GALLERY_GIF_CHAIN(buffer) sceDmaSend(g_dma_gif, buffer)
-#endif
-
 typedef struct {
     s16 x;
     s16 y;
@@ -141,7 +135,7 @@ void sprite_flush_quads(void)
     if (g_sprite_queue_count != 0) {
         font_build_gs_setup_packet(g_gif_buf[0]);
         FlushCache(0);
-        SEND_GALLERY_GIF_CHAIN(g_gif_buf[0]);
+        SEND_DMA_CHAIN(g_dma_gif, g_gif_buf[0], sizeof(g_gif_buf[0]));
         sceGsSyncPath(0, 0);
 
         bufferIndex = 0;
@@ -157,7 +151,7 @@ void sprite_flush_quads(void)
             sprite_build_quad_packet((Qword *)packet, firstEntry, batchCount);
             sceGsSyncPath(0, 0);
             FlushCache(0);
-            SEND_GALLERY_GIF_CHAIN(packet);
+            SEND_DMA_CHAIN(g_dma_gif, packet, sizeof(g_gif_buf[0]));
 
             g_sprite_queue_count -= batchCount;
             firstEntry += batchCount;
@@ -332,7 +326,7 @@ void sprite_flush_rects(void)
     if (g_sprite_queue_count != 0) {
         font_build_gs_setup_packet(g_gif_buf[0]);
         FlushCache(0);
-        SEND_GALLERY_GIF_CHAIN(g_gif_buf[0]);
+        SEND_DMA_CHAIN(g_dma_gif, g_gif_buf[0], sizeof(g_gif_buf[0]));
         sceGsSyncPath(0, 0);
 
         bufferIndex = 0;
@@ -348,7 +342,7 @@ void sprite_flush_rects(void)
             sprite_build_rect_packet((Qword *)buffer, entryOffset, batchSize);
             sceGsSyncPath(0, 0);
             FlushCache(0);
-            SEND_GALLERY_GIF_CHAIN(buffer);
+            SEND_DMA_CHAIN(g_dma_gif, buffer, sizeof(g_gif_buf[0]));
 
             entryOffset += batchSize;
             g_sprite_queue_count -= batchSize;

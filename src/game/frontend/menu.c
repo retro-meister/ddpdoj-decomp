@@ -2891,12 +2891,6 @@ void screen_setting_apply(void) {
     }
 }
 
-extern u16 g_pad_vib_power_p2;
-extern u16 g_pad_vib_power_p1;
-extern u16 g_pad_vib_timer_p2;
-extern u16 g_pad_vib_timer_p1;
-extern u8 g_pad_vib_state_p2;
-extern u8 g_pad_vib_state_p1;
 
 void menu_game_option_adjust(void) {
     s32 sel;

@@ -233,9 +233,7 @@ void ship_select_ship_begin(void) {
     g_input_p2_pressed = 0;
 }
 
-#ifndef DDPDOJ_PC
-s32 text_layer_print();
-#endif
+void text_layer_print(void);
 s32 ship_palettes_load();
 extern u16 ship_select_ship_confirm_table[];
 extern u16 ship_select_ship_confirm_table_2[];
