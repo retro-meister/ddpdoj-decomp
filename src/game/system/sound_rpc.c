@@ -4,9 +4,6 @@
 #include "sdk/ps2sdk.h"
 #include "cd.h"
 #include "replay.h"
-#ifdef DDPDOJ_PC
-#include "pc_sound.h"
-#endif
 
 /*
  * Sound: requests to the sound driver on the I/O processor. Music is streamed from the disc (two streams, the
@@ -58,7 +55,19 @@ void sfx_cursor_move(void);
 void music_play(s32 arg0, s32 arg1);
 
 
-#ifndef DDPDOJ_PC
+#ifdef DDPDOJ_PC
+#include "pc_sound.h"
+
+s32 sound_rpc_call(s32 command, s32 firstWord, s32 secondWord)
+{
+    return pc_sound_command(command, firstWord, secondWord, 0);
+}
+
+s32 sound_rpc_call3(s32 command, s32 firstWord, s32 secondWord, s32 thirdWord)
+{
+    return pc_sound_command(command, firstWord, secondWord, thirdWord);
+}
+#else
 s32 sound_rpc_bind(void) {
     s32 last;
     s32 delay;
@@ -79,13 +88,8 @@ hang:
     }
     goto retry;
 }
-#endif
-
 
 s32 sound_rpc_call(s32 arg0, s32 arg1, s32 arg2) {
-#ifdef DDPDOJ_PC
-    return pc_sound_command(arg0, arg1, arg2, 0);
-#else
     s32 t = arg0 & 0xFFF0;
 
     if (t == 0x8020 || t == 0x550 || t == 0x560) {
@@ -96,16 +100,12 @@ s32 sound_rpc_call(s32 arg0, s32 arg1, s32 arg2) {
         sceSifCallRpc(&g_sound_rpc_client, arg0, 0, g_sound_rpc_buf, 0x10, g_sound_rpc_buf, 0x40, 0, 0);
     }
     return g_sound_rpc_buf[0];
-#endif
 }
 
 
 
 s32 sound_rpc_call3(s32 command, s32 firstWord, s32 secondWord, s32 thirdWord)
 {
-#ifdef DDPDOJ_PC
-    return pc_sound_command(command, firstWord, secondWord, thirdWord);
-#else
     g_sound_rpc_buf[0] = firstWord;
     g_sound_rpc_buf[1] = secondWord;
     g_sound_rpc_buf[2] = thirdWord;
@@ -114,8 +114,9 @@ s32 sound_rpc_call3(s32 command, s32 firstWord, s32 secondWord, s32 thirdWord)
                   g_sound_rpc_buf, 0x40, 0, 0);
 
     return g_sound_rpc_buf[0];
-#endif
 }
+
+#endif
 
 extern u8 g_se_vag_path_1[];
 extern u8 g_se_vag_path_2[];
