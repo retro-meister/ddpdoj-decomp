@@ -147,7 +147,7 @@ s32 g_stored_ranking_names[16];
 u8 g_death_label_ranking_texts[272];
 u8 g_stored_ranking_texts[160];
 u8 scores_reset_buffer[80];
-u16 g_p1_score_cells[96];
+ScoreDisplay g_score_display;
 ExtraScoreCells g_extra_score_cells;
 s32 g_p1_position_trail[16];
 s32 g_p2_position_trail[16];
@@ -220,9 +220,6 @@ PC_DATA_ALIAS(g_stored_ranking_stages_as_u16_a, g_death_label_ranking_texts, 0xe
 PC_DATA_ALIAS(g_stored_ranking_loops, g_death_label_ranking_texts, 0xf8);
 PC_DATA_ALIAS(g_stored_ranking_loops_as_u16_a, g_death_label_ranking_texts, 0xf8);
 
-PC_DATA_ALIAS(g_p1_score_cells_as_Bank90, g_p1_score_cells, 0x0);
-PC_DATA_ALIAS(g_p1_score_cells_as_Pair90, g_p1_score_cells, 0x0);
-PC_DATA_ALIAS(g_p2_score_cells, g_p1_score_cells, 0x5a);
 
 
 PC_DATA_ALIAS(g_stored_ranking_texts_as_s8_a5_a30, g_stored_ranking_texts, 0x0);
@@ -243,6 +240,9 @@ PC_DATA_ALIAS(D_0028E705, g_hyper_text_anim_delay, 1);
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
+_Static_assert(sizeof(ScoreDigitRow) == 90, "score digit row size");
+_Static_assert(sizeof(ScoreDisplay) == 192, "score display storage size");
+
 _Static_assert(sizeof(ScoreCell) == 10, "score cell size");
 _Static_assert(offsetof(ScoreCell, tile) == 6, "score cell tile offset");
 _Static_assert(offsetof(ScoreCell, attributes) == 8, "score cell attributes offset");
@@ -250,7 +250,7 @@ _Static_assert(offsetof(ExtraScoreCells, unused_14) == 20, "extra score cell pai
 _Static_assert(sizeof(ExtraScoreCells) == 32, "extra score cell storage size");
 
 const PcFrameRegion pc_score_cells_regions[] = {
-    PC_FRAME_REGION(g_p1_score_cells),
+    PC_FRAME_REGION(g_score_display),
 #ifdef DEATH_LABEL
     PC_FRAME_REGION(g_extra_score_cells.pair.players),
 #else

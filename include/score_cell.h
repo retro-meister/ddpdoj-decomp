@@ -11,6 +11,34 @@ typedef struct {
     u16 attributes;
 } ScoreCell;
 
+typedef u8 ScoreDestinationSpan[9 * sizeof(ScoreCell) - sizeof(u16)];
+
+typedef union {
+    ScoreCell digits[9];
+    u8 bytes[9 * sizeof(ScoreCell)];
+    struct {
+        u16 first_dirty;
+        ScoreDestinationSpan from_first_destination;
+    } scan;
+} ScoreDigitRow;
+
+/* Replay relocation visits the destination words at ten-byte intervals. */
+#define SCORE_DIGIT_DESTINATION(row, byte_offset) \
+    (&(*(ScoreDestinationSpan *)(row).digits[0].destination)[byte_offset])
+
+typedef struct {
+    union {
+        ScoreDigitRow players[2];
+        struct {
+            u8 p1[sizeof(ScoreDigitRow)];
+            u8 p2[sizeof(ScoreDigitRow)];
+        } bytes;
+    } rows;
+    /* 0xB4 */ u8 unused_B4[12];
+} ScoreDisplay;
+
+extern ScoreDisplay g_score_display;
+
 typedef struct {
     union {
         ScoreCell players[2];

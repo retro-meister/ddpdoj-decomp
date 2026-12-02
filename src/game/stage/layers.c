@@ -1,3 +1,4 @@
+#include "text_layer.h"
 #include "common.h"
 #include "black_label.h"
 #include "layers.h"
@@ -126,7 +127,6 @@ void layer_a_apply_scroll(void) {
     *(u16 *)reg_a1 = reg_d1.h[0];
 }
 
-extern u8 g_text_layer[];
 
 void text_layer_put(void) {
     u8 *a0;
@@ -150,7 +150,7 @@ void text_layer_put(void) {
     d6 = reg_d6.w;
     d7 = reg_d7.w;
     a0 = reg_a0;
-    reg_a0 = (u8 *)g_text_layer;
+    reg_a0 = g_text_layer.bytes;
     reg_d4.h[0] = (s16) reg_d4.h[0] * 2;
 next_row:
     reg_d6.h[0] = reg_d0.h[0];
@@ -252,8 +252,8 @@ next_cell:
         goto finish_queue;
     }
 #endif
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_text_layer);
-    *(u32 *)reg_a0 = ARCADE_ADDRESS_ENCODE(g_text_layer);
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
+    *(u32 *)reg_a0 = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
     reg_d5.h[0] = reg_d6.h[0];
     reg_d5.h[0] += reg_d0.h[0];
     reg_tmp.w += reg_d5.w;
@@ -330,8 +330,8 @@ next_cell:
         goto finish_queue;
     }
 #endif
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_text_layer);
-    *(u32 *)reg_a0 = ARCADE_ADDRESS_ENCODE(g_text_layer);
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
+    *(u32 *)reg_a0 = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
     reg_d5.h[0] = reg_d6.h[0];
     reg_d5.h[0] += reg_d0.h[0];
     reg_tmp.w += reg_d5.w;
@@ -403,8 +403,8 @@ next_cell:
         goto finish_queue;
     }
 #endif
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_text_layer);
-    *(u32 *)reg_a0 = ARCADE_ADDRESS_ENCODE(g_text_layer);
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
+    *(u32 *)reg_a0 = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
     reg_d5.h[0] = reg_d6.h[0];
     reg_d5.h[0] += reg_d0.h[0];
     reg_tmp.w += reg_d5.w;

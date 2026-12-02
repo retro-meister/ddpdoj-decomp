@@ -1,3 +1,4 @@
+#include "text_layer.h"
 #include "common.h"
 #include "fade.h"
 #include "sdk/ps2sdk.h"
@@ -394,7 +395,6 @@ void stage_load_step(void) {
 
 extern s16 g_default_text_palette[];
 
-extern u8 g_text_layer[];
 
 extern u8 g_stage_map_active;
 
@@ -692,14 +692,14 @@ void text_layer_clear_edge_top(void) {
     row = 0;
     do {
         x1 = 54;
-        p = (u32 *)g_text_layer;
+        p = g_text_layer.words;
         p += x1 + row;
         *p = 0;
         x2 = 55;
         idx = x2 + row;
         i++;
         row += 64;
-        p = (u32 *)g_text_layer;
+        p = g_text_layer.words;
         p += idx;
         *p = 0;
     } while (i < 14);
@@ -726,14 +726,14 @@ void text_layer_clear_edge_bottom(void) {
     row = 0x380;
     do {
         x1 = 54;
-        p = (u32 *)g_text_layer;
+        p = g_text_layer.words;
         p += x1 + row;
         *p = 0;
         x2 = 55;
         idx = x2 + row;
         i++;
         row += 64;
-        p = (u32 *)g_text_layer;
+        p = g_text_layer.words;
         p += idx;
         *p = 0;
     } while (i < 27);
@@ -746,7 +746,7 @@ void text_layer_clear_edge_bottom(void) {
 
 void text_layer_draw(void) {
     s32 y;
-    u32 *p = (u32 *)g_text_layer;
+    u32 *p = g_text_layer.words;
     s32 x;
 
     g_quad_count = 0;

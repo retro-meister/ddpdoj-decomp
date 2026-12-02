@@ -1,3 +1,4 @@
+#include "text_layer.h"
 #include "replay_recording.h"
 #include "replay.h"
 #include "common.h"
@@ -1243,17 +1244,10 @@ block_end:
     reg_a5 = a5;
 }
 
-extern u8 D_002B4E28[];
-extern u8 D_002B5728[];
-extern u8 D_002B5F28[];
-extern u8 D_002B6828[];
-extern u16 g_p1_score_cells[];
-extern u16 g_p2_score_cells[];
 
 #ifdef DDPDOJ_PC
-#define SCORE_CELL_ADDRESS(symbol, offset) (REPLAY_TEXT_PS2_BASE + (offset))
+#define SCORE_CELL_ADDRESS(row) (REPLAY_TEXT_PS2_BASE + (row) * sizeof(g_text_layer.rows[0]) + 54 * sizeof(TextLayerCell))
 
-extern u8 g_text_layer[8192];
 
 static u8 *score_cell_destination(u32 address)
 {
@@ -1263,10 +1257,10 @@ static u8 *score_cell_destination(u32 address)
     if ((offset & 1) != 0 || offset > sizeof(g_text_layer) - sizeof(discarded_cell)) {
         return (u8 *)discarded_cell;
     }
-    return g_text_layer + offset;
+    return g_text_layer.bytes + offset;
 }
 #else
-#define SCORE_CELL_ADDRESS(symbol, offset) ((u32)(symbol))
+#define SCORE_CELL_ADDRESS(row) ((u32)&g_text_layer.rows[row][54])
 #define score_cell_destination(address) ((u8 *)(address))
 #endif
 
@@ -1276,10 +1270,10 @@ void score_cells_init(void) {
 
     reg_d0.w = 0;
     reg_d2.w = 0;
-    reg_d1.w = SCORE_CELL_ADDRESS(D_002B4E28, 0xd8);
+    reg_d1.w = SCORE_CELL_ADDRESS(0);
     reg_d3.w = 0;
     reg_d6.w = 1;
-    reg_a0 = (u8 *)g_p1_score_cells;
+    reg_a0 = (u8 *)g_score_display.rows.players[0].digits;
 loop_1:
     reg_d7.w = 8;
 loop_2:
@@ -1297,14 +1291,14 @@ loop_2:
     t2 = reg_d7.h[0] - 1;
     reg_d7.h[0] = t2;
     if (((s64) ((s64) (u16) t2 << 0x30) >> 0x30) >= 0) goto loop_2;
-    reg_d1.w = SCORE_CELL_ADDRESS(D_002B5F28, 0x11d8);
-    reg_a0 = (u8 *)g_p2_score_cells;
+    reg_d1.w = SCORE_CELL_ADDRESS(17);
+    reg_a0 = (u8 *)g_score_display.rows.players[1].digits;
     t = reg_d6.h[0] - 1;
     reg_d6.h[0] = t;
     if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_1;
     reg_a0 = (u8 *)&g_extra_score_cells.pair.players[0];
     *(u16 *)reg_a0 = reg_d0.h[0];
-    reg_tmp.w = SCORE_CELL_ADDRESS(D_002B5728, 0x9d8);
+    reg_tmp.w = SCORE_CELL_ADDRESS(9);
     reg_a0 += 2;
     *(u16 *)reg_a0 = reg_tmp.h[1];
     reg_a0 += 2;
@@ -1315,7 +1309,7 @@ loop_2:
     *(u16 *)reg_a0 = reg_d3.h[0];
     reg_a0 = (u8 *)&g_extra_score_cells.pair.players[1];
     *(u16 *)reg_a0 = reg_d0.h[0];
-    reg_tmp.w = SCORE_CELL_ADDRESS(D_002B6828, 0x1ad8);
+    reg_tmp.w = SCORE_CELL_ADDRESS(26);
     reg_a0 += 2;
     *(u16 *)reg_a0 = reg_tmp.h[1];
     reg_a0 += 2;
@@ -1337,9 +1331,9 @@ extern u32 g_p1_score;
 void p1_score_cells_reset(void) {
     reg_d0.w = 0;
     reg_d2.w = 0;
-    reg_d1.w = SCORE_CELL_ADDRESS(D_002B4E28, 0xd8);
+    reg_d1.w = SCORE_CELL_ADDRESS(0);
     reg_d3.w = 0;
-    reg_a0 = (u8 *)(g_p1_score_cells);
+    reg_a0 = (u8 *)(g_score_display.rows.players[0].digits);
     reg_d7.w = 8;
     do {
         *(u16 *)reg_a0 = reg_d0.h[0];
@@ -1356,7 +1350,7 @@ void p1_score_cells_reset(void) {
     } while ((s16)(--reg_d7.h[0]) >= 0);
     reg_a0 = (u8 *)(&g_extra_score_cells.pair.players[0]);
     *(u16 *)reg_a0 = 1;
-    reg_tmp.w = SCORE_CELL_ADDRESS(D_002B5728, 0x9d8);
+    reg_tmp.w = SCORE_CELL_ADDRESS(9);
     reg_a0 += 2;
     *(u16 *)reg_a0 = reg_tmp.h[1];
     reg_a0 += 2;
@@ -1385,9 +1379,9 @@ extern u32 g_p2_score;
 void p2_score_cells_reset(void) {
     reg_d0.w = 0;
     reg_d2.w = 0;
-    reg_d1.w = SCORE_CELL_ADDRESS(D_002B5F28, 0x11d8);
+    reg_d1.w = SCORE_CELL_ADDRESS(17);
     reg_d3.w = 0;
-    reg_a0 = (u8 *)(g_p2_score_cells);
+    reg_a0 = (u8 *)(g_score_display.rows.players[1].digits);
     reg_d7.w = 8;
     do {
         *(u16 *)reg_a0 = reg_d0.h[0];
@@ -1404,7 +1398,7 @@ void p2_score_cells_reset(void) {
     } while ((s16)(--reg_d7.h[0]) >= 0);
     reg_a0 = (u8 *)(&g_extra_score_cells.pair.players[1]);
     *(u16 *)reg_a0 = 1;
-    reg_tmp.w = SCORE_CELL_ADDRESS(D_002B6828, 0x1ad8);
+    reg_tmp.w = SCORE_CELL_ADDRESS(26);
     reg_a0 += 2;
     *(u16 *)reg_a0 = reg_tmp.h[1];
     reg_a0 += 2;
@@ -1426,9 +1420,9 @@ void p2_score_cells_reset(void) {
 void p1_score_cells_reset_short(void) {
     reg_d0.w = 0;
     reg_d2.w = 0;
-    reg_d1.w = SCORE_CELL_ADDRESS(D_002B4E28, 0xd8);
+    reg_d1.w = SCORE_CELL_ADDRESS(0);
     reg_d3.w = 0;
-    reg_a0 = (u8 *)(g_p1_score_cells);
+    reg_a0 = (u8 *)(g_score_display.rows.players[0].digits);
     reg_d7.w = 8;
     do {
         *(u16 *)reg_a0 = reg_d0.h[0];
@@ -1457,9 +1451,9 @@ void p1_score_cells_reset_short(void) {
 void p2_score_cells_reset_short(void) {
     reg_d0.w = 0;
     reg_d2.w = 0;
-    reg_d1.w = SCORE_CELL_ADDRESS(D_002B5F28, 0x11d8);
+    reg_d1.w = SCORE_CELL_ADDRESS(17);
     reg_d3.w = 0;
-    reg_a0 = (u8 *)(g_p2_score_cells);
+    reg_a0 = (u8 *)(g_score_display.rows.players[1].digits);
     reg_d7.w = 8;
     do {
         *(u16 *)reg_a0 = reg_d0.h[0];
@@ -1588,7 +1582,7 @@ void score_cells_flush(void) {
     case 0:
         break;
     default:
-        reg_a0 = (u8 *)g_p1_score_cells;
+        reg_a0 = (u8 *)g_score_display.rows.players[0].digits;
         reg_d0.w = 0x11;
 loop_1:
         if (*(u16 *)reg_a0 != 0) {
@@ -1653,7 +1647,7 @@ void p1_score_cells_mark(void)
     u32 saved_d0 = reg_d0.w;
     s16 *saved_a0 = ((s16 *)reg_a0);
 
-    (*(s16 **)&reg_a0) = ((s16 *)g_p1_score_cells);
+    (*(s16 **)&reg_a0) = ((s16 *)g_score_display.rows.players[0].digits);
     reg_d0.w = 8;
 
     do {
@@ -1672,7 +1666,7 @@ void p2_score_cells_mark(void)
     u32 saved_d0 = reg_d0.w;
     u8 *saved_a0 = reg_a0;
 
-    reg_a0 = (u8 *)g_p2_score_cells;
+    reg_a0 = (u8 *)g_score_display.rows.players[1].digits;
     reg_d0.w = 8;
 
     do {

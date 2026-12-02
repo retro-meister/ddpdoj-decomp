@@ -1,3 +1,4 @@
+#include "text_layer.h"
 #include "replay_recording.h"
 #include "common.h"
 #include "player_tables.h"
@@ -1089,21 +1090,12 @@ s32 replay_block_sizes_weapon_levels[] = {
     10, 10, 10, 10,
 };
 
-typedef struct {
-    u8 pad[0x3511];
-    s8 data[0x2000];
-} Src;
-
-void replay_text_layer_load(const Src *src);
+void replay_text_layer_load(const ReplaySnapshot *src);
 
 typedef struct {
     f32 v[4];
 } Vec4;
 
-typedef struct {
-    u8 a[90];
-    u8 b[90];
-} Bank90;
 
 
 
@@ -1392,10 +1384,8 @@ extern u8 g_p2_options[];
 extern u8 g_p1_options[];
 extern u8 g_player2[];
 extern u8 g_player1[];
-extern u8 g_text_layer[];
 extern s32 g_p2_position_trail[];
 extern s32 g_p1_position_trail[];
-extern Bank90 g_p1_score_cells_as_Bank90;
 extern u8 g_player_slots[];
 extern u8 g_pickups[];
 #ifdef DDPDOJ_PC
@@ -1604,10 +1594,10 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     buf->p1_score_pending = g_p1_score_pending;
     buf->p2_score_pending = g_p2_score_pending;
     for (i = 0; i < 90; i++) {
-        buf->p1_score_cells[i] = g_p1_score_cells_as_Bank90.a[i];
+        buf->score_rows[0].bytes[i] = g_score_display.rows.bytes.p1[i];
     }
     for (i = 0; i < 90; i++) {
-        buf->p2_score_cells[i] = g_p1_score_cells_as_Bank90.b[i];
+        buf->score_rows[1].bytes[i] = g_score_display.rows.bytes.p2[i];
     }
     for (i = 0; i < 10; i++) {
         buf->p1_extra_score[i] = g_extra_score_cells.pair.bytes.p1[i];
@@ -1742,7 +1732,7 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     buf->frame_mod16 = g_frame_mod16;
     *(ReplayGroundState *)(p + 0x5512) = *(ReplayGroundState *)&g_ground_state;
     for (i = 0; i < 0x2000; i++) {
-        buf->text_layer[i] = ((s8 *)g_text_layer)[i];
+        buf->text_layer[i] = ((s8 *)g_text_layer.bytes)[i];
     }
     buf->p1_stage_start_timer = g_p1_stage_start_timer;
     buf->p2_stage_start_timer = g_p2_stage_start_timer;
@@ -2093,10 +2083,10 @@ void replay_snapshot_load(u8 *p) {
     g_p1_score_pending = ((ReplaySnapshot *)p)->p1_score_pending;
     g_p2_score_pending = ((ReplaySnapshot *)p)->p2_score_pending;
     for (i = 0; i < 90; i++) {
-        g_p1_score_cells_as_Bank90.a[i] = ((ReplaySnapshot *)p)->p1_score_cells[i];
+        g_score_display.rows.bytes.p1[i] = ((ReplaySnapshot *)p)->score_rows[0].bytes[i];
     }
     for (i = 0; i < 90; i++) {
-        g_p1_score_cells_as_Bank90.b[i] = ((ReplaySnapshot *)p)->p2_score_cells[i];
+        g_score_display.rows.bytes.p2[i] = ((ReplaySnapshot *)p)->score_rows[1].bytes[i];
     }
     for (i = 0; i < 10; i++) {
         g_extra_score_cells.pair.bytes.p1[i] = ((ReplaySnapshot *)p)->p1_extra_score[i];
@@ -2234,7 +2224,7 @@ void replay_snapshot_load(u8 *p) {
     *(ReplayGroundState *)&g_ground_state = ((ReplaySnapshot *)p)->ground_state;
     g_p1_stage_start_timer = ((ReplaySnapshot *)p)->p1_stage_start_timer;
     g_p2_stage_start_timer = ((ReplaySnapshot *)p)->p2_stage_start_timer;
-    replay_text_layer_load((const Src *)p);
+    replay_text_layer_load((const ReplaySnapshot *)p);
 }
 
 
@@ -2275,10 +2265,10 @@ bool pc_player_state_restore(PcPlayerState *state) {
 }
 #endif
 
-void replay_text_layer_load(const Src *src) {
+void replay_text_layer_load(const ReplaySnapshot *src) {
     s32 i;
     for (i = 0; i < 0x2000; i++) {
-        ((s8 *)g_text_layer)[i] = src->data[i];
+        ((s8 *)g_text_layer.bytes)[i] = src->text_layer[i];
     }
 }
 
@@ -2440,10 +2430,10 @@ void replay_start_state_load(u8 *p) {
     g_p1_score_pending = *(s32 *)(p + 0x1E4);
     g_p2_score_pending = *(s32 *)(p + 0x1E8);
     for (i = 0; i < 90; i++) {
-        g_p1_score_cells_as_Bank90.a[i] = p[0x1EC + i];
+        g_score_display.rows.bytes.p1[i] = p[0x1EC + i];
     }
     for (i = 0; i < 90; i++) {
-        g_p1_score_cells_as_Bank90.b[i] = p[0x246 + i];
+        g_score_display.rows.bytes.p2[i] = p[0x246 + i];
     }
     for (i = 0; i < 10; i++) {
         g_extra_score_cells.pair.bytes.p1[i] = p[0x2A0 + i];
@@ -2691,10 +2681,10 @@ void replay_start_state_save(Buf2 *buf) {
     *(s32 *)(p + 0x1E4) = g_p1_score_pending;
     *(s32 *)(p + 0x1E8) = g_p2_score_pending;
     for (i = 0; i < 90; i++) {
-        buf->a[i] = g_p1_score_cells_as_Bank90.a[i];
+        buf->a[i] = g_score_display.rows.bytes.p1[i];
     }
     for (i = 0; i < 90; i++) {
-        buf->b[i] = g_p1_score_cells_as_Bank90.b[i];
+        buf->b[i] = g_score_display.rows.bytes.p2[i];
     }
     for (i = 0; i < 10; i++) {
         buf->c[i] = g_extra_score_cells.pair.bytes.p1[i];
@@ -3104,15 +3094,14 @@ void replay_snapshot_pointers_encode(u8 *base) {
     pointer_to_array_offset_swapped((void *)(base + 0x318C), (void *)g_enemy_entities_second, 0x32, 0x20);
     pointer_to_table_index((void *)(base + 0x3226), (void *)replay_targets_lives, 2);
     pointer_to_table_index((void *)(base + 0x324A), (void *)replay_targets_lives, 2);
-    for (n = 0; n < 0x5A; n += 10) {
-        pointer_to_array_offset((void *)(&((u8 (*)[10])(base + 0x32B6))[0][n]), (void *)((u16 *)g_text_layer), 0x800, 4);
-        pointer_to_array_offset((void *)(&((u8 (*)[10])(base + 0x3310))[0][n]), (void *)((u16 *)g_text_layer), 0x800, 4);
+    for (n = 0; n < (s32)sizeof(ScoreDigitRow); n += (s32)sizeof(ScoreCell)) {
+        pointer_to_array_offset((void *)SCORE_DIGIT_DESTINATION(((ReplaySnapshot *)base)->score_rows[0], n), (void *)((u16 *)g_text_layer.bytes), 0x800, 4);
+        pointer_to_array_offset((void *)SCORE_DIGIT_DESTINATION(((ReplaySnapshot *)base)->score_rows[1], n), (void *)((u16 *)g_text_layer.bytes), 0x800, 4);
     }
 }
 
 #pragma push
 #pragma opt_common_subs off
-extern u8 g_text_layer[];
 
 
 #ifdef DDPDOJ_PC
@@ -3125,11 +3114,11 @@ void replay_text_pointers_encode(s32 baseAddress)
 
     do {
 #ifdef DDPDOJ_PC
-        pointer_to_array_offset(baseAddress + entryOffset + 0x1EE, (u8 *)g_text_layer, 0x800, 4);
-        pointer_to_array_offset(baseAddress + entryOffset + 0x248, (u8 *)g_text_layer, 0x800, 4);
+        pointer_to_array_offset(baseAddress + entryOffset + 0x1EE, g_text_layer.bytes, 0x800, 4);
+        pointer_to_array_offset(baseAddress + entryOffset + 0x248, g_text_layer.bytes, 0x800, 4);
 #else
-        pointer_to_array_offset((void *)(entryOffset + baseAddress + 0x1EE), (void *)g_text_layer, 0x800, 4);
-        pointer_to_array_offset((void *)(entryOffset + baseAddress + 0x248), (void *)g_text_layer, 0x800, 4);
+        pointer_to_array_offset((void *)(entryOffset + baseAddress + 0x1EE), (void *)g_text_layer.bytes, 0x800, 4);
+        pointer_to_array_offset((void *)(entryOffset + baseAddress + 0x248), (void *)g_text_layer.bytes, 0x800, 4);
 #endif
         entryOffset += 0xA;
     } while (entryOffset < 0x5A);
@@ -3353,9 +3342,9 @@ void replay_snapshot_pointers_decode(u8 *base) {
     pointer_decode(base + 0x318C, ((u16 *)g_enemy_entities_second), 0x83);
     REPLAY_TABLE_DECODE(base + 0x3226, replay_targets_lives, 0x2);
     REPLAY_TABLE_DECODE(base + 0x324A, replay_targets_lives, 0x2);
-    for (n = 0; n < 0x5A; n += 10) {
-        pointer_decode(&((u8 (*)[10])(base + 0x32B6))[0][n], ((u16 *)g_text_layer), 0x82);
-        pointer_decode(&((u8 (*)[10])(base + 0x3310))[0][n], ((u16 *)g_text_layer), 0x82);
+    for (n = 0; n < (s32)sizeof(ScoreDigitRow); n += (s32)sizeof(ScoreCell)) {
+        pointer_decode((u8 *)SCORE_DIGIT_DESTINATION(((ReplaySnapshot *)base)->score_rows[0], n), ((u16 *)g_text_layer.bytes), 0x82);
+        pointer_decode((u8 *)SCORE_DIGIT_DESTINATION(((ReplaySnapshot *)base)->score_rows[1], n), ((u16 *)g_text_layer.bytes), 0x82);
     }
 }
 
@@ -3366,11 +3355,11 @@ void replay_text_pointers_decode(u8 *base)
 
     do {
 #ifdef DDPDOJ_PC
-        pointer_decode(base + offset + 0x1EE, (void *)g_text_layer, 0x82);
-        pointer_decode(base + offset + 0x248, (void *)g_text_layer, 0x82);
+        pointer_decode(base + offset + 0x1EE, (void *)g_text_layer.bytes, 0x82);
+        pointer_decode(base + offset + 0x248, (void *)g_text_layer.bytes, 0x82);
 #else
-        pointer_decode((void *)((u8 *)offset + (s32)base + 0x1EE), (void *)g_text_layer, 0x82);
-        pointer_decode((void *)((u8 *)(offset + (s32)base) + 0x248), (void *)g_text_layer, 0x82);
+        pointer_decode((void *)((u8 *)offset + (s32)base + 0x1EE), (void *)g_text_layer.bytes, 0x82);
+        pointer_decode((void *)((u8 *)(offset + (s32)base) + 0x248), (void *)g_text_layer.bytes, 0x82);
 #endif
         offset += 0xA;
     } while (offset < 0x5A);

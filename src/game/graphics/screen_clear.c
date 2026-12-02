@@ -1,3 +1,4 @@
+#include "text_layer.h"
 #include "common.h"
 
 void credit_display_changed_check_coins(void);
@@ -49,10 +50,9 @@ void scroll_state_reset(void) {
     bg_scroll_reset();
 }
 
-extern u8 g_text_layer[8192];
 
 void text_layer_clear(void) {
-    (*(s32 **)&reg_a0) = ((s32 *)g_text_layer);
+    (*(s32 **)&reg_a0) = ((s32 *)g_text_layer.words);
     reg_d0.h[0] = 0x7FF;
     do {
         *(*(s32 **)&reg_a0) = 0;
@@ -142,7 +142,7 @@ void layers_clear_all(void) {
 
 /* .bss (the compiler lays these out in reverse) */
 u8 g_bg_layer[16384];
-u8 g_text_layer[8192];
+TextLayer g_text_layer;
 #ifdef DEATH_LABEL
 u8 g_arcade_sprites[12000];
 #else
@@ -154,11 +154,6 @@ s32 g_text_palette[128];
 
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_002B4E28, g_text_layer, 0xd8);
-PC_DATA_ALIAS(D_002B5728, g_text_layer, 0x9d8);
-PC_DATA_ALIAS(D_002B5F28, g_text_layer, 0x11d8);
-PC_DATA_ALIAS(D_002B6828, g_text_layer, 0x1ad8);
 
 PC_DATA_ALIAS(D_002B6DF4, g_bg_layer, 0xa4);
 PC_DATA_ALIAS(D_002B6E0C, g_bg_layer, 0xbc);

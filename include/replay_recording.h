@@ -2,6 +2,7 @@
 #define DDPDOJ_REPLAY_RECORDING_H
 
 #include "player_tables.h"
+#include "score_cell.h"
 #include "player.h"
 #include "replay.h"
 
@@ -164,8 +165,7 @@ typedef struct {
     u16 p2_extend_setting;
     s32 p1_score_pending;
     s32 p2_score_pending;
-    u8 p1_score_cells[90];
-    u8 p2_score_cells[90];
+    ScoreDigitRow score_rows[2];
     u8 p1_extra_score[10];
     u8 p2_extra_score[10];
     /* 0x337C */ u8 other_337C[0xDC];

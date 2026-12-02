@@ -716,10 +716,6 @@ void rankings_set_defaults(void) {
     }
 }
 
-typedef struct {
-    u8 a[0x5A];
-    u8 b[0x5A];
-} Pair90;
 
 extern u16 g_p2_hyper_effect_delay;
 extern u16 g_p1_hyper_effect_delay;
@@ -788,7 +784,6 @@ extern u16 g_high_score_digits;
 extern u16 g_high_score_billions;
 extern s32 g_p2_position_trail[16];
 extern s32 g_p1_position_trail[16];
-extern Pair90 g_p1_score_cells_as_Pair90;
 extern u8 scores_reset_buffer[];
 
 void scores_reset(void) {
@@ -812,10 +807,10 @@ void scores_reset(void) {
     g_high_score_digits = 0;
     g_p1_score_digits = 0;
     for (i = 0; i < 0x5A; i++) {
-        g_p1_score_cells_as_Pair90.a[i] = 0;
+        g_score_display.rows.bytes.p1[i] = 0;
     }
     for (i = 0; i < 0x5A; i++) {
-        g_p1_score_cells_as_Pair90.b[i] = 0;
+        g_score_display.rows.bytes.p2[i] = 0;
     }
     for (i = 0; i < 0xA; i++) {
         g_extra_score_cells.pair.bytes.p1[i] = 0;
@@ -1120,21 +1115,19 @@ next_1:
 }
 
 extern Reg32 reg_d0;
-extern u16 g_p1_score_cells[96];
 
 
 void p1_score_cells_refresh(void) {
-    reg_a0 = (u8 *)((u32 *)((u8 *)g_p1_score_cells));
+    reg_a0 = (u8 *)((u32 *)((u8 *)g_score_display.rows.players[0].digits));
     reg_d0.w = g_p1_score;
     reg_d6.h[0] = g_p1_score_digits;
     reg_d4.w = reg_d0.w;
     score_cells_refresh();
 }
 
-extern u16 g_p2_score_cells[];
 
 void p2_score_cells_refresh(void) {
-    reg_a0 = ((u8 *)g_p2_score_cells);
+    reg_a0 = ((u8 *)g_score_display.rows.players[1].digits);
     reg_d0.w = g_p2_score;
     reg_d6.h[0] = g_p2_score_digits;
     reg_d4.w = reg_d0.w;
@@ -1153,16 +1146,16 @@ void score_cells_refresh(void) {
     reg_d1.h[0] = ENTITY(reg_a6)->flags.h;
     if (g_score_check_billions != reg_d1.h[0]) {
         reg_d7.h[0] = 1;
-        *(s16 *)(reg_a0 + 0) = 1;
+        ((ScoreCell *)reg_a0)->dirty = 1;
         reg_d1.h[0] += 0xC030;
-        *(u16 *)(reg_a0 + 6) = reg_d1.h[0];
+        ((ScoreCell *)reg_a0)->tile = reg_d1.h[0];
     }
     if (reg_d1.h[0] != 0) {
         reg_d7.h[0] = 1;
     }
     reg_d1.w = (u32)g_score_check_scratch;
-    goto next_2;
-loop_1:
+    goto advance_digit;
+compare_digit:
     reg_d2.w = 0xF;
     reg_tmp.w = reg_d0.w;
     reg_d0.w <<= 4;
@@ -1173,30 +1166,30 @@ loop_1:
     d2 = reg_d2.w & reg_d0.w;
     reg_d2.w = d2;
     if ((d2 == 0) && (reg_d7.h[0] == 0)) {
-        if (*(u16 *)(reg_a0 + 6) != 0) {
-            *(s16 *)(reg_a0 + 0) = 1;
-            *(u16 *)(reg_a0 + 6) = 0;
+        if (((ScoreCell *)reg_a0)->tile != 0) {
+            ((ScoreCell *)reg_a0)->dirty = 1;
+            ((ScoreCell *)reg_a0)->tile = 0;
         }
     } else {
         reg_d7.h[0] = 1;
-        if (*(u16 *)(reg_a0 + 6) == 0) {
-            goto next_1;
+        if (((ScoreCell *)reg_a0)->tile == 0) {
+            goto write_digit;
         }
         reg_d3.w = 0xF;
         reg_d3.w &= reg_d1.w;
         if (reg_d2.h[0] != reg_d3.h[0]) {
-next_1:
-            *(s16 *)(reg_a0 + 0) = 1;
+write_digit:
+            ((ScoreCell *)reg_a0)->dirty = 1;
             reg_d2.h[0] += 0xC030;
-            *(u16 *)(reg_a0 + 6) = reg_d2.h[0];
+            ((ScoreCell *)reg_a0)->tile = reg_d2.h[0];
         }
     }
-next_2:
-    reg_a0 += 0xA;
+advance_digit:
+    reg_a0 += sizeof(ScoreCell);
     tmp = reg_d5.h[0] - 1;
     reg_d5.h[0] = tmp;
     if (((s64) ((s64) (tmp & 0xFFFF) << 0x30) >> 0x30) >= 0) {
-        goto loop_1;
+        goto compare_digit;
     }
     reg_tmp7.w = reg_d7.w;
     reg_d7.h[1] = reg_d7.h[0];
