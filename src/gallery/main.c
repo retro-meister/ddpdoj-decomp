@@ -92,7 +92,6 @@ extern u32 g_frame_count;
 extern GalleryArchiveEntry g_gallery_archive[1];
 extern s32 g_archive_toc[0x200];
 extern s8 g_image_viewed_flags[256];
-extern s8 g_image_unlock_flags[0x100];
 
 static inline u64 getTex0Cbp(u64 tex0)
 {
@@ -210,27 +209,11 @@ s32 gallery_boot(void)
 }
 #endif
 
-#ifdef DDPDOJ_PC
-static s32 gallery_begin_frames(void)
-#else
-void gallery_run_loop(void)
-#endif
+static inline void gallery_init_image_grid(void)
 {
     s32 entryIndex;
-#ifndef DDPDOJ_PC
-    s32 ready;
-#endif
     s8 entryState;
 
-#ifdef DDPDOJ_PC
-    if (g_gallery != NULL) {
-        return 0;
-    }
-    g_gallery = calloc(1, sizeof(*g_gallery));
-    if (g_gallery == NULL) {
-        return 0;
-    }
-#endif
     g_frame_count = 0;
 
     for (entryIndex = 0x20; entryIndex >= 0; entryIndex--) {
@@ -238,12 +221,6 @@ void gallery_run_loop(void)
     }
 
     for (entryIndex = 0; entryIndex < 0x100; entryIndex++) {
-#ifdef DDPDOJ_PC
-        if ((u32)entryIndex >= sizeof(g_gallery_image_order)) {
-            g_image_unlock_flags[entryIndex] = 0;
-            continue;
-        }
-#endif
         entryState = g_image_unlock_flags[entryIndex];
         if (entryState != 0) {
             g_gallery->itemStatus[entryIndex] = entryState;
@@ -253,59 +230,42 @@ void gallery_run_loop(void)
 
     g_gallery->itemStatus[0x11] = 0;
     g_gallery->showHelp = 1;
-
-#ifdef DDPDOJ_PC
-    return 1;
 }
 
-s32 gallery_run_frame(void)
+static inline void gallery_update_and_draw(void)
 {
-    if (g_gallery == NULL || g_gallery->exitRequested) {
-        return 0;
+    gallery_init_frame_gs();
+    pad_update();
+
+    if (*(volatile s8 *)&g_pads[2].analogX < 0) {
+        g_pads[2].buttons |= SCE_PADLleft;
     }
-    if (g_gallery->assetError || g_cd_io_error || !pc_gs_begin_frame()) {
-        return -1;
+    if (*(volatile s8 *)&g_pads[2].analogX > 0) {
+        g_pads[2].buttons |= SCE_PADLright;
     }
-#endif
-    do {
+    if (*(volatile s8 *)&g_pads[2].analogY < 0) {
+        g_pads[2].buttons |= SCE_PADLup;
+    }
+    if (*(volatile s8 *)&g_pads[2].analogY > 0) {
+        g_pads[2].buttons |= SCE_PADLdown;
+    }
+
+    gallery_tick_and_render();
+}
+
 #ifndef DDPDOJ_PC
+void gallery_run_loop(void)
+{
+    s32 ready;
+
+    gallery_init_image_grid();
+    do {
         *T0_COUNT = 0;
         sceGsSwapDBuffDc(&g_gs_dbuff, g_frame_count);
-#endif
-        gallery_init_frame_gs();
-        pad_update();
-
-        if (*(volatile s8 *)&g_pads[2].analogX < 0) {
-            g_pads[2].buttons |= SCE_PADLleft;
-        }
-        if (*(volatile s8 *)&g_pads[2].analogX > 0) {
-            g_pads[2].buttons |= SCE_PADLright;
-        }
-        if (*(volatile s8 *)&g_pads[2].analogY < 0) {
-            g_pads[2].buttons |= SCE_PADLup;
-        }
-        if (*(volatile s8 *)&g_pads[2].analogY > 0) {
-            g_pads[2].buttons |= SCE_PADLdown;
-        }
-
-        gallery_tick_and_render();
-#ifndef DDPDOJ_PC
+        gallery_update_and_draw();
         sound_update();
-#endif
         pad_update_vibration();
-
         g_frame_count++;
-#ifdef DDPDOJ_PC
-    } while (0);
-    if (g_gallery->assetError || g_cd_io_error || !pc_gs_ok()) {
-        return -1;
-    }
-    if (g_gallery->exitRequested) {
-        gallery_exit_to_elf(0);
-        return 0;
-    }
-    return 1;
-#else
         ready = !sceGsSyncV(0);
 
         if (g_frame_count & 1) {
@@ -321,10 +281,42 @@ s32 gallery_run_frame(void)
     } while (!g_gallery->exitRequested);
 
     g_gallery = 0;
-#endif
+}
+#else
+static s32 gallery_begin_frames(void)
+{
+    if (g_gallery != NULL) return 0;
+    g_gallery = calloc(1, sizeof(*g_gallery));
+    if (g_gallery == NULL) return 0;
+
+    /* Saved flags beyond the thumbnail table cannot select an image. */
+    memset(g_image_unlock_flags + sizeof(g_gallery_image_order), 0,
+           sizeof(g_image_unlock_flags) - sizeof(g_gallery_image_order));
+    gallery_init_image_grid();
+    return 1;
 }
 
-#ifdef DDPDOJ_PC
+s32 gallery_run_frame(void)
+{
+    if (g_gallery == NULL || g_gallery->exitRequested) {
+        return 0;
+    }
+    if (g_gallery->assetError || g_cd_io_error || !pc_gs_begin_frame()) {
+        return -1;
+    }
+    gallery_update_and_draw();
+    pad_update_vibration();
+    g_frame_count++;
+    if (g_gallery->assetError || g_cd_io_error || !pc_gs_ok()) {
+        return -1;
+    }
+    if (g_gallery->exitRequested) {
+        gallery_exit_to_elf(0);
+        return 0;
+    }
+    return 1;
+}
+
 void gallery_end_frames(void)
 {
     if (g_gallery != NULL) {

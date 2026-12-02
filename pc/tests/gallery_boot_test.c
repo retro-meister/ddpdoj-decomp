@@ -171,7 +171,12 @@ int main(int argc, char **argv)
     gallery_end_frames();
     require(g_gallery == NULL && g_vram_load_buf == NULL, "Gallery frees its mode data");
     pc_gs_bind_gallery(renderer);
+    g_image_unlock_flags[0x90] = 2;
+    g_image_unlock_flags[0xFF] = 2;
     require(gallery_boot() == 1 && frame() == 1, "Re-enter Gallery in the same process");
+    require(!g_image_unlock_flags[0x90] && !g_image_unlock_flags[0xFF] &&
+            !g_gallery->itemStatus[0x90] && !g_gallery->itemStatus[0xFF],
+            "Discard unlock flags beyond the thumbnail table on re-entry");
     if (audio_device) {
         require(SDL_InitSubSystem(SDL_INIT_AUDIO) && pc_sfx_open_device(), "Open SDL playback");
         wait_for(GALLERY_MODE_GRID, 20);

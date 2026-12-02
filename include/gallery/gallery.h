@@ -195,6 +195,7 @@ extern void *g_dma_gif;
 extern void *g_pad_dma_buf;
 extern u8 g_pad_act_direct[6];
 extern GalleryContext *g_gallery;
+extern s8 g_image_unlock_flags[0x100];
 
 /* The host reports malformed disc assets to the caller of gallery_run_frame. */
 #ifdef DDPDOJ_PC
