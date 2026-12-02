@@ -18,10 +18,8 @@ void sceGifPkReset(sceGifPacket *packet);
 void sceGifPkTerminate(sceGifPacket *packet);
 s32 sceGifPkSize(sceGifPacket *packet);
 void sceGifPkAddGsData(sceGifPacket *packet, u64 data, ...);
-#ifdef DDPDOJ_PC
 void sceGifPkOpenGifTag(sceGifPacket *packet, unsigned __int128 tag);
 void sceGifPkCloseGifTag(sceGifPacket *packet);
 void sceGifPkAddGsAD(sceGifPacket *packet, s32 addr, u64 data);
-#endif
 
 #endif

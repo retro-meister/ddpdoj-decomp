@@ -536,10 +536,6 @@ typedef union {
     unsigned __int128 q;
 } GifTag;
 
-extern void sceGifPkOpenGifTag(sceGifPacket *packet, unsigned __int128 tag);
-extern void sceGifPkCloseGifTag(sceGifPacket *packet);
-extern void sceGifPkAddGsAD(sceGifPacket *packet, s32 addr, u64 data);
-
 GifTag g_frame_gif_tag = { { SCE_GIF_SET_TAG(0, 1, 0, 0, SCE_GIF_PACKED, 1), 0xE } };
 
 void frame_image_draw(u16 alpha) {

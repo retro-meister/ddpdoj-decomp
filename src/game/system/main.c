@@ -10,13 +10,6 @@
 #include "black_label.h"
 #include "task.h"
 
-#ifdef DDPDOJ_PC
-#include "game_loop.h"
-#include <stdio.h>
-#include <string.h>
-static u32 boot_phase;
-#endif
-
 void layers_reset(void);
 void layers_clear_all(void);
 void coin_init(void);
@@ -278,6 +271,10 @@ static inline s32 update_game_frame(void) {
 }
 
 #ifdef DDPDOJ_PC
+#include "game_loop.h"
+
+static u32 boot_phase;
+
 void game_boot_begin(void) {
     pc_arcade_address_init();
     boot_init_game();
