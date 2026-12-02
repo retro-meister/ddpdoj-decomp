@@ -3,6 +3,13 @@
 
 #include "pc_frame_regions.h"
 
+u32 g_cd_last_read_size;
+s8 g_cd_retry_timer;
+u32 g_cd_total_bytes_read;
+s8 g_cd_async_busy;
+s8 g_cd_async_state;
+sceCdlFILE g_cd_file;
+
 const PcFrameRegion pc_cd_regions[] = {
     PC_FRAME_REGION(g_cd_last_read_size),
     PC_FRAME_REGION(g_cd_retry_timer),

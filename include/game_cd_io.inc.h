@@ -125,12 +125,3 @@ void cd_search_file(const char *path)
         sceCdDiskReady(0);
     } while (sceCdSearchFile(&g_cd_file, path) == 0);
 }
-
-#ifdef DDPDOJ_PC
-u32 g_cd_last_read_size;
-s8 g_cd_retry_timer;
-u32 g_cd_total_bytes_read;
-s8 g_cd_async_busy;
-s8 g_cd_async_state;
-sceCdlFILE g_cd_file;
-#endif
