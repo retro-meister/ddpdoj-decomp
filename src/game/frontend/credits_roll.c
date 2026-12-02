@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "common.h"
 #include "black_label.h"
 #include "enemy.h"
@@ -9,17 +10,6 @@
  */
 
 #define CREDIT_LINES 50
-
-/* A line on screen; the lines live in the spare entity pool, 0x20 bytes each. */
-typedef struct {
-    /* 0x00 */ u16 active;
-    /* 0x02 */ u16 y;
-    /* 0x04 */ u16 x;
-    /* 0x06 */ u16 small_font;
-    /* 0x08 */ u8 unused_08[8];
-    /* 0x10 */ u16 text[2];       /* address of the string, high word first; -1: stop scrolling */
-    /* 0x14 */ u8 unused_14[0xC];
-} CreditLine;
 
 #define LINE(pointer) ((CreditLine *)(pointer))
 
@@ -81,7 +71,7 @@ static void prepare_black_label_credits(void)
 
 void credits_roll_begin(void)
 {
-    reg_a6 = (u8 *)g_spare_entities;
+    reg_a6 = (u8 *)g_spare_entities.credit_lines;
     reg_d7.w = CREDIT_LINES - 1;
 
     do {
@@ -115,7 +105,7 @@ void credits_roll_update(void) {
     goto move_lines;
 start_line:
     g_credits_roll.wait = 0;
-    reg_a6 = (u8 *)g_spare_entities;
+    reg_a6 = (u8 *)g_spare_entities.credit_lines;
     reg_d7.w = CREDIT_LINES - 1;
 find_free_line:
     if (LINE(reg_a6)->active != 0) goto try_next_slot;
@@ -133,7 +123,7 @@ try_next_slot:
     reg_d7.h[0] = tmp;
     if (((s64) ((s64) (tmp & 0xFFFF) << 0x30) >> 0x30) >= 0) goto find_free_line;
 move_lines:
-    reg_a6 = (u8 *)g_spare_entities;
+    reg_a6 = (u8 *)g_spare_entities.credit_lines;
     reg_d7.w = CREDIT_LINES - 1;
 move_line:
     if (LINE(reg_a6)->active == 0) goto next_line;

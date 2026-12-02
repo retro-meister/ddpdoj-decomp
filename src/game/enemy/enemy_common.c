@@ -1,3 +1,4 @@
+#include "game_address.h"
 #include "sprite_palette_data.h"
 #include "text_layer.h"
 #include "common.h"
@@ -288,12 +289,7 @@ typedef struct {
     u32 d7, d6, d5, d4, d3, d2, d1, d0;
 } NoticeSavedRegisters;
 
-#ifdef DDPDOJ_PC
-#define NOTICE_REGISTER_SECTION
-#else
-#define NOTICE_REGISTER_SECTION __attribute__((section(".sbss"), aligned(4)))
-#endif
-extern NoticeSavedRegisters settings_notice_registers NOTICE_REGISTER_SECTION;
+extern NoticeSavedRegisters settings_notice_registers PS2_SMALL_BSS;
 extern u32 g_settings_notice_fade;
 extern u16 g_settings_notice_shown;
 extern u8 g_settings_notice_fade_flags;
@@ -660,7 +656,7 @@ void enemy_remove_entry(void) {
     enemy_remove();
 }
 
-NoticeSavedRegisters settings_notice_registers NOTICE_REGISTER_SECTION;
+NoticeSavedRegisters settings_notice_registers PS2_SMALL_BSS;
 
 #ifdef DEATH_LABEL
 char *settings_notice_rapid_fire_texts[2] = {

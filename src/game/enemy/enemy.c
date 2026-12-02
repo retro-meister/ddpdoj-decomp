@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "player.h"
 #include "common.h"
 #include "entity.h"
@@ -32,12 +33,8 @@ void enemy_hitbox_debug_draw(void) {
 }
 
 extern u16 g_spawn_request_end;
-extern s16 D_0028E7D8;
-extern s16 D_0028E7DC;
-extern s16 D_0028E7E0;
 extern u16 g_enemy_count_second;
 extern u16 g_enemy_count;
-extern u16 D_0028E7EC;
 
 #ifndef DDPDOJ_PC
 /* The reset clears the entity pools as bytes through the first one's address: the
@@ -63,7 +60,7 @@ void enemies_reset(void) {
     }
 #ifdef DDPDOJ_PC
     memset(g_enemy_entities, 0, sizeof(g_enemy_entities));
-    memset(g_spare_entities, 0, sizeof(g_spare_entities));
+    memset(&g_spare_entities, 0, sizeof(g_spare_entities));
 #else
     for (i = 0; i < 0xC80; i++) {
         g_enemy_entities_as_bytes.first[i] = 0;
@@ -76,12 +73,12 @@ void enemies_reset(void) {
     }
 #endif
     g_spawn_request_end = 0;
-    D_0028E7D8 = 0;
-    D_0028E7DC = 0;
-    D_0028E7E0 = 0;
+    g_enemy_frame_effects.unread_00 = 0;
+    g_enemy_frame_effects.tanks_destroyed = 0;
+    g_enemy_frame_effects.tank_explosion_started = 0;
     g_enemy_count_second = 0;
     g_enemy_count = 0;
-    D_0028E7EC = 0;
+    g_occupied_enemy_slots = 0;
     for (i = 0; i < 0xC80; i++) {
         ((s8 *)g_spawn_requests)[i] = 0;
     }
@@ -253,7 +250,6 @@ typedef void (*Fn)();
 
 extern u16 g_enemy_count_second;
 extern u16 g_enemy_count;
-extern u16 D_0028E7EC;
 extern u16 g_side_scroll_step[];
 extern u8 *reg_call_target_as_u8_p;
 
@@ -261,7 +257,7 @@ void enemies_run(void) {
     u32 temp_s0;
 
     reg_a5 = (u8 *)&g_enemy_slots;
-    D_0028E7EC = 0;
+    g_occupied_enemy_slots = 0;
     g_enemy_count = 0;
     reg_d6.h[0] = 0x39;
     g_enemy_count_second = 0;
@@ -282,7 +278,7 @@ void enemies_run(void) {
             reg_d0.h[0] = *(u16 *)(reg_a5 + 4);
             reg_d0.h[0] += 1;
             if ((s16) *(u16 *)reg_a5 < 0) {
-                D_0028E7EC += 1;
+                g_occupied_enemy_slots += 1;
                 reg_d2.b[0] = *(u8 *)(reg_a5 + 0xC);
                 if (((s8) reg_d2.b[0] >= 0) && !(reg_d2.w & 0x20)) {
                     g_enemy_count += reg_d0.h[0];
@@ -293,9 +289,9 @@ void enemies_run(void) {
         }
         reg_a5 += 0x50;
     } while ((s16)(--reg_d6.h[0]) >= 0);
-    D_0028E7E0 = 0;
-    D_0028E7DC = 0;
-    D_0028E7D8 = 0;
+    g_enemy_frame_effects.tank_explosion_started = 0;
+    g_enemy_frame_effects.tanks_destroyed = 0;
+    g_enemy_frame_effects.unread_00 = 0;
 }
 
 s32 active_players_mask();
@@ -442,55 +438,54 @@ void enemy_start(void) {
     *(u16 *)reg_a5 = 0;
 }
 
-extern u32 D_0028DF3C;
-extern u32 D_0028DF40;
-extern u32 D_0028DF44;
+typedef struct { u32 d2, d1, d0; } SpawnRequestRegisters;
+extern SpawnRequestRegisters g_spawn_request_registers PS2_SMALL_BSS;
 void enemy_request_start(void) {
-    D_0028DF44 = reg_d0.w;
-    D_0028DF40 = reg_d1.w;
-    D_0028DF3C = reg_d2.sw;
+    g_spawn_request_registers.d0 = reg_d0.w;
+    g_spawn_request_registers.d1 = reg_d1.w;
+    g_spawn_request_registers.d2 = reg_d2.sw;
     reg_d1.h[0] = 0x80;
     spawn_request_alloc();
 }
 
 
 void spawn_request_add(void) {
-    D_0028DF40 = reg_d1.w;
-    D_0028DF44 = reg_d0.w;
-    D_0028DF3C = reg_d2.sw;
+    g_spawn_request_registers.d1 = reg_d1.w;
+    g_spawn_request_registers.d0 = reg_d0.w;
+    g_spawn_request_registers.d2 = reg_d2.sw;
     *(u16 *)&reg_d1 = 0;
     spawn_request_alloc(reg_d0.w);
 }
 
 
 void enemy_request_start_flags(void) {
-    D_0028DF44 = reg_d0.w;
-    D_0028DF40 = reg_d1.w;
-    D_0028DF3C = reg_d2.w;
+    g_spawn_request_registers.d0 = reg_d0.w;
+    g_spawn_request_registers.d1 = reg_d1.w;
+    g_spawn_request_registers.d2 = reg_d2.w;
     spawn_request_alloc(reg_d0.w);
 }
 
 
 void spawn_request_alloc() {
     reg_d2.h[0] = g_spawn_request_end;
-    if (reg_d2.h[0] == 0xC80) goto next_1;
+    if (reg_d2.h[0] == sizeof(g_spawn_requests)) goto use_spare_request;
     reg_a0 = (u8 *)g_spawn_requests;
     reg_a0 += reg_d2.h[0];
     *(u16 *) (reg_a0 + 2) = reg_d0.h[0];
-    *(u16 *) (reg_a0 + 4) = reg_d1.h[0];
-    *(s16 *) (reg_a0 + 0x12) = 0;
-    *(s16 *) (reg_a0 + 0x14) = 0;
-    reg_d2.h[0] += 0x50;
+    ENEMY_STATE(reg_a0)->entity_count = reg_d1.h[0];
+    ENEMY_STATE(reg_a0)->path[0] = 0;
+    ENEMY_STATE(reg_a0)->path[1] = 0;
+    reg_d2.h[0] += sizeof(EnemyState);
     g_spawn_request_end = reg_d2.h[0];
-    reg_d0.w = D_0028DF44;
-    reg_d1.w = D_0028DF40;
-    reg_d2.w = D_0028DF3C;
+    reg_d0.w = g_spawn_request_registers.d0;
+    reg_d1.w = g_spawn_request_registers.d1;
+    reg_d2.w = g_spawn_request_registers.d2;
     return;
-next_1:
+use_spare_request:
     reg_a0 = (u8 *)&g_spawn_request_spare;
-    reg_d0.w = D_0028DF44;
-    reg_d1.w = D_0028DF40;
-    reg_d2.w = D_0028DF3C;
+    reg_d0.w = g_spawn_request_registers.d0;
+    reg_d1.w = g_spawn_request_registers.d1;
+    reg_d2.w = g_spawn_request_registers.d2;
 }
 
 
@@ -1009,6 +1004,4 @@ void (*g_enemy_path_commands[12])() = {
 };
 
 /* .sbss (the compiler lays these out in reverse) */
-u32 D_0028DF44;
-u32 D_0028DF40;
-u32 D_0028DF3C;
+SpawnRequestRegisters g_spawn_request_registers PS2_SMALL_BSS;

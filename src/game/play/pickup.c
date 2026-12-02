@@ -417,8 +417,13 @@ void pickup_spawn_plain(void) {
     pickup_spawn();
 }
 
-extern u8 *D_0028DE8C;
-extern u32 D_0028DE90;
+typedef struct {
+    u8 *a0;
+    u32 d7;
+    u32 position_offset;
+} PickupSpawnRegisters;
+
+extern PickupSpawnRegisters g_pickup_spawn_registers PS2_SMALL_BSS;
 
 #ifdef DDPDOJ_BONUS_FEATURES
 void bee_pickup_spawn(void) {
@@ -429,8 +434,8 @@ void bee_pickup_spawn(void) {
     }
     reg_d1.w = 0;
     reg_d2.h[0] = (u8)reg_d2.h[0] << 2;
-    D_0028DE90 = reg_d7.w;
-    D_0028DE8C = reg_a0;
+    g_pickup_spawn_registers.d7 = reg_d7.w;
+    g_pickup_spawn_registers.a0 = reg_a0;
     reg_a0 = black_label_pickups + PICKUP_COUNT * PICKUP_SIZE;
     for (i = 0; i < BEE_PICKUP_COUNT; ++i, reg_a0 += PICKUP_SIZE) {
         if (*(u16 *)reg_a0 == 0) {
@@ -440,8 +445,8 @@ void bee_pickup_spawn(void) {
             return;
         }
     }
-    reg_d7.w = D_0028DE90;
-    reg_a0 = D_0028DE8C;
+    reg_d7.w = g_pickup_spawn_registers.d7;
+    reg_a0 = g_pickup_spawn_registers.a0;
     cond_flag = 1;
 }
 #endif
@@ -449,8 +454,8 @@ void bee_pickup_spawn(void) {
 void pickup_spawn(void) {
     u32 tmp;
 
-    D_0028DE90 = reg_d7.w;
-    D_0028DE8C = reg_a0;
+    g_pickup_spawn_registers.d7 = reg_d7.w;
+    g_pickup_spawn_registers.a0 = reg_a0;
     reg_a0 = (u8 *) ((u16 *)ACTIVE_PICKUPS);
     reg_d7.h[0] = 0x45;
 loop_1:
@@ -464,8 +469,8 @@ next_1:
     reg_d7.h[0] = tmp;
     if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
     cond_flag = 1;
-    reg_d7.w = D_0028DE90;
-    reg_a0 = D_0028DE8C;
+    reg_d7.w = g_pickup_spawn_registers.d7;
+    reg_a0 = g_pickup_spawn_registers.a0;
 }
 
 extern u16 g_side_scroll_step[];
@@ -1020,15 +1025,14 @@ void score_pickup_p2_homing_star_huge() {
     pickup_draw_when_crowded();
 }
 
-extern u32 D_0028DE94;
 
 void pickup_spawn_cancel(void) {
-    reg_d1.w = D_0028DE94;
+    reg_d1.w = g_pickup_spawn_registers.position_offset;
     g_bullet_count -= 1;
     (*(s16 *)((u8 *)(reg_a0) + (-6))) = 0;
     cond_flag = 0;
-    reg_d7.w = D_0028DE90;
-    reg_a0 = ((void *)D_0028DE8C);
+    reg_d7.w = g_pickup_spawn_registers.d7;
+    reg_a0 = ((void *)g_pickup_spawn_registers.a0);
 }
 
 #ifdef DDPDOJ_PC
@@ -1051,7 +1055,7 @@ void pickup_spawn_init(void) {
     *(u16 *) reg_a0 = reg_d0.h[0];
     *(u16 *) reg_a0 |= 0x8000;
     reg_a0 += 2;
-    D_0028DE94 = reg_d1.w;
+    g_pickup_spawn_registers.position_offset = reg_d1.w;
     reg_tmp1.h[1] = *(u16 *) (reg_a6 + 2);
     reg_tmp1.h[0] = *(u16 *) (reg_a6 + 4);
     reg_d1.w += reg_tmp1.w;
@@ -1086,7 +1090,7 @@ void pickup_spawn_init(void) {
         pickup_spawn_cancel();
         return;
     }
-    reg_d1.w = D_0028DE94;
+    reg_d1.w = g_pickup_spawn_registers.position_offset;
     *(u16 *) reg_a0 = *(u16 *) reg_a3;
     reg_a3 += 2;
     reg_a0 += 2;
@@ -1135,8 +1139,8 @@ void pickup_spawn_init(void) {
     ((Fn) *(u32 *) (((u8 *)pickup_spawn_init_table) + (reg_d0.h[0] & ~3)))();
 #endif
     reg_a1 = save_a1;
-    reg_d7.w = D_0028DE90;
-    reg_a0 = D_0028DE8C;
+    reg_d7.w = g_pickup_spawn_registers.d7;
+    reg_a0 = g_pickup_spawn_registers.a0;
 }
 
 s32 rng_next_unsigned();
@@ -2835,6 +2839,4 @@ BulletSavedAddress g_bullet_fire_saved_a0;
 s32 g_twin_boss_second_bullets;
 s32 g_twin_boss_first_bullets;
 #endif
-u32 D_0028DE94;
-u32 D_0028DE90;
-u8 *D_0028DE8C;
+PickupSpawnRegisters g_pickup_spawn_registers PS2_SMALL_BSS;

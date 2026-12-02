@@ -28,7 +28,7 @@ typedef struct {
     /* 0x16 */ u8 own[0x2A];
     /* 0x40 */ u16 path_speed_y;     /* what the present step moves it by every frame */
     /* 0x42 */ u16 path_speed_x;
-    /* 0x44 */ u8 own_44[4];
+    /* 0x44 */ PackedGameAddress next_damage_trigger;
     /* 0x48 */ u16 start_y;
     /* 0x4A */ u16 start_x;
     /* 0x4C */ u16 routine[2];       /* address of the routine run every frame, high word first */
@@ -63,7 +63,17 @@ extern Entity g_enemy_entities[150];
 extern Entity g_enemy_entities[100];
 #endif
 extern Entity g_enemy_entities_second[];
-extern Entity g_spare_entities[50];
+typedef struct {
+    /* 0x00 */ u16 unread_00;
+    /* 0x02 */ u16 unused_02;
+    u16 tanks_destroyed;
+    /* 0x06 */ u16 unused_06;
+    u16 tank_explosion_started;
+    /* 0x0A */ u16 unused_0A;
+} EnemyFrameEffects;
+
+extern EnemyFrameEffects g_enemy_frame_effects PS2_SMALL_BSS;
+extern u16 g_occupied_enemy_slots;
 
 /* An enemy kind's routines. */
 typedef struct {

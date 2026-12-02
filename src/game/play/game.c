@@ -1185,9 +1185,9 @@ void enemy_anims_clear(void) {
 }
 
 void enemy_anims_spawn_listed(void) {
-loop_1:
-    reg_tmp.h[1] = *(u16 *)(reg_a5 + 0x44);
-    reg_tmp.h[0] = *(u16 *)(reg_a5 + 0x46);
+check_next_threshold:
+    reg_tmp.h[1] = ENEMY_STATE(reg_a5)->next_damage_trigger[0];
+    reg_tmp.h[0] = ENEMY_STATE(reg_a5)->next_damage_trigger[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d0.h[0] = *(u16 *)reg_a1;
     reg_a1 += 2;
@@ -1200,15 +1200,15 @@ loop_1:
         return;
     }
     enemy_anim_spawn();
-    goto loop_1;
+    goto check_next_threshold;
 }
 
 void enemy_anims_spawn_listed_long(void) {
     u32 temp_s0;
 
-loop_1:
-    reg_tmp.h[1] = *(u16 *)(reg_a5 + 0x44);
-    reg_tmp.h[0] = *(u16 *)(reg_a5 + 0x46);
+check_next_threshold:
+    reg_tmp.h[1] = ENEMY_STATE(reg_a5)->next_damage_trigger[0];
+    reg_tmp.h[0] = ENEMY_STATE(reg_a5)->next_damage_trigger[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d1.h[1] = *(u16 *)reg_a1;
     reg_a1 += 2;
@@ -1225,7 +1225,7 @@ loop_1:
     }
     enemy_anim_spawn();
     reg_d0.w = temp_s0;
-    goto loop_1;
+    goto check_next_threshold;
 }
 
 
@@ -1243,8 +1243,8 @@ find_free_slot:
     if ((s16)(reg_d0.h[0] -= 1) >= 0) goto find_free_slot;
     reg_a1 += 0xC;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a1);
-    *(u16 *)(reg_a5 + 0x44) = reg_tmp.h[1];
-    *(u16 *)(reg_a5 + 0x46) = reg_tmp.h[0];
+    ENEMY_STATE(reg_a5)->next_damage_trigger[0] = reg_tmp.h[1];
+    ENEMY_STATE(reg_a5)->next_damage_trigger[1] = reg_tmp.h[0];
     cond_flag = 1;
     reg_d0.w = 0;
     reg_d0.h[0] -= 1;
@@ -1266,8 +1266,8 @@ initialize_slot:
     reg_a1 += 2;
     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a1);
-    *(u16 *)(reg_a5 + 0x44) = reg_tmp.h[1];
-    *(u16 *)(reg_a5 + 0x46) = reg_tmp.h[0];
+    ENEMY_STATE(reg_a5)->next_damage_trigger[0] = reg_tmp.h[1];
+    ENEMY_STATE(reg_a5)->next_damage_trigger[1] = reg_tmp.h[0];
     g_enemy_anims.active_count += 1;
     enemy_anim_init();
 }

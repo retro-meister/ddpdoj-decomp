@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "black_label.h"
 #include "common.h"
 #include "ps2_text.h"
@@ -122,7 +123,7 @@ void stage3_midboss_start(void) {
     reg_tmp.w = 0xF0001C00;
     ENTITY(reg_a6)->y.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->x.h = (u16) reg_tmp.h[0];
-    (*(u16 **)&reg_a0) = (u16 *)g_spare_entities;
+    (*(u16 **)&reg_a0) = (u16 *)g_spare_entities.stage3_body;
     reg_d1.h[1] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d0.w = 9;
@@ -152,7 +153,6 @@ void stage3_midboss_start(void) {
 typedef void (*Fn)();
 
 extern u8 stage3_midboss_mode_routines[];
-extern u8 D_002BDAA8[];
 s32 enemy_hitbox_debug_draw();
 s32 enemy_remove();
 s32 score_add_no_chain();
@@ -162,8 +162,6 @@ s32 vibration_start_pad1();
 s32 vibration_start_pad2();
 extern u16 g_enemy_signal_4;
 extern u16 g_side_scroll_step[];
-extern u16 D_002BDAA4[];
-extern u16 D_002BDAA6[];
 
 void stage3_midboss_main(void) {
     u32 saved;
@@ -201,11 +199,11 @@ next_3:
 next_1:
     reg_d0.h[1] = ENTITY(reg_a6)->y.h;
     reg_d0.h[0] = ENTITY(reg_a6)->x.h;
-    reg_a0 = (u8 *)D_002BDAA8;
-    p = (u8 *) D_002BDAA4;
+    reg_a0 = (u8 *)(g_spare_entities.stage3_body + 10);
+    p = (u8 *)&g_spare_entities.stage3_body[9];
     reg_a1 = p;
     reg_d1.w = 8;
-loop_1:
+shift_body_trail:
     reg_a1 -= 4;
     reg_d2.h[1] = *(u16 *)(reg_a1 + 0);
     reg_d2.h[0] = *(u16 *)(reg_a1 + 2);
@@ -213,12 +211,12 @@ loop_1:
     reg_a0 -= 4;
     *(u16 *)(reg_a0 + 0) = reg_d2.h[1];
     *(u16 *)(reg_a0 + 2) = reg_d2.h[0];
-    if ((s16) --reg_d1.h[0] >= 0) goto loop_1;
+    if ((s16) --reg_d1.h[0] >= 0) goto shift_body_trail;
     reg_d0.h[0] -= g_side_scroll_step[0];
     *(u16 *)(reg_a1 + 0) = reg_d0.h[1];
     *(u16 *)(reg_a1 + 2) = reg_d0.h[0];
     reg_d0.h[1] = *(u16 *)p;
-    reg_d0.h[0] = D_002BDAA6[0];
+    reg_d0.h[0] = g_spare_entities.stage3_body[9].x;
     ENTITY(reg_a6)[1].y.h = reg_d0.h[1];
     ENTITY(reg_a6)[1].x.h = reg_d0.h[0];
     ENTITY(reg_a6)[1].x.h -= 0x1000;

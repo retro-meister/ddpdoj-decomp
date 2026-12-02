@@ -54,11 +54,6 @@ typedef struct {
     u16 phase;
 } ScriptedDemoPlayback;
 
-#ifdef DDPDOJ_PC
-#define DEMO_SMALL_BSS
-#else
-#define DEMO_SMALL_BSS __attribute__((section(".sbss"), aligned(4)))
-#endif
-extern ScriptedDemoPlayback g_scripted_demo DEMO_SMALL_BSS;
+extern ScriptedDemoPlayback g_scripted_demo PS2_SMALL_BSS;
 
 #endif

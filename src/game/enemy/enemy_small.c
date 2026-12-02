@@ -634,8 +634,6 @@ void small_tank_b_start(void) {
 
 extern u16 small_tank_b_muzzles[];
 extern u16 small_tank_b_body_sprites[];
-extern s16 D_0028E7DC;
-extern s16 D_0028E7E0;
 extern u16 g_rank_10_16;
 
 void small_tank_b(void) {
@@ -688,8 +686,8 @@ next_50:
     reg_d0.w = 8;
     score_add();
     SMALL_TANK(reg_a5)->damage |= 0x80;
-    if ((u16)D_0028E7E0 != 0) goto next_110;
-    D_0028E7E0 = 1;
+    if ((u16)g_enemy_frame_effects.tank_explosion_started != 0) goto next_110;
+    g_enemy_frame_effects.tank_explosion_started = 1;
     reg_d0.w = 3;
     reg_a1 = (u8 *)((u16 *)small_tank_damaged_explosions);
     small_tank_explosion();
@@ -812,12 +810,12 @@ block_70:
     *(u16 *)(reg_a0 + 0x26) = 0xFE00;
     *(u16 *)(reg_a0 + 0x12) = 0;
     *(u16 *)(reg_a0 + 0x14) = 0;
-    if ((u16)D_0028E7E0 == 0) goto next_71;
+    if ((u16)g_enemy_frame_effects.tank_explosion_started == 0) goto next_71;
     *(u16 *)(reg_a0 + 0x12) = 0xFFFF;
 next_71:
-    D_0028E7E0 = 1;
-    (*(u16 *)&D_0028E7DC) += 1;
-    if (!((u16)D_0028E7DC & 1)) goto next_72;
+    g_enemy_frame_effects.tank_explosion_started = 1;
+    g_enemy_frame_effects.tanks_destroyed += 1;
+    if (!((u16)g_enemy_frame_effects.tanks_destroyed & 1)) goto next_72;
     reg_d0.w = 4;
     small_tank_wreck();
 next_72:

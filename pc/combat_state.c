@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "common.h"
 #include "spark.h"
 #include "combat_state.h"
@@ -13,8 +14,7 @@ extern u16 g_debris_count[8];
 extern Reg32 debris_spawn_state;
 extern u8 g_stage_enemy_cursor[32];
 extern u8 g_bullets[PC_BULLET_POOL_BYTES];
-extern u16 g_spawn_request_end, g_enemy_count, g_enemy_count_second, D_0028E7EC;
-extern s16 D_0028E7E0, D_0028E7DC, D_0028E7D8;
+extern u16 g_spawn_request_end, g_enemy_count, g_enemy_count_second;
 
 void pc_combat_capture(PcCombatPools *state)
 {
@@ -31,7 +31,7 @@ void pc_combat_capture(PcCombatPools *state)
     state->scenery_setups = pc_arcade_address_encode((uintptr_t)g_scenery.setups);
     state->enemies = g_enemy_slots;
     memcpy(state->entities, g_enemy_entities, sizeof(g_enemy_entities));
-    memcpy(state->spare_entities, g_spare_entities, sizeof(g_spare_entities));
+    memcpy(state->spare_entities, g_spare_entities.entities, sizeof(g_spare_entities));
     memcpy(state->requests, g_spawn_requests, sizeof(g_spawn_requests));
     state->spare_request = g_spawn_request_spare;
     memcpy(state->placement, g_stage_enemy_cursor, sizeof(g_stage_enemy_cursor));
@@ -39,10 +39,10 @@ void pc_combat_capture(PcCombatPools *state)
     state->request_end = g_spawn_request_end;
     state->enemy_count = g_enemy_count;
     state->second_count = g_enemy_count_second;
-    state->occupied = D_0028E7EC;
-    state->small_enemy_flag = D_0028E7E0;
-    state->small_enemy_counter = D_0028E7DC;
-    state->unread_counter = D_0028E7D8;
+    state->occupied = g_occupied_enemy_slots;
+    state->small_enemy_flag = g_enemy_frame_effects.tank_explosion_started;
+    state->small_enemy_counter = g_enemy_frame_effects.tanks_destroyed;
+    state->unread_counter = g_enemy_frame_effects.unread_00;
 }
 
 bool pc_combat_restore(const PcCombatPools *state)
@@ -63,7 +63,7 @@ bool pc_combat_restore(const PcCombatPools *state)
     g_scenery.setups = (ScenerySetup *)pc_arcade_address_decode(state->scenery_setups);
     g_enemy_slots = state->enemies;
     memcpy(g_enemy_entities, state->entities, sizeof(g_enemy_entities));
-    memcpy(g_spare_entities, state->spare_entities, sizeof(g_spare_entities));
+    memcpy(g_spare_entities.entities, state->spare_entities, sizeof(g_spare_entities));
     memcpy(g_spawn_requests, state->requests, sizeof(g_spawn_requests));
     g_spawn_request_spare = state->spare_request;
     memcpy(g_stage_enemy_cursor, state->placement, sizeof(g_stage_enemy_cursor));
@@ -71,9 +71,9 @@ bool pc_combat_restore(const PcCombatPools *state)
     g_spawn_request_end = state->request_end;
     g_enemy_count = state->enemy_count;
     g_enemy_count_second = state->second_count;
-    D_0028E7EC = state->occupied;
-    D_0028E7E0 = state->small_enemy_flag;
-    D_0028E7DC = state->small_enemy_counter;
-    D_0028E7D8 = state->unread_counter;
+    g_occupied_enemy_slots = state->occupied;
+    g_enemy_frame_effects.tank_explosion_started = state->small_enemy_flag;
+    g_enemy_frame_effects.tanks_destroyed = state->small_enemy_counter;
+    g_enemy_frame_effects.unread_00 = state->unread_counter;
     return true;
 }

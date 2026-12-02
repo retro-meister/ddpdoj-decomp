@@ -97,11 +97,8 @@ typedef struct {
 } RankingScreen;
 
 #ifdef DDPDOJ_PC
-#define RANKING_SCREEN_SECTION
 _Static_assert(sizeof(RankingScreen) == 16, "ranking screen state size");
-#else
-#define RANKING_SCREEN_SECTION __attribute__((section(".sbss"), aligned(4)))
 #endif
-extern RankingScreen g_ranking_screen RANKING_SCREEN_SECTION;
+extern RankingScreen g_ranking_screen PS2_SMALL_BSS;
 
 #endif

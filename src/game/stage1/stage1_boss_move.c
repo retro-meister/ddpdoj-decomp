@@ -1,3 +1,4 @@
+#include "spare_entities.h"
 #include "black_label.h"
 #include "common.h"
 #ifdef DDPDOJ_PC
@@ -96,7 +97,7 @@ s32 velocity_from_dir256();
 s32 direction_between();
 
 /* The last five positions of the body, oldest last; the side parts follow the body with this delay. */
-#define POSITION_HISTORY ((u16 *)g_spare_entities)
+
 
 void stage1_boss_parts_follow(void) {
     u32 t;
@@ -113,8 +114,8 @@ void stage1_boss_parts_follow(void) {
     reg_d1.w += 0xE0000000;
     ENTITY(reg_a6)[5].y.h = reg_d1.h[1];
     ENTITY(reg_a6)[5].x.h = reg_d1.h[0];
-    reg_a0 = (u8 *)&POSITION_HISTORY[10];
-    p = &POSITION_HISTORY[8];
+    reg_a0 = (u8 *)(g_spare_entities.stage1_body + 5);
+    p = &g_spare_entities.stage1_body[4].y;
     reg_a1 = (u8 *)p;
     reg_d1.w = 3;
 shift_history:
@@ -129,7 +130,7 @@ shift_history:
     *(u16 *)(reg_a1 + 2) = reg_d0.h[0];
     if (ENTITY(reg_a6)[1].misc.b.draw_layer != 0) goto right_side_done;
     reg_d0.h[1] = *p;
-    reg_d0.h[0] = POSITION_HISTORY[9];
+    reg_d0.h[0] = g_spare_entities.stage1_body[4].x;
     reg_tmp.h[1] = ENTITY(reg_a6)[1].offset_y.h;
     reg_tmp.h[0] = ENTITY(reg_a6)[1].offset_x.h;
     reg_d0.w += reg_tmp.w;
@@ -151,7 +152,7 @@ shift_history:
 right_side_done:
     if (ENTITY(reg_a6)[3].misc.b.draw_layer != 0) goto left_side_done;
     reg_d0.h[1] = *p;
-    reg_d0.h[0] = POSITION_HISTORY[9];
+    reg_d0.h[0] = g_spare_entities.stage1_body[4].x;
     reg_tmp.h[1] = ENTITY(reg_a6)[3].offset_y.h;
     reg_tmp.h[0] = ENTITY(reg_a6)[3].offset_x.h;
     reg_d0.w += reg_tmp.w;
@@ -211,7 +212,7 @@ void stage1_boss_move_enter(void) {
     direction_turn_toward();
     ENTITY(reg_a6)->move.b.dir = (u8) reg_d1.b[0];
     entity_velocity();
-    reg_a0 = (u8 *)POSITION_HISTORY;
+    reg_a0 = (u8 *)g_spare_entities.stage1_body;
     reg_d1.h[1] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d0.w = 4;

@@ -1,3 +1,4 @@
+#include "game_address.h"
 #include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
@@ -110,12 +111,9 @@ typedef struct {
 } PauseInput;
 
 #ifdef DDPDOJ_PC
-#define PAUSE_INPUT_SECTION
 _Static_assert(sizeof(PauseInput) == 0x14, "pause input snapshot size");
-#else
-#define PAUSE_INPUT_SECTION __attribute__((section(".sbss"), aligned(4)))
 #endif
-extern PauseInput g_input_before_pause PAUSE_INPUT_SECTION;
+extern PauseInput g_input_before_pause PS2_SMALL_BSS;
 extern s8 g_cd_async_state;
 extern s8 g_cd_async_busy;
 extern s8 g_stage_load_finished;
@@ -414,4 +412,4 @@ u8 executable_launch_table[160] = {
 #endif
 #endif
 
-PauseInput g_input_before_pause PAUSE_INPUT_SECTION;
+PauseInput g_input_before_pause PS2_SMALL_BSS;
