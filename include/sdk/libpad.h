@@ -26,8 +26,8 @@ s32 scePadGetReqState(s32 port, s32 slot);
 s32 scePadInfoAct(s32 port, s32 slot, s32 actno, s32 term);
 s32 scePadInfoMode(s32 port, s32 slot, s32 term, s32 offs);
 s32 scePadSetMainMode(s32 port, s32 slot, s32 offs, s32 lock);
-void scePadSetActDirect(s32 port, s32 slot, u8 *data);
-s32 scePadSetActAlign(s32 port, s32 slot, u8 *data);
+s32 scePadSetActDirect(s32 port, s32 slot, const u8 *data);
+s32 scePadSetActAlign(s32 port, s32 slot, const u8 *data);
 s32 scePadInfoPressMode(s32 port, s32 slot);
 s32 scePadEnterPressMode(s32 port, s32 slot);
 

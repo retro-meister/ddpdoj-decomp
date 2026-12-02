@@ -21,6 +21,13 @@ static void send_event(Uint32 type, SDL_JoystickID id) {
     pc_pad_handle_event(&event);
 }
 
+static bool SDLCALL record_rumble(void *userdata, Uint16 low, Uint16 high) {
+    Uint16 *motors = userdata;
+    motors[0] = low;
+    motors[1] = high;
+    return true;
+}
+
 static void tick(void) {
     SDL_UpdateGamepads();
     pc_pad_capture();
@@ -34,7 +41,12 @@ int main(void) {
     description.type = SDL_JOYSTICK_TYPE_GAMEPAD;
     description.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
     description.naxes = SDL_GAMEPAD_AXIS_COUNT;
+    Uint16 motors[2] = {0};
+    description.Rumble = record_rumble;
+    description.userdata = motors;
     SDL_JoystickID player_one = SDL_AttachVirtualJoystick(&description);
+    description.Rumble = NULL;
+    description.userdata = NULL;
     SDL_JoystickID player_two = SDL_AttachVirtualJoystick(&description);
     require(player_one && player_two, "Attach two virtual gamepads");
     send_event(SDL_EVENT_GAMEPAD_ADDED, player_one);
@@ -43,10 +55,16 @@ int main(void) {
     SDL_Joystick *second = SDL_OpenJoystick(player_two);
     require(first && second, "Open virtual joystick state");
     pad_init_system();
-    for (int i = 0; i < 3; ++i) {
+    /* The vibration-capable pad negotiates its actuators before its first read. */
+    for (int i = 0; i < 5; ++i) {
         tick();
     }
     require(g_pad_held[0] == 0 && g_pad_held[1] == 0, "Both controllers start neutral");
+
+    const u8 vibration[6] = {1, 42};
+    require(scePadSetActDirect(0, 0, vibration) == 1 && motors[0] == 42 * 257 && motors[1] == 65535,
+            "Player one's controller accepts both motor strengths");
+    require(scePadSetActDirect(1, 0, vibration) == 0, "Player two has no vibration motors");
 
     require(SDL_SetJoystickVirtualButton(first, SDL_GAMEPAD_BUTTON_SOUTH, true), "Press player one's Cross");
     require(SDL_SetJoystickVirtualButton(second, SDL_GAMEPAD_BUTTON_EAST, true), "Press player two's Circle");

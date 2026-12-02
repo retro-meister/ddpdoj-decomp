@@ -184,16 +184,17 @@ s32 scePadInfoAct(s32 port, s32 slot, s32 actno, s32 term) {
     return SDL_GetBooleanProperty(properties, SDL_PROP_GAMEPAD_CAP_RUMBLE_BOOLEAN, false) ? 2 : 0;
 }
 
-s32 scePadSetActAlign(s32 port, s32 slot, u8 *data) {
+s32 scePadSetActAlign(s32 port, s32 slot, const u8 *data) {
     (void)data;
     return scePadInfoAct(port, slot, -1, 0) != 0;
 }
 
-void scePadSetActDirect(s32 port, s32 slot, u8 *data) {
-    if (scePadInfoAct(port, slot, -1, 0)) {
-        SDL_RumbleGamepad(ports[port].gamepad, (Uint16)(data[1] * 257u),
-                         data[0] ? 65535 : 0, 60);
+s32 scePadSetActDirect(s32 port, s32 slot, const u8 *data) {
+    if (!scePadInfoAct(port, slot, -1, 0)) {
+        return 0;
     }
+    return SDL_RumbleGamepad(ports[port].gamepad, (Uint16)(data[1] * 257u),
+                             data[0] ? 65535 : 0, 60);
 }
 
 s32 scePadInfoPressMode(s32 port, s32 slot) {

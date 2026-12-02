@@ -764,26 +764,30 @@ void vram_clear_all(void)
 
 #include "screen_fade.inc.h"
 
+/* Retail loads slot zero before the port argument in these two calls. */
+#pragma push
+#pragma opt_propagation off
 void vibration_stop_all(void)
 {
-    s32 zero;
+    s32 slot = 0;
 
     g_pad_vib_state_p1 = 0;
     g_pad_vib_state_p2 = 0;
     g_pad_act_direct[1] = 0;
-    scePadSetActDirect(zero = 0, zero, g_pad_act_direct);
+    scePadSetActDirect(0, slot, g_pad_act_direct);
     scePadSetActDirect(1, 0, g_pad_act_direct);
 }
 
 
 void vibration_stop_pad1(void) {
-    s32 zero;
+    s32 slot = 0;
 
     g_pad_vib_state_p1 = 0;
     g_pad_act_direct[1] = 0;
-    scePadSetActDirect(zero = 0, zero, g_pad_act_direct);
+    scePadSetActDirect(0, slot, g_pad_act_direct);
 }
 
+#pragma pop
 
 void vibration_stop_pad2(void) {
     g_pad_vib_state_p2 = 0;
