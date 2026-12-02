@@ -13,11 +13,6 @@
 extern BombDisplayTable bomb_display_data;
 #include "score_cell.h"
 #include "pickups.h"
-#ifdef DDPDOJ_PC
-#include "pc_replay_storage.h"
-#include "pc_player_state.h"
-#include <string.h>
-#endif
 #include "enemy.h"
 #include "ground.h"
 #include "player.h"
@@ -2158,6 +2153,7 @@ void replay_snapshot_load(u8 *p) {
 
 
 #ifdef DDPDOJ_PC
+#include "pc_player_state.h"
 extern u8 *g_stage_base_ranks;
 
 void pc_player_state_capture(PcPlayerState *state) {
@@ -2710,6 +2706,8 @@ void replay_start_state_save(ReplayStageStart *buf) {
 extern s32 g_replay_pointer_not_found;
 
 #ifdef DDPDOJ_PC
+#include "pc_replay_storage.h"
+
 static u16 replay_halfword(const u8 *entry)
 {
     return entry[0] | ((u16)entry[1] << 8);

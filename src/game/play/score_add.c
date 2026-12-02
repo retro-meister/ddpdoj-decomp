@@ -9,9 +9,6 @@
 #include "score_cell.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
-#ifdef DDPDOJ_PC
-#include "pc_replay_storage.h"
-#endif
 #include "score_tables.h"
 s32 bcd_add_registers(u32 *left, u32 *right);
 #include "player.h"
@@ -1205,6 +1202,7 @@ block_end:
 
 
 #ifdef DDPDOJ_PC
+#include "pc_replay_storage.h"
 #define SCORE_CELL_ADDRESS(row) (REPLAY_TEXT_PS2_BASE + (row) * sizeof(g_text_layer.rows[0]) + 54 * sizeof(TextLayerCell))
 
 

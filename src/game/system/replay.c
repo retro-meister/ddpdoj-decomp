@@ -5,10 +5,6 @@
 #include "common.h"
 #include "player_palette.h"
 #include "pickups.h"
-#ifdef DDPDOJ_PC
-#include "pc_replay_frame.h"
-#include <string.h>
-#endif
 #include "task.h"
 #include "sdk/ps2sdk.h"
 #include "replay.h"
@@ -1408,9 +1404,8 @@ ReplayHeader g_replay_header;
 ReplayHeader g_replay_header_saved;
 #ifndef DDPDOJ_PC
 ReplayRecording g_recorded_replay;
-#endif
-
-#ifdef DDPDOJ_PC
+#else
+#include "pc_replay_frame.h"
 
 void pc_replay_frame_capture(PcReplayFrame *state) {
     state->recording = g_recorded_replay;

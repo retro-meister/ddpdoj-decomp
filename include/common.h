@@ -2,9 +2,6 @@
 #define DDPDOJ_COMMON_H
 
 #include "types.h"
-#ifdef DDPDOJ_PC
-#include "pc_arcade_address.h"
-#endif
 
 #define SJIS(s) s
 
@@ -78,18 +75,13 @@ extern u8 *reg_atmp; /* scratch address register (exchanges) */
     (words)[0] = reg_tmp.h[1]; \
     (words)[1] = reg_tmp.h[0]
 
-/* Full-width storage for saved address registers on the host. */
-#ifdef DDPDOJ_PC
-typedef uintptr_t ArcadeSavedAddress;
-#else
-typedef s32 ArcadeSavedAddress;
-#endif
-
 /* Game cursors advance four bytes per entry in a native pointer table. */
 #define ARCADE_POINTER_OFFSET(bytes) ((bytes) * (sizeof(void *) / 4))
 
 /* Packed game addresses use two 16-bit words, high word first. */
 #ifdef DDPDOJ_PC
+#include "pc_arcade_address.h"
+typedef uintptr_t ArcadeSavedAddress;
 #define ARCADE_ADDRESS_ENCODE(address) pc_arcade_address_encode((uintptr_t)(address))
 #define ARCADE_ADDRESS_DECODE(type, slot) ((type)pc_arcade_address_decode((u32)(slot)))
 #define ARCADE_POINTER_TABLE_AT(type, table, byte_offset) ((type)(table)[(byte_offset) / 4])
@@ -105,6 +97,7 @@ static inline u32 arcade_pointer_list_word(const void *pointer)
     (words)[1] = (u16)slot; \
 } while (0)
 #else
+typedef s32 ArcadeSavedAddress;
 #define ARCADE_ADDRESS_ENCODE(address) ((u32)(address))
 #define ARCADE_ADDRESS_DECODE(type, slot) ((type)(slot))
 #define ARCADE_POINTER_TABLE_AT(type, table, byte_offset) (*(type *)((u8 *)(table) + (byte_offset)))

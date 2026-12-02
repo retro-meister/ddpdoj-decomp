@@ -361,10 +361,6 @@ void battleship_first(void) {
     enemy_set_entity_count(6);
 }
 
-#ifndef DDPDOJ_PC
-/* The retail load addresses the first byte through gp. */
-extern u8 battleship_initial_state_byte;
-#endif
 extern u16 g_enemy_signal_f;
 extern u16 g_enemy_signal_e;
 extern u16 g_enemy_signal_d;
@@ -380,7 +376,11 @@ void battleship_start(void) {
 #ifdef DDPDOJ_PC
     reg_a0 = (u8 *)&battleship_start_data;
 #else
-    reg_a0 = &battleship_initial_state_byte;
+    {
+        /* The retail load addresses the first byte through gp. */
+        extern u8 battleship_initial_state_byte;
+        reg_a0 = &battleship_initial_state_byte;
+    }
 #endif
     reg_d0.w = 3;
     enemy_set_task_state();

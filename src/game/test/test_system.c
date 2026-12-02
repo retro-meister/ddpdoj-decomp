@@ -169,13 +169,7 @@ void test_system_print_values(void) {
     reg_d0.w = 0;
     reg_d0.b[0] = (u8) g_test_cursor;
     printer = test_system_value_printers[reg_d0.h[0]];
-#ifdef DDPDOJ_PC
-    if (printer == (ValuePrinter)-1) {
-        reg_d0.w = (u32)-1;
-        return;
-    }
-#endif
-    reg_d0.w = ARCADE_ADDRESS_ENCODE(printer);
+    reg_d0.w = arcade_pointer_list_word((const void *)printer);
     if (reg_d0.w != -1U) {
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_d0.w);
         reg_d7.h[0] = 2;
