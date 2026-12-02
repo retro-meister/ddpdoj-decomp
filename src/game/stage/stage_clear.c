@@ -174,7 +174,7 @@ s32 p1_next_stage_setup();                            /* extern */
 s32 p2_next_stage_setup();                            /* extern */
 s32 boss_hit_state_clear();                            /* extern */
 #ifdef DEATH_LABEL
-extern u8 death_D_00290DC0;
+extern u8 g_death_label_round;
 extern u16 g_game_completed;
 #endif
 extern u16 g_score_panel_intro;
@@ -191,7 +191,7 @@ void next_stage_begin(void) {
     p2_next_stage_setup();
     g_score_panel_intro = 0;
 #ifdef DEATH_LABEL
-    if (death_D_00290DC0 == 0) {
+    if (g_death_label_round == 0) {
         reg_d0.h[0] = 7;
     } else {
         g_game_completed = 1;

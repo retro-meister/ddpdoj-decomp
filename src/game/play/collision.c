@@ -265,7 +265,7 @@ extern u8 g_pickups[3080];
 extern u16 g_attract_demo;
 extern u16 g_stage;
 extern u8 g_death_boss_form;
-extern u8 death_D_00290DC0;
+extern u8 g_death_label_round;
 #endif
 
 void player_collisions(void) {
@@ -825,7 +825,7 @@ loop_130:
 #ifdef DEATH_LABEL
                     base = reg_d5.h[0];
                     gain = base;
-                    if (death_D_00290DC0 == 0) {
+                    if (g_death_label_round == 0) {
                         if (g_sim_rules.death_power_style == 2) {
                             gain = 0;
                         }
@@ -975,7 +975,7 @@ done_140:
                 if (g_game_mode == 2) {
 #ifdef DEATH_LABEL
                     gain = 0x208;
-                    if (death_D_00290DC0 == 0) {
+                    if (g_death_label_round == 0) {
                         if (g_sim_rules.death_power_style == 2) {
                             gain = 0;
                         }

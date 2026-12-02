@@ -38,7 +38,7 @@ extern u16 g_enemy_signal_5;
 extern u16 g_damage_blink_counter;
 extern u16 g_bomb_entities[24];
 #ifdef DEATH_LABEL
-extern u8 death_D_00290DC0;
+extern u8 g_death_label_round;
 #endif
 
 void stage4_boss_take_damage(void) {
@@ -125,7 +125,7 @@ damage_found:
 #ifdef DEATH_LABEL
     hp = reg_d2.w;
     if (hp != 0) {
-        if (death_D_00290DC0 == 0) {
+        if (g_death_label_round == 0) {
             if (g_sim_rules.death_power_style == 2) {
                 hp = 0;
             }

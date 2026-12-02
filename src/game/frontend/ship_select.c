@@ -370,7 +370,7 @@ s32 fade_white_start();
 s32 fade_reset();
 extern u8 g_default_text_palette[];
 extern u8 g_game_mode;
-extern u8 D_0028E7B4;
+extern u8 g_starting_player_mask;
 #endif
 
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -485,7 +485,7 @@ void ship_select_task(void) {
                 g_sim_rules.p2_ship_type = 0xFF;
                 g_sim_rules.p2_power_style = 0xFF;
                 g_sim_rules.death_power_style = 0xFF;
-                if (D_0028E7B4 & 1) {
+                if (g_starting_player_mask & 1) {
                     g_sim_rules.p1_ship_type = *(u8 *)(reg_a5 + 9);
                     g_sim_rules.p1_power_style = *(u8 *)(reg_a5 + 5);
                     g_sim_rules.death_power_style = g_sim_rules.p1_power_style;

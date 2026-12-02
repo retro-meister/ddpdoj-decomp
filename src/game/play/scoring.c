@@ -113,11 +113,11 @@ extern u16 g_loop;
 extern u16 g_stage;
 
 #ifdef DEATH_LABEL
-extern u8 death_D_00290DC0;
+extern u8 g_death_label_round;
 #endif
 
 void rank_entry_fill(void) {
-    *(u16 *)(reg_a4 + 0) = MAIN_OR_DEATH_LABEL(g_loop, death_D_00290DC0);
+    *(u16 *)(reg_a4 + 0) = MAIN_OR_DEATH_LABEL(g_loop, g_death_label_round);
     *(u16 *)(reg_a4 + 2) = g_stage;
     if (g_game_completed != 0) {
         *(u16 *)(reg_a4 + 0) = 1;
@@ -1008,7 +1008,7 @@ extern u16 g_high_score_digits;
 extern u16 g_high_score_billions;
 extern u8 g_simulation_active;
 #ifdef DEATH_LABEL
-extern u8 death_D_00290DBC;
+extern u8 g_death_round_restore_scores;
 extern s16 g_player2[];
 extern s16 g_player1[];
 extern s32 g_replay_start_p1_score;
@@ -1027,7 +1027,7 @@ void score_pending_apply_side(void) {
     u32 *t3;
 
 #ifdef DEATH_LABEL
-    if (death_D_00290DBC != 0) {
+    if (g_death_round_restore_scores != 0) {
         if (g_player1[0] < 0) {
             g_extra_score_cells.pair.players[0].attributes = 0;
             g_extra_score_cells.pair.players[0].dirty = 1;

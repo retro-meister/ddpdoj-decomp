@@ -59,8 +59,8 @@ extern u16 g_loop;
 extern u16 g_stage;
 
 #ifdef DEATH_LABEL
-extern u8 death_D_00290850;
-extern u8 death_D_00290DC0;
+extern u8 g_death_final_stage_extend_sound_played;
+extern u8 g_death_label_round;
 #endif
 
 void p1_stage_clear_reward(void) {
@@ -99,7 +99,7 @@ void p1_stage_clear_reward(void) {
     if ((g_game_mode == 2) || ((g_loop != 0) && GAME_RULE(((g_p1_stage_misses == 0) || (g_p1_stage_bomb_used == 0)),
             !g_p1_continued && !g_p1_stage_misses && !g_p1_lives))) {
 #ifdef DEATH_LABEL
-        if (death_D_00290DC0 == 0)
+        if (g_death_label_round == 0)
 #endif
         {
         temp_a0 = g_p1_lives;
@@ -107,9 +107,9 @@ void p1_stage_clear_reward(void) {
             g_p1_lives = temp_a0 + 1;
             hud_p1_lives_put();
 #ifdef DEATH_LABEL
-            if (death_D_00290850 == 0) {
+            if (g_death_final_stage_extend_sound_played == 0) {
                 if (g_stage == 4) {
-                    death_D_00290850 = 1;
+                    g_death_final_stage_extend_sound_played = 1;
                 }
                 sfx_extend();
             }
@@ -145,8 +145,8 @@ extern u16 g_p2_continued;
 extern u16 g_p2_lives;
 
 #ifdef DEATH_LABEL
-extern u8 death_D_00290850;
-extern u8 death_D_00290DC0;
+extern u8 g_death_final_stage_extend_sound_played;
+extern u8 g_death_label_round;
 #endif
 
 void p2_stage_clear_reward(void) {
@@ -185,7 +185,7 @@ void p2_stage_clear_reward(void) {
     if ((g_game_mode == 2) || ((g_loop != 0) && GAME_RULE(((g_p2_stage_misses == 0) || (g_p2_stage_bomb_used == 0)),
             !g_p2_continued && !g_p2_stage_misses && !g_p2_lives))) {
 #ifdef DEATH_LABEL
-        if (death_D_00290DC0 == 0)
+        if (g_death_label_round == 0)
 #endif
         {
         temp_a0 = g_p2_lives;
@@ -193,9 +193,9 @@ void p2_stage_clear_reward(void) {
             g_p2_lives = temp_a0 + 1;
             hud_p2_lives_put();
 #ifdef DEATH_LABEL
-            if (death_D_00290850 == 0) {
+            if (g_death_final_stage_extend_sound_played == 0) {
                 if (g_stage == 4) {
-                    death_D_00290850 = 1;
+                    g_death_final_stage_extend_sound_played = 1;
                 }
                 sfx_extend();
             }
@@ -1387,7 +1387,7 @@ void player_spawn_timers_set(void) {
 s32 p1_hyper_end();
 s32 p2_hyper_end();
 #ifdef DEATH_LABEL
-extern u8 death_D_00290DC0;
+extern u8 g_death_label_round;
 extern u16 g_hyper_bullet_speed;
 extern u16 g_bullet_speed_bonus;
 #endif
@@ -1464,7 +1464,7 @@ void player_displays_reset(void) {
 #ifdef DEATH_LABEL
     if (reg_a6 == ((u8 *)g_player1)) {
         PLAYER(reg_a6)->flags.b[0] &= 0xFE;
-        if (death_D_00290DC0 == 0) {
+        if (g_death_label_round == 0) {
             g_p1_hyper_items_pending = 4;
             g_p1_hyper_gauge = 0x95F;
         } else {
@@ -1474,7 +1474,7 @@ void player_displays_reset(void) {
         g_p1_hyper_total = 0xF;
     } else {
         PLAYER(reg_a6)->flags.b[0] &= 0xFE;
-        if (death_D_00290DC0 == 0) {
+        if (g_death_label_round == 0) {
             g_p2_hyper_items_pending = 4;
             g_p2_hyper_gauge = 0x95F;
         } else {
@@ -1507,7 +1507,7 @@ void player_displays_reset(void) {
     reg_d5.b[0] *= 2;
     PLAYER(reg_a6)->bombs.b.capacity = (u8) reg_d5.b[0];
 #ifdef DEATH_LABEL
-    if (death_D_00290DC0 == 0) {
+    if (g_death_label_round == 0) {
         PLAYER(reg_a6)->bombs.b.count = (u8) PLAYER(reg_a6)->bombs.b.capacity;
     } else {
         PLAYER(reg_a6)->bombs.b.count = 0;

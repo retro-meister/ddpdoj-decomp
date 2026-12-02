@@ -5998,7 +5998,7 @@ extern u16 g_pause_loop_choice;
 extern u16 g_pause_stage_choice;
 extern u16 g_loop;
 #ifdef DEATH_LABEL
-extern u8 death_D_00290DC0;
+extern u8 g_death_label_round;
 #endif
 extern u16 g_stage;
 extern u8 g_pause_input_delay;
@@ -6015,7 +6015,7 @@ void pause_begin(void) {
     g_pause_box_fade_state = 1;
     g_menu_fade_state = 1;
     g_menu_left_panel_alpha = 0;
-    g_pause_loop_choice = MAIN_OR_DEATH_LABEL(g_loop, death_D_00290DC0);
+    g_pause_loop_choice = MAIN_OR_DEATH_LABEL(g_loop, g_death_label_round);
     g_pause_stage_choice = g_stage;
     if (g_pause_stage_choice == 0) {
         g_pause_stage_choice = 1;
@@ -6039,7 +6039,7 @@ extern Pair g_menu_wallpapers_as_Pair_a[];
 extern u16 g_pause_player;
 extern u8 g_stage_jump_state;
 #ifdef DEATH_LABEL
-extern u8 death_D_00290DC0;
+extern u8 g_death_label_round;
 #endif
 extern s8 g_pause_menu_cursor;
 s32 streams_resume();
@@ -6192,7 +6192,7 @@ void pause_menu_update(void) {
         }
         break;
     }
-    MAIN_OR_DEATH_LABEL(g_loop, death_D_00290DC0) = g_pause_loop_choice;
+    MAIN_OR_DEATH_LABEL(g_loop, g_death_label_round) = g_pause_loop_choice;
 }
 
 void pause_end(void) {
@@ -7412,10 +7412,10 @@ void result_menu_draw(void) {
 s32 g_menu_card_save_step;
 s32 g_menu_card_load_step;
 #ifdef DEATH_LABEL
-u8 death_D_00290DC0 __attribute__((aligned(4)));
-u8 death_D_00290DBC;
-u32 death_D_00290DB8;
-u32 death_D_00290DB4;
+u8 g_death_label_round __attribute__((aligned(4)));
+u8 g_death_round_restore_scores;
+Reg32 g_death_round_p1_saved_max_hits;
+Reg32 g_death_round_p2_saved_max_hits;
 #endif
 s8 g_disc_notice_step __attribute__((aligned(4)));
 s8 disc_notice_draw_state_2 __attribute__((aligned(4)));
@@ -10516,14 +10516,14 @@ extern u8 simulation_doll_codes[];
 extern u8 g_game_mode;
 extern u8 g_game_frame_ran;
 extern s8 g_bomb_panel_seen;
-extern u8 D_0028E7B4;
+extern u8 g_starting_player_mask;
 #ifdef DEATH_LABEL
-extern u8 death_D_00290DC0;
-extern u8 death_D_00290DBC;
+extern u8 g_death_label_round;
+extern u8 g_death_round_restore_scores;
 extern u8 g_death_boss_form;
-extern u8 death_D_00290850;
-extern u32 death_D_00290DB8;
-extern u32 death_D_00290DB4;
+extern u8 g_death_final_stage_extend_sound_played;
+extern Reg32 g_death_round_p1_saved_max_hits;
+extern Reg32 g_death_round_p2_saved_max_hits;
 extern u16 g_p1_max_hits;
 extern u16 g_p2_max_hits;
 extern u16 g_loop;
@@ -10569,7 +10569,7 @@ void simulation_task_begin() {
     g_sim_rules.loop = 1;
     g_sim_rules.ship_stock.h = 0;
     g_sim_rules.extend.h = 3;
-    if (death_D_00290DC0 == 0) {
+    if (g_death_label_round == 0) {
         if (g_sim_rules.death_power_style == 2) {
             g_sim_rules.ship_stock.h = 3;
         }
@@ -10584,28 +10584,28 @@ void simulation_task_begin() {
     }
     g_sim_rules.task_step = 0;
     g_death_boss_form = 0;
-    death_D_00290850 = 0;
-    death_D_00290DBC = 0;
+    g_death_final_stage_extend_sound_played = 0;
+    g_death_round_restore_scores = 0;
     g_game_frame_ran = 0;
     g_bomb_panel_seen = 0;
     g_replay_file_finalized = 0;
-    if (death_D_00290DC0 != 0) {
+    if (g_death_label_round != 0) {
         replay_scores_snapshot();
         reg_d0.h[0] = 10;
-        death_D_00290DB8 = g_p1_max_hits;
-        death_D_00290DB4 = g_p2_max_hits;
+        g_death_round_p1_saved_max_hits.w = g_p1_max_hits;
+        g_death_round_p2_saved_max_hits.w = g_p2_max_hits;
         task_start();
         *(u16 *)(reg_a0 + 4) = g_sim_rules.stage;
     }
     stage_doors_clear();
-    printf("death round[%d]\n", death_D_00290DC0);
+    printf("death round[%d]\n", g_death_label_round);
 #else
     g_game_mode = 2;
     g_sim_rules.p1_ship_type = 0xFF;
     g_sim_rules.p1_power_style = 0xFF;
     g_sim_rules.p2_ship_type = 0xFF;
     g_sim_rules.p2_power_style = 0xFF;
-    if (D_0028E7B4 & 1) {
+    if (g_starting_player_mask & 1) {
         g_sim_rules.p1_ship_type = simulation_ship_codes[0];
         g_sim_rules.p1_power_style = simulation_doll_codes[0];
     } else {
@@ -10673,10 +10673,10 @@ extern u16 g_score_panel_intro;
 extern u16 g_loop;
 #ifdef DEATH_LABEL
 s32 fade_reset();
-extern u8 death_D_00290DC0;
-extern u8 death_D_00290DBC;
-extern u32 death_D_00290DB8;
-extern u32 death_D_00290DB4;
+extern u8 g_death_label_round;
+extern u8 g_death_round_restore_scores;
+extern Reg32 g_death_round_p1_saved_max_hits;
+extern Reg32 g_death_round_p2_saved_max_hits;
 extern u16 g_p1_max_hits;
 extern u16 g_p2_max_hits;
 #endif
@@ -10737,17 +10737,17 @@ void simulation_task_run() {
         simulation_ships_start(g_sim_rules.difficulty.b[0]);
         g_pad_input_locked = 1;
 #ifdef DEATH_LABEL
-        if (death_D_00290DC0 != 0) {
-            death_D_00290DBC = 1;
-            g_p1_max_hits = (*(u16 *)&death_D_00290DB8);
-            g_p2_max_hits = (*(u16 *)&death_D_00290DB4);
+        if (g_death_label_round != 0) {
+            g_death_round_restore_scores = 1;
+            g_p1_max_hits = g_death_round_p1_saved_max_hits.h[0];
+            g_p2_max_hits = g_death_round_p2_saved_max_hits.h[0];
         }
 #endif
         g_sim_rules.task_step += 1;
         break;
 #ifdef DEATH_LABEL
     case 17:
-        death_D_00290DBC = 0;
+        g_death_round_restore_scores = 0;
         g_sim_rules.task_step += 1;
         break;
 #endif
@@ -10884,10 +10884,10 @@ const PcFrameRegion pc_menu_regions[] = {
     PC_FRAME_REGION(g_menu_card_save_step),
     PC_FRAME_REGION(g_menu_card_load_step),
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(death_D_00290DC0),
-    PC_FRAME_REGION(death_D_00290DBC),
-    PC_FRAME_REGION(death_D_00290DB8),
-    PC_FRAME_REGION(death_D_00290DB4),
+    PC_FRAME_REGION(g_death_label_round),
+    PC_FRAME_REGION(g_death_round_restore_scores),
+    PC_FRAME_REGION(g_death_round_p1_saved_max_hits),
+    PC_FRAME_REGION(g_death_round_p2_saved_max_hits),
 #endif
     PC_FRAME_REGION(g_disc_notice_step),
     PC_FRAME_REGION(disc_notice_draw_state_2),

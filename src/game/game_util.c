@@ -5,13 +5,12 @@
 extern u16 decimal_place_values[16];
 
 #ifdef DEATH_LABEL
-extern u8 death_D_00290DC0;
-#else
+extern u8 g_death_label_round;
 #endif
 
 void credits_task_finish(void) {
 #ifdef DEATH_LABEL
-    death_D_00290DC0 = 1;
+    g_death_label_round = 1;
     task_reset_all();
     reg_d0.h[0] = 0x15;
     task_start();

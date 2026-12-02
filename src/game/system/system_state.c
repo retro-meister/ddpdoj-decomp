@@ -150,7 +150,7 @@ u8 g_p2_stage_start_timer __attribute__((aligned(4)));
 u8 g_death_boss_form __attribute__((aligned(4)));
 u8 g_twin_boss_bullet_speed_limit __attribute__((aligned(4)));
 u8 g_twin_boss_bullets_halved __attribute__((aligned(4)));
-u8 death_D_00290850 __attribute__((aligned(4)));
+u8 g_death_final_stage_extend_sound_played __attribute__((aligned(4)));
 #endif
 #ifndef DEATH_LABEL
 u8 g_stage_select_choice __attribute__((aligned(4)));
@@ -426,7 +426,7 @@ const PcFrameRegion pc_system_regions[] = {
     PC_FRAME_REGION(g_twin_boss_bullets_halved),
 #endif
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(death_D_00290850),
+    PC_FRAME_REGION(g_death_final_stage_extend_sound_played),
 #endif
     { NULL, 0 },
 };

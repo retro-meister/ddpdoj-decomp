@@ -153,13 +153,13 @@ block_3:
 
 s32 screen_clear_unused();                            /* extern */
 s32 slowdown_reset();                            /* extern */
-extern u8 D_0028E7B4;
+extern u8 g_starting_player_mask;
 
 void attract_step_begin(void) {
     *(s8 *)(reg_a5 + 3) = 1;
     reg_d0.h[0] = *(u16 *)(reg_a5 + 4);
     attract_step_set();
-    D_0028E7B4 = 0;
+    g_starting_player_mask = 0;
     D_0028E7B8 = 0;
     screen_clear_unused();
     slowdown_reset();
@@ -631,13 +631,13 @@ void attract_step_caution_text() {
     }
 }
 
-extern u8 D_0028E7B4;
+extern u8 g_starting_player_mask;
 
 void attract_step_ship_select(void) {
     task_reset_all();
     reg_d0.h[0] = TASK_SHIP_SELECT;
     task_start();
-    *(u8 *)(reg_a0 + 5) = (u8) D_0028E7B4;
+    *(u8 *)(reg_a0 + 5) = (u8) g_starting_player_mask;
 }
 
 extern u8 simulation_ship_codes[];
@@ -702,8 +702,8 @@ void attract_step_game_start(void) {
 }
 
 #ifdef DEATH_LABEL
-extern u8 D_0028E7B4;
-extern u8 death_D_00290DC0;
+extern u8 g_starting_player_mask;
+extern u8 g_death_label_round;
 #endif
 
 void attract_step_mode2_start(void) {
@@ -711,7 +711,7 @@ void attract_step_mode2_start(void) {
     void text_palette_load(void);
     g_game_mode = 2;
 #ifdef DEATH_LABEL
-    death_D_00290DC0 = 0;
+    g_death_label_round = 0;
 #endif
     task_reset_all();
     text_layer_clear();
@@ -721,7 +721,7 @@ void attract_step_mode2_start(void) {
     reg_d0.h[0] = MAIN_OR_DEATH_LABEL(0x15, 9);
     task_start();
 #ifdef DEATH_LABEL
-    *((u8 *)((s32 *)reg_a0) + 5) = D_0028E7B4;
+    *((u8 *)((s32 *)reg_a0) + 5) = g_starting_player_mask;
 #endif
 }
 
@@ -843,19 +843,22 @@ void attract_start_button_check(void) {
 s32 p1_credit_spend_one();
 s32 p2_credit_spend_one();
 void start_buttons_take_credits(void) {
-    D_0028E7B4 = 0;
+    g_starting_player_mask = 0;
     if (g_pad_trigger[0] & 0x20) {
         p1_credit_spend_one();
         if (cond_flag == 0) {
-            D_0028E7B4 |= 1;
+            g_starting_player_mask |= 1;
         }
     }
     if (g_pad_trigger[1] & 0x20) {
         p2_credit_spend_one();
-        if ((cond_flag == 0) && ((g_setting_start_round == 0) || (D_0028E7B4 == 0))) {
-            D_0028E7B4 |= 2;
+        if ((cond_flag == 0) && ((g_setting_start_round == 0) || (g_starting_player_mask == 0))) {
+            g_starting_player_mask |= 2;
         }
-    }    if (D_0028E7B4 != 0) { return; }
+    }
+    if (g_starting_player_mask != 0) {
+        return;
+    }
 }
 
 #ifndef DEATH_LABEL

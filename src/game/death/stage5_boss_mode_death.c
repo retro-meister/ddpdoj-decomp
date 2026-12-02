@@ -47,14 +47,14 @@ const BulletLimits g_twin_boss_bullet_limits[2][3][5] = {
 };
 extern u8 g_twin_boss_bullets_halved;
 extern u8 g_twin_boss_bullet_speed_limit;
-extern u8 death_D_00290DC0;
+extern u8 g_death_label_round;
 
 void twin_boss_set_bullet_limits(u8 attack) {
     u8 type;
 
     type = g_sim_rules.death_power_style / 2 - 1;
-    g_twin_boss_bullet_speed_limit = g_twin_boss_bullet_limits[death_D_00290DC0][type][attack].speed_limit;
-    g_twin_boss_bullets_halved = g_twin_boss_bullet_limits[death_D_00290DC0][type][attack].halved;
+    g_twin_boss_bullet_speed_limit = g_twin_boss_bullet_limits[g_death_label_round][type][attack].speed_limit;
+    g_twin_boss_bullets_halved = g_twin_boss_bullet_limits[g_death_label_round][type][attack].halved;
 }
 
 s32 boss_phase_start();
