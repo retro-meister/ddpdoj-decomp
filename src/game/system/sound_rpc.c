@@ -58,6 +58,11 @@ void music_play(s32 arg0, s32 arg1);
 #ifdef DDPDOJ_PC
 #include "pc_sound.h"
 
+static inline int music_command_failed(s32 result)
+{
+    return result < 0;
+}
+
 s32 sound_rpc_call(s32 command, s32 firstWord, s32 secondWord)
 {
     return pc_sound_command(command, firstWord, secondWord, 0);
@@ -68,6 +73,12 @@ s32 sound_rpc_call3(s32 command, s32 firstWord, s32 secondWord, s32 thirdWord)
     return pc_sound_command(command, firstWord, secondWord, thirdWord);
 }
 #else
+/* Retail playback ignores errors from these commands. */
+static inline int music_command_failed(s32 result)
+{
+    return 0;
+}
+
 s32 sound_rpc_bind(void) {
     s32 last;
     s32 delay;
@@ -1091,14 +1102,10 @@ void music_play(s32 arg0, s32 arg1) {
     } else {
         sound_rpc_call(0x80C0, 0, 0);
     }
-#ifdef DDPDOJ_PC
-    if (sound_rpc_call(0x160, g_bgm_files[arg0].size, g_bgm_files[arg0].lba) < 0) {
+    if (music_command_failed(sound_rpc_call(0x160, g_bgm_files[arg0].size, g_bgm_files[arg0].lba))) {
         g_music_started = 0;
         return;
     }
-#else
-    sound_rpc_call(0x160, g_bgm_files[arg0].size, g_bgm_files[arg0].lba);
-#endif
     g_bgm_fade_state[0].curVol = 0x64;
     g_bgm_fade_state[0].startVol = g_bgm_fade_state[0].curVol;
     sound_rpc_call(EZBGM_CMD_SET_VOL, 0x7FFF7FFF, 0);
@@ -1118,17 +1125,12 @@ void sound_update(void) {
 
 
 void music_start_when_ready(void) {
-#ifdef DDPDOJ_PC
     s32 status = sound_rpc_call(EZBGM_CMD_GET_STATUS, 0, 0);
-    if (status < 0) {
+    if (music_command_failed(status)) {
         g_music_started = 0;
         return;
     }
-    if (status == 0 && sound_rpc_call(EZBGM_CMD_START, 0, 0) == 0) {
-#else
-    if (sound_rpc_call(EZBGM_CMD_GET_STATUS, 0, 0) == 0) {
-        sound_rpc_call(EZBGM_CMD_START, 0, 0);
-#endif
+    if (status == 0 && !music_command_failed(sound_rpc_call(EZBGM_CMD_START, 0, 0))) {
         g_music_started = 0;
         g_bgm_fade_state[0].isStopped = 0;
         g_bgm_fade_state[0].isPaused = 0;
