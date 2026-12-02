@@ -7,7 +7,7 @@
 
 /* .sbss (the compiler lays these out in reverse) */
 #ifndef DEATH_LABEL
-u16 D_0028E4B0;
+u16 g_name_entry_player_mask;
 #endif
 s32 g_ranking_password_alphabet_size;
 Reg32 reg_d0;
@@ -238,7 +238,7 @@ _Static_assert(offsetof(CoinSlot, result) == 4, "coin pulse result offset");
 
 const PcFrameRegion pc_system_regions[] = {
 #ifndef DEATH_LABEL
-    PC_FRAME_REGION(D_0028E4B0),
+    PC_FRAME_REGION(g_name_entry_player_mask),
 #endif
     PC_FRAME_REGION(g_ranking_password_alphabet_size),
     PC_FRAME_REGION(reg_d0),

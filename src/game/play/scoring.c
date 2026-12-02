@@ -924,12 +924,11 @@ s32 bcd_add_registers(u32 *arg0, u32 *arg1) {
 
 extern s32 g_p2_extend_score;
 extern s32 g_p1_extend_score;
-extern u16 D_0028E76C;
 extern u16 g_p2_lives;
 extern u16 g_p1_lives;
 
 void score_pending_apply(void) {
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)(&(*(s32 *)&D_0028E76C)), g_p1_score);
+    reg_a0 = (u8 *)(&g_p1_score + 1);
     reg_a1 = (u8 *)(&g_p1_score_pending);
     reg_a2 = (u8 *)(&g_p1_extend_score);
     reg_a3 = (u8 *)(&(*(s32 *)&g_p1_lives));
@@ -937,7 +936,7 @@ void score_pending_apply(void) {
     reg_a6 = (u8 *)(&(*(s32 *)&g_p1_score_billions));
     reg_d7.w = 0;
     score_pending_apply_side();
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)(&(*(s32 *)&g_p1_score)), g_p2_score);
+    reg_a0 = (u8 *)(&g_p2_score + 1);
     reg_a1 = (u8 *)(&g_p2_score_pending);
     reg_a2 = (u8 *)(&g_p2_extend_score);
     reg_a3 = (u8 *)(&(*(s32 *)&g_p2_lives));
@@ -990,6 +989,10 @@ void score_pending_apply_side(void) {
         }
         g_score_check_billions = 0;
         g_score_check_scratch = 0;
+#ifdef DDPDOJ_PC
+        /* Restore skips the score predecrement and compares the following word. */
+        reg_a0 = reg_d7.h[0] ? (u8 *)&g_p1_score : (u8 *)&g_ranking_screen.entry.word;
+#endif
         goto no_extend;
     }
 #endif
@@ -1004,14 +1007,9 @@ void score_pending_apply_side(void) {
             *(u32 *)(reg_a1 - 4) = (u32) reg_d6.w;
             return;
         }
-#ifdef DDPDOJ_PC
-        g_score_check_scratch = *(s32 *)reg_a0;
-        g_score_check_billions = ENTITY(reg_a6)->flags.h;
-#else
         g_score_check_scratch = *(s32 *)(reg_a0 - 4);
         g_score_check_billions = ENTITY(reg_a6)->flags.h;
         reg_a0 -= 4;
-#endif
         reg_a1 -= 4;
         cond_flag = 0;
         reg_d6.h[0] = 0;

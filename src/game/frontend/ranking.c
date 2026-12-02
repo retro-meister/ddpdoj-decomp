@@ -19,16 +19,12 @@ void ranking_names_draw(void);
 void ranking_scores_draw(void);
 void ranking_continues_draw(void);
 
-extern s16 D_0028E774;
 
 void ranking_screen_time_reset(void) {
-    D_0028E774 = 0xF0;
+    g_ranking_screen.display_frames = 0xF0;
 }
 
 s32 fade_in();
-extern u16 D_0028E76C;
-extern u32 D_0028E770;
-extern u16 D_0028E778;
 
 void ranking_screen_begin(void) {
     u32 save_d0;
@@ -63,9 +59,9 @@ void ranking_screen_begin(void) {
     save_a5 = reg_a5;
     save_a6 = reg_a6;
     music_stop();
-    D_0028E770 = (u16)(D_0028E76C = 0);
-    D_0028E778 = 0;
-    D_0028E774 = 0xF0;
+    g_ranking_screen.fade_handle = (u16)(g_ranking_screen.entry.halves.unread_00 = 0);
+    g_ranking_screen.phase = 0;
+    g_ranking_screen.display_frames = 0xF0;
     reg_a0 = (u8 *)&ranking_entry_fade;
     fade_in();
     reg_d1.w = save_d1;
@@ -82,7 +78,7 @@ void ranking_screen_begin(void) {
     reg_a4 = save_a4;
     reg_a5 = save_a5;
     reg_a6 = save_a6;
-    D_0028E770 = reg_d0.w;
+    g_ranking_screen.fade_handle = reg_d0.w;
     reg_d0.w = save_d0;
 }
 
@@ -103,7 +99,6 @@ extern u32 reg_save2_d3;
 extern u32 reg_save2_d2;
 extern u32 reg_save2_d1;
 extern u32 reg_save2_d0;
-extern u16 D_0028E778;
 
 void ranking_screen_update(void) {
     reg_save2_d0 = reg_d0.w;
@@ -121,26 +116,26 @@ void ranking_screen_update(void) {
     reg_save2_a4 = reg_a4;
     reg_save2_a5 = reg_a5;
     reg_save2_a6 = reg_a6;
-    if (D_0028E778 == 0) {
-        reg_d0.w = D_0028E770;
+    if (g_ranking_screen.phase == 0) {
+        reg_d0.w = g_ranking_screen.fade_handle;
         fade_is_running();
         if (cond_flag == 0) {
             fade_release();
-            D_0028E778 = 1;
+            g_ranking_screen.phase = 1;
         }
     }
     if (g_ranking_opened_from_menu == 0) {
-        if (D_0028E778 == 1) {
-            (*(u16 *)&D_0028E774) -= 1;
-            if ((u16)D_0028E774 == 0) {
+        if (g_ranking_screen.phase == 1) {
+            g_ranking_screen.display_frames -= 1;
+            if (g_ranking_screen.display_frames == 0) {
                 reg_a0 = (u8 *)&ranking_exit_fade;
                 fade_to_black();
-                D_0028E770 = reg_d0.w;
-                D_0028E778 = 2;
+                g_ranking_screen.fade_handle = reg_d0.w;
+                g_ranking_screen.phase = 2;
             }
         }
-        if (D_0028E778 == 2) {
-            reg_d0.w = D_0028E770;
+        if (g_ranking_screen.phase == 2) {
+            reg_d0.w = g_ranking_screen.fade_handle;
             fade_is_running();
             if (cond_flag == 0) {
                 fade_release();
@@ -159,9 +154,9 @@ void ranking_screen_update(void) {
         ranking_names_draw();
         ranking_scores_draw();
         ranking_continues_draw();
-        goto block_11;
+        goto finish_update;
     }
-block_11:
+finish_update:
     cond_flag = 1;
     reg_d0.w = reg_save2_d0;
     reg_d1.w = reg_save2_d1;

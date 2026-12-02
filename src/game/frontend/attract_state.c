@@ -4,7 +4,7 @@
 
 /* .sbss (the compiler lays these out in reverse) */
 u16 g_attract_step __attribute__((aligned(4)));
-u16 D_0028E7B8 __attribute__((aligned(4)));
+u16 g_attract_prompt_frames __attribute__((aligned(4)));
 u8 g_starting_player_mask __attribute__((aligned(4)));
 
 #ifdef DDPDOJ_PC
@@ -12,7 +12,7 @@ u8 g_starting_player_mask __attribute__((aligned(4)));
 
 const PcFrameRegion pc_attract_regions[] = {
     PC_FRAME_REGION(g_attract_step),
-    PC_FRAME_REGION(D_0028E7B8),
+    PC_FRAME_REGION(g_attract_prompt_frames),
     PC_FRAME_REGION(g_starting_player_mask),
     { NULL, 0 },
 };

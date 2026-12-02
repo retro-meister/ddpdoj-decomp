@@ -8,9 +8,7 @@
 #include "black_label.h"
 #ifdef DDPDOJ_PC
 #include "arcade_gameplay.h"
-s32 bcd_add_registers(u32 *left, u32 *right);
 #else
-s32 bcd_add_registers(Reg32 *, Reg32 *);
 s32 deferred_text_clear();
 s32 deferred_text_put();
 void p1_boss_hits_score();
@@ -20,6 +18,7 @@ void p2_boss_hits_score();
 #include "pc_replay_storage.h"
 #endif
 #include "score_tables.h"
+s32 bcd_add_registers(u32 *left, u32 *right);
 #include "player.h"
 #include "entity.h"
 
@@ -49,11 +48,7 @@ void hud_p2_caption_put(void);
 void bcd_word_increment(void) {
     reg_d0.w = 1;
     reg_d2.w = (u32) *((u16 *)reg_a0);
-#ifdef DDPDOJ_PC
     bcd_add_registers(&reg_d0.w, &reg_d2.w);
-#else
-    bcd_add_registers(&reg_d0, &reg_d2);
-#endif
     *(*(u16 **)&reg_a0) = reg_d2.h[0];
 }
 
@@ -80,7 +75,7 @@ block_7:
                 if (reg_d1.w & 4) {
                     p1_boss_hit();
                 } else {
-                    reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p2_extend_table, g_p1_score_pending);
+                    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
                     score_value_add();
                 }
             }
@@ -92,7 +87,7 @@ block_7:
                 p2_boss_hit();
                 return;
             }
-            reg_a0 = SCORE_VALUE_TARGET(&(*(u8 *)&g_p1_score_pending), g_p2_score_pending);
+            reg_a0 = (u8 *)(&g_p2_score_pending + 1);
             score_value_add();
         }
     }
@@ -102,11 +97,11 @@ extern s32 g_p1_score_pending;
 
 void score_add_masked(void) {
     if (reg_d1.w & 0x10) {
-        reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p2_extend_table, g_p1_score_pending);
+        reg_a0 = (u8 *)(&g_p1_score_pending + 1);
         score_value_add();
     }
     if (reg_d1.w & 8) {
-        reg_a0 = SCORE_VALUE_TARGET((u8 *)(&g_p1_score_pending), g_p2_score_pending);
+        reg_a0 = (u8 *)(&g_p2_score_pending + 1);
         score_value_add();
     }
 }
@@ -114,12 +109,12 @@ void score_add_masked(void) {
 
 
 void score_add_p1(void) {
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p2_extend_table, g_p1_score_pending);
+    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
     score_value_add();
 }
 
 void score_add_p2(void) {
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)(&g_p1_score_pending), g_p2_score_pending);
+    reg_a0 = (u8 *)(&g_p2_score_pending + 1);
     score_value_add();
 }
 
@@ -290,7 +285,7 @@ block_11:
     g_p1_hits = 0;
 block_12:
     reg_d0.w = reg_d3.w;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p2_extend_table, g_p1_score_pending);
+    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
     score_value_add();
     g_p1_chain_first_score = reg_d3.w;
     g_p1_chain_first_score_shown = reg_d3.w;
@@ -318,14 +313,14 @@ next_2:
         g_p1_max_hits = g_p1_hits;
     }
     reg_d0.w = reg_d3.w;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p1_hit10_anim_count, g_p1_chain_points);
+    reg_a0 = (u8 *)(&g_p1_chain_points + 1);
     score_value_add();
     reg_d0.w = (u32)g_p1_chain_points;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&(*(u32 *)&g_p1_chain_points), g_p1_chain_points_shown);
+    reg_a0 = (u8 *)(&g_p1_chain_points_shown + 1);
     score_value_add();
     p1_combo_timer_add();
     reg_d0.w = (u32)g_p1_chain_points;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p2_extend_table, g_p1_score_pending);
+    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
     score_value_add();
     if ((s32) g_p1_hits < 0x10) {
         if ((s32) g_p1_hits > 1) {
@@ -398,7 +393,7 @@ block_11:
     g_p2_hits = 0;
 block_12:
     reg_d0.w = reg_d3.w;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&(*(u16 *)&g_p1_score_pending), g_p2_score_pending);
+    reg_a0 = (u8 *)(&g_p2_score_pending + 1);
     score_value_add();
     g_p2_chain_first_score = reg_d3.w;
     g_p2_chain_first_score_shown = reg_d3.w;
@@ -426,14 +421,14 @@ next_2:
         g_p2_max_hits = g_p2_hits;
     }
     reg_d0.w = reg_d3.w;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p2_hit10_anim_count, g_p2_chain_points);
+    reg_a0 = (u8 *)(&g_p2_chain_points + 1);
     score_value_add();
     reg_d0.w = (u32)g_p2_chain_points;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&(*(u32 *)&g_p2_chain_points), g_p2_chain_points_shown);
+    reg_a0 = (u8 *)(&g_p2_chain_points_shown + 1);
     score_value_add();
     p2_combo_timer_add();
     reg_d0.w = (u32)g_p2_chain_points;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&(*(u16 *)&g_p1_score_pending), g_p2_score_pending);
+    reg_a0 = (u8 *)(&g_p2_score_pending + 1);
     score_value_add();
     if ((s32) g_p2_hits < 0x10) {
         if ((s32) g_p2_hits > 1) {
@@ -462,22 +457,11 @@ extern s32 g_score_scratch;
 
 
 void score_value_add(void) {
-#ifndef DDPDOJ_PC
-    extern void bcd_add_registers(s32 *, s32);
-#endif
-#ifdef DDPDOJ_PC
+    reg_a0 -= sizeof(u32);
     reg_a1 = (u8 *)&g_score_scratch;
-#else
-    (*(s32 *)&reg_a0) -= 4;
-    (*(s32 **)&reg_a1) = &g_score_scratch;
-#endif
-    *(*(s32 **)&reg_a1) = reg_d0.w;
+    *(u32 *)reg_a1 = reg_d0.w;
     reg_d2.sh[0] = 0;
-#ifdef DDPDOJ_PC
     bcd_add_registers((u32 *)reg_a1, (u32 *)reg_a0);
-#else
-    bcd_add_registers(((s32 *)reg_a1), (*(s32 *)&reg_a0));
-#endif
 }
 
 extern u16 D_0026B898[];
@@ -754,13 +738,13 @@ void p1_boss_hit(void) {
             g_p1_max_hits = g_p1_hits;
         }
         reg_d0.w = reg_d3.w;
-        reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p1_hit10_anim_count, g_p1_chain_points);
+        reg_a0 = (u8 *)(&g_p1_chain_points + 1);
         score_value_add();
         reg_d0.w = (u32)g_p1_chain_points;
-        reg_a0 = SCORE_VALUE_TARGET((u8 *)&(*(u32 *)&g_p1_chain_points), g_p1_chain_points_shown);
+        reg_a0 = (u8 *)(&g_p1_chain_points_shown + 1);
         score_value_add();
         reg_d0.w = (u32)g_p1_chain_points;
-        reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p2_extend_table, g_p1_score_pending);
+        reg_a0 = (u8 *)(&g_p1_score_pending + 1);
         score_value_add();
     }
     if (g_p1_hyper_active == 0) {
@@ -906,7 +890,7 @@ void p1_boss_hits_score()
     }
 
     reg_d0.w = reg_d3.w;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p2_extend_table, g_p1_score_pending);
+    reg_a0 = (u8 *)(&g_p1_score_pending + 1);
     score_value_add();
     g_boss_hit_decay_timer = 10;
     g_boss_hit_palette = 7;
@@ -989,13 +973,13 @@ void p2_boss_hit(void) {
             g_p2_max_hits = g_p2_hits;
         }
         reg_d0.w = reg_d3.w;
-        reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_p2_hit10_anim_count, g_p2_chain_points);
+        reg_a0 = (u8 *)(&g_p2_chain_points + 1);
         score_value_add();
         reg_d0.w = (u32)g_p2_chain_points;
-        reg_a0 = SCORE_VALUE_TARGET((u8 *)&(*(u32 *)&g_p2_chain_points), g_p2_chain_points_shown);
+        reg_a0 = (u8 *)(&g_p2_chain_points_shown + 1);
         score_value_add();
         reg_d0.w = (u32)g_p2_chain_points;
-        reg_a0 = SCORE_VALUE_TARGET((u8 *)&(*(u32 *)&g_p1_score_pending), g_p2_score_pending);
+        reg_a0 = (u8 *)(&g_p2_score_pending + 1);
         score_value_add();
     }
     if (g_p2_hyper_active == 0) {
@@ -1109,7 +1093,7 @@ void p2_boss_hits_score()
     }
 
     reg_d0.w = reg_d3.w;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)(&(*(u8 *)&g_p1_score_pending)), g_p2_score_pending);
+    reg_a0 = (u8 *)(&g_p2_score_pending + 1);
     score_value_add();
     g_boss_hit_decay_timer = 10;
     g_boss_hit_palette = 7;
@@ -1230,11 +1214,7 @@ next_2:
 next_3:
     reg_d2.w = *(u32 *) reg_a2;
     reg_d0.h[0] = 0;
-#ifdef DDPDOJ_PC
     bcd_add_registers(&reg_d1.w, &reg_d2.w);
-#else
-    bcd_add_registers(&reg_d1, &reg_d2);
-#endif
     *(u32 *) reg_a2 = reg_d2.w;
 block_end:
     reg_a5 = a5;

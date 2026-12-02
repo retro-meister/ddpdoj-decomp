@@ -81,4 +81,27 @@ extern RankingNameColumn g_ranking_names;
 extern ActiveRankingScores g_ranking_scores;
 extern RankingCandidate g_p1_rank_candidate, g_p2_rank_candidate;
 
+typedef struct {
+    union {
+        u32 word;
+        struct {
+            /* 0x00 */ u16 unread_00;
+            /* 0x02 */ u16 unused_02;
+        } halves;
+    } entry;
+    u32 fade_handle;
+    u16 display_frames;
+    /* 0x0A */ u16 unused_0A;
+    u16 phase;
+    /* 0x0E */ u16 unused_0E;
+} RankingScreen;
+
+#ifdef DDPDOJ_PC
+#define RANKING_SCREEN_SECTION
+_Static_assert(sizeof(RankingScreen) == 16, "ranking screen state size");
+#else
+#define RANKING_SCREEN_SECTION __attribute__((section(".sbss"), aligned(4)))
+#endif
+extern RankingScreen g_ranking_screen RANKING_SCREEN_SECTION;
+
 #endif

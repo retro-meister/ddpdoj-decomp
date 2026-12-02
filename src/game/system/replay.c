@@ -303,7 +303,7 @@ void replay_task(void) {
 }
 
 extern u8 text_palette_0[];
-extern s8 D_0028DF84;
+extern s8 g_attract_start_requested;
 
 void replay_exit_begin(void) {
     u32 save_d0;
@@ -341,7 +341,7 @@ void replay_exit_begin(void) {
     reg_d0.w = 0;
     reg_a0 = (u8 *)text_palette_0;
     text_palette_load();
-    D_0028DF84 = 0;
+    g_attract_start_requested = 0;
     *(s8 *)(reg_a5 + 3) = 1;
     *(s16 *)(reg_a5 + 8) = 0;
     reg_d0.w = save_d0;
@@ -1294,7 +1294,7 @@ static void replay_run_end_begin(void)
     saved_d6 = reg_d6.w;
     saved_d7 = reg_d7.w;
 
-    D_0028DF84 = 0;
+    g_attract_start_requested = 0;
     g_replay_file_finalized = 0;
     reg_a5[3] = 1;
     *(u16 *)(reg_a5 + 0xC) = 0;

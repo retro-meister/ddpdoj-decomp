@@ -54,11 +54,11 @@ s32 sound_stop_effects();
 s32 menu_settings_restore();
 extern u8 text_palette_0[];
 extern void (*attract_step_routines[])();
-extern s8 D_0028DF84;
+extern s8 g_attract_start_requested;
 extern u8 g_stage_load_state;
 extern u8 g_setting_coin_mode;
 extern u16 g_attract_demo;
-extern u16 D_0028E7B8;
+extern u16 g_attract_prompt_frames;
 extern s8 g_cd_async_state;
 extern u8 g_replay_buffer_state;
 extern u8 g_replay_mode;
@@ -104,7 +104,7 @@ next_3:
     reg_d0.h[0] += reg_d1.h[0];
     if (reg_d0.h[0] == 0) goto block_2;
 block_1:
-    D_0028DF84 = 1;
+    g_attract_start_requested = 1;
     task_reset_all();
     fades_reset();
     attract_demo_state_clear();
@@ -134,8 +134,8 @@ block_2:
     if (g_attract_step == 0xD) goto block_3;
     if (reg_d0.h[0] == 0x11) goto block_3;
     if (reg_d0.h[0] == 0x12) goto block_3;
-    D_0028E7B8 += 1;
-    reg_d0.h[0] = D_0028E7B8;
+    g_attract_prompt_frames += 1;
+    reg_d0.h[0] = g_attract_prompt_frames;
     t = reg_d0.h[0] & 0x10;
     reg_d0.h[0] = t;
     if (!(t & 0xFFFF)) goto next_6;
@@ -160,7 +160,7 @@ void attract_step_begin(void) {
     reg_d0.h[0] = *(u16 *)(reg_a5 + 4);
     attract_step_set();
     g_starting_player_mask = 0;
-    D_0028E7B8 = 0;
+    g_attract_prompt_frames = 0;
     screen_clear_unused();
     slowdown_reset();
 }
@@ -182,7 +182,7 @@ void attract_step_settings_notice(void) {
         g_p1_continue_count = 1;
         g_p2_continue_count = 1;
         reg_d0.h[0] = 5;
-        D_0028DF84 = 0;
+        g_attract_start_requested = 0;
         attract_step_set();
     }
 }
@@ -219,7 +219,7 @@ void attract_step_stage_preload(void) {
         ranking_screen_begin();
         g_replay_file_finalized = 0;
         g_stage_jump_state = 0xFF;
-        D_0028DF84 = 0;
+        g_attract_start_requested = 0;
         g_cd_async_busy = 1;
         g_stage_load_state = 0;
         g_cd_async_state = 0;
@@ -293,7 +293,7 @@ void attract_step_settings_notice_timed(void) {
             attract_start_button_check();
         }
     } else {
-        if (D_0028DF84 != 0) {
+        if (g_attract_start_requested != 0) {
             settings_notice_update_timed();
         } else {
             settings_notice_update_with_fade_in();
@@ -312,7 +312,7 @@ void attract_step_settings_notice_timed(void) {
         g_stage_jump_state = 0;
         g_game_mode = 0;
         g_no_enemy_bullets = 0;
-        D_0028DF84 = 0;
+        g_attract_start_requested = 0;
         attract_step_set();
     }
 }
@@ -404,7 +404,7 @@ void attract_step_menu(void) {
 #ifdef DEATH_LABEL
         save_snapshot_take();
 #else
-        if (D_0028DF84 != 0) {
+        if (g_attract_start_requested != 0) {
             save_snapshot_take();
         }
 #endif
@@ -415,11 +415,11 @@ void attract_step_menu(void) {
     menu_task_update();
     if (g_menu_exit_code >= 10) {
         if (g_menu_exit_code == 10) {
-            D_0028DF84 = 1;
+            g_attract_start_requested = 1;
             reg_d0.h[0] = 3;
             attract_step_set();
         } else if (g_menu_exit_code == 30) {
-            D_0028DF84 = 0;
+            g_attract_start_requested = 0;
             reg_d0.h[0] = 0x10;
             g_game_frame_ran = 0;
             g_bomb_panel_seen = 0;
@@ -447,7 +447,7 @@ void attract_step_menu(void) {
             }
             printf((const char *)"--date [%d][%d][%d][%d][%d]\n", g_session_date.month, g_session_date.day, g_session_date.hour, g_session_date.minute, g_session_date.second);
 #endif
-            D_0028DF84 = 0;
+            g_attract_start_requested = 0;
             reg_d0.h[0] = 0x13;
             g_game_frame_ran = 0;
             g_bomb_panel_seen = 0;
@@ -591,7 +591,7 @@ void attract_step_caution_text() {
     u16 temp_v1_2;
 
     if (*(u8 *)(reg_a5 + 2) == 0) {
-        D_0028DF84 = 0;
+        g_attract_start_requested = 0;
         *(u8 *)(reg_a5 + 2) = 1U;
         text_layer_clear();
         reg_d0.w = 0;
@@ -1545,4 +1545,4 @@ u8 attract_side_text_insert_more_coins[32] = {
 #endif
 
 /* .sbss (the compiler lays these out in reverse) */
-s8 D_0028DF84 __attribute__((aligned(4)));
+s8 g_attract_start_requested __attribute__((aligned(4)));

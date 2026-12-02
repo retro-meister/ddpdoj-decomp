@@ -1133,7 +1133,7 @@ void hud_boss_hit_bonus(void) {
     if (flags & 0x10) goto next_0;
     g_boss_present = flags | 0x10;
     g_boss_hit_bonus_timer = 7;
-    reg_a0 = SCORE_VALUE_TARGET((u8 *)&g_boss_hit_bonus_timer, g_boss_hit_bonus);
+    reg_a0 = (u8 *)(&g_boss_hit_bonus + 1);
     reg_d0.w = (*(u32 *)&g_boss_score);
     reg_d0.w <<= 4;
     score_value_add();
@@ -1213,7 +1213,7 @@ next_8:
     reg_d0.w = (*(u32 *)&g_boss_score);
     reg_d0.w >>= 8;
 loop_0:
-    p = SCORE_VALUE_TARGET((u8 *)&g_boss_hit_bonus_timer, g_boss_hit_bonus);
+    p = (u8 *)(&g_boss_hit_bonus + 1);
     reg_a0 = p;
     score_value_add();
     reg_a0 = p;

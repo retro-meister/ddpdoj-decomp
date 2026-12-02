@@ -39,7 +39,7 @@ s32 stage_map_reset();
 extern u8 name_entry_task_begin_table[];
 extern u8 name_entry_task_begin_table_2[];
 extern u8 name_entry_task_begin_table_3[];
-extern u16 D_0028E4B0;
+extern u16 g_name_entry_player_mask;
 extern u8 g_name_entry_player;
 extern u16 g_two_player_seen;
 typedef struct {
@@ -53,7 +53,7 @@ extern NameEntryState name_entry_state;
 void name_entry_task_begin() {
     stage_map_reset();
 #ifndef DEATH_LABEL
-    D_0028E4B0 = g_two_player_seen;
+    g_name_entry_player_mask = g_two_player_seen;
 #endif
     text_layer_clear();
     *(s8 *)(reg_a5 + 3) = 1;
@@ -146,11 +146,11 @@ extern u16 g_p2_score_digits;
 extern u16 g_p1_score_digits;
 
 s32 password_conditions_check(void) {
-    if ((g_setting_difficulty == 1) && (g_setting_extend == 0) && (g_setting_ship_stock == 0) && (g_game_mode == 0) && (g_p1_score_digits == 0) && (g_p2_score_digits == 0) && (MAIN_OR_DEATH_LABEL(D_0028E4B0, g_two_player_seen) != 3)) {
+    if ((g_setting_difficulty == 1) && (g_setting_extend == 0) && (g_setting_ship_stock == 0) && (g_game_mode == 0) && (g_p1_score_digits == 0) && (g_p2_score_digits == 0) && (MAIN_OR_DEATH_LABEL(g_name_entry_player_mask, g_two_player_seen) != 3)) {
 #ifdef DEATH_LABEL
         printf("-----pass word ok!!------\n");
 #else
-        printf("-----pass word ok!!---[%d]---\n", D_0028E4B0);
+        printf("-----pass word ok!!---[%d]---\n", g_name_entry_player_mask);
 #endif
         return 1;
     }
