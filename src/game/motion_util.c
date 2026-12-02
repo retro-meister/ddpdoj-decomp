@@ -14,7 +14,7 @@ void bullet_cancel_credit_alive(void);
 void bullets_cancel_sweep(void);
 void bullet_cancel_skip(void);
 void velocity_from_dir(void);
-void entity_advance256_apply();
+void entity_advance256_apply(u8 direction, u8 *entity);
 void entity_advance_scaled_apply(void);
 void velocity_from_dir_scaled(void);
 void direction_to_entity(void);
@@ -343,26 +343,26 @@ void velocity_from_dir256(void) {
 
 
 void entity_advance256(void) {
-#ifndef DDPDOJ_PC
-    extern void entity_advance256_apply(u8, void *);
-#endif
-    u8 temp_a0;
+    u8 direction;
 
     reg_d0.w = 0;
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.speed;
     reg_d1.w = 0;
-    temp_a0 = ENTITY(reg_a6)->move.b.dir;
-    reg_d1.b[0] = temp_a0;
+    direction = ENTITY(reg_a6)->move.b.dir;
+    reg_d1.b[0] = direction;
     if (g_enemies_stopped != 0) {
         reg_d3.w = 0;
         reg_d2.w = 0;
         return;
     }
-    ARCADE_REGISTER_CALL(entity_advance256_apply, temp_a0, reg_a6);
+    entity_advance256_apply(direction, reg_a6);
 }
 
 
-void entity_advance256_apply() {
+void entity_advance256_apply(u8 direction, u8 *entity) {
+    /* The original caller passes both values. Movement reads reg_d1 and reg_a6. */
+    (void)direction;
+    (void)entity;
     velocity_from_dir256();
     ENTITY(reg_a6)->y.h += reg_d2.h[0];
     ENTITY(reg_a6)->x.h += reg_d3.h[0];
