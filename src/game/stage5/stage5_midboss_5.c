@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground.h"
@@ -454,7 +455,6 @@ void stage5_midboss5_first(void) {
     enemy_set_entity_count(4);
 }
 
-s32 sprite_palette_load();
 extern u8 stage5_midboss5_start_table[];
 extern u8 stage5_midboss5_start_table_2[];
 extern u16 stage5_midboss5_palette_slot_14[32];

@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "fade.h"
 #include "player.h"
 #include "replay_recording.h"
@@ -21,7 +22,6 @@ void stage_doors_open_request(void);
 void stage_doors_open_requested_check(void);
 void stage_doors_update(void);
 void text_layer_clear(void);
-void text_palette_load(void);
 
 void replay_input_playback_begin();
 

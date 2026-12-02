@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "sprite_palette_data.h"
 #include "common.h"
 #include "black_label.h"
@@ -222,7 +223,6 @@ void stage4_boss_explosions_scattered(void) {
 }
 
 s32 boss_part_show();                            /* extern */
-s32 sprite_palette_load();                            /* extern */
 
 void stage4_boss_mode_enter_start(void) {
     reg_d0.h[0] = 0x15;

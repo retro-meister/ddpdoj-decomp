@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "pad_vibration.h"
 #include "spare_entities.h"
 #include "bullet_pool.h"
@@ -956,7 +957,6 @@ void stage5_boss_mode_form2_to_form3() {
 }
 
 s32 fade_out_and_release();                            /* extern */
-s32 sprite_palette_load();                            /* extern */
 
 void stage5_boss_mode_form3_explosion_start(void) {
     reg_d0.h[0] = 0xE;

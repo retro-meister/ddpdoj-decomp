@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "sprite_palette_data.h"
 #include "doll_select.h"
 #include "common.h"
@@ -48,7 +49,6 @@ void select_palettes_load_both(void) {
 s32 game_ships_start();
 s32 ship_select_apply();
 s32 music_play_bgm2();
-s32 sprite_palette_load();
 s32 join_select_object_spawn();
 s32 join_select_objects_update();
 s32 select_panel_piece_0_draw();

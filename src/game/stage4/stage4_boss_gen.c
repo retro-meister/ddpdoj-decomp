@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
@@ -47,7 +48,6 @@ void stage4_gate_first(void) {
     enemy_set_entity_count(1);
 }
 
-s32 sprite_palette_load();
 extern u8 stage4_gate_start_table[];
 extern GroundTwoEntityInit stage4_gate_entities;
 extern u8 stage4_gate_start_table_3[4];

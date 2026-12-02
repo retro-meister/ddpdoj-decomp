@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "enemy_routines.h"
 #include "ground.h"
 #include "bullet_pool.h"
@@ -39,7 +40,6 @@ void stage1_boss_first(void) {
 s32 boss_slots_init();
 s32 boss_phase_start();
 s32 boss_part_show();
-s32 sprite_palette_load();
 s32 stage1_boss_damage_init();
 s32 stage1_boss_shield_on();
 s32 stage1_boss_parts_disable();

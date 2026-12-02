@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "entity.h"
 #include "bullet_pool.h"
 #include "common.h"
@@ -24,7 +25,6 @@ void credits_task_finish(void) {
 #endif
 }
 
-s32 sprite_palette_load();
 extern u8 settings_notice_fade_palettes_at_18[];
 extern u16 g_game_completed;
 extern u16 g_loop;

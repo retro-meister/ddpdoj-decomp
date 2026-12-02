@@ -1,8 +1,8 @@
+#include "palette.h"
 #include "player_palette.h"
 #include "common.h"
 #include "black_label.h"
 
-s32 palette_run_copy();
 extern s16 fade_areas_1;
 extern u8 g_palette_bank_b[];
 
@@ -95,7 +95,6 @@ void palette_bank_a_load_run(void) {
     reg_a1 = save_a1;
 }
 
-void sprite_palette_load(void);
 extern u16 g_stage_x4;
 
 void stage_palettes_load(void) {
@@ -123,7 +122,6 @@ next_palette_slot:
     goto next_palette_slot;
 }
 
-s32 text_palette_load();
 
 void ship_palettes_load(void) {
     u8 *temp_s0;

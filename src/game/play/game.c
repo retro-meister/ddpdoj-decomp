@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "spare_entities.h"
 #include "bullet_pool.h"
 #include "enemy_animation.h"
@@ -902,7 +903,6 @@ void game_tasks_stop(void) {
 }
 
 s32 difficulty_apply();
-s32 text_palette_load();
 extern u8 g_default_text_palette[];
 extern u16 g_game_flow_scroll_line;
 

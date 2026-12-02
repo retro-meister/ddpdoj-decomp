@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "player_palette.h"
 #include "menu_sound.h"
 #include "doll_select.h"
@@ -13,7 +14,6 @@
 #include "entity.h"
 
 s32 color_at_brightness();
-s32 sprite_palette_load();
 s32 velocity_from_dir256();
 extern u8 g_ship_select_pulse_finished;
 extern u8 ship_select_palette_pulse_state;
@@ -107,7 +107,6 @@ s32 text_layer_clear();
 s32 attract_demo_state_clear();
 s32 music_play_bgm1();
 s32 voice_select();
-s32 text_palette_load();
 s32 join_select_objects_clear();
 s32 slowdown_reset();
 extern u8 settings_notice_fade_palettes_at_18[];
@@ -354,7 +353,6 @@ s32 select_side_draw();
 s32 text_layer_clear();
 s32 voice_ok();
 s32 music_stop();
-s32 text_palette_load();
 s32 fade_white_start();
 s32 fade_reset();
 extern u8 g_default_text_palette[];

@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "pad_vibration.h"
 #include "layout_check.h"
 #include "ground.h"
@@ -226,7 +227,6 @@ s32 stage_doors_update();
 s32 stage_clear_colors_update();
 s32 stage_clear_colors_stop();
 s32 stage_clear_colors_apply();
-s32 sprite_palette_load();
 s32 boss_hit_state_clear();
 s32 replay_start_run_end();
 extern u16 g_players_stage_clear;

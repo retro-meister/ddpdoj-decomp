@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
@@ -2774,7 +2775,6 @@ extern u8 shooter_drone_start_table[];
 extern GroundSingleEntityInit shooter_drone_entities;
 extern u8 join_cursor_palette[];
 
-extern void sprite_palette_load(void);
 
 void shooter_drone_start(void)
 {

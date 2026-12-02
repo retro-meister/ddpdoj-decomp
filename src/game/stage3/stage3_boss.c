@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_pool.h"
@@ -14,7 +15,6 @@ void stage3_boss_first(void) {
 s32 boss_slots_init();
 s32 boss_phase_start();
 s32 boss_part_show();
-s32 sprite_palette_load();
 s32 stage3_boss_parts_flags_init();
 extern u8 stage3_boss_enter_flash_at_4[];
 extern u8 stage3_boss_enter_flash_at_11[];

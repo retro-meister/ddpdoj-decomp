@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "common.h"
 #include "black_label.h"
 #include "entity.h"
@@ -135,7 +136,6 @@ typedef struct {
 #define BOTH_SIDES_MODE(pointer) ((BothSidesMode *)(pointer))
 #define GATLING_MODE(pointer) ((GatlingMode *)(pointer))
 
-s32 sprite_palette_load();
 s32 boss_level_get_from_58();
 s32 boss_phase_start();
 s32 boss_attack_start();

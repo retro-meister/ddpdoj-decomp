@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "layout_check.h"
 #include "replay_recording.h"
 #include "common.h"
@@ -120,7 +121,6 @@ void attract_demo_state_clear(void) {
 
 #ifdef DEATH_LABEL
 s32 stage_doors_clear();
-s32 text_palette_load();
 extern u16 attract_picture_palette[];
 extern u16 g_attract_demo_stage;
 extern u16 g_attract_demo;
@@ -343,7 +343,6 @@ void attract_picture_draw(void) {
 
 #ifndef DEATH_LABEL
 
-s32 text_palette_load();
 s32 delta_encode();
 s32 menu_settings_restore();
 s32 replay_disc_headers_load();

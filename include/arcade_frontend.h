@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_ARCADE_FRONTEND_H
 #define DDPDOJ_ARCADE_FRONTEND_H
 
+#include "palette.h"
 #include "menu_sound.h"
 
 #include "types.h"
@@ -19,7 +20,6 @@ void player_panel_show(void);
 void player_slot_request(void);
 void replay_file_pointers_decode(void *data);
 void sprite_draw_keep(void);
-void sprite_palette_load(void);
 void stage_clear_running_check(void);
 void start_buttons_take_credits(void);
 void text_flush(void);

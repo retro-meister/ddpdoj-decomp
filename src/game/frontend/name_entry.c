@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "layout_check.h"
 #include "ranking_board.h"
 #include "sprite_palette_data.h"
@@ -33,7 +34,6 @@ extern u16 name_entry_letter_table[];
 
 s32 text_layer_clear();
 s32 music_play_bgm13();
-s32 sprite_palette_load();
 s32 p1_rank_entry_insert();
 s32 p2_rank_entry_insert();
 s32 stage_map_reset();
@@ -94,7 +94,6 @@ s32 game_state_clear();                            /* extern */
 s32 ending_state_clear();                            /* extern */
 s32 players_clear();                            /* extern */
 s32 sound_stop_effects();                            /* extern */
-s32 text_palette_load();                            /* extern */
 extern u16 text_palette_0[16];
 extern u8 g_stage_select_unlocked;
 extern u8 g_session_stage_reached;

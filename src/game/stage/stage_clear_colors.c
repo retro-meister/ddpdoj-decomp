@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "common.h"
 #include "stage_doors.h"
 
@@ -92,7 +93,6 @@ void stage_clear_color_table_get(void)
     reg_d0.b[0] = (u8)*(s8 *)reg_a0;
 }
 
-s32 sprite_palette_load();
 
 void stage_clear_colors_update(void) {
     if (g_stage_reveal_phase == 0) {

@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "player.h"
 #include "common.h"
 #include "fade.h"
@@ -184,7 +185,6 @@ void stage_doors_update(void) {
     }
 }
 
-s32 sprite_palette_load();
 extern u16 close_door_palette_slots[];
 extern StageDoorPanelEntity close_door_panels[];
 extern StageDoorMotion close_door_motion[];

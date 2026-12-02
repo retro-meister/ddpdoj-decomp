@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_pool.h"
@@ -1220,7 +1221,6 @@ void stage5_spiderling_first(void) {
     enemy_set_entity_count(0);
 }
 
-s32 sprite_palette_load();
 extern u8 stage5_spiderling_start_table[];
 extern u8 stage5_spiderling_start_table_2[];
 extern GroundSingleEntityInit stage5_spiderling_entities;

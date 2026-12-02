@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "black_label.h"
 #include "common.h"
 #include "entity.h"
@@ -164,7 +165,6 @@ void stage2_boss_move_enter_start(void) {
 s32 boss_phase_start();
 s32 boss_movement_stop();
 s32 fade_in_and_release();
-s32 sprite_palette_load();
 s32 stage2_boss_radome_show();
 s32 entity_follow_scroll();
 extern u8 stage2_boss_enter_flash_at_32[];

@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "bullet_pool.h"
 #include "common.h"
 #include "entity.h"
@@ -286,7 +287,6 @@ loop_1:
     }
 }
 
-s32 sprite_palette_load();
 
 void scroll_event_palettes(void) {
     u16 temp_a1;

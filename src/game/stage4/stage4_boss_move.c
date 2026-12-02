@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "ground.h"
 #include "black_label.h"
 #include "common.h"
@@ -213,7 +214,6 @@ void stage4_boss_move_enter_start(void) {
 s32 boss_part_show();
 s32 boss_part_hide();
 s32 fade_in_and_release();
-s32 sprite_palette_load();
 s32 velocity_from_dir256();
 extern u8 stage4_boss_enter_flash_at_18[];
 extern u16 g_boss_hyper_wait;

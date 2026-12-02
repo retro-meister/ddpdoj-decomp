@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "player_palette.h"
 #include "enemy_routines.h"
 #include "entity.h"
@@ -501,7 +502,6 @@ void settings_notice_return_finished(void) {
 
 extern u8 settings_notice_fade_palettes_at_18[];
 
-extern void sprite_palette_load(void);
 
 void settings_notice_palettes_load(void)
 {

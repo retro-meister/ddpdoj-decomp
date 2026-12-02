@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "layout_check.h"
 #include "player_tables.h"
 #include "black_label.h"
@@ -141,7 +142,6 @@ void weapon_level_data_set(u8 *arg0) {
     reg_tmp.w = stmp;
 }
 
-s32 sprite_palette_load();
 extern u16 g_input_p2_previous;
 extern u16 g_input_p2_pressed;
 extern u16 g_input_p1_previous;

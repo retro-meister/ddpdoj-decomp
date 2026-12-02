@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
@@ -105,7 +106,6 @@ void stage5_midboss4_arrival_first(void) {
     enemy_set_entity_count(0);
 }
 
-s32 sprite_palette_load();
 extern u8 stage5_midboss4_arrival_start_table[];
 extern u8 stage5_midboss4_arrival_start_table_2[];
 extern u8 stage5_midboss4_arrival_start_table_3[];

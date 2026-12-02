@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "layout_check.h"
 #include "common.h"
 #include "black_label.h"
@@ -106,7 +107,6 @@ void bomb_palette_load(void) {
     sprite_palette_load();
 }
 
-s32 text_palette_load();
 extern u16 continue_palette[];
 
 void continue_panels_clear(void) {

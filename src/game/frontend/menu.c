@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "pad_vibration.h"
 #include "menu_sound.h"
 #include "ranking_board.h"
@@ -10330,7 +10331,6 @@ void simulation_task(void) {
 
 extern void text_layer_clear(void);
 extern void stage_doors_clear(void);
-extern void text_palette_load(void);
 extern void task_start(void);
 extern u8 g_default_text_palette[];
 extern u8 simulation_ship_codes[];

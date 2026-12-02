@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "layout_check.h"
 #include "game_address.h"
 #include "replay_recording.h"
@@ -45,7 +46,6 @@ FRAME_ROUTINE(checked_pointers_store);
 FRAME_ROUTINE(sprite_lists_reset);
 FRAME_ROUTINE(sprite_lists_build);
 FRAME_ROUTINE(palettes_init);
-FRAME_ROUTINE(text_palette_load);
 FRAME_ROUTINE(hud_setup);
 FRAME_ROUTINE(rankings_set_defaults);
 FRAME_ROUTINE(scores_reset);

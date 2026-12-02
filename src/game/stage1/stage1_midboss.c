@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
@@ -390,7 +391,6 @@ void stage1_midboss_first(void) {
     enemy_set_entity_count(0x10);
 }
 
-s32 sprite_palette_load();
 extern u8 stage1_midboss_fade_script_at_11[];
 extern u8 stage1_midboss_fade_script_at_18[];
 extern u8 stage1_midboss_fade_script_at_25[];

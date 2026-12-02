@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_preset.h"
@@ -437,7 +438,6 @@ void stage1_boss_entrance_first(void) {
     enemy_set_entity_count(0);
 }
 
-s32 sprite_palette_load();
 extern u8 stage1_boss_entrance_start_table[];
 extern GroundSingleEntityInit stage1_boss_entrance_entities;
 extern s8 enemy_move_end_requested;

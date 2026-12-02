@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "player_palette.h"
 #include "score_addition.h"
 #include "entity.h"
@@ -506,7 +507,6 @@ block_29:
 }
 
 s32 voice_hyper();
-s32 sprite_palette_load();
 s32 hud_p1_caption_clear();
 s32 hud_p2_caption_clear();
 extern u16 hit_count_flash_palette[32];

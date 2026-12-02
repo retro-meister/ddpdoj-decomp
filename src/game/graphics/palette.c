@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "common.h"
 
 typedef union {

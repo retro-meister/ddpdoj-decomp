@@ -1,8 +1,8 @@
+#include "palette.h"
 #include "common.h"
 #include "fade.h"
 #include "test_mode.h"
 
-s32 sprite_palette_load();
 s32 input_get_p1_held();
 s32 sprite_draw();
 

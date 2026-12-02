@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "replay.h"
 #include "common.h"
 #include "coin_slot.h"
@@ -64,7 +65,6 @@ extern u8 g_simulation_active;
 void attract_task(void) {
     void text_layer_clear(void);
     void fades_reset(void);
-    void text_palette_load(void);
     void replay_header_clear(void);
 #ifndef DEATH_LABEL
     u32 t;
@@ -201,7 +201,6 @@ extern s8 g_cd_async_busy;
 
 void attract_step_stage_preload(void) {
     void text_layer_clear(void);
-    void text_palette_load(void);
     void slowdown_init(void);
     if (*(u8 *)(reg_a5 + 2) == 0) {
         *(u8 *)(reg_a5 + 2) = 1U;
@@ -326,7 +325,6 @@ extern s8 g_menu_task_phase;
 void attract_step_death_label_notice(void) {
     void text_layer_clear(void);
     void fades_reset(void);
-    void text_palette_load(void);
     if (reg_a5[2] == 0) {
         reg_a5[2] = 1U;
         bg_layer_clear();
@@ -496,7 +494,6 @@ extern u8 g_default_text_palette[];
 void attract_step_demo_start(void) {
     void text_layer_clear(void);
     void fades_reset(void);
-    void text_palette_load(void);
     if (*(u8 *)(reg_a5 + 2) == 0) {
         *(u8 *)(reg_a5 + 2) = 1U;
         attract_demo_begin();
@@ -583,7 +580,6 @@ extern u8 attract_caution_lines[14][32];
 
 void attract_step_caution_text() {
     void text_layer_clear(void);
-    void text_palette_load(void);
     u16 temp_v1;
     u16 temp_v1_2;
 
@@ -646,7 +642,6 @@ extern u8 g_replay_mode;
 
 void attract_step_game_start(void) {
     void text_layer_clear(void);
-    void text_palette_load(void);
     void replay_header_clear(void);
     s32 a;
     s32 b;
@@ -705,7 +700,6 @@ extern u8 g_death_label_round;
 
 void attract_step_mode2_start(void) {
     void text_layer_clear(void);
-    void text_palette_load(void);
     g_game_mode = 2;
 #ifdef DEATH_LABEL
     g_death_label_round = 0;

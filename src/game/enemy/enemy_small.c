@@ -1,3 +1,4 @@
+#include "palette.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
@@ -1565,7 +1566,6 @@ void warning_sign_first(void) {
 }
 
 s32 voice_warning();
-s32 sprite_palette_load();
 extern u16 warning_sign_palette_numbers[];
 extern u16 warning_sign_second_palette_numbers[];
 extern u8 warning_sign_state[];
