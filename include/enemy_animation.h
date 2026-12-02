@@ -47,8 +47,25 @@ extern EnemyAnimationTables g_enemy_animation_tables;
 
 /* Script offsets address four-byte PS2 pointer slots. */
 #ifdef DDPDOJ_PC
-u16 enemy_animation_definition_offset(u16 offset);
-u16 enemy_animation_draw_offset(u16 offset);
+#include "pc_arcade_address.h"
+
+static inline u16 enemy_animation_definition_offset(u16 offset)
+{
+    unsigned index = offset / 4;
+    if (offset % 4 || index >= sizeof(g_enemy_animation_tables.definitions) / sizeof(u8 *) ||
+        !g_enemy_animation_tables.definitions[index]) {
+        pc_arcade_address_invalid(offset);
+    }
+    return offset;
+}
+
+static inline u16 enemy_animation_draw_offset(u16 offset)
+{
+    if (offset % 4 || offset / 4 >= sizeof(g_enemy_animation_tables.draw) / sizeof(g_enemy_animation_tables.draw[0])) {
+        pc_arcade_address_invalid(offset);
+    }
+    return offset;
+}
 #else
 #define enemy_animation_definition_offset(offset) (offset)
 #define enemy_animation_draw_offset(offset) (offset)

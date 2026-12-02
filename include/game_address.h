@@ -4,9 +4,11 @@
 #include "types.h"
 
 #ifdef __MWERKS__
+#define PS2_DATA __attribute__((section(".data")))
 #define PS2_SMALL_BSS __attribute__((section(".sbss"), aligned(4)))
 #define PS2_SMALL_DATA_ALIGNED(bytes) __attribute__((section(".sdata"), aligned(bytes)))
 #else
+#define PS2_DATA
 #define PS2_SMALL_BSS
 #define PS2_SMALL_DATA_ALIGNED(bytes)
 #endif

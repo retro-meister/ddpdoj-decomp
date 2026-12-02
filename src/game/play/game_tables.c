@@ -1,3 +1,4 @@
+#include "layout_check.h"
 /* Tables of the game task. */
 #include "common.h"
 #include "enemy_animation.h"
@@ -61,29 +62,7 @@ EnemyAnimationTables g_enemy_animation_tables = {
 };
 
 
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-
-u16 enemy_animation_definition_offset(u16 offset)
-{
-    unsigned index = offset / 4;
-    if (offset % 4 || index >= sizeof(g_enemy_animation_tables.definitions) / sizeof(u8 *) ||
-        !g_enemy_animation_tables.definitions[index]) {
-        pc_arcade_address_invalid(offset);
-    }
-    return offset;
-}
-
-u16 enemy_animation_draw_offset(u16 offset)
-{
-    if (offset % 4 || offset / 4 >= sizeof(g_enemy_animation_tables.draw) / sizeof(g_enemy_animation_tables.draw[0])) {
-        pc_arcade_address_invalid(offset);
-    }
-    return offset;
-}
-
-_Static_assert(sizeof(EnemyAnimationSetup) == 16, "animation setup size");
-_Static_assert(sizeof(EnemyAnimationFrame) == 4, "animation draw and sprite pair");
-_Static_assert(offsetof(EnemyAnimationTables, definitions) - offsetof(EnemyAnimationTables, tank_small) == 0x148,
+LAYOUT_ASSERT(sizeof(EnemyAnimationSetup) == 16, "animation setup size");
+LAYOUT_ASSERT(sizeof(EnemyAnimationFrame) == 4, "animation draw and sprite pair");
+LAYOUT_ASSERT(LAYOUT_OFFSET(EnemyAnimationTables, definitions) - LAYOUT_OFFSET(EnemyAnimationTables, tank_small) == 0x148,
                "animation data before definition pointers");
-#endif

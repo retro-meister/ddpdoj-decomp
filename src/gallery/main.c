@@ -1,4 +1,5 @@
 #include "gallery/gallery.h"
+#include "game_address.h"
 
 typedef struct {
     u32 archivePosition;
@@ -7,11 +8,7 @@ typedef struct {
 
 const char g_gallery_archive_path[32] = "\\GALLERY\\GALLERY.DA;1";
 
-static const char *g_grid_help_lines[2]
-#ifndef DDPDOJ_PC
-    __attribute__((section(".data")))
-#endif
-    = {
+static const char *g_grid_help_lines[2] PS2_DATA = {
     SJIS("方向キー、Ｌ１、Ｒ１ボタンで選択してください。"),
     SJIS("○ボタンで決定、×ボタンで終了できます。"),
 };

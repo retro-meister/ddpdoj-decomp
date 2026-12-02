@@ -1,4 +1,5 @@
 #include "gallery/gallery.h"
+#include "game_address.h"
 
 extern u16 gallery_slot_0_state;
 extern u16 gallery_slot_1_state;
@@ -38,9 +39,9 @@ s16 g_tex_clut_palette_32[48] = {
 #ifdef DDPDOJ_PC
 #include "game_loop.h"
 #else
-static const char g_elf_path_main[0x40] __attribute__((section(".data"))) = "cdrom0:\\SLPS_252.33";
-static const char g_elf_path_don2[0x40] __attribute__((section(".data"))) = "cdrom0:\\DON2.ELF";
-static const char g_elf_path_gallery[0x20] __attribute__((section(".data"))) = "cdrom0:\\GALLERY.ELF";
+static const char g_elf_path_main[0x40] PS2_DATA = "cdrom0:\\SLPS_252.33";
+static const char g_elf_path_don2[0x40] PS2_DATA = "cdrom0:\\DON2.ELF";
+static const char g_elf_path_gallery[0x20] PS2_DATA = "cdrom0:\\GALLERY.ELF";
 #endif
 
 /* 16-color orange-to-gold gradient RGB555 CLUT */
