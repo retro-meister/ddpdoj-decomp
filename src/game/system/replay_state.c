@@ -1352,19 +1352,9 @@ static inline u8 *replay_boss_hp_load(u32 address)
 }
 #endif
 
-#ifdef DDPDOJ_PC
-static void capture_replay_snapshot(ReplaySnapshot *buf, bool update_menu) {
-#else
-void replay_snapshot_save(ReplaySnapshot *buf) {
-#endif
+static inline void capture_replay_snapshot(ReplaySnapshot *buf) {
     s32 i;
-    s32 v;
-    u8 *p = (u8 *)buf;
 
-#ifdef DDPDOJ_PC
-    if (update_menu)
-#endif
-    printf("replay size[%d]\n", 0x5534);
     for (i = 0; i < 0xC08; i++) {
         buf->pickups[i] = ACTIVE_PICKUPS[i];
     }
@@ -1668,15 +1658,19 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     buf->frame_mod4 = g_frame_mod4;
     buf->frame_mod8 = g_frame_mod8;
     buf->frame_mod16 = g_frame_mod16;
-    *(ReplayGroundState *)(p + 0x5512) = *(ReplayGroundState *)&g_ground_state;
+    buf->ground_state = *(ReplayGroundState *)&g_ground_state;
     for (i = 0; i < 0x2000; i++) {
         buf->text_layer[i] = ((s8 *)g_text_layer.bytes)[i];
     }
     buf->p1_stage_start_timer = g_p1_stage_start_timer;
     buf->p2_stage_start_timer = g_p2_stage_start_timer;
-#ifdef DDPDOJ_PC
-    if (!update_menu) return;
-#endif
+}
+
+void replay_snapshot_save(ReplaySnapshot *buf) {
+    s32 v;
+
+    printf("replay size[%d]\n", 0x5534);
+    capture_replay_snapshot(buf);
     g_recorded_replay.payload.header.format_version = MAIN_OR_DEATH_LABEL(0xCB, 0x6E);
     g_recorded_replay.payload.header.difficulty = g_setting_difficulty;
     g_recorded_replay.payload.header.extend = g_setting_extend;
@@ -1852,7 +1846,7 @@ void replay_snapshot_load(u8 *p) {
     s32 i;
 
     for (i = 0; i < 0xC08; i++) {
-        ACTIVE_PICKUPS[i] = p[0x0 + i];
+        ACTIVE_PICKUPS[i] = buf->pickups[i];
     }
     g_bullet_count = buf->bullet_count;
     g_stage_bees_collected = buf->stage_bees_collected;
@@ -1877,8 +1871,8 @@ void replay_snapshot_load(u8 *p) {
         g_p2_laser_entities.bytes[i] = buf->p2_lasers.bytes[i];
     }
     for (i = 0; i < 0x20; i++) {
-        g_p1_laser_beam.bytes[i] = p[0x2722 + i];
-        g_p2_laser_beam.bytes[i] = p[0x2742 + i];
+        g_p1_laser_beam.bytes[i] = buf->p1_laser_segments[i];
+        g_p2_laser_beam.bytes[i] = buf->p2_laser_segments[i];
     }
     for (i = 0; i < 0x20; i++) {
         g_p1_laser_impact.bytes[i] = buf->p1_laser_impact.bytes[i];
@@ -2159,20 +2153,16 @@ void replay_snapshot_load(u8 *p) {
     *(ReplayGroundState *)&g_ground_state = buf->ground_state;
     g_p1_stage_start_timer = buf->p1_stage_start_timer;
     g_p2_stage_start_timer = buf->p2_stage_start_timer;
-    replay_text_layer_load((const ReplaySnapshot *)p);
+    replay_text_layer_load(buf);
 }
 
 
 #ifdef DDPDOJ_PC
-void replay_snapshot_save(ReplaySnapshot *buf) {
-    capture_replay_snapshot(buf, true);
-}
-
 extern u8 *g_stage_base_ranks;
 
 void pc_player_state_capture(PcPlayerState *state) {
     memset(state, 0, sizeof(*state));
-    capture_replay_snapshot((ReplaySnapshot *)state->replay, false);
+    capture_replay_snapshot((ReplaySnapshot *)state->replay);
     memcpy(state->player_tail[0], g_player1.record.other_62, sizeof(state->player_tail[0]));
     memcpy(state->player_tail[1], g_player2.record.other_62, sizeof(state->player_tail[1]));
     memcpy(state->option_tail[0], g_p1_options.other_64, sizeof(state->option_tail[0]));
