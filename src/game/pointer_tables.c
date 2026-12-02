@@ -14,7 +14,7 @@
 extern BombDisplayTable bomb_display_data;
 #include "enemy.h"
 #include "shot_placement.h"
-#include "task.h"
+#include "task_table.h"
 #include "sdk/ps2sdk.h"
 
 extern u16 laser_bomb_b_beam_frames[];
@@ -294,7 +294,6 @@ void pointer_tables_init(void) {
     player_shot_7_tables_init();
 }
 
-extern u16 g_task_table[];
 
 #ifndef DDPDOJ_PC
 #define TASK_CALLBACK(index, function) void function();
@@ -306,7 +305,7 @@ extern u16 g_task_table[];
 
 void task_table_init(void) {
 #ifndef DDPDOJ_PC
-#define TASK_CALLBACK(index, function) STORE_POINTER(g_task_table + 4 * index, function);
+#define TASK_CALLBACK(index, function) STORE_POINTER(g_task_table[index].callback, function);
 #define TASK_RESERVED(index) TASK_CALLBACK(index, 0)
 #include "task_callbacks.h"
 #undef TASK_RESERVED

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "task.h"
+#include "task_table.h"
 
 #ifdef DDPDOJ_PC
 #include "pc_task_state.h"
@@ -51,11 +51,16 @@ void pc_tasks_capture(PcTaskState *state)
     state->stop_bytes = g_task_stop_requests_used;
 }
 
+static bool task_has_callback(unsigned index)
+{
+    return index < TASK_TABLE_COUNT && task_callbacks[index];
+}
+
 static bool valid_task(const Task *task)
 {
     unsigned index = task->state & 0xff;
     return !task->state || (task->state == (0x8000 | index) &&
-                            index < TASK_TABLE_COUNT && task_callbacks[index]);
+                            task_has_callback(index));
 }
 
 bool pc_tasks_restore(const PcTaskState *state)
@@ -82,7 +87,6 @@ bool pc_tasks_restore(const PcTaskState *state)
 #define TASK_COUNTER_ACTIVE(counter) (((s64)((s64)(u16)(counter) << 0x30) >> 0x30) >= 0)
 #define TASK_MASKED_COUNTER_ACTIVE(counter) (((s64)((s64)((counter) & 0xFFFF) << 0x30) >> 0x30) >= 0)
 #endif
-extern u16 g_task_table[];  /* per task: routine address (two words), priority, one unused word */
 
 
 void task_reset_all(void) {
@@ -114,12 +118,12 @@ void task_run_all(void) {
         reg_d1.h[0] = *task;
         if (reg_d1.h[0] != 0) {
             reg_d1.h[0] &= 0xFF;
-            reg_d1.h[0] *= 8;
+            reg_d1.h[0] *= sizeof(TaskTableEntry);
             remaining = reg_d0.w;
             reg_a0 = (u8 *)(g_task_table);
 #ifdef DDPDOJ_PC
-            unsigned int index = reg_d1.h[0] / 8;
-            if (index >= TASK_TABLE_COUNT || !task_callbacks[index]) {
+            unsigned int index = reg_d1.h[0] / sizeof(TaskTableEntry);
+            if (!task_has_callback(index)) {
                 abort();
             }
             task_callbacks[index]();
@@ -247,13 +251,13 @@ void task_start(void) {
     if ((s16) reg_d2.h[0] < (s32) TASK_BLOCKS_SIZE) {
         reg_d1.h[0] = reg_d0.h[0];
 #ifdef DDPDOJ_PC
-        if (reg_d1.h[0] >= TASK_TABLE_COUNT || !task_callbacks[reg_d1.h[0]]) {
+        if (!task_has_callback(reg_d1.h[0])) {
             abort();
         }
 #endif
         reg_a0 = (u8 *)g_task_table;
-        reg_d1.h[0] *= 8;
-        t1 = reg_d1.h[0] + 4;
+        reg_d1.h[0] *= sizeof(TaskTableEntry);
+        t1 = reg_d1.h[0] + LAYOUT_OFFSET(TaskTableEntry, priority);
         reg_d1.h[0] = (t1 != 0) ? *(u16 *)(reg_a0 + ((s16) t1 & ~1)) : *(u16 *)reg_a0;
         reg_a0 = (u8 *)g_task_start_requests;
         reg_a0 += reg_d2.h[0] & 0xFFFF;
@@ -424,18 +428,29 @@ try_next_task:
     cond_flag = 1;
 }
 
-u16 g_task_table[88] = {
-    0x0000, 0x0000, 0x0009, 0x0000, 0x0000, 0x0000, 0x001A, 0x0000,
-    0x0000, 0x0000, 0x001C, 0x0000, 0x0000, 0x0000, 0x001B, 0x0000,
-    0x0000, 0x0000, 0x0009, 0x0000, 0x0000, 0x0000, 0x0018, 0x0000,
-    0x0000, 0x0000, 0x000A, 0x0000, 0x0000, 0x0000, 0x001E, 0x0000,
-    0x0000, 0x0000, 0x000A, 0x0000, 0x0000, 0x0000, 0x000A, 0x0000,
-    0x0000, 0x0000, 0x001F, 0x0000, 0x0000, 0x0000, 0x000A, 0x0000,
-    0x0000, 0x0000, 0x0009, 0x0000, 0x0000, 0x0000, 0x000B, 0x0000,
-    0x0000, 0x0000, 0x0014, 0x0000, 0x0000, 0x0000, 0x001E, 0x0000,
-    0x0000, 0x0000, 0x001E, 0x0000, 0x0000, 0x0000, 0x000A, 0x0000,
-    0x0000, 0x0000, 0x000A, 0x0000, 0x0000, 0x0000, 0x001E, 0x0000,
-    0x0000, 0x0000, 0x0008, 0x0000, 0x0000, 0x0000, 0x0008, 0x0000,
+TaskTableEntry g_task_table[TASK_TABLE_COUNT] = {
+    { { 0, 0 }, 0x09, 0 },
+    { { 0, 0 }, 0x1A, 0 },
+    { { 0, 0 }, 0x1C, 0 },
+    { { 0, 0 }, 0x1B, 0 },
+    { { 0, 0 }, 0x09, 0 },
+    { { 0, 0 }, 0x18, 0 },
+    { { 0, 0 }, 0x0A, 0 },
+    { { 0, 0 }, 0x1E, 0 },
+    { { 0, 0 }, 0x0A, 0 },
+    { { 0, 0 }, 0x0A, 0 },
+    { { 0, 0 }, 0x1F, 0 },
+    { { 0, 0 }, 0x0A, 0 },
+    { { 0, 0 }, 0x09, 0 },
+    { { 0, 0 }, 0x0B, 0 },
+    { { 0, 0 }, 0x14, 0 },
+    { { 0, 0 }, 0x1E, 0 },
+    { { 0, 0 }, 0x1E, 0 },
+    { { 0, 0 }, 0x0A, 0 },
+    { { 0, 0 }, 0x0A, 0 },
+    { { 0, 0 }, 0x1E, 0 },
+    { { 0, 0 }, 0x08, 0 },
+    { { 0, 0 }, 0x08, 0 },
 };
 
 /* .bss (the compiler lays these out in reverse) */
