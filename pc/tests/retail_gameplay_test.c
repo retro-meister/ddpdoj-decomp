@@ -1,3 +1,4 @@
+#include "doll_select.h"
 #include "coin_slot.h"
 #include "continue_screen.h"
 #include "direction_vector.h"
@@ -422,7 +423,6 @@ int main(int argc, char **argv)
         }
     }
 #ifdef DDPDOJ_BONUS_FEATURES
-    extern u8 g_ship_select_state[];
     const bool hover_one_round = black_slot || (argc == 4 && strcmp(argv[3], "--black-label") == 0);
     const bool leave_default = argc == 4 && strcmp(argv[3], "--black-label-default") == 0;
     const bool demos = argc == 4 && strcmp(argv[3], "--black-label-demos") == 0;
@@ -494,7 +494,7 @@ int main(int argc, char **argv)
     const unsigned max_frames = replay ? 30000 : MAX_FRAMES;
     for (unsigned frame = 0; frame < max_frames && played < GAMEPLAY_FRAMES; ++frame) {
 #ifdef DDPDOJ_BONUS_FEATURES
-        bool departing = g_black_label_active && g_ship_select_state[0] == 7;
+        bool departing = g_black_label_active && g_ship_select_state[0].entity.flags.b[0] == 7;
         if (departing) ++departure_frames;
 #endif
         if (pressed != SDL_GAMEPAD_BUTTON_INVALID) {

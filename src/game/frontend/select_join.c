@@ -1,3 +1,4 @@
+#include "doll_select.h"
 #include "common.h"
 #include "player_palette.h"
 #include "entity.h"
@@ -22,17 +23,17 @@ void select_palettes_load_both(void) {
     if (g_loop == 0) {
         voice_ok();
     }
-    *(s16 *)(reg_a6 + 0x32) = 0;
-    *(s16 *)(reg_a6 + 0x5A) = 0;
-    *(s16 *)(reg_a6 + 0x5E) = 0;
-    *(s16 *)(reg_a6 + 0x60) = 0;
+    SHIP_SELECT_PANEL(reg_a6)->departure_frames.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->ship_position_ready.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->other_side_revealed.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.sh = 0;
     ENTITY(reg_a6)->flags.sb[0] = 7;
     select_other_side_get();
     player_panel_show_unless_step_4();
     if (reg_d7.h[0] != 0) {
-        reg_a0 = (u8 *)(reg_a6 + 0x70);
+        reg_a0 = (u8 *)(reg_a6 + sizeof(ShipSelectPanel));
     } else {
-        reg_a0 = (u8 *)(reg_a6 - 0x70);
+        reg_a0 = (u8 *)(reg_a6 - sizeof(ShipSelectPanel));
     }
     if ((g_loop != 0) || (*(u8 *)(reg_a0 + 1) == 0)) {
         select_other_side_get();
@@ -57,8 +58,8 @@ s32 select_other_side_piece_draw();
 s32 select_panel_piece_9_draw();
 extern u16 select_side_draw_table[];
 extern u8 D_002610B0[];
-extern s16 D_0028DF14;
-extern s16 D_0028DF18;
+extern s16 g_departure_music_started;
+extern s16 g_departure_ships_started;
 extern u8 g_pad_vib_enabled;
 extern u16 g_pad_vib_power_p2;
 extern u16 g_pad_vib_power_p1;
@@ -67,7 +68,6 @@ extern u16 g_pad_vib_timer_p1;
 extern u8 g_pad_vib_state_p2;
 extern u8 g_pad_vib_state_p1;
 
-#define W(o) (*(u16 *)(reg_a6 + (o)))
 
 void select_side_draw(void) {
     u8 bits;
@@ -77,47 +77,47 @@ void select_side_draw(void) {
 
     join_select_objects_update();
     if (reg_d7.h[0] == 0) goto next_2;
-    reg_a0 = reg_a6 + 0x70;
+    reg_a0 = reg_a6 + sizeof(ShipSelectPanel);
     goto next_3;
 next_2:
-    reg_a0 = reg_a6 - 0x70;
+    reg_a0 = reg_a6 - sizeof(ShipSelectPanel);
 next_3:
     if (g_loop != 0) goto next_5;
     if (reg_a0[1] == 0) goto next_6;
     if (reg_a0[0] != 7) goto block_100;
-    if (W(0x5E) != 0) goto next_6;
-    W(0x5E) = 1;
+    if (SHIP_SELECT_PANEL(reg_a6)->other_side_revealed.h != 0) goto next_6;
+    SHIP_SELECT_PANEL(reg_a6)->other_side_revealed.h = 1;
 next_5:
     select_other_side_get();
     reg_d0.h[0] += 1;
     reg_d0.h[0] &= 1;
     player_panel_show_unless_step_4();
 next_6:
-    if ((u16)D_0028DF14 != 0) goto next_7;
-    D_0028DF14 = 1;
+    if ((u16)g_departure_music_started != 0) goto next_7;
+    g_departure_music_started = 1;
     music_play_bgm2();
 next_7:
-    W(0x32) += 1;
-    if (!((s32) W(0x36) < 0x3800)) goto next_11;
-    W(0x3A) += 9;
-    reg_d0.h[0] = W(0x3A);
-    W(0x36) += reg_d0.h[0];
+    SHIP_SELECT_PANEL(reg_a6)->departure_frames.h += 1;
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->outer_panel_slide.h < 0x3800)) goto next_11;
+    SHIP_SELECT_PANEL(reg_a6)->outer_panel_speed.h += 9;
+    reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->outer_panel_speed.h;
+    SHIP_SELECT_PANEL(reg_a6)->outer_panel_slide.h += reg_d0.h[0];
 next_11:
-    if (!((s32) W(0x38) < 0x1C00)) goto next_20;
-    W(0x3C) += 4;
-    reg_d0.h[0] = W(0x3C);
-    W(0x38) += reg_d0.h[0];
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->inner_panel_slide.h < 0x1C00)) goto next_20;
+    SHIP_SELECT_PANEL(reg_a6)->inner_panel_speed.h += 4;
+    reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->inner_panel_speed.h;
+    SHIP_SELECT_PANEL(reg_a6)->inner_panel_slide.h += reg_d0.h[0];
 next_20:
-    if (!((s32) W(0x3E) < 0x7000)) goto next_30;
-    W(0x3E) += 0x200;
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->center_panel_slide.h < 0x7000)) goto next_30;
+    SHIP_SELECT_PANEL(reg_a6)->center_panel_slide.h += 0x200;
 next_30:
-    if (!((s32) W(0x40) < 0x14C0)) goto next_31;
-    if (!((s32) W(0x48) < 0x3800)) goto next_31;
-    W(0x48) += 0x33;
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h < 0x14C0)) goto next_31;
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->door_lead.h < 0x3800)) goto next_31;
+    SHIP_SELECT_PANEL(reg_a6)->door_lead.h += 0x33;
 next_31:
-    if ((s32) W(0x48) < 0x300) goto next_40;
-    if (!((s32) W(0x46) < 0x7000)) goto next_40;
-    W(0x46) += 0x33;
+    if ((s32) SHIP_SELECT_PANEL(reg_a6)->door_lead.h < 0x300) goto next_40;
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->door_slide.h < 0x7000)) goto next_40;
+    SHIP_SELECT_PANEL(reg_a6)->door_slide.h += 0x33;
     bits = reg_a5[0xB];
     if (bits & 1) {
         reg_a5[0xB] = bits | 1;
@@ -145,16 +145,16 @@ next_31:
     join_select_object_spawn();
     reg_a0 = stack_a0;
 next_40:
-    if (W(0x42) == 0) goto next_41;
-    W(0x44) = 0x40;
-    W(0x42) -= 1;
-    if (W(0x42) != 0) goto next_41;
-    W(0x44) = 0;
+    if (SHIP_SELECT_PANEL(reg_a6)->impact_frames.h == 0) goto next_41;
+    SHIP_SELECT_PANEL(reg_a6)->impact_offset.h = 0x40;
+    SHIP_SELECT_PANEL(reg_a6)->impact_frames.h -= 1;
+    if (SHIP_SELECT_PANEL(reg_a6)->impact_frames.h != 0) goto next_41;
+    SHIP_SELECT_PANEL(reg_a6)->impact_offset.h = 0;
 next_41:
-    if (W(0x40) == 0) goto next_50;
-    W(0x40) -= 0x26;
-    if (W(0x40) == 0) goto next_42;
-    if (0 > (s16) W(0x40)) goto next_45;
+    if (SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h == 0) goto next_50;
+    SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h -= 0x26;
+    if (SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h == 0) goto next_42;
+    if (0 > (s16) SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h) goto next_45;
     goto next_50;
 next_45:
 next_42:
@@ -169,87 +169,87 @@ next_44:
     g_pad_vib_power_p2 = 0xA0;
     g_pad_vib_timer_p2 = 0x14;
 next_46:
-    W(0x42) = 3;
-    W(0x40) = 0;
+    SHIP_SELECT_PANEL(reg_a6)->impact_frames.h = 3;
+    SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h = 0;
 next_50:
-    if ((s32) W(0x32) < 0xF0) goto next_60;
-    reg_a6[0x34] = 1;
-    if (!((s32) W(0x4C) < 0x80)) goto next_51;
-    if (!((s32) W(0x4A) < 0x1800)) goto next_52;
-    W(0x4C) += 1;
-    reg_d0.h[0] = W(0x4C);
-    W(0x4A) += reg_d0.h[0];
+    if ((s32) SHIP_SELECT_PANEL(reg_a6)->departure_frames.h < 0xF0) goto next_60;
+    SHIP_SELECT_PANEL(reg_a6)->hide_outer_panel = 1;
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->launch_speed.h < 0x80)) goto next_51;
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->launch_displacement.h < 0x1800)) goto next_52;
+    SHIP_SELECT_PANEL(reg_a6)->launch_speed.h += 1;
+    reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->launch_speed.h;
+    SHIP_SELECT_PANEL(reg_a6)->launch_displacement.h += reg_d0.h[0];
     goto next_60;
 next_51:
-    if (!((s32) W(0x4A) < 0x1800)) goto next_52;
-    reg_d0.h[0] = W(0x4C);
-    W(0x4A) += reg_d0.h[0];
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->launch_displacement.h < 0x1800)) goto next_52;
+    reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->launch_speed.h;
+    SHIP_SELECT_PANEL(reg_a6)->launch_displacement.h += reg_d0.h[0];
     goto next_60;
 next_52:
-    if (W(0x5A) != 0) goto block_end;
-    W(0x54) = 1;
-    if (W(0x4C) == 0) goto next_60;
-    reg_d0.h[0] = W(0x4C);
-    W(0x4A) += reg_d0.h[0];
-    W(0x4C) -= 2;
-    if (W(0x4C) == 0) goto next_53;
-    if (0 > (s16) W(0x4C)) goto next_57;
+    if (SHIP_SELECT_PANEL(reg_a6)->ship_position_ready.h != 0) goto block_end;
+    SHIP_SELECT_PANEL(reg_a6)->launch_started.h = 1;
+    if (SHIP_SELECT_PANEL(reg_a6)->launch_speed.h == 0) goto next_60;
+    reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->launch_speed.h;
+    SHIP_SELECT_PANEL(reg_a6)->launch_displacement.h += reg_d0.h[0];
+    SHIP_SELECT_PANEL(reg_a6)->launch_speed.h -= 2;
+    if (SHIP_SELECT_PANEL(reg_a6)->launch_speed.h == 0) goto next_53;
+    if (0 > (s16) SHIP_SELECT_PANEL(reg_a6)->launch_speed.h) goto next_57;
     goto next_60;
 next_57:
 next_53:
-    W(0x4C) = 0;
-    W(0x5A) = 1;
-    reg_d0.h[1] = W(0x56);
-    reg_d0.h[0] = W(0x58);
-    reg_d1.h[1] = *(u16 *)(reg_a0 + 0x56);
-    reg_d1.h[0] = *(u16 *)(reg_a0 + 0x58);
+    SHIP_SELECT_PANEL(reg_a6)->launch_speed.h = 0;
+    SHIP_SELECT_PANEL(reg_a6)->ship_position_ready.h = 1;
+    reg_d0.h[1] = SHIP_SELECT_PANEL(reg_a6)->ship_start_position[0].h;
+    reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->ship_start_position[1].h;
+    reg_d1.h[1] = SHIP_SELECT_PANEL(reg_a0)->ship_start_position[0].h;
+    reg_d1.h[0] = SHIP_SELECT_PANEL(reg_a0)->ship_start_position[1].h;
     if (reg_d7.h[0] != 0) goto next_54;
     reg_tmp.w = reg_d0.w;
     reg_d0.w = reg_d1.w;
     reg_d1.w = reg_tmp.w;
 next_54:
-    if ((u16)D_0028DF18 != 0) goto next_60;
-    D_0028DF18 = 1;
+    if ((u16)g_departure_ships_started != 0) goto next_60;
+    g_departure_ships_started = 1;
     game_ships_start();
     goto next_60;
 block_end:
     ENTITY(reg_a6)->flags.b[0] = 8;
     reg_a0[0] = 8;
 next_60:
-    if ((s32) W(0x32) < 0xAA) goto next_700;
-    W(0x64) = 0;
-    if (W(0x62) == 0x2600) goto next_700;
-    W(0x62) += 0x80;
-    if ((s16) W(0x62) < 0x2600) goto next_700;
-    W(0x62) = 0x2600;
+    if ((s32) SHIP_SELECT_PANEL(reg_a6)->departure_frames.h < 0xAA) goto next_700;
+    SHIP_SELECT_PANEL(reg_a6)->show_outer_panel.h = 0;
+    if (SHIP_SELECT_PANEL(reg_a6)->panel_spread.h == 0x2600) goto next_700;
+    SHIP_SELECT_PANEL(reg_a6)->panel_spread.h += 0x80;
+    if ((s16) SHIP_SELECT_PANEL(reg_a6)->panel_spread.h < 0x2600) goto next_700;
+    SHIP_SELECT_PANEL(reg_a6)->panel_spread.h = 0x2600;
 next_700:
-    if ((s32) W(0x32) <= 0) goto next_80;
-    if (W(0x6C) == 0) goto next_75;
-    W(0x6C) -= 1;
-    if (W(0x6C) != 0) goto next_80;
+    if ((s32) SHIP_SELECT_PANEL(reg_a6)->departure_frames.h <= 0) goto next_80;
+    if (SHIP_SELECT_PANEL(reg_a6)->zoom_start_delay.h == 0) goto next_75;
+    SHIP_SELECT_PANEL(reg_a6)->zoom_start_delay.h -= 1;
+    if (SHIP_SELECT_PANEL(reg_a6)->zoom_start_delay.h != 0) goto next_80;
 next_75:
-    reg_tmp.b[0] = reg_a6[0x6B];
-    reg_a6[0x6B] -= 1;
+    reg_tmp.b[0] = SHIP_SELECT_PANEL(reg_a6)->zoom_frame_delay.b[1];
+    SHIP_SELECT_PANEL(reg_a6)->zoom_frame_delay.b[1] -= 1;
     if ((s32) reg_tmp.b[0] > 0) goto next_80;
-    reg_a6[0x6B] = reg_a6[0x6A];
-    if (W(0x60) == 0x3C) goto next_80;
-    W(0x60) += 4;
+    SHIP_SELECT_PANEL(reg_a6)->zoom_frame_delay.b[1] = SHIP_SELECT_PANEL(reg_a6)->zoom_frame_delay.b[0];
+    if (SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h == 0x3C) goto next_80;
+    SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h += 4;
 next_80:
-    if ((s32) W(0x32) < 0xF0) goto block_100;
-    if (!((s32) W(0x4E) < 0x3800)) goto next_61;
+    if ((s32) SHIP_SELECT_PANEL(reg_a6)->departure_frames.h < 0xF0) goto block_100;
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h < 0x3800)) goto next_61;
     reg_a1 = (u8 *) select_side_draw_table;
-    reg_d1.h[0] = W(0x52);
-    W(0x52) += 2;
+    reg_d1.h[0] = SHIP_SELECT_PANEL(reg_a6)->trailing_step_offset.h;
+    SHIP_SELECT_PANEL(reg_a6)->trailing_step_offset.h += 2;
     reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a1;
     if (reg_d0.h[0] != 0xFFFF) goto next_62;
-    W(0x52) -= 2;
+    SHIP_SELECT_PANEL(reg_a6)->trailing_step_offset.h -= 2;
     reg_d0.h[0] = ((reg_d1.h[0] - 2) != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)(reg_d1.h[0] - 2) & ~1)) : *(u16 *)reg_a1;
 next_62:
-    W(0x4E) += reg_d0.h[0];
+    SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h += reg_d0.h[0];
 next_61:
-    if (!((s32) W(0x50) < 0x1C00)) goto block_100;
+    if (!((s32) SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h < 0x1C00)) goto block_100;
     reg_d0.h[0] = (s16) reg_d0.h[0] >> 1;
-    W(0x50) += reg_d0.h[0];
+    SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h += reg_d0.h[0];
 block_100:
     bits = reg_a5[2];
     if (bits & 1) {

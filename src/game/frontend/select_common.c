@@ -1,3 +1,4 @@
+#include "doll_select.h"
 #include "ship_exhaust.h"
 #include "common.h"
 #include "doll_captions.h"
@@ -15,13 +16,13 @@ void select_side_palette_step(void);
 s32 sprite_draw_keep();
 
 void select_panel_piece_0_draw(void) {
-    if (*(u16 *)(reg_a6 + 0x64) == 0) goto block_rts;
-    if (*(u8 *)(reg_a6 + 0x34) != 0) goto block_rts;
+    if (SHIP_SELECT_PANEL(reg_a6)->show_outer_panel.h == 0) goto block_rts;
+    if (SHIP_SELECT_PANEL(reg_a6)->hide_outer_panel != 0) goto block_rts;
     reg_d1.w = 0x34010D00;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x46);
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->door_slide.h;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
@@ -33,20 +34,20 @@ void select_panel_piece_0_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x46);
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->door_slide.h;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d2.w = 0xACF;
     sprite_draw_keep();
     reg_d1.w = 0x21810E00;
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x48);
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->door_lead.h;
     reg_d2.w = 0xADB;
     reg_d3.h[0] = 0x1650;
     reg_d4.h[0] = 0x14;
     sprite_draw_keep();
     reg_d1.h[0] = 0x1640;
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x48);
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->door_lead.h;
     reg_d2.w = 0xADC;
     sprite_draw_keep();
 block_rts:
@@ -61,7 +62,7 @@ void select_panel_piece_1_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] += (*(u16 *)(reg_a6 + 0x62));
+    reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->panel_spread.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
@@ -72,31 +73,31 @@ void select_panel_piece_1_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x62));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->panel_spread.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d2.w = 0xAD1;
     reg_d1.w = 0x10000;
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x62));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->panel_spread.h);
     reg_d2.w = 0xAD2;
     reg_d3.h[0] = 0x3840;
     reg_d1.w = 0x12800;
-    reg_d1.h[0] += (*(u16 *)(reg_a6 + 0x62));
+    reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->panel_spread.h);
     reg_d2.w = 0xAD3;
     reg_a4 = (u8 *)D_00251EF0;
-    reg_a4 += *(u16 *)(reg_a6 + 0x60);
+    reg_a4 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
     reg_d6.h[1] = *(u16 *)(reg_a4 + 0);
     reg_d6.h[0] = *(u16 *)(reg_a4 + 2);
     reg_d1.w = 0x48010000;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] += (*(u16 *)(reg_a6 + 0x4E));
+    reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + 0x50));
+    reg_d0.h[0] = (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_d1.h[0] -= reg_d0.h[0];
     reg_d1.h[0] -= reg_d0.h[0];
     reg_d2.w = 0xAD0;
@@ -107,21 +108,21 @@ void select_panel_piece_1_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x4E));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + 0x50));
+    reg_d0.h[0] = (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_d1.h[0] += reg_d0.h[0];
     reg_d1.h[0] += reg_d0.h[0];
     reg_d2.w = 0xAD1;
     sprite_draw_layer1_zoom_keep();
     reg_d1.w = 0x10000;
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x50));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + 0x4E));
+    reg_d0.h[0] = (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_d1.h[0] -= reg_d0.h[0];
     reg_d1.h[0] -= reg_d0.h[0];
     reg_tmp.w = reg_d1.w;
@@ -131,11 +132,11 @@ void select_panel_piece_1_draw(void) {
     reg_d3.h[0] = 0x3840;
     sprite_draw_layer1_zoom_keep();
     reg_d1.w = 0x12800;
-    reg_d1.h[0] += (*(u16 *)(reg_a6 + 0x50));
+    reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + 0x4E));
+    reg_d0.h[0] = (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_d1.h[0] += reg_d0.h[0];
     reg_d1.h[0] += reg_d0.h[0];
     reg_tmp.w = reg_d1.w;
@@ -147,11 +148,11 @@ void select_panel_piece_1_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] += (*(u16 *)(reg_a6 + 0x4E));
+    reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + 0x50));
+    reg_d0.h[0] = (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_d0.h[0] <<= 2;
     reg_d1.h[0] -= reg_d0.h[0];
     reg_d2.w = 0xAD0;
@@ -161,20 +162,20 @@ void select_panel_piece_1_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x4E));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + 0x50));
+    reg_d0.h[0] = (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_d0.h[0] <<= 2;
     reg_d1.h[0] += reg_d0.h[0];
     reg_d2.w = 0xAD1;
     reg_d1.w = 0x10000;
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x50));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + 0x4E));
+    reg_d0.h[0] = (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_d0.h[0] <<= 2;
     reg_d1.h[0] -= reg_d0.h[0];
     reg_tmp.w = reg_d1.w;
@@ -183,11 +184,11 @@ void select_panel_piece_1_draw(void) {
     reg_d2.w = 0xAD2;
     reg_d3.h[0] = 0x3840;
     reg_d1.w = 0x12800;
-    reg_d1.h[0] += (*(u16 *)(reg_a6 + 0x50));
+    reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + 0x4E));
+    reg_d0.h[0] = (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_d0.h[0] <<= 2;
     reg_d1.h[0] += reg_d0.h[0];
     reg_tmp.w = reg_d1.w;
@@ -198,11 +199,11 @@ void select_panel_piece_1_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] += (*(u16 *)(reg_a6 + 0x4E));
+    reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + 0x50));
+    reg_d0.h[0] = (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_d0.h[0] = (s16) reg_d0.h[0] >> 1;
     reg_d1.h[0] -= reg_d0.h[0];
     reg_d2.w = 0xAD0;
@@ -212,29 +213,29 @@ void select_panel_piece_1_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x4E));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x50));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_d2.w = 0xAD1;
     reg_d1.w = 0x10000;
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x50));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] += (*(u16 *)(reg_a6 + 0x4E));
+    reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d2.w = 0xAD2;
     reg_d3.h[0] = 0x3840;
     reg_d1.w = 0x12800;
-    reg_d1.h[0] += (*(u16 *)(reg_a6 + 0x50));
+    reg_d1.h[0] += (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] -= (*(u16 *)(reg_a6 + 0x4E));
+    reg_d1.h[0] -= (SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.h);
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
@@ -247,7 +248,7 @@ extern u16 g_frame_mod2;
 void select_panel_piece_2_draw(void) {
     u32 i;
 
-    if (*(u16 *)(reg_a6 + 0x54) == 0) goto block_rts;
+    if (SHIP_SELECT_PANEL(reg_a6)->launch_started.h == 0) goto block_rts;
     if (g_frame_mod2 == 0) goto block_rts;
     reg_a0 = (u8 *)selection_exhaust_by_ship;
     reg_a1 = (u8 *)exhaust_placement_by_ship;
@@ -289,19 +290,19 @@ extern u8 select_panel_piece_3_draw_table_2[];
 void select_panel_piece_3_draw(void) {
     if (reg_d7.h[0] == 0) goto block_2p;
     reg_d1.w = 0x37800D40;
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x40);
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x44);
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h;
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->impact_offset.h;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] += 0xFE80;
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x4A);
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->launch_displacement.h;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] += 0x780;
-    *(u16 *)(reg_a6 + 0x56) = reg_d1.h[1];
-    *(u16 *)(reg_a6 + 0x58) = reg_d1.h[0];
+    SHIP_SELECT_PANEL(reg_a6)->ship_start_position[0].h = reg_d1.h[1];
+    SHIP_SELECT_PANEL(reg_a6)->ship_start_position[1].h = reg_d1.h[0];
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
@@ -319,40 +320,40 @@ void select_panel_piece_3_draw(void) {
     reg_d3.h[0] = 0x620;
     reg_d4.h[0] = 0;
     reg_a0 = (u8 *)select_panel_piece_3_draw_table;
-    reg_a0 += *(u16 *)(reg_a6 + 0x60);
+    reg_a0 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
     reg_d6.h[1] = *(u16 *)(reg_a0 + 0);
     reg_d6.h[0] = *(u16 *)(reg_a0 + 2);
     sprite_draw_layer1_zoom_keep();
     select_panel_piece_2_draw();
     reg_d1.w = 0x21810040;
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x40);
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x44);
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x50);
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x50);
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h;
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->impact_offset.h;
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h;
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h;
     reg_d2.w = 0xACD;
     reg_d3.h[0] = 0x1668;
     reg_d4.h[0] = 0x11;
     reg_a0 = (u8 *)D_00251EF0;
-    reg_a0 += *(u16 *)(reg_a6 + 0x60);
+    reg_a0 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
     reg_d6.h[1] = *(u16 *)(reg_a0 + 0);
     reg_d6.h[0] = *(u16 *)(reg_a0 + 2);
     sprite_draw_layer1_zoom_keep();
     return;
 block_2p:
     reg_d1.w = 0x37802A80;
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x40);
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x44);
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h;
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->impact_offset.h;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] += 0xFE80;
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x4A);
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->launch_displacement.h;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] += 0xF880;
-    *(u16 *)(reg_a6 + 0x56) = reg_d1.h[1];
-    *(u16 *)(reg_a6 + 0x58) = reg_d1.h[0];
+    SHIP_SELECT_PANEL(reg_a6)->ship_start_position[0].h = reg_d1.h[1];
+    SHIP_SELECT_PANEL(reg_a6)->ship_start_position[1].h = reg_d1.h[0];
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
@@ -370,22 +371,22 @@ block_2p:
     reg_d3.h[0] = 0x620;
     reg_d4.h[0] = 1;
     reg_a0 = (u8 *)select_panel_piece_3_draw_table;
-    reg_a0 += *(u16 *)(reg_a6 + 0x60);
+    reg_a0 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
     reg_d6.h[1] = *(u16 *)(reg_a0 + 0);
     reg_d6.h[0] = *(u16 *)(reg_a0 + 2);
     sprite_draw_layer1_zoom_keep();
     select_panel_piece_2_draw();
     reg_d1.w = 0x21811D80;
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x40);
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x44);
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x50);
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x50);
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.h;
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->impact_offset.h;
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h;
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.h;
     reg_d2.w = 0xACD;
     reg_d3.h[0] = 0x1668;
     reg_d4.h[0] = 0x11;
     reg_d4.h[0] |= 0x40;
     reg_a0 = (u8 *)D_00251EF0;
-    reg_a0 += *(u16 *)(reg_a6 + 0x60);
+    reg_a0 += SHIP_SELECT_PANEL(reg_a6)->panel_zoom_offset.h;
     reg_d6.h[1] = *(u16 *)(reg_a0 + 0);
     reg_d6.h[0] = *(u16 *)(reg_a0 + 2);
     sprite_draw_layer1_zoom_keep();
@@ -397,7 +398,7 @@ void select_panel_piece_4_draw(void) {
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] += 0xC800;
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x3E);
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->center_panel_slide.h;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
@@ -410,8 +411,8 @@ void select_panel_piece_4_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x3E);
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x3E);
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->center_panel_slide.h;
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->center_panel_slide.h;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
@@ -514,19 +515,19 @@ void select_panel_piece_5_draw(void) {
 
     reg_a0 = select_panel_piece_5_draw_table_2;
     reg_a1 = select_panel_piece_5_draw_table_4;
-    reg_d6.h[0] = *(u16 *)(reg_a6 + 0x36);
+    reg_d6.h[0] = SHIP_SELECT_PANEL(reg_a6)->outer_panel_slide.h;
     reg_d6.h[0] *= 0xFFFF;
     if (reg_d7.h[0] != 0) {
         reg_a0 = select_panel_piece_5_draw_table;
         reg_a1 = select_panel_piece_5_draw_table_3;
-        reg_d6.h[0] = *(u16 *)(reg_a6 + 0x36);
+        reg_d6.h[0] = SHIP_SELECT_PANEL(reg_a6)->outer_panel_slide.h;
     }
-    *(s16 *)(reg_a6 + 0x2C) = 0;
+    SHIP_SELECT_PANEL(reg_a6)->caption_active.sh = 0;
     if (ENTITY(reg_a6)->flags.b[0] == 1) {
         if (ENTITY(reg_a6)->y.h != 0) {
             reg_d0.h[0] = ENTITY(reg_a6)->hit_x_plus.h;
             if (*(u16 *)reg_a1 == reg_d0.h[0]) {
-                *(s16 *)(reg_a6 + 0x2C) = 1;
+                SHIP_SELECT_PANEL(reg_a6)->caption_active.sh = 1;
             } else {
                 reg_a2 = reg_a6 + 0x10;
                 reg_d1.h[0] = *(u16 *)(reg_a1 + 2);
@@ -581,7 +582,7 @@ block_11:
         if (ENTITY(reg_a6)->y.h == 0) {
             reg_d0.h[0] = ENTITY(reg_a6)->look.h;
             if (*(u16 *)reg_a1 == reg_d0.h[0]) {
-                *(s16 *)(reg_a6 + 0x2C) = 1;
+                SHIP_SELECT_PANEL(reg_a6)->caption_active.sh = 1;
             } else {
                 reg_a2 = reg_a6 + 0xA;
                 reg_d1.h[0] = *(u16 *)(reg_a1 + 2);
@@ -637,10 +638,10 @@ block_20:
     temp_a0 = ENTITY(reg_a6)->flags.b[0];
     if ((temp_a0 == 4) || (temp_a0 == 7)) {
         if (ENTITY(reg_a6)->x.h == 2) {
-            reg_d0.h[0] = *(u16 *)(reg_a6 + 0x26);
+            reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->alternate_panel_x.h;
             temp_a0_2 = *(u16 *)reg_a1;
             if (temp_a0_2 == reg_d0.h[0]) {
-                *(s16 *)(reg_a6 + 0x2C) = 1;
+                SHIP_SELECT_PANEL(reg_a6)->caption_active.sh = 1;
             } else {
                 reg_a2 = reg_a6 + 0x22;
                 reg_d1.h[0] = *(u16 *)(reg_a1 + 2);
@@ -649,9 +650,9 @@ block_20:
             }
             goto block_31;
         }
-        *(s16 *)(reg_a6 + 0x22) = 0x60;
-        *(s16 *)(reg_a6 + 0x24) = 0xC00;
-        reg_d0.h[0] = *(u16 *)(reg_a6 + 0x26);
+        SHIP_SELECT_PANEL(reg_a6)->panel_draw.sh = 0x60;
+        SHIP_SELECT_PANEL(reg_a6)->panel_sprite.sh = 0xC00;
+        reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->alternate_panel_x.h;
         reg_d1.h[0] = *(u16 *)(reg_a1 + 4);
         if (reg_d7.h[0] == 0) {
             reg_tmp.w = reg_d0.w;
@@ -660,7 +661,7 @@ block_20:
         }
         if ((s16) reg_d1.h[0] < (s16) reg_d0.h[0]) {
             reg_d1.h[0] = *(u16 *)(reg_a1 + 6);
-            *(u16 *)(reg_a6 + 0x26) += reg_d1.h[0];
+            SHIP_SELECT_PANEL(reg_a6)->alternate_panel_x.h += reg_d1.h[0];
 block_31:
             if (g_loop == 0) {
                 reg_d1.h[0] = *(u16 *)(reg_a1 + 8);
@@ -669,7 +670,7 @@ block_31:
                 reg_tmp.w = reg_d1.w;
                 reg_d1.h[1] = reg_tmp.h[0];
                 reg_d1.h[0] = reg_tmp.h[1];
-                reg_d1.h[0] = *(u16 *)(reg_a6 + 0x26);
+                reg_d1.h[0] = SHIP_SELECT_PANEL(reg_a6)->alternate_panel_x.h;
                 reg_d1.h[0] += 0x7FFF + 0x6601;
                 reg_d2.h[1] = *(u16 *)(reg_a0 + 8);
                 temp_a0_3 = *(u16 *)(reg_a0 + 0xA);
@@ -680,10 +681,10 @@ block_31:
             }
         }
         if (ENTITY(reg_a6)->x.h == 1) {
-            reg_d0.h[0] = *(u16 *)(reg_a6 + 0x20);
+            reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->panel_x.h;
             temp_a0_4 = *(u16 *)reg_a1;
             if (temp_a0_4 == reg_d0.h[0]) {
-                *(s16 *)(reg_a6 + 0x2C) = 1;
+                SHIP_SELECT_PANEL(reg_a6)->caption_active.sh = 1;
             } else {
                 reg_a2 = reg_a6 + 0x1C;
                 reg_d1.h[0] = *(u16 *)(reg_a1 + 2);
@@ -694,7 +695,7 @@ block_31:
         }
         ENTITY(reg_a6)->attr.sh = 0x60;
         ENTITY(reg_a6)->misc.sh = 0xC00;
-        reg_d0.h[0] = *(u16 *)(reg_a6 + 0x20);
+        reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->panel_x.h;
         reg_d1.h[0] = *(u16 *)(reg_a1 + 4);
         if (reg_d7.h[0] == 0) {
             reg_tmp.w = reg_d0.w;
@@ -703,7 +704,7 @@ block_31:
         }
         if ((s16) reg_d1.h[0] < (s16) reg_d0.h[0]) {
             reg_d1.h[0] = *(u16 *)(reg_a1 + 6);
-            *(u16 *)(reg_a6 + 0x20) += reg_d1.h[0];
+            SHIP_SELECT_PANEL(reg_a6)->panel_x.h += reg_d1.h[0];
 block_41:
             if (g_loop == 0) {
                 reg_d1.h[0] = *(u16 *)(reg_a1 + 8);
@@ -712,7 +713,7 @@ block_41:
                 reg_tmp.w = reg_d1.w;
                 reg_d1.h[1] = reg_tmp.h[0];
                 reg_d1.h[0] = reg_tmp.h[1];
-                reg_d1.h[0] = *(u16 *)(reg_a6 + 0x20);
+                reg_d1.h[0] = SHIP_SELECT_PANEL(reg_a6)->panel_x.h;
                 reg_d1.h[0] += 0x7FFF + 0x6601;
                 reg_d2.h[1] = *(u16 *)(reg_a0 + 0xC);
                 temp_a0_5 = *(u16 *)(reg_a0 + 0xE);
@@ -726,7 +727,7 @@ block_41:
             reg_d0.h[0] = ENTITY(reg_a6)->move.h;
             temp_a0_6 = *(u16 *)reg_a1;
             if (temp_a0_6 == reg_d0.h[0]) {
-                *(s16 *)(reg_a6 + 0x2C) = 1;
+                SHIP_SELECT_PANEL(reg_a6)->caption_active.sh = 1;
             } else {
                 reg_a2 = reg_a6 + 0x16;
                 reg_d1.h[0] = *(u16 *)(reg_a1 + 2);
@@ -815,24 +816,24 @@ load_doll_preview:
     reg_tmp.h[0] = (((u16) reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a2 + ((s16)((u16) reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a2;
     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     if (ENTITY(reg_a6)->flags.b[0] != 4) goto finish_panel;
-    if (*(u16 *)(reg_a6 + 0x28) == 0) goto update_caption_page;
-    *(u16 *)(reg_a6 + 0x28) = 0;
-    *(u16 *)(reg_a6 + 0x2A) = 0xB4;
-    *(u16 *)(reg_a6 + 0x5C) = 4;
+    if (SHIP_SELECT_PANEL(reg_a6)->restart_caption.h == 0) goto update_caption_page;
+    SHIP_SELECT_PANEL(reg_a6)->restart_caption.h = 0;
+    SHIP_SELECT_PANEL(reg_a6)->caption_timer.h = 0xB4;
+    SHIP_SELECT_PANEL(reg_a6)->caption_page_offset.h = 4;
 update_caption_page:
     reg_d0.h[0] = ENTITY(reg_a6)->x.h;
     reg_d1.h[0] = 0;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
-    if (*(u16 *)(reg_a6 + 0x2C) == 0) goto draw_first_caption;
-    *(u16 *)(reg_a6 + 0x2A) -= 1;
-    if (!(0 > (s16) *(u16 *)(reg_a6 + 0x2A))) goto choose_caption_page;
-    *(u16 *)(reg_a6 + 0x2A) = 0xB4;
-    *(u16 *)(reg_a6 + 0x5C) += 4;
-    if (*(u16 *)(reg_a6 + 0x5C) != 0xC) goto choose_caption_page;
-    *(u16 *)(reg_a6 + 0x5C) = 0;
+    if (SHIP_SELECT_PANEL(reg_a6)->caption_active.h == 0) goto draw_first_caption;
+    SHIP_SELECT_PANEL(reg_a6)->caption_timer.h -= 1;
+    if (!(0 > (s16) SHIP_SELECT_PANEL(reg_a6)->caption_timer.h)) goto choose_caption_page;
+    SHIP_SELECT_PANEL(reg_a6)->caption_timer.h = 0xB4;
+    SHIP_SELECT_PANEL(reg_a6)->caption_page_offset.h += 4;
+    if (SHIP_SELECT_PANEL(reg_a6)->caption_page_offset.h != 0xC) goto choose_caption_page;
+    SHIP_SELECT_PANEL(reg_a6)->caption_page_offset.h = 0;
 choose_caption_page:
-    reg_d1.h[0] = *(u16 *)(reg_a6 + 0x5C);
+    reg_d1.h[0] = SHIP_SELECT_PANEL(reg_a6)->caption_page_offset.h;
     if (reg_d1.h[0] == 0) goto draw_first_caption;
     if (reg_d1.h[0] == 4) goto draw_animated_caption;
     if (reg_d1.h[0] == 8) goto draw_last_caption;
@@ -972,7 +973,7 @@ void select_panel_piece_7_draw(void) {
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] += 0xEA00;
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x36);
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->outer_panel_slide.h;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
@@ -990,7 +991,7 @@ void select_panel_piece_7_draw(void) {
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] += 0xF800;
-    reg_d1.h[0] += *(u16 *)(reg_a6 + 0x38);
+    reg_d1.h[0] += SHIP_SELECT_PANEL(reg_a6)->inner_panel_slide.h;
     reg_d2.w = 0xAD9;
     reg_d3.h[0] = 0xA40;
     reg_d4.h[0] = 0x16;
@@ -1015,7 +1016,7 @@ void select_panel_piece_8_draw(void) {
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x36);
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->outer_panel_slide.h;
     reg_d1.h[0] += 0xEA00;
     reg_tmp.w = reg_d1.w;
     reg_d1.h[1] = reg_tmp.h[0];
@@ -1035,7 +1036,7 @@ void select_panel_piece_8_draw(void) {
     reg_d1.h[1] = reg_tmp.h[0];
     reg_d1.h[0] = reg_tmp.h[1];
     reg_d1.h[0] += 0xF800;
-    reg_d1.h[0] -= *(u16 *)(reg_a6 + 0x38);
+    reg_d1.h[0] -= SHIP_SELECT_PANEL(reg_a6)->inner_panel_slide.h;
     reg_d2.w = 0xADA;
     reg_d3.h[0] = 0xA40;
     reg_d4.h[0] = 0x16;
@@ -1050,7 +1051,7 @@ extern u8 select_panel_piece_9_draw_table_3[];
 
 void select_panel_piece_9_draw(void) {
     reg_a0 = (u8 *)select_panel_piece_9_draw_table;
-    reg_d5.h[0] = *(u16 *)(reg_a6 + 0x38);
+    reg_d5.h[0] = SHIP_SELECT_PANEL(reg_a6)->inner_panel_slide.h;
     if (reg_d7.h[0] != 0) goto next_0;
     reg_a0 = (u8 *)select_panel_piece_9_draw_table_2;
     reg_d5.h[0] *= 0xFFFF;
@@ -1076,16 +1077,16 @@ next_3:
     reg_a0 += 2;
     reg_d1.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
-    if (*(u16 *)(reg_a6 + 0x2C) == 0) goto next_5;
+    if (SHIP_SELECT_PANEL(reg_a6)->caption_active.h == 0) goto next_5;
     reg_a1 = (u8 *)select_panel_piece_9_draw_table_3;
-    reg_a1 += *(u16 *)(reg_a6 + 0x66);
+    reg_a1 += SHIP_SELECT_PANEL(reg_a6)->detail_frame_offset.h;
     reg_d2.h[1] = *(u16 *)reg_a1;
     reg_d2.h[0] = *(u16 *)(reg_a1 + 2);
     reg_d3.h[0] = 0xE20;
     reg_d4.h[0] = 0x17;
-    *(u16 *)(reg_a6 + 0x66) += 4;
-    if (*(u16 *)(reg_a6 + 0x66) != 0x30) goto next_6;
-    *(u16 *)(reg_a6 + 0x66) = 0;
+    SHIP_SELECT_PANEL(reg_a6)->detail_frame_offset.h += 4;
+    if (SHIP_SELECT_PANEL(reg_a6)->detail_frame_offset.h != 0x30) goto next_6;
+    SHIP_SELECT_PANEL(reg_a6)->detail_frame_offset.h = 0;
 next_6:
     if (reg_d7.h[0] != 0) goto next_7;
     reg_d4.h[0] |= 0x60;
@@ -1137,7 +1138,7 @@ next_2:
     reg_d2.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_d0.w = 0;
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x2E);
+    reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.h;
     reg_d0.h[0] &= 0xF0;
     reg_d0.h[0] >>= 4;
     reg_d2.w += reg_d0.w;
@@ -1149,7 +1150,7 @@ next_2:
     reg_d2.h[0] = (*(u16 *)((u8 *)(reg_a0) + (-2)));
     reg_d1.h[0] -= 0x3C0;
     reg_d0.w = 0;
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x2E);
+    reg_d0.h[0] = SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.h;
     reg_d0.h[0] &= 0xF00;
     reg_d0.h[0] >>= 8;
     reg_d2.w += reg_d0.w;
@@ -1165,7 +1166,7 @@ next_2:
     reg_d2.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_d0.w = 0xF;
-    reg_d0.h[0] &= *(u16 *)(reg_a6 + 0x2E);
+    reg_d0.h[0] &= SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.h;
     reg_d2.w += reg_d0.w;
     reg_d3.h[0] = 0x610;
     reg_d4.h[0] = 0x12;

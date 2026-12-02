@@ -17,7 +17,6 @@ extern u8 g_ship_select_pulse_finished;
 extern u8 ship_select_palette_pulse_state;
 extern u16 ship_select_palette_pulse_buffer[];
 extern u16 g_ship_select_pulse_source[];
-extern u8 g_ship_select_state[];
 
 void ship_select_palette_pulse(void) {
     u8 *s_a0;
@@ -55,7 +54,7 @@ void ship_select_palette_pulse(void) {
     if (g_ship_select_pulse_finished != 0) goto restore_registers;
     reg_a6 = (u8 *)g_ship_select_state;
     if (ENTITY(reg_a6)->flags.sb[0] >= 6) goto finish_pulse;
-    if (*(s8 *)(reg_a6 + 0x70) < 6) goto pulse_active;
+    if (SHIP_SELECT_PANEL(reg_a6)[1].entity.flags.sb[0] < 6) goto pulse_active;
 finish_pulse:
     g_ship_select_pulse_finished = 1;
     goto restore_registers;
@@ -111,8 +110,8 @@ s32 join_select_objects_clear();
 s32 slowdown_reset();
 extern u8 settings_notice_fade_palettes_at_18[];
 extern u8 g_default_text_palette[];
-extern s16 D_0028DF14;
-extern s16 D_0028DF18;
+extern s16 g_departure_music_started;
+extern s16 g_departure_ships_started;
 extern u16 g_attract_demo;
 extern u8 g_replay_buffer_state;
 extern u8 g_replay_mode;
@@ -128,7 +127,7 @@ void ship_select_task_begin(void) {
     g_replay_mode = 1;
     g_replay_buffer_state = 2;
     slowdown_reset();
-    D_0028DF14 = 0;
+    g_departure_music_started = 0;
     g_ship_select_pulse_finished = 0;
     reg_a0 = (u8 *)g_ship_select_state;
     reg_d0.h[0] = 0x6F;
@@ -142,26 +141,26 @@ void ship_select_task_begin(void) {
         *(s8 *)(reg_a0 + 1) = 0;
         *(u8 *)reg_a0 = 0;
         reg_tmp.w = -1U;
-        *(u16 *)(reg_a0 + 0x56) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a0 + 0x58) = (u16) reg_tmp.h[0];
-        *(s16 *)(reg_a0 + 0x60) = 0;
-        *(s16 *)(reg_a0 + 0x62) = 0;
-        *(s16 *)(reg_a0 + 0x64) = 1;
-        *(s16 *)(reg_a0 + 0x66) = 0;
-        *(s16 *)(reg_a0 + 0x68) = 0;
-        *(s16 *)(reg_a0 + 0x6A) = 2;
-        *(s16 *)(reg_a0 + 0x6C) = 0x140;
-        reg_a0 += 0x70;
+        SHIP_SELECT_PANEL(reg_a0)->ship_start_position[0].h = (u16) reg_tmp.h[1];
+        SHIP_SELECT_PANEL(reg_a0)->ship_start_position[1].h = (u16) reg_tmp.h[0];
+        SHIP_SELECT_PANEL(reg_a0)->panel_zoom_offset.sh = 0;
+        SHIP_SELECT_PANEL(reg_a0)->panel_spread.sh = 0;
+        SHIP_SELECT_PANEL(reg_a0)->show_outer_panel.sh = 1;
+        SHIP_SELECT_PANEL(reg_a0)->detail_frame_offset.sh = 0;
+        SHIP_SELECT_PANEL(reg_a0)->unread_68.sh = 0;
+        SHIP_SELECT_PANEL(reg_a0)->zoom_frame_delay.sh = 2;
+        SHIP_SELECT_PANEL(reg_a0)->zoom_start_delay.sh = 0x140;
+        reg_a0 += sizeof(ShipSelectPanel);
     } while ((s16)(--reg_d0.h[0]) >= 0);
-    D_0028DF18 = 0;
+    g_departure_ships_started = 0;
     reg_a0 = (u8 *)g_ship_select_state;
     reg_d0.b[0] = *(u8 *)(reg_a5 + 5);
     if (reg_d0.b[0] == 3) {
         *(s8 *)(reg_a0 + 1) = 1;
-        *(s8 *)(reg_a0 + 0x71) = 1;
+        SHIP_SELECT_PANEL(reg_a0)[1].entity.flags.sb[1] = 1;
     }
     if (reg_d0.b[0] == 2) {
-        *(s8 *)(reg_a0 + 0x71) = 1;
+        SHIP_SELECT_PANEL(reg_a0)[1].entity.flags.sb[1] = 1;
     }
     if (reg_d0.b[0] == 1) {
         *(s8 *)(reg_a0 + 1) = 1;
@@ -391,11 +390,11 @@ void black_label_round_select(int departure_finished) {
         --round_select_delay;
     } else {
         if (!round_select_blink && !departure_finished) {
-            if (g_ship_select_state[1]) {
+            if (g_ship_select_state[0].entity.flags.b[1]) {
                 direction = g_input_p1_pressed;
                 pressed = direction;
             }
-            if (g_ship_select_state[0x71]) {
+            if (g_ship_select_state[1].entity.flags.b[1]) {
                 direction = g_input_p2_pressed;
                 pressed |= direction;
             }
@@ -510,14 +509,14 @@ void ship_select_task(void) {
                 ship_select_ship_confirm();
             }
             if ((s32) ENTITY(reg_a6)->flags.b[0] < 7) {
-                *(u8 *)(reg_a6 + 0x30) -= 1;
-                if (*(u8 *)(reg_a6 + 0x30) == 0) {
-                    *(u8 *)(reg_a6 + 0x30) = 2U;
-                    if (*(u16 *)(reg_a6 + 0x2E) == 0) {
-                        *(s8 *)(reg_a6 + 0x31) = 1;
+                SHIP_SELECT_PANEL(reg_a6)->countdown_divider -= 1;
+                if (SHIP_SELECT_PANEL(reg_a6)->countdown_divider == 0) {
+                    SHIP_SELECT_PANEL(reg_a6)->countdown_divider = 2U;
+                    if (SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.h == 0) {
+                        SHIP_SELECT_PANEL(reg_a6)->countdown_expired = 1;
                     } else {
                         reg_d0.w = 1;
-                        reg_d1.b[0] = *(u8 *)(reg_a6 + 0x2E);
+                        reg_d1.b[0] = SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.b[0];
                         if (reg_d1.b[0] == 0) {
                             reg_d1.b[0] = 0x99;
                         } else if (reg_d1.b[0] & 0xF) {
@@ -527,15 +526,15 @@ void ship_select_task(void) {
                             reg_d1.b[0] |= 9;
                         }
                         if (reg_d1.b[0] == 0x99) {
-                            *(u8 *)(reg_a6 + 0x2F) -= 1;
+                            SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.b[1] -= 1;
                         }
-                        *(u8 *)(reg_a6 + 0x2E) = (u8) reg_d1.b[0];
+                        SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.b[0] = (u8) reg_d1.b[0];
                     }
                 }
             }
         } else if ((reg_d7.h[0] != 0) && (g_setting_start_round == 0)) {
             input_get_p1_held();
-            if ((reg_d0.w & 0x8000) && ((reg_a0 = (u8 *)g_ship_select_state, (*(u8 *)(reg_a0 + 0x71) == 0)) || ((s32) *(u8 *)(reg_a0 + 0x70) < 6))) {
+            if ((reg_d0.w & 0x8000) && ((reg_a0 = (u8 *)g_ship_select_state, (SHIP_SELECT_PANEL(reg_a0)[1].entity.flags.b[1] == 0)) || ((s32) SHIP_SELECT_PANEL(reg_a0)[1].entity.flags.b[0] < 6))) {
                 p1_credit_spend_one();
                 if (cond_flag == 0) {
                     ENTITY(reg_a6)->flags.sb[1] = 1;
@@ -551,7 +550,7 @@ void ship_select_task(void) {
             }
         }
         select_side_begin();
-        reg_a6 += 0x70;
+        reg_a6 += sizeof(ShipSelectPanel);
     } while ((s16)(--reg_d7.h[0]) >= 0);
     reg_d0.w = 3;
     reg_a6 = (u8 *)g_ship_select_state;
@@ -561,9 +560,9 @@ void ship_select_task(void) {
             reg_d0.h[0] |= 1;
         }
     }
-    if (*(u8 *)(reg_a6 + 0x71) != 0) {
+    if (SHIP_SELECT_PANEL(reg_a6)[1].entity.flags.b[1] != 0) {
         reg_d0.h[0] &= 0xFFFD;
-        if (*(u8 *)(reg_a6 + 0x70) == 8) {
+        if (SHIP_SELECT_PANEL(reg_a6)[1].entity.flags.b[0] == 8) {
             reg_d0.h[0] |= 2;
         }
     }
@@ -585,7 +584,7 @@ extern s16 g_player1[];
 void select_step2_task_begin(void) {
     *(s8 *)(reg_a5 + 3) = 1;
     join_select_objects_clear();
-    D_0028DF14 = 0;
+    g_departure_music_started = 0;
     g_select_screen_active = 1;
     reg_a0 = (u8 *)g_ship_select_state;
     reg_d0.h[0] = 0x6F;
@@ -599,18 +598,18 @@ void select_step2_task_begin(void) {
         *(s8 *)(reg_a0 + 1) = 0;
         *(u8 *)reg_a0 = 0;
         reg_tmp.w = -1U;
-        *(u16 *)(reg_a0 + 0x56) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a0 + 0x58) = (u16) reg_tmp.h[0];
-        *(s16 *)(reg_a0 + 0x60) = 0;
-        *(s16 *)(reg_a0 + 0x62) = 0;
-        *(s16 *)(reg_a0 + 0x64) = 1;
-        *(s16 *)(reg_a0 + 0x66) = 0;
-        *(s16 *)(reg_a0 + 0x68) = 0;
-        *(s16 *)(reg_a0 + 0x6A) = 2;
-        *(s16 *)(reg_a0 + 0x6C) = 0x140;
-        reg_a0 += 0x70;
+        SHIP_SELECT_PANEL(reg_a0)->ship_start_position[0].h = (u16) reg_tmp.h[1];
+        SHIP_SELECT_PANEL(reg_a0)->ship_start_position[1].h = (u16) reg_tmp.h[0];
+        SHIP_SELECT_PANEL(reg_a0)->panel_zoom_offset.sh = 0;
+        SHIP_SELECT_PANEL(reg_a0)->panel_spread.sh = 0;
+        SHIP_SELECT_PANEL(reg_a0)->show_outer_panel.sh = 1;
+        SHIP_SELECT_PANEL(reg_a0)->detail_frame_offset.sh = 0;
+        SHIP_SELECT_PANEL(reg_a0)->unread_68.sh = 0;
+        SHIP_SELECT_PANEL(reg_a0)->zoom_frame_delay.sh = 2;
+        SHIP_SELECT_PANEL(reg_a0)->zoom_start_delay.sh = 0x140;
+        reg_a0 += sizeof(ShipSelectPanel);
     } while ((s16)(--reg_d0.h[0]) >= 0);
-    D_0028DF18 = 0;
+    g_departure_ships_started = 0;
     *(s8 *)(reg_a5 + 2) = 0;
     *(u8 *)(reg_a5 + 5) = 0xFFU;
     *(u8 *)(reg_a5 + 4) = 0xFFU;
@@ -628,13 +627,13 @@ void select_step2_task_begin(void) {
     }
     reg_a6 = (u8 *)g_ship_select_state;
     if (reg_d0.b[0] == 2) {
-        *(s8 *)(reg_a0 + 0x71) = 1;
+        SHIP_SELECT_PANEL(reg_a0)[1].entity.flags.sb[1] = 1;
         reg_d1.h[0] = PLAYER(g_player2)->ship_type.h;
         *(u8 *)(reg_a5 + 8) = (u8) reg_d1.b[0];
         reg_d1.h[0] = PLAYER(g_player2)->power_style.h;
         *(u8 *)(reg_a5 + 4) = (u8) reg_d1.b[0];
         *(u8 *)(reg_a5 + 6) = (u8) reg_d1.b[0];
-        *(s8 *)(reg_a6 + 0x70) = 3;
+        SHIP_SELECT_PANEL(reg_a6)[1].entity.flags.sb[0] = 3;
         reg_d1.w = 0;
         if (g_p2_ship_type != 0) {
             reg_d1.w = 1;
@@ -739,7 +738,7 @@ void select_step2_task(void) {
         return;
     }
     *(s8 *)(reg_a5 + 2) = 0;
-    reg_a6 = g_ship_select_state;
+    reg_a6 = (u8 *)g_ship_select_state;
     reg_d7.w = 1;
     do {
         if (ENTITY(reg_a6)->flags.b[1] != 0) {
@@ -761,19 +760,19 @@ void select_step2_task(void) {
                 select_side_draw();
             }
         }
-        reg_a6 += 0x70;
+        reg_a6 += sizeof(ShipSelectPanel);
     } while ((s16)(--reg_d7.h[0]) >= 0);
     reg_d0.w = 3;
-    reg_a6 = g_ship_select_state;
+    reg_a6 = (u8 *)g_ship_select_state;
     if (ENTITY(reg_a6)->flags.b[1] != 0) {
         reg_d0.h[0] &= 0xFFFE;
         if (ENTITY(reg_a6)->flags.b[0] == 8) {
             reg_d0.h[0] |= 1;
         }
     }
-    if (*(u8 *)(reg_a6 + 0x71) != 0) {
+    if (SHIP_SELECT_PANEL(reg_a6)[1].entity.flags.b[1] != 0) {
         reg_d0.h[0] &= 0xFFFD;
-        if (*(u8 *)(reg_a6 + 0x70) == 8) {
+        if (SHIP_SELECT_PANEL(reg_a6)[1].entity.flags.b[0] == 8) {
             reg_d0.h[0] |= 2;
         }
     }
@@ -786,25 +785,28 @@ void select_step2_task(void) {
 #ifdef DEATH_LABEL
 s32 death_D_0029048C;
 #endif
-s16 D_0028DF18 __attribute__((aligned(4)));
-s16 D_0028DF14 __attribute__((aligned(4)));
+s16 g_departure_ships_started __attribute__((aligned(4)));
+s16 g_departure_music_started __attribute__((aligned(4)));
 u8 ship_select_palette_pulse_state __attribute__((aligned(4)));
 u8 g_ship_select_pulse_finished __attribute__((aligned(4)));
 
 /* .bss (the compiler lays these out in reverse) */
-u8 g_ship_select_state[224];
+ShipSelectPanel g_ship_select_state[2];
 u16 g_ship_select_pulse_source[32];
 u16 ship_select_palette_pulse_buffer[32];
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
+_Static_assert(sizeof(ShipSelectPanel) == 0x70, "ship selection panel stride");
+_Static_assert(offsetof(ShipSelectPanel, ship_start_position) == 0x56, "selected ship launch position");
+
 const PcFrameRegion pc_ship_select_regions[] = {
     PC_FRAME_REGION(g_ship_select_state),
     PC_FRAME_REGION(g_ship_select_pulse_source),
     PC_FRAME_REGION(ship_select_palette_pulse_buffer),
-    PC_FRAME_REGION(D_0028DF18),
-    PC_FRAME_REGION(D_0028DF14),
+    PC_FRAME_REGION(g_departure_ships_started),
+    PC_FRAME_REGION(g_departure_music_started),
     PC_FRAME_REGION(ship_select_palette_pulse_state),
     PC_FRAME_REGION(g_ship_select_pulse_finished),
 #ifdef DDPDOJ_BONUS_FEATURES

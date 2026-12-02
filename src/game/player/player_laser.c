@@ -166,33 +166,33 @@ void ship_select_ship_begin(void) {
     ENTITY(reg_a6)->look.h = (u16) reg_d0.h[0];
     ENTITY(reg_a6)->hit_x_plus.h = (u16) reg_d1.h[0];
     ENTITY(reg_a6)->move.h = (u16) reg_d1.h[0];
-    *(u16 *)(reg_a6 + 0x20) = (u16) reg_d1.h[0];
-    *(u16 *)(reg_a6 + 0x26) = (u16) reg_d1.h[0];
+    SHIP_SELECT_PANEL(reg_a6)->panel_x.h = (u16) reg_d1.h[0];
+    SHIP_SELECT_PANEL(reg_a6)->alternate_panel_x.h = (u16) reg_d1.h[0];
     ENTITY(reg_a6)->draw.sh = 0x60;
     ENTITY(reg_a6)->sprite.sh = 0xC00;
     ENTITY(reg_a6)->hit_y_plus.sh = 0x60;
     ENTITY(reg_a6)->hit_y_minus.sh = 0xC00;
-    *(s16 *)(reg_a6 + 0x2E) = 0x599;
-    *(s8 *)(reg_a6 + 0x30) = 2;
-    *(s8 *)(reg_a6 + 0x31) = 0;
-    *(s8 *)(reg_a6 + 0x35) = 0;
-    *(s8 *)(reg_a6 + 0x34) = 0;
-    *(s16 *)(reg_a6 + 0x36) = 0;
-    *(s16 *)(reg_a6 + 0x38) = 0;
-    *(s16 *)(reg_a6 + 0x3A) = 0;
-    *(s16 *)(reg_a6 + 0x3C) = 0;
-    *(s16 *)(reg_a6 + 0x3E) = 0;
-    *(s16 *)(reg_a6 + 0x40) = 0x1AC0;
-    *(s16 *)(reg_a6 + 0x42) = 0;
-    *(s16 *)(reg_a6 + 0x44) = 0;
-    *(s16 *)(reg_a6 + 0x46) = 0;
-    *(s16 *)(reg_a6 + 0x48) = 0;
-    *(s16 *)(reg_a6 + 0x4A) = 0;
-    *(s16 *)(reg_a6 + 0x4C) = 0;
-    *(s16 *)(reg_a6 + 0x4E) = 0;
-    *(s16 *)(reg_a6 + 0x50) = 0;
-    *(s16 *)(reg_a6 + 0x52) = 0;
-    *(s16 *)(reg_a6 + 0x54) = 0;
+    SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.sh = 0x599;
+    SHIP_SELECT_PANEL(reg_a6)->countdown_divider = 2;
+    SHIP_SELECT_PANEL(reg_a6)->countdown_expired = 0;
+    SHIP_SELECT_PANEL(reg_a6)->unread_35 = 0;
+    SHIP_SELECT_PANEL(reg_a6)->hide_outer_panel = 0;
+    SHIP_SELECT_PANEL(reg_a6)->outer_panel_slide.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->inner_panel_slide.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->outer_panel_speed.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->inner_panel_speed.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->center_panel_slide.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->ship_drop_height.sh = 0x1AC0;
+    SHIP_SELECT_PANEL(reg_a6)->impact_frames.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->impact_offset.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->door_slide.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->door_lead.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->launch_displacement.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->launch_speed.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->trailing_panel_slide.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->trailing_panel_speed.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->trailing_step_offset.sh = 0;
+    SHIP_SELECT_PANEL(reg_a6)->launch_started.sh = 0;
     reg_a0 = (u8 *)ship_select_preview_palettes[8];
     reg_d0.w = 0x18;
     sprite_palette_load();
@@ -317,7 +317,7 @@ void ship_select_ship_update(void) {
     if (ENTITY(reg_a6)->y.h != reg_d6.h[0]) {
         sfx_cursor_move();
     }
-    if ((*(u8 *)(reg_a6 + 0x31) != 0) || (reg_d0.h[0] &= 0x70, (reg_d0.h[0] != 0))) {
+    if ((SHIP_SELECT_PANEL(reg_a6)->countdown_expired != 0) || (reg_d0.h[0] &= 0x70, (reg_d0.h[0] != 0))) {
         sfx_confirm();
         ENTITY(reg_a6)->flags.sb[0] = 2;
         if (reg_d7.h[0] != 0) {

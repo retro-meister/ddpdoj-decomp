@@ -55,12 +55,12 @@ next_5:
     *(s16 *) (reg_a6 + 0x18) = 0xC00;
     *(s16 *) (reg_a6 + 0x1C) = 0x60;
     *(s16 *) (reg_a6 + 0x1E) = 0xC00;
-    *(s16 *) (reg_a6 + 0x22) = 0x60;
-    *(s16 *) (reg_a6 + 0x24) = 0xC00;
-    *(s16 *) (reg_a6 + 0x2A) = 0xB4;
-    *(s16 *) (reg_a6 + 0x2E) = 0x599;
-    *(s8 *) (reg_a6 + 0x30) = 2;
-    *(s8 *) (reg_a6 + 0x31) = 0;
+    SHIP_SELECT_PANEL(reg_a6)->panel_draw.sh = 0x60;
+    SHIP_SELECT_PANEL(reg_a6)->panel_sprite.sh = 0xC00;
+    SHIP_SELECT_PANEL(reg_a6)->caption_timer.sh = 0xB4;
+    SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.sh = 0x599;
+    SHIP_SELECT_PANEL(reg_a6)->countdown_divider = 2;
+    SHIP_SELECT_PANEL(reg_a6)->countdown_expired = 0;
     *(s8 *) reg_a6 = 4;
 }
 
@@ -127,7 +127,7 @@ void doll_select_input(void) {
     ((Fn)reg_call_target_as_u8_p)();
     if (reg_d0.w & 4) {
         sfx_cursor_move();
-        *(s16 *)(reg_a6 + 0x28) = 1;
+        SHIP_SELECT_PANEL(reg_a6)->restart_caption.sh = 1;
         reg_d1.h[0] = *(u16 *)(reg_a6 + 4);
         do {
             reg_d1.h[0] -= 1;
@@ -139,7 +139,7 @@ void doll_select_input(void) {
     }
     if (reg_d0.w & 8) {
         sfx_cursor_move();
-        *(s16 *)(reg_a6 + 0x28) = 1;
+        SHIP_SELECT_PANEL(reg_a6)->restart_caption.sh = 1;
         reg_d1.h[0] = *(u16 *)(reg_a6 + 4);
         do {
             reg_d1.h[0] += 1;
@@ -154,10 +154,10 @@ void doll_select_input(void) {
     } else {
         *(s8 *)(reg_a5 + 6) = (s8) *(u8 *)(reg_a6 + 4);
     }
-    if ((*(u8 *)(reg_a6 + 0x31) != 0) || (reg_d0.h[0] &= 0x70, (reg_d0.h[0] != 0))) {
+    if ((SHIP_SELECT_PANEL(reg_a6)->countdown_expired != 0) || (reg_d0.h[0] &= 0x70, (reg_d0.h[0] != 0))) {
         sfx_confirm();
         *(s8 *)reg_a6 = 5;
-        *(s16 *)(reg_a6 + 0x2E) = 0;
+        SHIP_SELECT_PANEL(reg_a6)->countdown_bcd.sh = 0;
     }
     temp_v1 = *(u8 *)(reg_a5 + 2);
     temp_s0 = (u8 *)(reg_a4);
