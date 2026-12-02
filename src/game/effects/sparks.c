@@ -1,9 +1,11 @@
 #include "player_bomb.h"
+#include "spark.h"
 #include "common.h"
 #include "sprite_queue.h" /* Queue offsets depend on DEATH_LABEL. */
 #include "player.h"
 
-extern void (*spark_velocity_routines[8])();
+typedef void (*SparkVelocityRoutine)(void);
+extern SparkVelocityRoutine spark_velocity_routines[8];
 extern void *spark_setups_shot[256];
 #include "entity.h"
 #include "sdk/ps2sdk.h"
@@ -31,41 +33,34 @@ extern u8 g_setting_continue;
 extern u8 g_setting_coin_mode;
 
 
-extern u8 g_sparks[];
 
 void sparks_clear(void) {
-    memset(&g_sparks[0], 0, 0x7FC);
+    memset(&g_sparks, 0, sizeof(g_sparks) - sizeof(g_sparks.unused_7FC));
 }
 
-extern u16 g_spark_count[];
 
 void spark_release_at_2(void) {
     *(u16 *)((u8 *)reg_a6 - 2) = 0;
-    g_spark_count[0] -= 1;
+    g_sparks.active_count -= 1;
 }
 
 
 void spark_release_at_4(void) {
     *(u16 *)((u8 *)((void *)reg_a6) - 4) = 0;
-    g_spark_count[0] -= 1;
+    g_sparks.active_count -= 1;
 }
 
 void spark_release_at_8(void) {
     *(u16 *)(reg_a6 - 8) = 0;
-    g_spark_count[0] -= 1;
+    g_sparks.active_count -= 1;
 }
 
-extern u8 *D_0028E570;
+extern u8 *g_spark_sprite_queue_start;
 extern u16 g_sprite_sparks_used;
 
 void sparks_sprite_count_store(void) {
-#ifdef DDPDOJ_PC
-    reg_tmp.sw = (s32)(reg_a4 - D_0028E570);
-    reg_a4 = (u8 *)(intptr_t)reg_tmp.sw;
-#else
-    reg_a4 -= (*(s32 *)&D_0028E570);
-    reg_tmp.sw = (s32)reg_a4;
-#endif
+    reg_a4 = (u8 *)(ArcadeSavedAddress)(reg_a4 - g_spark_sprite_queue_start);
+    reg_tmp.sw = (s32)(ArcadeSavedAddress)reg_a4;
     g_sprite_sparks_used = reg_tmp.h[0];
 }
 
@@ -90,7 +85,6 @@ extern u8 *reg_save4_a2;
 extern u8 *reg_save4_a1;
 extern u8 *reg_save4_a0;
 extern u16 g_loop;
-extern u8 g_sparks_second_half[];
 
 void sparks_spawn_for_shot(void) {
     if (g_loop != 0) {
@@ -116,12 +110,12 @@ void sparks_spawn_for_shot(void) {
     reg_d5.h[0] = rng_cursor;
     reg_d1.w = 0;
     reg_a2 = spark_setups_shot[reg_d5.h[0]];
-    reg_a0 = (u8 *)g_sparks;
+    reg_a0 = (u8 *)g_sparks.player_slots[0];
     if (g_player1.bytes == reg_a4) {
         sparks_spawn_limited();
         return;
     }
-    reg_a0 = (u8 *)g_sparks_second_half;
+    reg_a0 = (u8 *)g_sparks.player_slots[1];
     sparks_spawn_limited();
 }
 
@@ -147,14 +141,14 @@ void sparks_spawn_for_laser(void) {
     reg_d7.w = 0;
     reg_d1.w = 1;
     reg_a2 = (u8 *)spark_setup_laser;
-    reg_a0 = (u8 *)g_sparks;
+    reg_a0 = (u8 *)g_sparks.player_slots[0];
     reg_d0.w = 0;
     if (ENTITY(reg_a6)->move.h != 0) {
         sparks_spawn_limited();
         return;
     }
     reg_d7.w = 1;
-    reg_a0 = (u8 *)g_sparks_second_half;
+    reg_a0 = (u8 *)g_sparks.player_slots[1];
     sparks_spawn_limited();
 }
 
@@ -175,7 +169,7 @@ void sparks_spawn_for_laser_first_half(void) {
     reg_save4_a5 = reg_a5;
     reg_save4_a6 = reg_a6;
     reg_a2 = (u8 *)spark_setup_laser;
-    reg_a0 = (u8 *)g_sparks;
+    reg_a0 = (u8 *)g_sparks.player_slots[0];
     reg_d1.w = 0;
     reg_d0.w = 0;
     reg_d7.w = 0;
@@ -199,7 +193,7 @@ void sparks_spawn_for_laser_second_half(void) {
     reg_save4_a5 = reg_a5;
     reg_save4_a6 = reg_a6;
     reg_a2 = (u8 *)spark_setup_laser;
-    reg_a0 = (u8 *)g_sparks_second_half;
+    reg_a0 = (u8 *)g_sparks.player_slots[1];
     reg_d7.w = 1;
     reg_d1.w = 0;
     reg_d0.w = 0;
@@ -213,15 +207,8 @@ struct SparkBombSetup {
     u16 padding[6];
 };
 extern struct SparkBombSetup spark_setup_bomb_2;
-#ifndef DDPDOJ_PC
-extern u8 D_00250D88[];
-#endif
 
 void sparks_spawn_for_bomb(void) {
-#ifndef DDPDOJ_PC
-    s32 temp_a1;
-    s32 temp_a2;
-#endif
 
     reg_save4_d0 = reg_d0.w;
     reg_save4_d1 = reg_d1.w;
@@ -240,21 +227,15 @@ void sparks_spawn_for_bomb(void) {
     reg_save4_a6 = reg_a6;
     reg_d1.w = 0;
     rng_next_0_to_2();
-#ifdef DDPDOJ_PC
     reg_a2 = (u8 *)spark_setup_bomb_2.variants[reg_d0.h[0]];
-#else
-    temp_a2 = reg_d0.h[0] * 4;
-    temp_a1 = *(u32 *)(D_00250D88 + temp_a2);
-    reg_a2 = (u8 *)temp_a1;
-#endif
     reg_d7.h[0] = 0xFFFF;
-    reg_a0 = (u8 *)g_sparks;
+    reg_a0 = (u8 *)g_sparks.player_slots[0];
     reg_d0.w = 0;
     if (!(g_bomb_entities.slots[0].entity.flags.b[0] & 0x80)) {
         sparks_spawn_limited();
         return;
     }
-    reg_a0 = (u8 *)g_sparks_second_half;
+    reg_a0 = (u8 *)g_sparks.player_slots[1];
     sparks_spawn_limited();
 }
 
@@ -274,12 +255,12 @@ void sparks_spawn_limited(void) {
 void sparks_spawn_in_slots(void) {
     u32 t;
 
-loop_1:
-    if (*(u16 *)reg_a0 == 0) goto next_2;
-    reg_a0 += 0x22;
+find_empty_slot:
+    if (*(u16 *)reg_a0 == 0) goto initialize_spark;
+    reg_a0 += sizeof(Spark);
     t = reg_d2.h[0] - 1;
     reg_d2.h[0] = t;
-    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto find_empty_slot;
     cond_flag = 1;
     reg_d0.w = reg_save4_d0;
     reg_d1.w = reg_save4_d1;
@@ -297,15 +278,15 @@ loop_1:
     reg_a5 = reg_save4_a5;
     reg_a6 = reg_save4_a6;
     return;
-next_2:
+initialize_spark:
     spark_init();
     reg_tmp.h[0] = reg_d1.h[0];
     reg_d1.h[0] -= 1;
-    if (reg_tmp.h[0] == 0) goto next_3;
+    if (reg_tmp.h[0] == 0) goto finish_spawn;
     t = reg_d2.h[0] - 1;
     reg_d2.h[0] = t;
-    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_1;
-next_3:
+    if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto find_empty_slot;
+finish_spawn:
     cond_flag = 0;
     reg_d0.w = reg_save4_d0;
     reg_d1.w = reg_save4_d1;
@@ -326,20 +307,19 @@ next_3:
 
 extern u16 g_frame_mod8;
 extern u16 g_frame_mod2;
-extern u8 *D_0028E570;
-extern u16 D_0029A52A[];
+extern u8 *g_spark_sprite_queue_start;
 
 #define W(o) (*(u16 *)(reg_a6 + (o)))
 #define LOOKUP(d) (((d) != 0) ? *(u16 *)(reg_a0 + ((s16)(d) & ~1)) : *(u16 *)reg_a0)
 
 void sparks_update(void) {
     reg_d0.w = 0;
-    D_0029A52A[0] = 0xD0;
-    D_0029A52A[0] -= reg_d0.h[0];
-    if (0 > (s16) D_0029A52A[0]) {
-        D_0029A52A[0] = 0;
+    g_sparks.sprite_budget = 0xD0;
+    g_sparks.sprite_budget -= reg_d0.h[0];
+    if (0 > (s16) g_sparks.sprite_budget) {
+        g_sparks.sprite_budget = 0;
     }
-    reg_d7.h[0] = g_spark_count[0];
+    reg_d7.h[0] = g_sparks.active_count;
     if (reg_d7.h[0] == 0) return;
     reg_d7.h[0] -= 1;
     reg_d6.h[0] = g_frame_mod8;
@@ -350,77 +330,77 @@ void sparks_update(void) {
     reg_d5.h[0] = 0x7000;
     reg_tmp.w = reg_d5.w;
     reg_d5.h[1] = reg_tmp.h[0];
-    reg_d5.h[0] = D_0029A52A[0];
+    reg_d5.h[0] = g_sparks.sprite_budget;
     reg_d4.w = 6;
     reg_d3.w = 0x07FF03FF;
     reg_d2.w = 0x80008000;
     reg_d1.w = 0x1A;
-    reg_a6 = (u8 *)g_sparks;
+    reg_a6 = (u8 *)g_sparks.player_slots[0];
     reg_a4 = (u8 *)SPRITE_QUEUE_BASE(sparks);
-    D_0028E570 = reg_a4;
-    goto loop_2;
-loop_1:
+    g_spark_sprite_queue_start = reg_a4;
+    goto read_slot;
+skip_empty_slot:
     reg_a6 += 0x20;
-loop_2:
+read_slot:
     reg_d0.h[0] = W(0);
     reg_a6 += 2;
-    if (reg_d0.h[0] == 0) goto loop_1;
-    if (reg_d5.h[0] == 0) goto block_clr2;
+    if (reg_d0.h[0] == 0) goto skip_empty_slot;
+    if (reg_d5.h[0] == 0) goto release_after_flags;
     reg_d5.h[0] -= 1;
     reg_d0.h[0] = W(0);
     reg_a6 += 2;
     switch (reg_d0.h[0]) {
     default:
-    block_clr2:
+    release_after_flags:
         spark_release_at_2();
         reg_a6 += 0x20;
-        if ((s16)(--reg_d7.h[0]) >= 0) goto loop_2;
+        if ((s16)(--reg_d7.h[0]) >= 0) goto read_slot;
         sparks_sprite_count_store();
         return;
     case 0:
-    block_a:
-        reg_a6[0xF] -= 1;
-        if (0 > (s8) reg_a6[0xF]) goto next_4;
-        goto block_move;
-    next_4:
-        reg_a6[0xF] = reg_a6[0xE];
-        goto block_anim;
-    block_d:
-        reg_a6[0x17] -= 1;
-        if (0 > (s8) reg_a6[0x17]) goto next_5;
-        goto block_a;
-    next_5:
-        reg_a6[0x17] = reg_a6[0x16];
+    tick_animation:
+        ((SparkMotion *)reg_a6)->animation_timer.b.countdown -= 1;
+        if (0 > (s8) ((SparkMotion *)reg_a6)->animation_timer.b.countdown) goto reload_animation;
+        goto move_spark;
+    reload_animation:
+        ((SparkMotion *)reg_a6)->animation_timer.b.countdown = ((SparkMotion *)reg_a6)->animation_timer.b.interval;
+        goto tick_animationnim;
+    tick_double_delay:
+        ((SparkMotion *)reg_a6)->delay.b.countdown -= 1;
+        if (0 > (s8) ((SparkMotion *)reg_a6)->delay.b.countdown) goto reload_double_delay;
+        goto tick_animation;
+    reload_double_delay:
+        ((SparkMotion *)reg_a6)->delay.b.countdown = ((SparkMotion *)reg_a6)->delay.b.interval;
     case 4:
-        reg_a6[0x17] -= 1;
-        if (0 > (s8) reg_a6[0x17]) goto next_6;
-        goto block_a;
-    next_6:
-        reg_a6[0x17] = reg_a6[0x16];
+        ((SparkMotion *)reg_a6)->delay.b.countdown -= 1;
+        if (0 > (s8) ((SparkMotion *)reg_a6)->delay.b.countdown) goto reload_delay;
+        goto tick_animation;
+    reload_delay:
+        ((SparkMotion *)reg_a6)->delay.b.countdown = ((SparkMotion *)reg_a6)->delay.b.interval;
     case 8:
-    block_anim:
-        reg_d0.h[0] = W(0x10);
-        reg_tmp.h[0] = W(0x10);
-        W(0x10) -= 4;
-        if (reg_tmp.h[0] < 4) goto block_clr4;
-        reg_tmp.h[1] = W(0x12);
-        reg_tmp.h[0] = W(0x14);
+    tick_animationnim:
+        reg_d0.h[0] = ((SparkMotion *)reg_a6)->frame_offset;
+        reg_tmp.h[0] = ((SparkMotion *)reg_a6)->frame_offset;
+        ((SparkMotion *)reg_a6)->frame_offset -= 4;
+        if (reg_tmp.h[0] < 4) goto release_after_mode;
+        reg_tmp.h[1] = ((SparkMotion *)reg_a6)->frames[0];
+        reg_tmp.h[0] = ((SparkMotion *)reg_a6)->frames[1];
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-        W(4) = LOOKUP(reg_d0.h[0]);
-        W(6) = LOOKUP(reg_d0.h[0] + 2);
-    block_move:
-        reg_d0.h[1] = W(0x18);
-        reg_d0.h[0] = W(0x1A);
-        reg_tmp.h[1] = W(0);
-        reg_tmp.h[0] = W(2);
+        ((SparkMotion *)reg_a6)->draw = LOOKUP(reg_d0.h[0]);
+        ((SparkMotion *)reg_a6)->sprite = LOOKUP(reg_d0.h[0] + 2);
+    move_spark:
+        reg_d0.h[1] = ((SparkMotion *)reg_a6)->velocity_y;
+        reg_d0.h[0] = ((SparkMotion *)reg_a6)->velocity_x;
+        reg_tmp.h[1] = ((SparkMotion *)reg_a6)->y;
+        reg_tmp.h[0] = ((SparkMotion *)reg_a6)->x;
         reg_d0.w += reg_tmp.w;
-        W(0) = reg_d0.h[1];
+        ((SparkMotion *)reg_a6)->y = reg_d0.h[1];
         reg_a6 += 2;
         W(0) = reg_d0.h[0];
         reg_a6 += 2;
-        if (0 > reg_d6.sh[0]) goto next_3;
-        if (!(reg_d5.w > reg_d0.w)) goto block_clr8;
-    next_3:
+        if (0 > reg_d6.sh[0]) goto emit_sprite;
+        if (!(reg_d5.w > reg_d0.w)) goto release_after_position;
+    emit_sprite:
         reg_d0.w = reg_d0.sw >> reg_d4.w;
         reg_d0.w &= reg_d3.w;
         reg_d0.w |= reg_d2.w;
@@ -440,33 +420,27 @@ loop_2:
         *(u16 *)reg_a4 = W(0);
         reg_a4 += 2;
         reg_a6 += 0x14;
-        if ((s16)(--reg_d7.h[0]) >= 0) goto loop_2;
+        if ((s16)(--reg_d7.h[0]) >= 0) goto read_slot;
         sparks_sprite_count_store();
         return;
     case 12:
-        goto block_d;
+        goto tick_double_delay;
     }
-block_clr4:
+release_after_mode:
     spark_release_at_4();
     reg_a6 += 0x1E;
-    if ((s16)(--reg_d7.h[0]) >= 0) goto loop_2;
+    if ((s16)(--reg_d7.h[0]) >= 0) goto read_slot;
     sparks_sprite_count_store();
     return;
-block_clr8:
+release_after_position:
     spark_release_at_8();
     reg_a6 += 0x1A;
-    if ((s16)(--reg_d7.h[0]) >= 0) goto loop_2;
+    if ((s16)(--reg_d7.h[0]) >= 0) goto read_slot;
     sparks_sprite_count_store();
 }
 
-typedef void (*Fn)();
-
 s32 rng_next_bit_d5();
-#ifdef DDPDOJ_PC
-static u8 *spark_setup_start;
-#else
-extern s32 D_0028E530;
-#endif
+extern u8 *spark_setup_start;
 
 void spark_init(void) {
     u16 *temp_a2;
@@ -475,11 +449,7 @@ void spark_init(void) {
     u32 temp_a0_2;
     u32 temp_a1;
 
-#ifdef DDPDOJ_PC
     spark_setup_start = reg_a2;
-#else
-    (*(u16 **)&D_0028E530) = (u16 *)(reg_a2);
-#endif
     reg_d3.h[0] = reg_d0.h[0];
     reg_d3.h[0] |= 0x8000;
     *(u16 *)reg_a0 = reg_d3.h[0];
@@ -535,12 +505,10 @@ void spark_init(void) {
     temp_a2 = (u16 *)(reg_a0 + 2);
     reg_a2 = (u8 *)(temp_a3);
     reg_a0 = (u8 *)(temp_a2);
-    g_spark_count[0] += 1;
-#ifdef DDPDOJ_PC
-    spark_velocity_routines[reg_d0.h[0] / 4]();
-#else
-    ((Fn)*(u32 *)((u8 *)((u8 *)spark_velocity_routines) + (reg_d0.h[0] & ~3)))();
-#endif
+    g_sparks.active_count += 1;
+    /* The selector is a byte offset in a table of four-byte PS2 addresses. */
+    (*(SparkVelocityRoutine *)((u8 *)spark_velocity_routines +
+        (reg_d0.h[0] & ~3) * (sizeof(spark_velocity_routines[0]) / 4)))();
 }
 
 s32 rng_next_masked();
@@ -600,11 +568,7 @@ void spark_velocity_spread(void) {
     reg_d1.w = temp_s2;
     reg_d2.w = temp_s3;
     reg_a0 += 2;
-#ifdef DDPDOJ_PC
     reg_a2 = spark_setup_start;
-#else
-    reg_a2 = (u8 *)((*(u16 **)&D_0028E530));
-#endif
 }
 
 
@@ -612,9 +576,6 @@ void spark_velocity_none(void) {
     reg_a0 += 6;
 }
 
-#ifndef DDPDOJ_PC
-extern s32 D_0028E530;
-#endif
 
 void spark_velocity_random64(void) {
     u32 save_d0;
@@ -645,11 +606,7 @@ void spark_velocity_random64(void) {
     reg_d0.w = save_d0;
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;
-#ifdef DDPDOJ_PC
     reg_a2 = spark_setup_start;
-#else
-    reg_a2 = (u8 *)D_0028E530;
-#endif
 }
 
 s32 velocity_from_dir256();
@@ -682,11 +639,7 @@ void spark_velocity_random256(void) {
     reg_d0.w = save_d0;
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;
-#ifdef DDPDOJ_PC
     reg_a2 = spark_setup_start;
-#else
-    reg_a2 = (u8 *)D_0028E530;
-#endif
 }
 
 void spark_velocity_forward64(void) {
@@ -719,11 +672,7 @@ void spark_velocity_forward64(void) {
     reg_d0.w = save_d0;
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;
-#ifdef DDPDOJ_PC
     reg_a2 = spark_setup_start;
-#else
-    reg_a2 = (u8 *)D_0028E530;
-#endif
 }
 
 void spark_velocity_forward256(void) {
@@ -755,11 +704,7 @@ void spark_velocity_forward256(void) {
     reg_d0.w = save_d0;
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;
-#ifdef DDPDOJ_PC
     reg_a2 = spark_setup_start;
-#else
-    reg_a2 = (u8 *)D_0028E530;
-#endif
 }
 
 void spark_velocity_sideways64(void) {
@@ -793,11 +738,7 @@ void spark_velocity_sideways64(void) {
     reg_d0.w = save_d0;
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;
-#ifdef DDPDOJ_PC
     reg_a2 = spark_setup_start;
-#else
-    reg_a2 = (u8 *)D_0028E530;
-#endif
 }
 
 void spark_velocity_backward256(void) {
@@ -830,11 +771,7 @@ void spark_velocity_backward256(void) {
     reg_d0.w = save_d0;
     reg_d1.w = save_d1;
     reg_d2.w = save_d2;
-#ifdef DDPDOJ_PC
     reg_a2 = spark_setup_start;
-#else
-    reg_a2 = (u8 *)D_0028E530;
-#endif
 }
 
 extern s8 spark_random_dirs64[];
@@ -900,7 +837,7 @@ extern u8 wreck_setups_5[];
 extern u8 wreck_setups_6[];
 extern u8 wreck_setups_7[];
 
-void (*spark_velocity_routines[8])() = {
+SparkVelocityRoutine spark_velocity_routines[8] = {
     spark_velocity_spread,
     spark_velocity_none,
     spark_velocity_random64,
@@ -1414,10 +1351,10 @@ void *wreck_setups[8] = {
 };
 
 /* .bss (the compiler lays these out in reverse) */
-u8 g_sparks[2048];
+SparkPool g_sparks;
 
 /* .sbss (the compiler lays these out in reverse) */
-u8 *D_0028E570;
+u8 *g_spark_sprite_queue_start;
 u8 *reg_save4_a0;
 u8 *reg_save4_a1;
 u8 *reg_save4_a2;
@@ -1433,17 +1370,8 @@ u32 reg_save4_d4;
 u32 reg_save4_d5;
 u32 reg_save4_d6;
 u32 reg_save4_d7;
-#ifndef DDPDOJ_PC
-s32 D_0028E530;
-#endif
+u8 *spark_setup_start;
 
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(g_sparks_second_half, g_sparks, 0x3fc);
-PC_DATA_ALIAS(g_spark_count, g_sparks, 0x7f8);
-PC_DATA_ALIAS(D_0029A52A, g_sparks, 0x7fa);
-#endif
 
 #ifdef DDPDOJ_PC
 void spark_and_wreck_frame_addresses_init(void) {

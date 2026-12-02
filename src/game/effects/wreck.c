@@ -1,3 +1,4 @@
+#include "spark.h"
 #include "sprite_palette_data.h"
 #include "player_bomb.h"
 #include "player_tables.h"
@@ -76,8 +77,6 @@ extern u16 g_p1_lives;
 extern u8 g_bullets[];
 extern u16 g_bullet_cancel[];
 extern u16 g_wrecks[];
-extern u8 g_sparks[2048];
-extern u8 g_sparks_second_half[];
 extern u16 g_debris[];
 extern u8 g_explosions[4480];
 extern u32 g_deferred_text[];
@@ -165,8 +164,8 @@ void startup_pointers_store_a(void) {
     STORE_POINTER(debug_list_views[18].entries, &(*(u32 *)&g_p1_laser_stop_y));
     STORE_POINTER(debug_list_views[19].entries, &(*(u32 *)&g_p2_laser_stop_y));
     STORE_POINTER(debug_list_views[20].entries, ((u16 *)ACTIVE_PICKUPS));
-    STORE_POINTER(debug_list_views[21].entries, ((u16 *)g_sparks));
-    STORE_POINTER(debug_list_views[22].entries, ((u16 *)g_sparks_second_half));
+    STORE_POINTER(debug_list_views[21].entries, ((u16 *)g_sparks.player_slots[0]));
+    STORE_POINTER(debug_list_views[22].entries, ((u16 *)g_sparks.player_slots[1]));
     STORE_POINTER(debug_list_views[23].entries, ((u16 *)g_deferred_text));
     STORE_POINTER(debug_list_views[24].entries, g_score_display.rows.players[0].digits);
     STORE_POINTER(debug_list_views[25].entries, g_score_display.rows.players[1].digits);

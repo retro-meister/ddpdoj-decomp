@@ -26,7 +26,7 @@ void debris_clear(void) {
 }
 
 
-extern u32 debris_spawn_state;
+extern Reg32 debris_spawn_state;
 extern u16 g_loop;
 extern u16 g_two_player_game;
 extern u16 g_debris[];
@@ -62,10 +62,10 @@ loop_2:
         reg_d1.h[0] -= 1;
         return;
     }
-    debris_spawn_state = reg_d0.w;
+    debris_spawn_state.w = reg_d0.w;
     debris_init();
     g_debris_count[0] += 1;
-    reg_d0.w = debris_spawn_state;
+    reg_d0.w = debris_spawn_state.w;
     tmp = reg_d3.h[0] - 1;
     reg_d3.h[0] = tmp;
     if (((s64) ((s64) (tmp & 0xFFFF) << 0x30) >> 0x30) >= 0) {
@@ -366,7 +366,6 @@ s32 rng_next_bit();
 s32 rng_next_pair_medium_d4();
 #ifndef DDPDOJ_PC
 extern u16 D_00250CE0[];
-extern u8 D_0028E52F;
 #endif
 
 void debris_init(void) {
@@ -468,11 +467,7 @@ void debris_init(void) {
         *(u8 *)(reg_a0 + 0x27) = (u8) reg_d0.b[0];
         rng_next();
         reg_d0.b[0] = (u8) ((s8) reg_d0.b[0] >> 2);
-#ifdef DDPDOJ_PC
-        reg_d0.b[0] += (u8)(debris_spawn_state >> 24);
-#else
-        reg_d0.b[0] += D_0028E52F;
-#endif
+        reg_d0.b[0] += debris_spawn_state.b[3];
     } else {
         rng_next_masked();
         if (((s32) reg_d0.h[0] > 0x15) && ((s32) reg_d0.h[0] < 0x2B)) {
@@ -540,7 +535,7 @@ void debris_delay_random(void) {
 }
 
 /* .sbss (the compiler lays these out in reverse) */
-u32 debris_spawn_state;
+Reg32 debris_spawn_state;
 
 /* .bss (the compiler lays these out in reverse) */
 u16 g_debris_count[8];
