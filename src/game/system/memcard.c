@@ -587,10 +587,80 @@ void mc_operation_begin() {
     }
 }
 
+typedef struct {
+    u16 ship_types[5];
+    u16 power_styles[5];
+    u16 loops[5];
+    u16 stages[5];
+    u16 hits[5];
+    /* 0x32 */ u8 unused_32[2];
+    s32 names[15];
+    s32 scores[5];
+    u16 score_tops[5];
+    u16 continues[5];
+} SavedRanking;
+
+typedef struct {
+    SavedRanking main_ranking;
+    SavedRanking death_label_ranking;
+    u8 death_label_ranking_texts[5][30];
+    u8 main_ranking_texts[5][30];
+    u8 coin_mode;
+    u8 continue_enabled;
+    u8 demo_sound;
+    u8 chute_type;
+    u8 screen_mode;
+    u8 difficulty;
+    u8 extend;
+    u8 ship_stock;
+    u8 rapid_fire;
+    u8 slowdown_setting;
+    u8 pad_vib_state_p1;
+    u8 pad_vib_state_p2;
+    u16 wallpaper;
+    u8 pad_vib_enabled;
+    u8 autosave;
+    u8 button_map[2][4];
+    s8 display_offset_x;
+    s8 display_offset_y;
+    s8 stage_select_unlocked;
+    /* 0x277 */ u8 unused_277;
+    s16 unlocked_options;
+    /* 0x27A */ u8 unused_27A[2];
+    s32 stage_ranking_scores[10][4][5];
+    s8 bgm_alternate_set;
+    s8 screen_wide;
+    s8 replay_save;
+    s8 screen_variant;
+    s8 stage_map_enabled;
+    /* 0x5A1 */ u8 unused_5A1[3];
+} SavedSettings;
+
+typedef struct {
+    SavedSettings settings;
+    s32 checksum;
+    /* 0x5A8 */ u8 other_5A8[0x400];
+} SettingsCardFile;
+
+typedef struct {
+    SettingsCardFile file;
+    /* 0x9A8 */ u8 unused_9A8[8];
+} SettingsCardBuffer;
+
+extern SettingsCardBuffer g_mc_save_buf;
+extern SettingsCardBuffer g_save_snapshot;
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(SavedRanking) == 0x98, "saved ranking size");
+_Static_assert(offsetof(SavedSettings, button_map) == 0x26C, "saved button mapping offset");
+_Static_assert(offsetof(SavedSettings, stage_ranking_scores) == 0x27C, "saved stage rankings offset");
+_Static_assert(offsetof(SettingsCardFile, checksum) == 0x5A4, "settings checksum offset");
+_Static_assert(sizeof(SettingsCardFile) == 0x9A8, "settings card transfer size");
+_Static_assert(sizeof(SettingsCardBuffer) == 0x9B0, "settings card buffer size");
+#endif
+
 extern u8 g_replay_file_loaded[];
 extern s32 D_006C4AE8[];
-extern u8 g_mc_save_buf[];
-extern s32 D_006C5494[];
 
 void mc_buffer_checksum_put(void) {
     s32 size;
@@ -600,8 +670,8 @@ void mc_buffer_checksum_put(void) {
 
     switch ((u32)g_mc_file) {
     case 0:
-        data = ((s8 *)g_mc_save_buf);
-        size = 0x5A4;
+        data = ((s8 *)&g_mc_save_buf.file.settings);
+        size = sizeof(SavedSettings);
         break;
     case 1:
     case 2:
@@ -624,7 +694,7 @@ void mc_buffer_checksum_put(void) {
     printf("put flg[%d]size[%d]sum[%x]\n", (u32)g_mc_file, size, sum);
     switch ((u32)g_mc_file) {
     case 0:
-        D_006C5494[0] = sum;
+        g_mc_save_buf.file.checksum = sum;
         break;
     case 1:
     case 2:
@@ -651,8 +721,8 @@ s32 mc_buffer_checksum_check(void) {
 
     switch ((u32)g_mc_file) {
     case 0:
-        data = ((s8 *)g_mc_save_buf);
-        size = 0x5A4;
+        data = ((s8 *)&g_mc_save_buf.file.settings);
+        size = sizeof(SavedSettings);
         break;
     case 1:
     case 2:
@@ -676,7 +746,7 @@ s32 mc_buffer_checksum_check(void) {
     result = 0;
     switch ((u32)g_mc_file) {
     case 0:
-        if (D_006C5494[0] != sum) {
+        if (g_mc_save_buf.file.checksum != sum) {
             result = 1;
         }
         break;
@@ -1647,7 +1717,6 @@ typedef struct {
 
 extern CardIcon g_mc_icon;
 extern u8 g_mc_game_icon_file[];
-extern u8 g_mc_save_buf[];
 void mc_task_write_game(void) {
     s32 sceMcOpen(s32 arg0, s32 arg1, char *arg2, s32 arg3);
     s32 sceMcClose(s32 arg0);
@@ -1847,7 +1916,7 @@ void mc_task_write_game(void) {
         }
         break;
     case 0x26:
-        if (sceMcWrite(g_mc_fd, g_mc_save_buf, 0x9A8) == 0) {
+        if (sceMcWrite(g_mc_fd, &g_mc_save_buf.file, sizeof(SettingsCardFile)) == 0) {
             g_mc_step += 1;
         } else {
             g_mc_wait -= 1;
@@ -2735,7 +2804,7 @@ void mc_task_read(void) {
     case 4:
         switch ((u32)g_mc_file) {
         case 0:
-            status = sceMcRead(g_mc_fd, g_mc_save_buf, 2472);
+            status = sceMcRead(g_mc_fd, &g_mc_save_buf.file, sizeof(SettingsCardFile));
             break;
         case 1:
         case 2:
@@ -3046,7 +3115,7 @@ void mc_read_step(void) {
     case 6:
         switch (g_mc_file) {
         case 0:
-            status = sceMcRead(g_mc_fd, g_mc_save_buf, 2472);
+            status = sceMcRead(g_mc_fd, &g_mc_save_buf.file, sizeof(SettingsCardFile));
             break;
         }
         if (status == 0) {
@@ -4701,68 +4770,6 @@ s32 mc_save_ask_message_draw(s32 index) {
 #endif
 }
 
-typedef struct {
-    u16 a00[5];
-    u16 a0A[5];
-    u16 a14[5];
-    u16 a1E[5];
-    u16 a28[5];
-    u8 pad32[2];
-    s32 a34[15];
-    s32 a70[5];
-    u16 a84[5];
-    u16 a8E[5];
-    u16 a98[5];
-    u16 aA2[5];
-    u16 aAC[5];
-    u16 aB6[5];
-    u16 aC0[5];
-    u8 padCA[2];
-    s32 aCC[15];
-    s32 a108[5];
-    u16 a11C[5];
-    u16 a126[5];
-    u8 a130[5][30];
-    u8 a1C6[5][30];
-    u8 b25C;
-    u8 b25D;
-    u8 b25E;
-    u8 b25F;
-    u8 b260;
-    u8 b261;
-    u8 b262;
-    u8 b263;
-    u8 b264;
-    u8 b265;
-    u8 b266;
-    u8 b267;
-    u16 h268;
-    u8 b26A;
-    u8 b26B;
-    u8 a26C[2][4];
-    s8 b274;
-    s8 b275;
-    u8 b276;
-    u8 pad277;
-    u16 h278;
-    u8 pad27A[2];
-    s32 a27C[10][4][5];
-    u8 b59C;
-    u8 b59D;
-    u8 b59E;
-    u8 b59F;
-    u8 b5A0;
-} SaveBlock;
-
-#ifdef DDPDOJ_PC
-_Static_assert(offsetof(SaveBlock, a34) == 0x34, "PS2 ranking layout");
-_Static_assert(offsetof(SaveBlock, a26C) == 0x26C, "PS2 button mapping layout");
-_Static_assert(offsetof(SaveBlock, a27C) == 0x27C, "PS2 simulation settings layout");
-_Static_assert(offsetof(SaveBlock, b5A0) == 0x5A0, "PS2 options layout");
-_Static_assert(sizeof(SaveBlock) <= 0x9A8, "Settings fit in the PS2 save payload");
-static u8 settings_snapshot[0x9A8];
-#endif
-
 extern u8 g_game_mode;
 extern u16 g_stored_ranking_score_tops[5];
 extern u16 g_stored_ranking_continues[5];
@@ -4818,268 +4825,196 @@ extern u16 g_ranking_stages[5];
 extern u16 g_ranking_loops[5];
 extern s32 g_ranking_names[15];
 extern s32 g_ranking_scores[5];
-extern s32 D_00684CF0[10][4][5];
+extern s32 g_stage_ranking_scores[10][4][5];
 
 void save_block_from_settings(void) {
-#ifdef DDPDOJ_PC
-    SaveBlock g_mc_save_buf_as_SaveBlock;
-    memcpy(&g_mc_save_buf_as_SaveBlock, g_mc_save_buf, sizeof(g_mc_save_buf_as_SaveBlock));
-#else
-    extern SaveBlock g_mc_save_buf_as_SaveBlock;
-#endif
     s32 i;
     s32 j;
     s32 k;
 
     for (i = 0; i < 5; i++) {
-        g_mc_save_buf_as_SaveBlock.a00[i] = g_ranking_ship_types[i];
-        g_mc_save_buf_as_SaveBlock.a0A[i] = g_ranking_power_styles[i];
-        g_mc_save_buf_as_SaveBlock.a14[i] = g_ranking_loops[i];
-        g_mc_save_buf_as_SaveBlock.a1E[i] = g_ranking_stages[i];
-        g_mc_save_buf_as_SaveBlock.a28[i] = g_ranking_hits[i];
-        g_mc_save_buf_as_SaveBlock.a70[i] = g_ranking_scores[i];
-        g_mc_save_buf_as_SaveBlock.a84[i] = g_ranking_score_tops[i];
-        g_mc_save_buf_as_SaveBlock.a8E[i] = g_ranking_continues[i];
-        g_mc_save_buf_as_SaveBlock.a98[i] = g_death_label_ranking_ship_types[i];
-        g_mc_save_buf_as_SaveBlock.aA2[i] = g_death_label_ranking_power_styles[i];
-        g_mc_save_buf_as_SaveBlock.aAC[i] = g_death_label_ranking_loops[i];
-        g_mc_save_buf_as_SaveBlock.aB6[i] = g_death_label_ranking_stages[i];
-        g_mc_save_buf_as_SaveBlock.aC0[i] = g_death_label_ranking_hits[i];
-        g_mc_save_buf_as_SaveBlock.a108[i] = g_death_label_ranking_scores[i];
-        g_mc_save_buf_as_SaveBlock.a11C[i] = g_death_label_ranking_score_tops[i];
-        g_mc_save_buf_as_SaveBlock.a126[i] = g_death_label_ranking_continues[i];
+        g_mc_save_buf.file.settings.main_ranking.ship_types[i] = g_ranking_ship_types[i];
+        g_mc_save_buf.file.settings.main_ranking.power_styles[i] = g_ranking_power_styles[i];
+        g_mc_save_buf.file.settings.main_ranking.loops[i] = g_ranking_loops[i];
+        g_mc_save_buf.file.settings.main_ranking.stages[i] = g_ranking_stages[i];
+        g_mc_save_buf.file.settings.main_ranking.hits[i] = g_ranking_hits[i];
+        g_mc_save_buf.file.settings.main_ranking.scores[i] = g_ranking_scores[i];
+        g_mc_save_buf.file.settings.main_ranking.score_tops[i] = g_ranking_score_tops[i];
+        g_mc_save_buf.file.settings.main_ranking.continues[i] = g_ranking_continues[i];
+        g_mc_save_buf.file.settings.death_label_ranking.ship_types[i] = g_death_label_ranking_ship_types[i];
+        g_mc_save_buf.file.settings.death_label_ranking.power_styles[i] = g_death_label_ranking_power_styles[i];
+        g_mc_save_buf.file.settings.death_label_ranking.loops[i] = g_death_label_ranking_loops[i];
+        g_mc_save_buf.file.settings.death_label_ranking.stages[i] = g_death_label_ranking_stages[i];
+        g_mc_save_buf.file.settings.death_label_ranking.hits[i] = g_death_label_ranking_hits[i];
+        g_mc_save_buf.file.settings.death_label_ranking.scores[i] = g_death_label_ranking_scores[i];
+        g_mc_save_buf.file.settings.death_label_ranking.score_tops[i] = g_death_label_ranking_score_tops[i];
+        g_mc_save_buf.file.settings.death_label_ranking.continues[i] = g_death_label_ranking_continues[i];
     }
     for (i = 0; i < 15; i++) {
-        g_mc_save_buf_as_SaveBlock.a34[i] = g_ranking_names[i];
-        g_mc_save_buf_as_SaveBlock.aCC[i] = g_death_label_ranking_names[i];
+        g_mc_save_buf.file.settings.main_ranking.names[i] = g_ranking_names[i];
+        g_mc_save_buf.file.settings.death_label_ranking.names[i] = g_death_label_ranking_names[i];
     }
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 30; j++) {
-            g_mc_save_buf_as_SaveBlock.a130[i][j] = g_death_label_ranking_texts[i][j];
-            g_mc_save_buf_as_SaveBlock.a1C6[i][j] = g_stored_ranking_texts[i][j];
+            g_mc_save_buf.file.settings.death_label_ranking_texts[i][j] = g_death_label_ranking_texts[i][j];
+            g_mc_save_buf.file.settings.main_ranking_texts[i][j] = g_stored_ranking_texts[i][j];
         }
     }
     if (g_game_mode == 2) {
         for (i = 0; i < 5; i++) {
-            g_mc_save_buf_as_SaveBlock.a00[i] = g_stored_ranking_ship_types[i];
-            g_mc_save_buf_as_SaveBlock.a0A[i] = g_stored_ranking_power_styles[i];
-            g_mc_save_buf_as_SaveBlock.a14[i] = g_stored_ranking_loops[i];
-            g_mc_save_buf_as_SaveBlock.a1E[i] = g_stored_ranking_stages[i];
-            g_mc_save_buf_as_SaveBlock.a28[i] = g_stored_ranking_hits[i];
-            g_mc_save_buf_as_SaveBlock.a70[i] = g_stored_ranking_scores[i];
-            g_mc_save_buf_as_SaveBlock.a84[i] = g_stored_ranking_score_tops[i];
-            g_mc_save_buf_as_SaveBlock.a8E[i] = g_stored_ranking_continues[i];
-            g_mc_save_buf_as_SaveBlock.a98[i] = g_ranking_ship_types[i];
-            g_mc_save_buf_as_SaveBlock.aA2[i] = g_ranking_power_styles[i];
-            g_mc_save_buf_as_SaveBlock.aAC[i] = g_ranking_loops[i];
-            g_mc_save_buf_as_SaveBlock.aB6[i] = g_ranking_stages[i];
-            g_mc_save_buf_as_SaveBlock.aC0[i] = g_ranking_hits[i];
-            g_mc_save_buf_as_SaveBlock.a108[i] = g_ranking_scores[i];
-            g_mc_save_buf_as_SaveBlock.a11C[i] = g_ranking_score_tops[i];
-            g_mc_save_buf_as_SaveBlock.a126[i] = g_ranking_continues[i];
+            g_mc_save_buf.file.settings.main_ranking.ship_types[i] = g_stored_ranking_ship_types[i];
+            g_mc_save_buf.file.settings.main_ranking.power_styles[i] = g_stored_ranking_power_styles[i];
+            g_mc_save_buf.file.settings.main_ranking.loops[i] = g_stored_ranking_loops[i];
+            g_mc_save_buf.file.settings.main_ranking.stages[i] = g_stored_ranking_stages[i];
+            g_mc_save_buf.file.settings.main_ranking.hits[i] = g_stored_ranking_hits[i];
+            g_mc_save_buf.file.settings.main_ranking.scores[i] = g_stored_ranking_scores[i];
+            g_mc_save_buf.file.settings.main_ranking.score_tops[i] = g_stored_ranking_score_tops[i];
+            g_mc_save_buf.file.settings.main_ranking.continues[i] = g_stored_ranking_continues[i];
+            g_mc_save_buf.file.settings.death_label_ranking.ship_types[i] = g_ranking_ship_types[i];
+            g_mc_save_buf.file.settings.death_label_ranking.power_styles[i] = g_ranking_power_styles[i];
+            g_mc_save_buf.file.settings.death_label_ranking.loops[i] = g_ranking_loops[i];
+            g_mc_save_buf.file.settings.death_label_ranking.stages[i] = g_ranking_stages[i];
+            g_mc_save_buf.file.settings.death_label_ranking.hits[i] = g_ranking_hits[i];
+            g_mc_save_buf.file.settings.death_label_ranking.scores[i] = g_ranking_scores[i];
+            g_mc_save_buf.file.settings.death_label_ranking.score_tops[i] = g_ranking_score_tops[i];
+            g_mc_save_buf.file.settings.death_label_ranking.continues[i] = g_ranking_continues[i];
         }
         for (i = 0; i < 15; i++) {
-            g_mc_save_buf_as_SaveBlock.a34[i] = g_stored_ranking_names[i];
-            g_mc_save_buf_as_SaveBlock.aCC[i] = g_ranking_names[i];
+            g_mc_save_buf.file.settings.main_ranking.names[i] = g_stored_ranking_names[i];
+            g_mc_save_buf.file.settings.death_label_ranking.names[i] = g_ranking_names[i];
         }
     }
-    g_mc_save_buf_as_SaveBlock.b25C = g_setting_coin_mode;
-    g_mc_save_buf_as_SaveBlock.b25D = g_setting_continue;
-    g_mc_save_buf_as_SaveBlock.b25E = g_setting_demo_sound;
-    g_mc_save_buf_as_SaveBlock.b25F = g_setting_chute_type;
-    g_mc_save_buf_as_SaveBlock.b260 = g_setting_screen_mode;
-    g_mc_save_buf_as_SaveBlock.b261 = g_setting_difficulty;
-    g_mc_save_buf_as_SaveBlock.b262 = g_setting_extend;
-    g_mc_save_buf_as_SaveBlock.b263 = g_setting_ship_stock;
-    g_mc_save_buf_as_SaveBlock.b264 = g_setting_rapid_fire;
-    g_mc_save_buf_as_SaveBlock.b265 = g_slowdown_setting;
-    g_mc_save_buf_as_SaveBlock.b266 = g_pad_vib_state_p1;
-    g_mc_save_buf_as_SaveBlock.b267 = g_pad_vib_state_p2;
-    g_mc_save_buf_as_SaveBlock.h268 = g_setting_wallpaper;
-    g_mc_save_buf_as_SaveBlock.b26A = g_pad_vib_enabled;
-    g_mc_save_buf_as_SaveBlock.b26B = g_setting_autosave;
-    g_mc_save_buf_as_SaveBlock.b274 = g_display_offset_x;
-    g_mc_save_buf_as_SaveBlock.b275 = g_display_offset_y;
-    g_mc_save_buf_as_SaveBlock.b276 = g_stage_select_unlocked;
-    g_mc_save_buf_as_SaveBlock.h278 = g_unlocked_options;
-    g_mc_save_buf_as_SaveBlock.b59C = g_bgm_alternate_set;
-    g_mc_save_buf_as_SaveBlock.b59D = g_screen_wide;
-    g_mc_save_buf_as_SaveBlock.b59E = g_setting_replay_save;
-    g_mc_save_buf_as_SaveBlock.b59F = g_setting_screen_variant;
-    g_mc_save_buf_as_SaveBlock.b5A0 = g_stage_map_enabled;
+    g_mc_save_buf.file.settings.coin_mode = g_setting_coin_mode;
+    g_mc_save_buf.file.settings.continue_enabled = g_setting_continue;
+    g_mc_save_buf.file.settings.demo_sound = g_setting_demo_sound;
+    g_mc_save_buf.file.settings.chute_type = g_setting_chute_type;
+    g_mc_save_buf.file.settings.screen_mode = g_setting_screen_mode;
+    g_mc_save_buf.file.settings.difficulty = g_setting_difficulty;
+    g_mc_save_buf.file.settings.extend = g_setting_extend;
+    g_mc_save_buf.file.settings.ship_stock = g_setting_ship_stock;
+    g_mc_save_buf.file.settings.rapid_fire = g_setting_rapid_fire;
+    g_mc_save_buf.file.settings.slowdown_setting = g_slowdown_setting;
+    g_mc_save_buf.file.settings.pad_vib_state_p1 = g_pad_vib_state_p1;
+    g_mc_save_buf.file.settings.pad_vib_state_p2 = g_pad_vib_state_p2;
+    g_mc_save_buf.file.settings.wallpaper = g_setting_wallpaper;
+    g_mc_save_buf.file.settings.pad_vib_enabled = g_pad_vib_enabled;
+    g_mc_save_buf.file.settings.autosave = g_setting_autosave;
+    g_mc_save_buf.file.settings.display_offset_x = g_display_offset_x;
+    g_mc_save_buf.file.settings.display_offset_y = g_display_offset_y;
+    g_mc_save_buf.file.settings.stage_select_unlocked = g_stage_select_unlocked;
+    g_mc_save_buf.file.settings.unlocked_options = g_unlocked_options;
+    g_mc_save_buf.file.settings.bgm_alternate_set = g_bgm_alternate_set;
+    g_mc_save_buf.file.settings.screen_wide = g_screen_wide;
+    g_mc_save_buf.file.settings.replay_save = g_setting_replay_save;
+    g_mc_save_buf.file.settings.screen_variant = g_setting_screen_variant;
+    g_mc_save_buf.file.settings.stage_map_enabled = g_stage_map_enabled;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
             for (k = 0; k < 5; k++) {
-                g_mc_save_buf_as_SaveBlock.a27C[i][j][k] = D_00684CF0[i][j][k];
+                g_mc_save_buf.file.settings.stage_ranking_scores[i][j][k] = g_stage_ranking_scores[i][j][k];
             }
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            g_mc_save_buf_as_SaveBlock.a26C[i][j] = g_p1_btn_map_a[i][j];
+            g_mc_save_buf.file.settings.button_map[i][j] = g_p1_btn_map_a[i][j];
         }
     }
-#ifdef DDPDOJ_PC
-    memcpy(g_mc_save_buf, &g_mc_save_buf_as_SaveBlock, sizeof(g_mc_save_buf_as_SaveBlock));
-#endif
 }
-
-typedef struct {
-    u16 a00[5];
-    u16 a0A[5];
-    u16 a14[5];
-    u16 a1E[5];
-    u16 a28[5];
-    u8 pad32[2];
-    s32 a34[15];
-    s32 a70[5];
-    u16 a84[5];
-    u16 a8E[5];
-    u16 a98[5];
-    u16 aA2[5];
-    u16 aAC[5];
-    u16 aB6[5];
-    u16 aC0[5];
-    u8 padCA[2];
-    s32 aCC[15];
-    s32 a108[5];
-    u16 a11C[5];
-    u16 a126[5];
-    u8 a130[5][30];
-    u8 a1C6[5][30];
-    u8 b25C;
-    u8 b25D;
-    u8 b25E;
-    u8 b25F;
-    u8 b260;
-    u8 b261;
-    u8 b262;
-    u8 b263;
-    u8 b264;
-    u8 b265;
-    u8 b266;
-    u8 b267;
-    u16 h268;
-    u8 b26A;
-    u8 b26B;
-    u8 a26C[2][4];
-    s8 b274;
-    s8 b275;
-    s8 b276;
-    u8 pad277;
-    s16 h278;
-    u8 pad27A[2];
-    s32 a27C[10][4][5];
-    s8 b59C;
-    s8 b59D;
-    s8 b59E;
-    s8 b59F;
-    s8 b5A0;
-} SaveBlock2;
-
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(SaveBlock2) == sizeof(SaveBlock), "PS2 save read and write layouts agree");
-#endif
 
 extern void menu_values_from_settings(void);
 
 void save_block_to_settings(void) {
-#ifdef DDPDOJ_PC
-    SaveBlock2 g_mc_save_buf_as_SaveBlock;
-    memcpy(&g_mc_save_buf_as_SaveBlock, g_mc_save_buf, sizeof(g_mc_save_buf_as_SaveBlock));
-#else
-    extern SaveBlock2 g_mc_save_buf_as_SaveBlock;
-#endif
     s32 i;
     s32 j;
     s32 k;
 
     for (i = 0; i < 5; i++) {
-        g_ranking_ship_types[i] = g_mc_save_buf_as_SaveBlock.a00[i];
-        g_ranking_power_styles[i] = g_mc_save_buf_as_SaveBlock.a0A[i];
-        g_ranking_loops[i] = g_mc_save_buf_as_SaveBlock.a14[i];
-        g_ranking_stages[i] = g_mc_save_buf_as_SaveBlock.a1E[i];
-        g_ranking_hits[i] = g_mc_save_buf_as_SaveBlock.a28[i];
-        g_ranking_scores[i] = g_mc_save_buf_as_SaveBlock.a70[i];
-        g_ranking_score_tops[i] = g_mc_save_buf_as_SaveBlock.a84[i];
-        g_ranking_continues[i] = g_mc_save_buf_as_SaveBlock.a8E[i];
-        g_stored_ranking_ship_types[i] = g_mc_save_buf_as_SaveBlock.a00[i];
-        g_stored_ranking_power_styles[i] = g_mc_save_buf_as_SaveBlock.a0A[i];
-        g_stored_ranking_loops[i] = g_mc_save_buf_as_SaveBlock.a14[i];
-        g_stored_ranking_stages[i] = g_mc_save_buf_as_SaveBlock.a1E[i];
-        g_stored_ranking_hits[i] = g_mc_save_buf_as_SaveBlock.a28[i];
-        g_stored_ranking_scores[i] = g_mc_save_buf_as_SaveBlock.a70[i];
-        g_stored_ranking_score_tops[i] = g_mc_save_buf_as_SaveBlock.a84[i];
-        g_stored_ranking_continues[i] = g_mc_save_buf_as_SaveBlock.a8E[i];
-        g_death_label_ranking_ship_types[i] = g_mc_save_buf_as_SaveBlock.a98[i];
-        g_death_label_ranking_power_styles[i] = g_mc_save_buf_as_SaveBlock.aA2[i];
-        g_death_label_ranking_loops[i] = g_mc_save_buf_as_SaveBlock.aAC[i];
-        g_death_label_ranking_stages[i] = g_mc_save_buf_as_SaveBlock.aB6[i];
-        g_death_label_ranking_hits[i] = g_mc_save_buf_as_SaveBlock.aC0[i];
-        g_death_label_ranking_scores[i] = g_mc_save_buf_as_SaveBlock.a108[i];
-        g_death_label_ranking_score_tops[i] = g_mc_save_buf_as_SaveBlock.a11C[i];
-        g_death_label_ranking_continues[i] = g_mc_save_buf_as_SaveBlock.a126[i];
+        g_ranking_ship_types[i] = g_mc_save_buf.file.settings.main_ranking.ship_types[i];
+        g_ranking_power_styles[i] = g_mc_save_buf.file.settings.main_ranking.power_styles[i];
+        g_ranking_loops[i] = g_mc_save_buf.file.settings.main_ranking.loops[i];
+        g_ranking_stages[i] = g_mc_save_buf.file.settings.main_ranking.stages[i];
+        g_ranking_hits[i] = g_mc_save_buf.file.settings.main_ranking.hits[i];
+        g_ranking_scores[i] = g_mc_save_buf.file.settings.main_ranking.scores[i];
+        g_ranking_score_tops[i] = g_mc_save_buf.file.settings.main_ranking.score_tops[i];
+        g_ranking_continues[i] = g_mc_save_buf.file.settings.main_ranking.continues[i];
+        g_stored_ranking_ship_types[i] = g_mc_save_buf.file.settings.main_ranking.ship_types[i];
+        g_stored_ranking_power_styles[i] = g_mc_save_buf.file.settings.main_ranking.power_styles[i];
+        g_stored_ranking_loops[i] = g_mc_save_buf.file.settings.main_ranking.loops[i];
+        g_stored_ranking_stages[i] = g_mc_save_buf.file.settings.main_ranking.stages[i];
+        g_stored_ranking_hits[i] = g_mc_save_buf.file.settings.main_ranking.hits[i];
+        g_stored_ranking_scores[i] = g_mc_save_buf.file.settings.main_ranking.scores[i];
+        g_stored_ranking_score_tops[i] = g_mc_save_buf.file.settings.main_ranking.score_tops[i];
+        g_stored_ranking_continues[i] = g_mc_save_buf.file.settings.main_ranking.continues[i];
+        g_death_label_ranking_ship_types[i] = g_mc_save_buf.file.settings.death_label_ranking.ship_types[i];
+        g_death_label_ranking_power_styles[i] = g_mc_save_buf.file.settings.death_label_ranking.power_styles[i];
+        g_death_label_ranking_loops[i] = g_mc_save_buf.file.settings.death_label_ranking.loops[i];
+        g_death_label_ranking_stages[i] = g_mc_save_buf.file.settings.death_label_ranking.stages[i];
+        g_death_label_ranking_hits[i] = g_mc_save_buf.file.settings.death_label_ranking.hits[i];
+        g_death_label_ranking_scores[i] = g_mc_save_buf.file.settings.death_label_ranking.scores[i];
+        g_death_label_ranking_score_tops[i] = g_mc_save_buf.file.settings.death_label_ranking.score_tops[i];
+        g_death_label_ranking_continues[i] = g_mc_save_buf.file.settings.death_label_ranking.continues[i];
     }
     for (i = 0; i < 15; i++) {
-        g_ranking_names[i] = g_mc_save_buf_as_SaveBlock.a34[i];
-        g_death_label_ranking_names[i] = g_mc_save_buf_as_SaveBlock.aCC[i];
-        g_stored_ranking_names[i] = g_mc_save_buf_as_SaveBlock.a34[i];
+        g_ranking_names[i] = g_mc_save_buf.file.settings.main_ranking.names[i];
+        g_death_label_ranking_names[i] = g_mc_save_buf.file.settings.death_label_ranking.names[i];
+        g_stored_ranking_names[i] = g_mc_save_buf.file.settings.main_ranking.names[i];
     }
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 30; j++) {
-            g_death_label_ranking_texts[i][j] = g_mc_save_buf_as_SaveBlock.a130[i][j];
-            g_stored_ranking_texts[i][j] = g_mc_save_buf_as_SaveBlock.a1C6[i][j];
+            g_death_label_ranking_texts[i][j] = g_mc_save_buf.file.settings.death_label_ranking_texts[i][j];
+            g_stored_ranking_texts[i][j] = g_mc_save_buf.file.settings.main_ranking_texts[i][j];
         }
     }
     if (g_game_mode == 2) {
         for (i = 0; i < 5; i++) {
-            g_ranking_ship_types[i] = g_mc_save_buf_as_SaveBlock.a98[i];
-            g_ranking_power_styles[i] = g_mc_save_buf_as_SaveBlock.aA2[i];
-            g_ranking_loops[i] = g_mc_save_buf_as_SaveBlock.aAC[i];
-            g_ranking_stages[i] = g_mc_save_buf_as_SaveBlock.aB6[i];
-            g_ranking_hits[i] = g_mc_save_buf_as_SaveBlock.aC0[i];
-            g_ranking_scores[i] = g_mc_save_buf_as_SaveBlock.a108[i];
-            g_ranking_score_tops[i] = g_mc_save_buf_as_SaveBlock.a11C[i];
-            g_ranking_continues[i] = g_mc_save_buf_as_SaveBlock.a126[i];
+            g_ranking_ship_types[i] = g_mc_save_buf.file.settings.death_label_ranking.ship_types[i];
+            g_ranking_power_styles[i] = g_mc_save_buf.file.settings.death_label_ranking.power_styles[i];
+            g_ranking_loops[i] = g_mc_save_buf.file.settings.death_label_ranking.loops[i];
+            g_ranking_stages[i] = g_mc_save_buf.file.settings.death_label_ranking.stages[i];
+            g_ranking_hits[i] = g_mc_save_buf.file.settings.death_label_ranking.hits[i];
+            g_ranking_scores[i] = g_mc_save_buf.file.settings.death_label_ranking.scores[i];
+            g_ranking_score_tops[i] = g_mc_save_buf.file.settings.death_label_ranking.score_tops[i];
+            g_ranking_continues[i] = g_mc_save_buf.file.settings.death_label_ranking.continues[i];
         }
         for (i = 0; i < 15; i++) {
-            g_ranking_names[i] = g_mc_save_buf_as_SaveBlock.aCC[i];
+            g_ranking_names[i] = g_mc_save_buf.file.settings.death_label_ranking.names[i];
         }
     }
-    g_setting_coin_mode = g_mc_save_buf_as_SaveBlock.b25C;
-    g_setting_continue = g_mc_save_buf_as_SaveBlock.b25D;
-    g_setting_demo_sound = g_mc_save_buf_as_SaveBlock.b25E;
-    g_setting_chute_type = g_mc_save_buf_as_SaveBlock.b25F;
-    g_setting_screen_mode = g_mc_save_buf_as_SaveBlock.b260;
-    g_setting_difficulty = g_mc_save_buf_as_SaveBlock.b261;
-    g_setting_extend = g_mc_save_buf_as_SaveBlock.b262;
-    g_setting_ship_stock = g_mc_save_buf_as_SaveBlock.b263;
-    g_setting_rapid_fire = g_mc_save_buf_as_SaveBlock.b264;
-    g_slowdown_setting = g_mc_save_buf_as_SaveBlock.b265;
-    g_pad_vib_state_p1 = g_mc_save_buf_as_SaveBlock.b266;
-    g_pad_vib_state_p2 = g_mc_save_buf_as_SaveBlock.b267;
-    g_setting_wallpaper = g_mc_save_buf_as_SaveBlock.h268;
-    g_pad_vib_enabled = g_mc_save_buf_as_SaveBlock.b26A;
-    g_setting_autosave = g_mc_save_buf_as_SaveBlock.b26B;
-    g_display_offset_x = g_mc_save_buf_as_SaveBlock.b274;
-    g_display_offset_y = g_mc_save_buf_as_SaveBlock.b275;
-    g_stage_select_unlocked = g_mc_save_buf_as_SaveBlock.b276;
-    g_unlocked_options = g_mc_save_buf_as_SaveBlock.h278;
-    g_bgm_alternate_set = g_mc_save_buf_as_SaveBlock.b59C;
-    g_screen_wide = g_mc_save_buf_as_SaveBlock.b59D;
-    g_setting_replay_save = g_mc_save_buf_as_SaveBlock.b59E;
-    g_setting_screen_variant = g_mc_save_buf_as_SaveBlock.b59F;
-    g_stage_map_enabled = g_mc_save_buf_as_SaveBlock.b5A0;
+    g_setting_coin_mode = g_mc_save_buf.file.settings.coin_mode;
+    g_setting_continue = g_mc_save_buf.file.settings.continue_enabled;
+    g_setting_demo_sound = g_mc_save_buf.file.settings.demo_sound;
+    g_setting_chute_type = g_mc_save_buf.file.settings.chute_type;
+    g_setting_screen_mode = g_mc_save_buf.file.settings.screen_mode;
+    g_setting_difficulty = g_mc_save_buf.file.settings.difficulty;
+    g_setting_extend = g_mc_save_buf.file.settings.extend;
+    g_setting_ship_stock = g_mc_save_buf.file.settings.ship_stock;
+    g_setting_rapid_fire = g_mc_save_buf.file.settings.rapid_fire;
+    g_slowdown_setting = g_mc_save_buf.file.settings.slowdown_setting;
+    g_pad_vib_state_p1 = g_mc_save_buf.file.settings.pad_vib_state_p1;
+    g_pad_vib_state_p2 = g_mc_save_buf.file.settings.pad_vib_state_p2;
+    g_setting_wallpaper = g_mc_save_buf.file.settings.wallpaper;
+    g_pad_vib_enabled = g_mc_save_buf.file.settings.pad_vib_enabled;
+    g_setting_autosave = g_mc_save_buf.file.settings.autosave;
+    g_display_offset_x = g_mc_save_buf.file.settings.display_offset_x;
+    g_display_offset_y = g_mc_save_buf.file.settings.display_offset_y;
+    g_stage_select_unlocked = g_mc_save_buf.file.settings.stage_select_unlocked;
+    g_unlocked_options = g_mc_save_buf.file.settings.unlocked_options;
+    g_bgm_alternate_set = g_mc_save_buf.file.settings.bgm_alternate_set;
+    g_screen_wide = g_mc_save_buf.file.settings.screen_wide;
+    g_setting_replay_save = g_mc_save_buf.file.settings.replay_save;
+    g_setting_screen_variant = g_mc_save_buf.file.settings.screen_variant;
+    g_stage_map_enabled = g_mc_save_buf.file.settings.stage_map_enabled;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
             for (k = 0; k < 5; k++) {
-                D_00684CF0[i][j][k] = g_mc_save_buf_as_SaveBlock.a27C[i][j][k];
+                g_stage_ranking_scores[i][j][k] = g_mc_save_buf.file.settings.stage_ranking_scores[i][j][k];
             }
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            g_p1_btn_map_a[i][j] = g_mc_save_buf_as_SaveBlock.a26C[i][j];
+            g_p1_btn_map_a[i][j] = g_mc_save_buf.file.settings.button_map[i][j];
         }
     }
     menu_values_from_settings();
@@ -5118,93 +5053,79 @@ void display_settings_apply(void)
 extern s32 g_autosave_step;
 
 void save_snapshot_take(void) {
-#ifdef DDPDOJ_PC
-    SaveBlock g_save_snapshot = {0};
-#else
-    extern SaveBlock g_save_snapshot;
-#endif
     s32 i;
     s32 j;
     s32 k;
 
     g_autosave_step = 0;
     for (i = 0; i < 5; i++) {
-        g_save_snapshot.a00[i] = g_ranking_ship_types[i];
-        g_save_snapshot.a0A[i] = g_ranking_power_styles[i];
-        g_save_snapshot.a14[i] = g_ranking_loops[i];
-        g_save_snapshot.a1E[i] = g_ranking_stages[i];
-        g_save_snapshot.a28[i] = g_ranking_hits[i];
-        g_save_snapshot.a70[i] = g_ranking_scores[i];
-        g_save_snapshot.a84[i] = g_ranking_score_tops[i];
-        g_save_snapshot.a8E[i] = g_ranking_continues[i];
-        g_save_snapshot.a98[i] = g_death_label_ranking_ship_types[i];
-        g_save_snapshot.aA2[i] = g_death_label_ranking_power_styles[i];
-        g_save_snapshot.aAC[i] = g_death_label_ranking_loops[i];
-        g_save_snapshot.aB6[i] = g_death_label_ranking_stages[i];
-        g_save_snapshot.aC0[i] = g_death_label_ranking_hits[i];
-        g_save_snapshot.a108[i] = g_death_label_ranking_scores[i];
-        g_save_snapshot.a11C[i] = g_death_label_ranking_score_tops[i];
-        g_save_snapshot.a126[i] = g_death_label_ranking_continues[i];
+        g_save_snapshot.file.settings.main_ranking.ship_types[i] = g_ranking_ship_types[i];
+        g_save_snapshot.file.settings.main_ranking.power_styles[i] = g_ranking_power_styles[i];
+        g_save_snapshot.file.settings.main_ranking.loops[i] = g_ranking_loops[i];
+        g_save_snapshot.file.settings.main_ranking.stages[i] = g_ranking_stages[i];
+        g_save_snapshot.file.settings.main_ranking.hits[i] = g_ranking_hits[i];
+        g_save_snapshot.file.settings.main_ranking.scores[i] = g_ranking_scores[i];
+        g_save_snapshot.file.settings.main_ranking.score_tops[i] = g_ranking_score_tops[i];
+        g_save_snapshot.file.settings.main_ranking.continues[i] = g_ranking_continues[i];
+        g_save_snapshot.file.settings.death_label_ranking.ship_types[i] = g_death_label_ranking_ship_types[i];
+        g_save_snapshot.file.settings.death_label_ranking.power_styles[i] = g_death_label_ranking_power_styles[i];
+        g_save_snapshot.file.settings.death_label_ranking.loops[i] = g_death_label_ranking_loops[i];
+        g_save_snapshot.file.settings.death_label_ranking.stages[i] = g_death_label_ranking_stages[i];
+        g_save_snapshot.file.settings.death_label_ranking.hits[i] = g_death_label_ranking_hits[i];
+        g_save_snapshot.file.settings.death_label_ranking.scores[i] = g_death_label_ranking_scores[i];
+        g_save_snapshot.file.settings.death_label_ranking.score_tops[i] = g_death_label_ranking_score_tops[i];
+        g_save_snapshot.file.settings.death_label_ranking.continues[i] = g_death_label_ranking_continues[i];
     }
     for (i = 0; i < 15; i++) {
-        g_save_snapshot.a34[i] = g_ranking_names[i];
-        g_save_snapshot.aCC[i] = g_death_label_ranking_names[i];
+        g_save_snapshot.file.settings.main_ranking.names[i] = g_ranking_names[i];
+        g_save_snapshot.file.settings.death_label_ranking.names[i] = g_death_label_ranking_names[i];
     }
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 30; j++) {
-            g_save_snapshot.a130[i][j] = g_death_label_ranking_texts[i][j];
-            g_save_snapshot.a1C6[i][j] = g_stored_ranking_texts[i][j];
+            g_save_snapshot.file.settings.death_label_ranking_texts[i][j] = g_death_label_ranking_texts[i][j];
+            g_save_snapshot.file.settings.main_ranking_texts[i][j] = g_stored_ranking_texts[i][j];
         }
     }
-    g_save_snapshot.b25C = g_setting_coin_mode;
-    g_save_snapshot.b25D = g_setting_continue;
-    g_save_snapshot.b25E = g_setting_demo_sound;
-    g_save_snapshot.b25F = g_setting_chute_type;
-    g_save_snapshot.b260 = g_setting_screen_mode;
-    g_save_snapshot.b261 = g_setting_difficulty;
-    g_save_snapshot.b262 = g_setting_extend;
-    g_save_snapshot.b263 = g_setting_ship_stock;
-    g_save_snapshot.b264 = g_setting_rapid_fire;
-    g_save_snapshot.b265 = g_slowdown_setting;
-    g_save_snapshot.b266 = g_pad_vib_state_p1;
-    g_save_snapshot.b267 = g_pad_vib_state_p2;
-    g_save_snapshot.h268 = g_setting_wallpaper;
-    g_save_snapshot.b26A = g_pad_vib_enabled;
-    g_save_snapshot.b26B = g_setting_autosave;
-    g_save_snapshot.b274 = g_display_offset_x;
-    g_save_snapshot.b275 = g_display_offset_y;
-    g_save_snapshot.b276 = g_stage_select_unlocked;
-    g_save_snapshot.h278 = g_unlocked_options;
-    g_save_snapshot.b59C = g_bgm_alternate_set;
-    g_save_snapshot.b59D = g_screen_wide;
-    g_save_snapshot.b59E = g_setting_replay_save;
-    g_save_snapshot.b59F = g_setting_screen_variant;
-    g_save_snapshot.b5A0 = g_stage_map_enabled;
+    g_save_snapshot.file.settings.coin_mode = g_setting_coin_mode;
+    g_save_snapshot.file.settings.continue_enabled = g_setting_continue;
+    g_save_snapshot.file.settings.demo_sound = g_setting_demo_sound;
+    g_save_snapshot.file.settings.chute_type = g_setting_chute_type;
+    g_save_snapshot.file.settings.screen_mode = g_setting_screen_mode;
+    g_save_snapshot.file.settings.difficulty = g_setting_difficulty;
+    g_save_snapshot.file.settings.extend = g_setting_extend;
+    g_save_snapshot.file.settings.ship_stock = g_setting_ship_stock;
+    g_save_snapshot.file.settings.rapid_fire = g_setting_rapid_fire;
+    g_save_snapshot.file.settings.slowdown_setting = g_slowdown_setting;
+    g_save_snapshot.file.settings.pad_vib_state_p1 = g_pad_vib_state_p1;
+    g_save_snapshot.file.settings.pad_vib_state_p2 = g_pad_vib_state_p2;
+    g_save_snapshot.file.settings.wallpaper = g_setting_wallpaper;
+    g_save_snapshot.file.settings.pad_vib_enabled = g_pad_vib_enabled;
+    g_save_snapshot.file.settings.autosave = g_setting_autosave;
+    g_save_snapshot.file.settings.display_offset_x = g_display_offset_x;
+    g_save_snapshot.file.settings.display_offset_y = g_display_offset_y;
+    g_save_snapshot.file.settings.stage_select_unlocked = g_stage_select_unlocked;
+    g_save_snapshot.file.settings.unlocked_options = g_unlocked_options;
+    g_save_snapshot.file.settings.bgm_alternate_set = g_bgm_alternate_set;
+    g_save_snapshot.file.settings.screen_wide = g_screen_wide;
+    g_save_snapshot.file.settings.replay_save = g_setting_replay_save;
+    g_save_snapshot.file.settings.screen_variant = g_setting_screen_variant;
+    g_save_snapshot.file.settings.stage_map_enabled = g_stage_map_enabled;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
             for (k = 0; k < 5; k++) {
-                g_save_snapshot.a27C[i][j][k] = D_00684CF0[i][j][k];
+                g_save_snapshot.file.settings.stage_ranking_scores[i][j][k] = g_stage_ranking_scores[i][j][k];
             }
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            g_save_snapshot.a26C[i][j] = g_p1_btn_map_a[i][j];
+            g_save_snapshot.file.settings.button_map[i][j] = g_p1_btn_map_a[i][j];
         }
     }
-#ifdef DDPDOJ_PC
-    memcpy(settings_snapshot, &g_save_snapshot, sizeof(g_save_snapshot));
-#endif
 }
 
 
 s32 save_snapshot_changed_check(void) {
-#ifdef DDPDOJ_PC
-    SaveBlock2 g_save_snapshot;
-    memcpy(&g_save_snapshot, settings_snapshot, sizeof(g_save_snapshot));
-#else
-    extern SaveBlock2 g_save_snapshot;
-#endif
     s32 i;
     s32 j;
     s32 k;
@@ -5212,161 +5133,161 @@ s32 save_snapshot_changed_check(void) {
 
     stage = 0;
     for (i = 0; i < 5; i++) {
-        if (g_save_snapshot.a00[i] != g_ranking_ship_types[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.ship_types[i] != g_ranking_ship_types[i]) {
             printf("typhi chg\n", i);
-            goto fail;
+            goto settings_changed;
         }
-        if (g_save_snapshot.a0A[i] != g_ranking_power_styles[i]) {
-            printf("kyohi chg[%d] [%d][%d]\n", i, g_save_snapshot.a0A[i], g_ranking_power_styles[i]);
-            goto fail;
+        if (g_save_snapshot.file.settings.main_ranking.power_styles[i] != g_ranking_power_styles[i]) {
+            printf("kyohi chg[%d] [%d][%d]\n", i, g_save_snapshot.file.settings.main_ranking.power_styles[i], g_ranking_power_styles[i]);
+            goto settings_changed;
         }
-        if (g_save_snapshot.a14[i] != g_ranking_loops[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.loops[i] != g_ranking_loops[i]) {
             printf("roundhi chg\n", i);
-            goto fail;
+            goto settings_changed;
         }
-        if (g_save_snapshot.a1E[i] != g_ranking_stages[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.stages[i] != g_ranking_stages[i]) {
             printf("areahi chg\n", i);
-            goto fail;
+            goto settings_changed;
         }
-        if (g_save_snapshot.a28[i] != g_ranking_hits[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.hits[i] != g_ranking_hits[i]) {
             printf("gphi chg\n", i);
-            goto fail;
+            goto settings_changed;
         }
-        if (g_save_snapshot.a70[i] != g_ranking_scores[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.scores[i] != g_ranking_scores[i]) {
             printf("scohi chg\n", i);
-            goto fail;
+            goto settings_changed;
         }
-        if (g_save_snapshot.a84[i] != g_ranking_score_tops[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.score_tops[i] != g_ranking_score_tops[i]) {
             printf("okuhi chg\n", i);
-            goto fail;
+            goto settings_changed;
         }
-        if (g_save_snapshot.a8E[i] != g_ranking_continues[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.continues[i] != g_ranking_continues[i]) {
             printf("cnthi chg\n", i);
-            goto fail;
+            goto settings_changed;
         }
-        if (g_save_snapshot.a98[i] != g_death_label_ranking_ship_types[i] || g_save_snapshot.aA2[i] != g_death_label_ranking_power_styles[i] ||
-            g_save_snapshot.aAC[i] != g_death_label_ranking_loops[i] || g_save_snapshot.aB6[i] != g_death_label_ranking_stages[i] ||
-            g_save_snapshot.aC0[i] != g_death_label_ranking_hits[i] || g_save_snapshot.a108[i] != g_death_label_ranking_scores[i] ||
-            g_save_snapshot.a11C[i] != g_death_label_ranking_score_tops[i] || g_save_snapshot.a126[i] != g_death_label_ranking_continues[i]) {
-            goto fail;
+        if (g_save_snapshot.file.settings.death_label_ranking.ship_types[i] != g_death_label_ranking_ship_types[i] || g_save_snapshot.file.settings.death_label_ranking.power_styles[i] != g_death_label_ranking_power_styles[i] ||
+            g_save_snapshot.file.settings.death_label_ranking.loops[i] != g_death_label_ranking_loops[i] || g_save_snapshot.file.settings.death_label_ranking.stages[i] != g_death_label_ranking_stages[i] ||
+            g_save_snapshot.file.settings.death_label_ranking.hits[i] != g_death_label_ranking_hits[i] || g_save_snapshot.file.settings.death_label_ranking.scores[i] != g_death_label_ranking_scores[i] ||
+            g_save_snapshot.file.settings.death_label_ranking.score_tops[i] != g_death_label_ranking_score_tops[i] || g_save_snapshot.file.settings.death_label_ranking.continues[i] != g_death_label_ranking_continues[i]) {
+            goto settings_changed;
         }
     }
     stage++;
     for (i = 0; i < 15; i++) {
-        if (g_save_snapshot.a34[i] != g_ranking_names[i] || g_save_snapshot.aCC[i] != g_death_label_ranking_names[i]) {
-            goto fail;
+        if (g_save_snapshot.file.settings.main_ranking.names[i] != g_ranking_names[i] || g_save_snapshot.file.settings.death_label_ranking.names[i] != g_death_label_ranking_names[i]) {
+            goto settings_changed;
         }
     }
     stage++;
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 30; j++) {
-            if (g_save_snapshot.a130[i][j] != g_death_label_ranking_texts[i][j] || g_save_snapshot.a1C6[i][j] != g_stored_ranking_texts[i][j]) {
-                goto fail;
+            if (g_save_snapshot.file.settings.death_label_ranking_texts[i][j] != g_death_label_ranking_texts[i][j] || g_save_snapshot.file.settings.main_ranking_texts[i][j] != g_stored_ranking_texts[i][j]) {
+                goto settings_changed;
             }
         }
     }
-    if (g_save_snapshot.b25C != g_setting_coin_mode) {
-        goto fail;
+    if (g_save_snapshot.file.settings.coin_mode != g_setting_coin_mode) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b25D != g_setting_continue) {
-        goto fail;
+    if (g_save_snapshot.file.settings.continue_enabled != g_setting_continue) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b25E != g_setting_demo_sound) {
-        goto fail;
+    if (g_save_snapshot.file.settings.demo_sound != g_setting_demo_sound) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b25F != g_setting_chute_type) {
-        goto fail;
+    if (g_save_snapshot.file.settings.chute_type != g_setting_chute_type) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b260 != g_setting_screen_mode) {
-        goto fail;
+    if (g_save_snapshot.file.settings.screen_mode != g_setting_screen_mode) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b261 != g_setting_difficulty) {
-        goto fail;
+    if (g_save_snapshot.file.settings.difficulty != g_setting_difficulty) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b262 != g_setting_extend) {
-        goto fail;
+    if (g_save_snapshot.file.settings.extend != g_setting_extend) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b263 != g_setting_ship_stock) {
-        goto fail;
+    if (g_save_snapshot.file.settings.ship_stock != g_setting_ship_stock) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b264 != g_setting_rapid_fire) {
-        goto fail;
+    if (g_save_snapshot.file.settings.rapid_fire != g_setting_rapid_fire) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b265 != g_slowdown_setting) {
-        goto fail;
+    if (g_save_snapshot.file.settings.slowdown_setting != g_slowdown_setting) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b266 != g_pad_vib_state_p1) {
-        goto fail;
+    if (g_save_snapshot.file.settings.pad_vib_state_p1 != g_pad_vib_state_p1) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b267 != g_pad_vib_state_p2) {
-        goto fail;
+    if (g_save_snapshot.file.settings.pad_vib_state_p2 != g_pad_vib_state_p2) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.h268 != g_setting_wallpaper) {
-        goto fail;
+    if (g_save_snapshot.file.settings.wallpaper != g_setting_wallpaper) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b26A != g_pad_vib_enabled) {
-        goto fail;
+    if (g_save_snapshot.file.settings.pad_vib_enabled != g_pad_vib_enabled) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b26B != g_setting_autosave) {
-        goto fail;
+    if (g_save_snapshot.file.settings.autosave != g_setting_autosave) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b274 != g_display_offset_x) {
-        goto fail;
+    if (g_save_snapshot.file.settings.display_offset_x != g_display_offset_x) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b275 != g_display_offset_y) {
-        goto fail;
+    if (g_save_snapshot.file.settings.display_offset_y != g_display_offset_y) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b276 != g_stage_select_unlocked) {
-        goto fail;
+    if (g_save_snapshot.file.settings.stage_select_unlocked != g_stage_select_unlocked) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.h278 != g_unlocked_options) {
-        goto fail;
+    if (g_save_snapshot.file.settings.unlocked_options != g_unlocked_options) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b59C != g_bgm_alternate_set) {
+    if (g_save_snapshot.file.settings.bgm_alternate_set != g_bgm_alternate_set) {
         printf("com_bgm\n");
-        goto fail;
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b59D != g_screen_wide) {
-        goto fail;
+    if (g_save_snapshot.file.settings.screen_wide != g_screen_wide) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b59E != g_setting_replay_save) {
-        goto fail;
+    if (g_save_snapshot.file.settings.replay_save != g_setting_replay_save) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b59F != g_setting_screen_variant) {
-        goto fail;
+    if (g_save_snapshot.file.settings.screen_variant != g_setting_screen_variant) {
+        goto settings_changed;
     }
     stage++;
-    if (g_save_snapshot.b5A0 != g_stage_map_enabled) {
-        goto fail;
+    if (g_save_snapshot.file.settings.stage_map_enabled != g_stage_map_enabled) {
+        goto settings_changed;
     }
     stage++;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
             for (k = 0; k < 5; k++) {
-                if (g_save_snapshot.a27C[i][j][k] != D_00684CF0[i][j][k]) {
-                    goto fail;
+                if (g_save_snapshot.file.settings.stage_ranking_scores[i][j][k] != g_stage_ranking_scores[i][j][k]) {
+                    goto settings_changed;
                 }
             }
         }
@@ -5374,14 +5295,14 @@ s32 save_snapshot_changed_check(void) {
     stage++;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            if (g_save_snapshot.a26C[i][j] != g_p1_btn_map_a[i][j]) {
-                goto fail;
+            if (g_save_snapshot.file.settings.button_map[i][j] != g_p1_btn_map_a[i][j]) {
+                goto settings_changed;
             }
         }
     }
     printf("--Data Ok!--\n");
     return 0;
-fail:
+settings_changed:
     printf("--Data Chg!-[%d]-\n", stage);
     return 1;
 }
@@ -5626,12 +5547,12 @@ s32 g_mc_slot;
 s32 g_mc_port;
 
 /* .bss (the compiler lays these out in reverse) */
-u8 g_mc_save_buf[2480];
+SettingsCardBuffer g_mc_save_buf;
 #ifndef DDPDOJ_PC
 u8 D_006A4C00[131824];
 u8 g_replay_file_loaded[1024];
-u8 g_save_snapshot[2480];
 #endif
+SettingsCardBuffer g_save_snapshot;
 ReplayCardSlot g_card_replay_slots[12];
 s32 g_card_file_read_ok[4];
 CardDirectoryEntry g_card_directory[99] __attribute__((aligned(64)));
@@ -5642,10 +5563,3 @@ u8 g_mc_game_icon_file[34816];
 #endif
 u8 g_mc_replay_icon_file[34816];
 CardIcon g_mc_icon __attribute__((aligned(16)));
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_006C5494, g_mc_save_buf, 0x5a4);
-
-#endif

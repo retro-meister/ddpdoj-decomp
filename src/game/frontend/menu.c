@@ -2282,7 +2282,7 @@ void delta_encode(u8 *buf) {
 #endif
 
 
-extern s32 D_00684CF0[10][4][5];
+extern s32 g_stage_ranking_scores[10][4][5];
 
 void menu_item_values_clear(void) {
     s32 i;
@@ -2292,7 +2292,7 @@ void menu_item_values_clear(void) {
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
             for (k = 0; k < 5; k++) {
-                D_00684CF0[i][j][k] = 0;
+                g_stage_ranking_scores[i][j][k] = 0;
             }
         }
     }
@@ -8260,7 +8260,12 @@ extern s8 D_00271501[];
 extern s8 D_00271502[];
 extern s8 D_00271503[];
 extern s8 D_002714FD[];
-extern u8 g_menu_ranking_score_texts[];
+typedef struct {
+    char rows[6][11];
+    /* 0x42 */ u8 unused_42[14];
+} RankingScoreText;
+
+extern RankingScoreText g_menu_ranking_score_texts;
 
 static void menu_page_enter(MenuPage *fade) {
     g_menu_idle_timer = 0xE10;
@@ -9831,7 +9836,7 @@ void menu_practice_ranking_draw(void) {
             continue;
         }
         item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].alpha = g_menu_practice_ranking.alpha;
-        reg_a0 = (u8 *)g_menu_ranking_score_texts + (i - 3) * 11;
+        reg_a0 = (u8 *)g_menu_ranking_score_texts.rows[i - 3];
         y = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].y + 16;
         x = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].x;
         z = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].z;
@@ -9847,7 +9852,7 @@ void menu_practice_ranking_draw(void) {
             continue;
         }
         item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].alpha = g_menu_practice_ranking.alpha;
-        reg_a0 = (u8 *)g_menu_ranking_score_texts + (i - 3) * 11;
+        reg_a0 = (u8 *)g_menu_ranking_score_texts.rows[i - 3];
         y = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].y + 0x80;
         x = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].x;
         z = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].z;
@@ -9863,7 +9868,7 @@ void menu_practice_ranking_draw(void) {
             continue;
         }
         item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].alpha = g_menu_practice_ranking.alpha;
-        reg_a0 = (u8 *)g_menu_ranking_score_texts + (i - 9) * 11;
+        reg_a0 = (u8 *)g_menu_ranking_score_texts.rows[i - 9];
         y = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].y + 16;
         x = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].x;
         z = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].z;
@@ -9879,7 +9884,7 @@ void menu_practice_ranking_draw(void) {
             continue;
         }
         item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].alpha = g_menu_practice_ranking.alpha;
-        reg_a0 = (u8 *)g_menu_ranking_score_texts + (i - 9) * 11;
+        reg_a0 = (u8 *)g_menu_ranking_score_texts.rows[i - 9];
         y = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].y + 0x80;
         x = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].x;
         z = item[MENU_PAGE_PRACTICE_RANKING * MENU_ITEMS_PER_PAGE].z;
@@ -9960,7 +9965,6 @@ void result_notice_finish() {
 }
 
 extern s8 D_002714FC[];
-extern u8 D_00684CD7[];
 
 void menu_ranking_draw(void) {
     extern void glyph_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
@@ -10022,11 +10026,11 @@ void menu_ranking_draw(void) {
             glyph_queue_add(x, y + 0x78, z, 0, 0x80, alpha, 1);
         }
         if (i >= 3 && i < 8) {
-            reg_a0 = (u8 *)g_menu_ranking_score_texts + (i - 3) * 11;
+            reg_a0 = (u8 *)g_menu_ranking_score_texts.rows[i - 3];
             glyph_queue_add(x, y + 0x38, z, 0, 0x80, alpha, 1);
         }
         if (i == 9) {
-            reg_a0 = (u8 *)D_00684CD7;
+            reg_a0 = (u8 *)g_menu_ranking_score_texts.rows[5];
             glyph_queue_add(x, y + 0x38, z, 0, 0x80, alpha, 1);
         }
     }
@@ -10049,77 +10053,77 @@ void menu_ranking_scores_format(s32 arg0, s32 arg1) {
 
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 11; j++) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][j] = ' ';
+            g_menu_ranking_score_texts.rows[i][j] = ' ';
         }
-        ((char (*)[11])g_menu_ranking_score_texts)[i][10] = 0;
+        g_menu_ranking_score_texts.rows[i][10] = 0;
     }
     for (i = 0; i < 6; i++) {
         if (i == 5) {
             v = menu_ranking_scores_format_state;
         } else {
-            v = ((s32 (*)[4][5])D_00684CF0)[arg0][arg1][i];
+            v = g_stage_ranking_scores[arg0][arg1][i];
         }
         lead = 0;
         if (v >= 100000000) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][0] = v / 100000000 + '0';
+            g_menu_ranking_score_texts.rows[i][0] = v / 100000000 + '0';
             v %= 100000000;
             lead = 1;
         }
         if (v >= 10000000) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][1] = v / 10000000 + '0';
+            g_menu_ranking_score_texts.rows[i][1] = v / 10000000 + '0';
             v %= 10000000;
             lead = 1;
         } else if (lead) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][1] = '0';
+            g_menu_ranking_score_texts.rows[i][1] = '0';
         }
         if (v >= 1000000) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][2] = v / 1000000 + '0';
+            g_menu_ranking_score_texts.rows[i][2] = v / 1000000 + '0';
             v %= 1000000;
             lead = 1;
         } else if (lead) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][2] = '0';
+            g_menu_ranking_score_texts.rows[i][2] = '0';
         }
         if (v >= 100000) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][3] = v / 100000 + '0';
+            g_menu_ranking_score_texts.rows[i][3] = v / 100000 + '0';
             v %= 100000;
             lead = 1;
         } else if (lead) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][3] = '0';
+            g_menu_ranking_score_texts.rows[i][3] = '0';
         }
         if (v >= 10000) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][4] = v / 10000 + '0';
+            g_menu_ranking_score_texts.rows[i][4] = v / 10000 + '0';
             v %= 10000;
             lead = 1;
         } else if (lead) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][4] = '0';
+            g_menu_ranking_score_texts.rows[i][4] = '0';
         }
         if (v >= 1000) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][5] = v / 1000 + '0';
+            g_menu_ranking_score_texts.rows[i][5] = v / 1000 + '0';
             v %= 1000;
             lead = 1;
         } else if (lead) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][5] = '0';
+            g_menu_ranking_score_texts.rows[i][5] = '0';
         }
         if (v >= 100) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][6] = v / 100 + '0';
+            g_menu_ranking_score_texts.rows[i][6] = v / 100 + '0';
             v %= 100;
             lead = 1;
         } else if (lead) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][6] = '0';
+            g_menu_ranking_score_texts.rows[i][6] = '0';
         }
         if (v >= 10) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][7] = v / 10 + '0';
+            g_menu_ranking_score_texts.rows[i][7] = v / 10 + '0';
             v %= 10;
             lead = 1;
         } else if (lead) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][7] = '0';
+            g_menu_ranking_score_texts.rows[i][7] = '0';
         }
         if (v > 0) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][8] = v + '0';
+            g_menu_ranking_score_texts.rows[i][8] = v + '0';
         } else if (lead) {
-            ((char (*)[11])g_menu_ranking_score_texts)[i][8] = '0';
+            g_menu_ranking_score_texts.rows[i][8] = '0';
         }
-        ((char (*)[11])g_menu_ranking_score_texts)[i][9] = '0';
+        g_menu_ranking_score_texts.rows[i][9] = '0';
     }
 }
 
@@ -10957,8 +10961,8 @@ s8 menu_game_option_adjust_buffer[16];
 s8 g_menu_item_indices[16];
 #endif
 MenuItem g_menu_items[40][MENU_ITEMS_PER_PAGE];
-s32 D_00684CF0[10][4][5];
-u8 g_menu_ranking_score_texts[80];
+s32 g_stage_ranking_scores[10][4][5];
+RankingScoreText g_menu_ranking_score_texts;
 SimulationRules g_sim_rules;
 
 #ifdef DDPDOJ_PC
@@ -10990,8 +10994,6 @@ PC_DATA_ALIAS(D_00271501, g_menu_page_item_counts, 0x11);
 PC_DATA_ALIAS(D_00271502, g_menu_page_item_counts, 0x12);
 PC_DATA_ALIAS(D_00271503, g_menu_page_item_counts, 0x13);
 
-
-PC_DATA_ALIAS(D_00684CD7, g_menu_ranking_score_texts, 0x37);
 
 PC_DATA_ALIAS(g_menu_value_screen_mode, D_0068DD00, 0x1);
 PC_DATA_ALIAS(g_menu_value_screen_variant, D_0068DD00, 0x2);
@@ -11048,7 +11050,7 @@ _Static_assert(sizeof(SimulationMenuOptions) == 0x80, "simulation menu settings 
 const PcFrameRegion pc_menu_regions[] = {
     PC_FRAME_REGION(g_menu_item_indices),
     PC_FRAME_REGION(g_sim_rules),
-    PC_FRAME_REGION(D_00684CF0),
+    PC_FRAME_REGION(g_stage_ranking_scores),
     PC_FRAME_REGION(g_menu_card_save_step),
     PC_FRAME_REGION(g_menu_card_load_step),
 #ifdef DEATH_LABEL
