@@ -1244,14 +1244,10 @@ void data_files_locate(void) {
 
 enum { REPLAY_HEADER_SECTOR_BYTES = 0x800 };
 
-void replay_files_locate(void) {
+static inline void *replay_read_file_headers(void *sector)
+{
     s32 i;
     ReplayHeader *header;
-#ifdef DDPDOJ_PC
-    _Alignas(64) u8 sector[REPLAY_HEADER_SECTOR_BYTES];
-#else
-    void *sector = memalign(0x40, REPLAY_HEADER_SECTOR_BYTES);
-#endif
 
     for (i = 0; i < (s32)(sizeof(g_replay_files) / sizeof(g_replay_files[0])); i++) {
         cd_search_file(g_replay_file_paths[i]);
@@ -1262,7 +1258,16 @@ void replay_files_locate(void) {
         memcpy(header, sector, sizeof(*header));
         header->status = 1;
     }
-#ifndef DDPDOJ_PC
+    /* Return the scratch buffer so the PS2 caller can release it. */
+    return sector;
+}
+
+void replay_files_locate(void) {
+#ifdef DDPDOJ_PC
+    _Alignas(64) u8 sector[REPLAY_HEADER_SECTOR_BYTES];
+    replay_read_file_headers(sector);
+#else
+    void *sector = replay_read_file_headers(memalign(0x40, REPLAY_HEADER_SECTOR_BYTES));
     free(sector);
 #endif
 }
