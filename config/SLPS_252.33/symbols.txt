@@ -4363,7 +4363,6 @@ D_006C0066 = 0x6c0066; // ignore:true
 D_006C0072 = 0x6c0072; // ignore:true
 D_00251AB4 = 0x251ab4;
 D_00251AC4 = 0x251ac4;
-D_0028C14A = 0x28c14a;
 stage3_midboss_attack_mode_routines = 0x2635c2;
 stage3_midboss_shot_routines = 0x263612;
 D_00263EB8 = 0x263eb8;

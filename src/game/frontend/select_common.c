@@ -1,3 +1,4 @@
+#include "ship_exhaust.h"
 #include "common.h"
 #include "doll_captions.h"
 #include "black_label.h"
@@ -240,8 +241,6 @@ void select_panel_piece_1_draw(void) {
     reg_d2.w = 0xAD3;
 }
 
-extern u8 select_panel_piece_2_draw_table[];
-extern u8 D_0028C868_as_u8_a[];
 extern u16 g_frame_mod4;
 extern u16 g_frame_mod2;
 
@@ -250,8 +249,8 @@ void select_panel_piece_2_draw(void) {
 
     if (*(u16 *)(reg_a6 + 0x54) == 0) goto block_rts;
     if (g_frame_mod2 == 0) goto block_rts;
-    reg_a0 = (u8 *)select_panel_piece_2_draw_table;
-    reg_a1 = (u8 *)D_0028C868_as_u8_a;
+    reg_a0 = (u8 *)selection_exhaust_by_ship;
+    reg_a1 = (u8 *)exhaust_placement_by_ship;
     i = reg_d5.h[0];
     reg_tmp.h[1] = (i != 0) ? *(u16 *)(reg_a0 + ((s16) i & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = (((u16) i + 2) != 0) ? *(u16 *)(reg_a0 + ((s16) ((u16) i + 2) & ~1)) : *(u16 *)reg_a0;
@@ -1538,19 +1537,7 @@ u8 select_panel_piece_3_draw_table_2[8] = {
     0x00, 0x00, 0xD7, 0x02, 0x00, 0x00, 0xE8, 0x02,
 };
 
-#ifdef DDPDOJ_PC
-_Alignas(2) u8 select_panel_piece_2_draw_table[8] = {
-    0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00,
-};
-#else
-u8 select_panel_piece_2_draw_table[4] = {
-    0x00, 0x00, 0x01, 0x00,
-};
-
-u16 D_0028C14C[2] = {
-    0x0002, 0x0003,
-};
-#endif
+PackedGameAddress selection_exhaust_by_ship[2] = { { 0, 1 }, { 2, 3 } };
 
 u16 select_panel_piece_6_draw_table_3[2] = {
     0x5200, 0x1A00,
@@ -1567,11 +1554,3 @@ u8 D_0028C158[4] = {
 u8 D_0028C15C[4] = {
     0x0E, 0x00, 0x09, 0x00,
 };
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-
-PC_DATA_ALIAS(select_panel_piece_2_draw_table_as_u16_a, select_panel_piece_2_draw_table, 0x0);
-PC_DATA_ALIAS(D_0028C14A, select_panel_piece_2_draw_table, 0x2);
-#endif

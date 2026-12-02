@@ -1,3 +1,4 @@
+#include "ship_exhaust.h"
 #include "common.h"
 #include "game_address.h"
 #include "black_label.h"
@@ -2953,8 +2954,6 @@ extern u16 player_shield_palettes[];
 extern PackedGameAddress player_shield_sprite_tables[];
 extern u16 player_exhaust_sprite_tables[];
 extern u16 player_exhaust_slow_sprite_tables[];
-extern u16 D_0028C868[];
-extern u16 D_0028C880[];
 extern u8 g_setting_hitbox_display;
 
 void player_draw(void) {
@@ -3031,11 +3030,11 @@ next_120:
     reg_d7.h[0] *= 2;
     reg_d6.h[0] = PLAYER(reg_a6)->roll_frame.h;
     reg_a0 = (u8 *)(player_exhaust_sprite_tables);
-    reg_a1 = (u8 *)(D_0028C868);
+    reg_a1 = (u8 *)(exhaust_placement_by_ship);
     if (!(PLAYER(reg_a6)->input.b.raw & 2)) goto next_200;
     if (PLAYER(reg_a6)->ship_type.h == 0) goto next_200;
     reg_a0 = (u8 *)(player_exhaust_slow_sprite_tables);
-    reg_a1 = (u8 *)(D_0028C880);
+    reg_a1 = (u8 *)(slow_exhaust_placement_by_ship);
 next_200:
     reg_tmp.h[1] = (((s32)reg_d7.h[0]) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((s32)reg_d7.h[0]) & ~1)) : *(u16 *)reg_a0;
     reg_tmp.h[0] = ((((reg_d7.h[0] & 0xFFFFU)) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(((reg_d7.h[0] & 0xFFFFU)) + 2) & ~1)) : *(u16 *)reg_a0;
@@ -3098,7 +3097,7 @@ void player_draw_plain(void) {
     reg_d7.h[0] *= 2;
     reg_d6.h[0] = 0;
     reg_a0 = (u8 *) player_exhaust_sprite_tables;
-    reg_a1 = (u8 *) D_0028C868;
+    reg_a1 = (u8 *) exhaust_placement_by_ship;
     reg_tmp.h[1] = (reg_d7.h[0] != 0) ? *(u16 *) (reg_a0 + ((s16) reg_d7.h[0] & ~1)) : *(u16 *) reg_a0;
     reg_tmp.h[0] = (((u16) reg_d7.h[0] + 2) != 0) ? *(u16 *) (reg_a0 + ((s16) ((u16) reg_d7.h[0] + 2) & ~1)) : *(u16 *) reg_a0;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);

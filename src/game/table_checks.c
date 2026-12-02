@@ -1,3 +1,4 @@
+#include "ship_exhaust.h"
 #include "common.h"
 #include "join_portrait.h"
 #include "fade.h"
@@ -312,8 +313,8 @@ extern u16 stage2_scroll_event_lists[];
 extern u16 stage3_scroll_event_lists[];
 extern u16 stage4_scroll_event_lists[];
 extern u16 stage5_scroll_event_lists[];
-extern u16 D_0028C680[];
-extern u16 player_exhaust_sprites_01_at_0[];
+extern ExhaustFrame type_a_level_exhaust_frames[];
+extern ExhaustFrame type_b_level_exhaust_frames[];
 extern void bullet_type_setup_00(void);
 extern void bullet_type_setup_03(void);
 extern void bullet_type_setup_17(void);
@@ -397,8 +398,6 @@ extern u16 D_00252722[];
 extern u16 stage_scroll_event_lists[];
 extern u16 name_entry_side_begin_table[32];
 extern u16 name_entry_letter_table[];
-extern u16 select_panel_piece_2_draw_table_as_u16_a[];
-extern u16 D_0028C14A[];
 
 #ifdef DEATH_LABEL
 extern u16 death_D_002506F0[];
@@ -2378,14 +2377,14 @@ void checked_pointers_store(void) {
         printf("error! sel_win_kyok_tbl[10]\n");
     }
     STORE_ARCADE_ADDRESS(join_portrait_art[2].palette, join_portrait_palettes[0]);
-    if (select_panel_piece_2_draw_table_as_u16_a[0] != 0x0) {
+    if (selection_exhaust_by_ship[0][0] != 0x0) {
         printf("error! subsel_fig_barner[0]\n");
     }
-    STORE_ARCADE_ADDRESS(select_panel_piece_2_draw_table_as_u16_a, D_0028C680);
-    if (D_0028C14A[1] != 0x2) {
+    STORE_ARCADE_ADDRESS(selection_exhaust_by_ship[0], type_a_level_exhaust_frames);
+    if (selection_exhaust_by_ship[1][0] != 0x2) {
         printf("error! subsel_fig_barner[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_0028C14A + 1, player_exhaust_sprites_01_at_0);
+    STORE_ARCADE_ADDRESS(selection_exhaust_by_ship[1], type_b_level_exhaust_frames);
     if (doll_caption_pages[0].pages.entries[0][0] != 0x0) {
         printf("error! subsel_txt_chr_1p[0]\n");
     }

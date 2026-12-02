@@ -1,3 +1,4 @@
+#include "ship_exhaust.h"
 /* Tables of the player ships. */
 #include "common.h"
 #include "game_address.h"
@@ -489,140 +490,140 @@ u16 D_0028C63C[2] = {
 };
 #endif
 
-u16 player_shield_sprites_01_04[4] = {
-    0x0000, 0x02F1, 0x0000, 0x0302,
+ExhaustFrame player_shield_sprites_01_04[2] = {
+    { 0x0000, 0x02F1 }, { 0x0000, 0x0302 },
 };
 
-u16 player_shield_sprites_01_05[4] = {
-    0x0000, 0x02F2, 0x0000, 0x0303,
+ExhaustFrame player_shield_sprites_01_05[2] = {
+    { 0x0000, 0x02F2 }, { 0x0000, 0x0303 },
 };
 
-u16 player_shield_sprites_01_06[4] = {
-    0x0000, 0x02F3, 0x0000, 0x0304,
+ExhaustFrame player_shield_sprites_01_06[2] = {
+    { 0x0000, 0x02F3 }, { 0x0000, 0x0304 },
 };
 
-u16 player_shield_sprites_01_07[4] = {
-    0x0000, 0x02F4, 0x0000, 0x0305,
+ExhaustFrame player_shield_sprites_01_07[2] = {
+    { 0x0000, 0x02F4 }, { 0x0000, 0x0305 },
 };
 
-u16 player_shield_sprites_01_08[4] = {
-    0x0000, 0x02F5, 0x0000, 0x0306,
+ExhaustFrame player_shield_sprites_01_08[2] = {
+    { 0x0000, 0x02F5 }, { 0x0000, 0x0306 },
 };
 
-u16 player_shield_sprites_01_09[4] = {
-    0x0000, 0x02F6, 0x0000, 0x0307,
+ExhaustFrame player_shield_sprites_01_09[2] = {
+    { 0x0000, 0x02F6 }, { 0x0000, 0x0307 },
 };
 
-u16 player_shield_sprites_01_10[4] = {
-    0x0000, 0x02F7, 0x0000, 0x0308,
+ExhaustFrame player_shield_sprites_01_10[2] = {
+    { 0x0000, 0x02F7 }, { 0x0000, 0x0308 },
 };
 
-u16 player_shield_sprites_01_11[4] = {
-    0x0000, 0x02F8, 0x0000, 0x0309,
+ExhaustFrame player_shield_sprites_01_11[2] = {
+    { 0x0000, 0x02F8 }, { 0x0000, 0x0309 },
 };
 
-u16 D_0028C680[4] = {
-    0x0000, 0x02F9, 0x0000, 0x030A,
+ExhaustFrame type_a_level_exhaust_frames[2] = {
+    { 0x0000, 0x02F9 }, { 0x0000, 0x030A },
 };
 
-u16 player_exhaust_sprites_00_01[4] = {
-    0x0000, 0x02FA, 0x0000, 0x030B,
+ExhaustFrame player_exhaust_sprites_00_01[2] = {
+    { 0x0000, 0x02FA }, { 0x0000, 0x030B },
 };
 
-u16 player_exhaust_sprites_00_02[4] = {
-    0x0000, 0x02FB, 0x0000, 0x030C,
+ExhaustFrame player_exhaust_sprites_00_02[2] = {
+    { 0x0000, 0x02FB }, { 0x0000, 0x030C },
 };
 
-u16 player_exhaust_sprites_00_03[4] = {
-    0x0000, 0x02FC, 0x0000, 0x030D,
+ExhaustFrame player_exhaust_sprites_00_03[2] = {
+    { 0x0000, 0x02FC }, { 0x0000, 0x030D },
 };
 
-u16 player_exhaust_sprites_00_04[4] = {
-    0x0000, 0x02FD, 0x0000, 0x030E,
+ExhaustFrame player_exhaust_sprites_00_04[2] = {
+    { 0x0000, 0x02FD }, { 0x0000, 0x030E },
 };
 
-u16 player_exhaust_sprites_00_05[4] = {
-    0x0000, 0x02FE, 0x0000, 0x030F,
+ExhaustFrame player_exhaust_sprites_00_05[2] = {
+    { 0x0000, 0x02FE }, { 0x0000, 0x030F },
 };
 
-u16 player_exhaust_sprites_00_06[4] = {
-    0x0000, 0x02FF, 0x0000, 0x0310,
+ExhaustFrame player_exhaust_sprites_00_06[2] = {
+    { 0x0000, 0x02FF }, { 0x0000, 0x0310 },
 };
 
-u16 player_exhaust_sprites_00_07[4] = {
-    0x0000, 0x0300, 0x0000, 0x0311,
+ExhaustFrame player_exhaust_sprites_00_07[2] = {
+    { 0x0000, 0x0300 }, { 0x0000, 0x0311 },
 };
 
-u16 player_exhaust_sprites_00_08[4] = {
-    0x0000, 0x0301, 0x0000, 0x0312,
+ExhaustFrame player_exhaust_sprites_00_08[2] = {
+    { 0x0000, 0x0301 }, { 0x0000, 0x0312 },
 };
 
-u16 player_exhaust_sprites_00_12[4] = {
-    0x0000, 0x0313, 0x0000, 0x0324,
+ExhaustFrame player_exhaust_sprites_00_12[2] = {
+    { 0x0000, 0x0313 }, { 0x0000, 0x0324 },
 };
 
-u16 player_exhaust_sprites_00_13[4] = {
-    0x0000, 0x0314, 0x0000, 0x0325,
+ExhaustFrame player_exhaust_sprites_00_13[2] = {
+    { 0x0000, 0x0314 }, { 0x0000, 0x0325 },
 };
 
-u16 player_exhaust_sprites_00_14[4] = {
-    0x0000, 0x0315, 0x0000, 0x0326,
+ExhaustFrame player_exhaust_sprites_00_14[2] = {
+    { 0x0000, 0x0315 }, { 0x0000, 0x0326 },
 };
 
-u16 player_exhaust_sprites_00_15[4] = {
-    0x0000, 0x0316, 0x0000, 0x0327,
+ExhaustFrame player_exhaust_sprites_00_15[2] = {
+    { 0x0000, 0x0316 }, { 0x0000, 0x0327 },
 };
 
-u16 player_exhaust_sprites_00_16[4] = {
-    0x0000, 0x0317, 0x0000, 0x0328,
+ExhaustFrame player_exhaust_sprites_00_16[2] = {
+    { 0x0000, 0x0317 }, { 0x0000, 0x0328 },
 };
 
-u16 player_exhaust_sprites_00_17[4] = {
-    0x0000, 0x0318, 0x0000, 0x0329,
+ExhaustFrame player_exhaust_sprites_00_17[2] = {
+    { 0x0000, 0x0318 }, { 0x0000, 0x0329 },
 };
 
-u16 player_exhaust_sprites_00_18[4] = {
-    0x0000, 0x0319, 0x0000, 0x032A,
+ExhaustFrame player_exhaust_sprites_00_18[2] = {
+    { 0x0000, 0x0319 }, { 0x0000, 0x032A },
 };
 
-u16 player_exhaust_sprites_00_19[4] = {
-    0x0000, 0x031A, 0x0000, 0x032B,
+ExhaustFrame player_exhaust_sprites_00_19[2] = {
+    { 0x0000, 0x031A }, { 0x0000, 0x032B },
 };
 
-u16 player_exhaust_sprites_01_at_0[4] = {
-    0x0000, 0x031B, 0x0000, 0x032C,
+ExhaustFrame type_b_level_exhaust_frames[2] = {
+    { 0x0000, 0x031B }, { 0x0000, 0x032C },
 };
 
-u16 player_exhaust_sprites_01_01[4] = {
-    0x0000, 0x031C, 0x0000, 0x032D,
+ExhaustFrame player_exhaust_sprites_01_01[2] = {
+    { 0x0000, 0x031C }, { 0x0000, 0x032D },
 };
 
-u16 player_exhaust_sprites_01_02[4] = {
-    0x0000, 0x031D, 0x0000, 0x032E,
+ExhaustFrame player_exhaust_sprites_01_02[2] = {
+    { 0x0000, 0x031D }, { 0x0000, 0x032E },
 };
 
-u16 player_exhaust_sprites_01_03[4] = {
-    0x0000, 0x031E, 0x0000, 0x032F,
+ExhaustFrame player_exhaust_sprites_01_03[2] = {
+    { 0x0000, 0x031E }, { 0x0000, 0x032F },
 };
 
-u16 player_exhaust_sprites_01_04[4] = {
-    0x0000, 0x031F, 0x0000, 0x0330,
+ExhaustFrame player_exhaust_sprites_01_04[2] = {
+    { 0x0000, 0x031F }, { 0x0000, 0x0330 },
 };
 
-u16 player_exhaust_sprites_01_05[4] = {
-    0x0000, 0x0320, 0x0000, 0x0331,
+ExhaustFrame player_exhaust_sprites_01_05[2] = {
+    { 0x0000, 0x0320 }, { 0x0000, 0x0331 },
 };
 
-u16 player_exhaust_sprites_01_06[4] = {
-    0x0000, 0x0321, 0x0000, 0x0332,
+ExhaustFrame player_exhaust_sprites_01_06[2] = {
+    { 0x0000, 0x0321 }, { 0x0000, 0x0332 },
 };
 
-u16 player_exhaust_sprites_01_07[4] = {
-    0x0000, 0x0322, 0x0000, 0x0333,
+ExhaustFrame player_exhaust_sprites_01_07[2] = {
+    { 0x0000, 0x0322 }, { 0x0000, 0x0333 },
 };
 
-u16 player_exhaust_sprites_01_08[4] = {
-    0x0000, 0x0323, 0x0000, 0x0334,
+ExhaustFrame player_exhaust_sprites_01_08[2] = {
+    { 0x0000, 0x0323 }, { 0x0000, 0x0334 },
 };
 
 #ifdef DDPDOJ_PC
@@ -639,180 +640,156 @@ u16 D_0028C754[2] = {
 };
 #endif
 
-u16 player_exhaust_sprites_01_12[4] = {
-    0x0000, 0x0335, 0x0000, 0x0346,
+ExhaustFrame player_exhaust_sprites_01_12[2] = {
+    { 0x0000, 0x0335 }, { 0x0000, 0x0346 },
 };
 
-u16 player_exhaust_sprites_01_13[4] = {
-    0x0000, 0x0336, 0x0000, 0x0347,
+ExhaustFrame player_exhaust_sprites_01_13[2] = {
+    { 0x0000, 0x0336 }, { 0x0000, 0x0347 },
 };
 
-u16 player_exhaust_sprites_01_14[4] = {
-    0x0000, 0x0337, 0x0000, 0x0348,
+ExhaustFrame player_exhaust_sprites_01_14[2] = {
+    { 0x0000, 0x0337 }, { 0x0000, 0x0348 },
 };
 
-u16 player_exhaust_sprites_01_15[4] = {
-    0x0000, 0x0338, 0x0000, 0x0349,
+ExhaustFrame player_exhaust_sprites_01_15[2] = {
+    { 0x0000, 0x0338 }, { 0x0000, 0x0349 },
 };
 
-u16 player_exhaust_sprites_01_16[4] = {
-    0x0000, 0x0339, 0x0000, 0x034A,
+ExhaustFrame player_exhaust_sprites_01_16[2] = {
+    { 0x0000, 0x0339 }, { 0x0000, 0x034A },
 };
 
-u16 player_exhaust_sprites_01_17[4] = {
-    0x0000, 0x033A, 0x0000, 0x034B,
+ExhaustFrame player_exhaust_sprites_01_17[2] = {
+    { 0x0000, 0x033A }, { 0x0000, 0x034B },
 };
 
-u16 player_exhaust_sprites_01_18[4] = {
-    0x0000, 0x033B, 0x0000, 0x034C,
+ExhaustFrame player_exhaust_sprites_01_18[2] = {
+    { 0x0000, 0x033B }, { 0x0000, 0x034C },
 };
 
-u16 player_exhaust_sprites_01_19[4] = {
-    0x0000, 0x033C, 0x0000, 0x034D,
+ExhaustFrame player_exhaust_sprites_01_19[2] = {
+    { 0x0000, 0x033C }, { 0x0000, 0x034D },
 };
 
-u16 player_exhaust_slow_sprites_00_00[4] = {
-    0x0000, 0x033D, 0x0000, 0x034E,
+ExhaustFrame player_exhaust_slow_sprites_00_00[2] = {
+    { 0x0000, 0x033D }, { 0x0000, 0x034E },
 };
 
-u16 player_exhaust_slow_sprites_00_01[4] = {
-    0x0000, 0x033E, 0x0000, 0x034F,
+ExhaustFrame player_exhaust_slow_sprites_00_01[2] = {
+    { 0x0000, 0x033E }, { 0x0000, 0x034F },
 };
 
-u16 player_exhaust_slow_sprites_00_02[4] = {
-    0x0000, 0x033F, 0x0000, 0x0350,
+ExhaustFrame player_exhaust_slow_sprites_00_02[2] = {
+    { 0x0000, 0x033F }, { 0x0000, 0x0350 },
 };
 
-u16 player_exhaust_slow_sprites_00_03[4] = {
-    0x0000, 0x0340, 0x0000, 0x0351,
+ExhaustFrame player_exhaust_slow_sprites_00_03[2] = {
+    { 0x0000, 0x0340 }, { 0x0000, 0x0351 },
 };
 
-u16 player_exhaust_slow_sprites_00_04[4] = {
-    0x0000, 0x0341, 0x0000, 0x0352,
+ExhaustFrame player_exhaust_slow_sprites_00_04[2] = {
+    { 0x0000, 0x0341 }, { 0x0000, 0x0352 },
 };
 
-u16 player_exhaust_slow_sprites_00_05[4] = {
-    0x0000, 0x0342, 0x0000, 0x0353,
+ExhaustFrame player_exhaust_slow_sprites_00_05[2] = {
+    { 0x0000, 0x0342 }, { 0x0000, 0x0353 },
 };
 
-u16 player_exhaust_slow_sprites_00_06[4] = {
-    0x0000, 0x0343, 0x0000, 0x0354,
+ExhaustFrame player_exhaust_slow_sprites_00_06[2] = {
+    { 0x0000, 0x0343 }, { 0x0000, 0x0354 },
 };
 
-u16 player_exhaust_slow_sprites_00_07[4] = {
-    0x0000, 0x0344, 0x0000, 0x0355,
+ExhaustFrame player_exhaust_slow_sprites_00_07[2] = {
+    { 0x0000, 0x0344 }, { 0x0000, 0x0355 },
 };
 
-u16 player_exhaust_slow_sprites_00_08[4] = {
-    0x0000, 0x0345, 0x0000, 0x0356,
+ExhaustFrame player_exhaust_slow_sprites_00_08[2] = {
+    { 0x0000, 0x0345 }, { 0x0000, 0x0356 },
 };
 
-u16 player_exhaust_slow_sprites_00_12[4] = {
-    0x0000, 0x0357, 0x0000, 0x0368,
+ExhaustFrame player_exhaust_slow_sprites_00_12[2] = {
+    { 0x0000, 0x0357 }, { 0x0000, 0x0368 },
 };
 
-u16 player_exhaust_slow_sprites_00_13[4] = {
-    0x0000, 0x0358, 0x0000, 0x0369,
+ExhaustFrame player_exhaust_slow_sprites_00_13[2] = {
+    { 0x0000, 0x0358 }, { 0x0000, 0x0369 },
 };
 
-u16 player_exhaust_slow_sprites_00_14[4] = {
-    0x0000, 0x0359, 0x0000, 0x036A,
+ExhaustFrame player_exhaust_slow_sprites_00_14[2] = {
+    { 0x0000, 0x0359 }, { 0x0000, 0x036A },
 };
 
-u16 player_exhaust_slow_sprites_00_15[4] = {
-    0x0000, 0x035A, 0x0000, 0x036B,
+ExhaustFrame player_exhaust_slow_sprites_00_15[2] = {
+    { 0x0000, 0x035A }, { 0x0000, 0x036B },
 };
 
-u16 player_exhaust_slow_sprites_00_16[4] = {
-    0x0000, 0x035B, 0x0000, 0x036C,
+ExhaustFrame player_exhaust_slow_sprites_00_16[2] = {
+    { 0x0000, 0x035B }, { 0x0000, 0x036C },
 };
 
-u16 player_exhaust_slow_sprites_00_17[4] = {
-    0x0000, 0x035C, 0x0000, 0x036D,
+ExhaustFrame player_exhaust_slow_sprites_00_17[2] = {
+    { 0x0000, 0x035C }, { 0x0000, 0x036D },
 };
 
-u16 player_exhaust_slow_sprites_00_18[4] = {
-    0x0000, 0x035D, 0x0000, 0x036E,
+ExhaustFrame player_exhaust_slow_sprites_00_18[2] = {
+    { 0x0000, 0x035D }, { 0x0000, 0x036E },
 };
 
-u16 player_exhaust_slow_sprites_00_19[4] = {
-    0x0000, 0x035E, 0x0000, 0x036F,
+ExhaustFrame player_exhaust_slow_sprites_00_19[2] = {
+    { 0x0000, 0x035E }, { 0x0000, 0x036F },
 };
 
-u16 player_exhaust_slow_sprites_01_00[4] = {
-    0x0000, 0x035F, 0x0000, 0x0370,
+ExhaustFrame player_exhaust_slow_sprites_01_00[2] = {
+    { 0x0000, 0x035F }, { 0x0000, 0x0370 },
 };
 
-u16 player_exhaust_slow_sprites_01_01[4] = {
-    0x0000, 0x0360, 0x0000, 0x0371,
+ExhaustFrame player_exhaust_slow_sprites_01_01[2] = {
+    { 0x0000, 0x0360 }, { 0x0000, 0x0371 },
 };
 
-u16 player_exhaust_slow_sprites_01_02[4] = {
-    0x0000, 0x0361, 0x0000, 0x0372,
+ExhaustFrame player_exhaust_slow_sprites_01_02[2] = {
+    { 0x0000, 0x0361 }, { 0x0000, 0x0372 },
 };
 
-u16 player_exhaust_slow_sprites_01_03[4] = {
-    0x0000, 0x0362, 0x0000, 0x0373,
+ExhaustFrame player_exhaust_slow_sprites_01_03[2] = {
+    { 0x0000, 0x0362 }, { 0x0000, 0x0373 },
 };
 
-u16 player_exhaust_slow_sprites_01_04[4] = {
-    0x0000, 0x0363, 0x0000, 0x0374,
+ExhaustFrame player_exhaust_slow_sprites_01_04[2] = {
+    { 0x0000, 0x0363 }, { 0x0000, 0x0374 },
 };
 
-u16 player_exhaust_slow_sprites_01_05[4] = {
-    0x0000, 0x0364, 0x0000, 0x0375,
+ExhaustFrame player_exhaust_slow_sprites_01_05[2] = {
+    { 0x0000, 0x0364 }, { 0x0000, 0x0375 },
 };
 
-u16 player_exhaust_slow_sprites_01_06[4] = {
-    0x0000, 0x0365, 0x0000, 0x0376,
+ExhaustFrame player_exhaust_slow_sprites_01_06[2] = {
+    { 0x0000, 0x0365 }, { 0x0000, 0x0376 },
 };
 
-u16 player_exhaust_slow_sprites_01_07[4] = {
-    0x0000, 0x0366, 0x0000, 0x0377,
+ExhaustFrame player_exhaust_slow_sprites_01_07[2] = {
+    { 0x0000, 0x0366 }, { 0x0000, 0x0377 },
 };
 
-u16 player_exhaust_slow_sprites_01_08[4] = {
-    0x0000, 0x0367, 0x0000, 0x0378,
+ExhaustFrame player_exhaust_slow_sprites_01_08[2] = {
+    { 0x0000, 0x0367 }, { 0x0000, 0x0378 },
 };
 
-#ifdef DDPDOJ_PC
-u16 D_0028C868[4] = {
-    0x0000, 0x0001, 0x0002, 0x0003,
-};
-#else
-u16 D_0028C868[2] = {
-    0x0000, 0x0001,
+PackedGameAddress exhaust_placement_by_ship[2] = { { 0, 1 }, { 2, 3 } };
+
+ExhaustPlacement type_a_exhaust_placement[1] = {
+    { -1920, -1024, 0x0220, 0 },
 };
 
-u16 D_0028C86C[2] = {
-    0x0002, 0x0003,
-};
-#endif
-
-u16 D_0028C870[4] = {
-    0xF880, 0xFC00, 0x0220, 0x0000,
+ExhaustPlacement type_b_exhaust_placement[1] = {
+    { -1856, -512, 0x0210, 0 },
 };
 
-u16 D_0028C878[4] = {
-    0xF8C0, 0xFE00, 0x0210, 0x0000,
-};
+PackedGameAddress slow_exhaust_placement_by_ship[2] = { { 0, 1 }, { 2, 3 } };
 
-#ifdef DDPDOJ_PC
-u16 D_0028C880[4] = {
-    0x0000, 0x0001, 0x0002, 0x0003,
-};
-#else
-u16 D_0028C880[2] = {
-    0x0000, 0x0001,
-};
-
-u16 D_0028C884[2] = {
-    0x0002, 0x0003,
-};
-#endif
-
-u16 D_0028C888[4] = {
-    0xFC00, 0xFC00, 0x0420, 0x0000,
+ExhaustPlacement type_a_slow_exhaust_placement[1] = {
+    { -1024, -1024, 0x0420, 0 },
 };
 
 u16 D_0028C890[4] = {
@@ -916,6 +893,9 @@ BombDisplayTable bomb_display_data PS2_SMALL_DATA = {
 #include <stddef.h>
 #include "pc_data_alias.h"
 
+_Static_assert(sizeof(ExhaustFrame) == 4, "exhaust animation frame step");
+_Static_assert(sizeof(ExhaustPlacement) == 8, "exhaust placement size");
+_Static_assert(offsetof(ExhaustPlacement, look) == 4, "exhaust palette and size offset");
 _Static_assert(offsetof(BombDisplayTable, laser_bomb) == 4, "laser bomb selection offset");
 _Static_assert(offsetof(BombDisplayTable, option_frames) == 8, "shared option frame offset");
 _Static_assert(sizeof(BombDisplayTable) == 16, "bomb selection and option frames size");
@@ -939,5 +919,4 @@ PC_DATA_ALIAS(D_00255EA8, player_shield_sprites_01, 0x2a8);
 PC_DATA_ALIAS(D_00255EB8, player_shield_sprites_01, 0x2b8);
 PC_DATA_ALIAS(D_00255EC8, player_shield_sprites_01, 0x2c8);
 
-PC_DATA_ALIAS(D_0028C868_as_u8_a, D_0028C868, 0x0);
 #endif
