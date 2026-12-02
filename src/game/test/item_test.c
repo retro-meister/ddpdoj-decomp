@@ -1,7 +1,10 @@
 #include "common.h"
 #include "entity.h"
+#ifdef DDPDOJ_PC
+#include <stddef.h>
+#endif
 
-extern void *D_0026B090[8];
+extern void *pickup_spawn_sources[8];
 
 void item_update_taken(void);
 
@@ -108,11 +111,7 @@ void item_init(void) {
     save_d1 = reg_d1.w;
     reg_d1.h[0] = reg_d0.h[0];
     reg_d1.h[0] |= 0x8000;
-#ifdef DDPDOJ_PC
-    reg_a2 = D_0026B090[reg_d0.h[0] / 4];
-#else
-    reg_a2 = *(u8 **)(((u8 *)D_0026B090) + (reg_d0.h[0] & ~3));
-#endif
+    reg_a2 = ARCADE_POINTER_TABLE_AT(u8 *, pickup_spawn_sources, reg_d0.h[0] & ~3);
     *(u16 *)reg_a0 = reg_d1.h[0];
     reg_a0 += 2;
     *(u16 *)reg_a0 = ENTITY(reg_a6)->y.h;
@@ -167,13 +166,9 @@ void item_init(void) {
 extern u16 g_item_test_cursor;
 
 void item_init_at_y(void) {
-    reg_a2 = (u8 *)((u8 *)D_0026B090);
+    reg_a2 = (u8 *)pickup_spawn_sources;
     reg_d1.h[0] = reg_d0.h[0];
-#ifdef DDPDOJ_PC
-    reg_a2 = D_0026B090[reg_d0.h[0] / 4];
-#else
-    reg_a2 = *(u8 **)(((u8 *)D_0026B090) + (reg_d0.h[0] & ~3));
-#endif
+    reg_a2 = ARCADE_POINTER_TABLE_AT(u8 *, pickup_spawn_sources, reg_d0.h[0] & ~3);
     reg_d1.h[0] |= 0x8000;
     *(u16 *)reg_a0 = reg_d1.h[0];
     reg_a0 += 2;
@@ -277,52 +272,47 @@ void item_test_update(void) {
     entity_draw();
 }
 
-extern u16 D_0026B0B0[16];
-extern u16 D_0026B0D0[16];
-extern u16 D_0026B0F0[16];
-extern u16 D_0026B110[16];
-extern u16 D_0026B150[16];
-extern u16 D_0026B130[16];
-extern u8 D_0028E7A8[];
-extern u8 D_0028E7A4[];
+/* Copied into the entity beginning at offset_y (0x06). */
+typedef struct {
+    s16 offset_y;
+    s16 offset_x;
+    u16 draw;
+    u16 sprite;
+    u16 look;
+    u16 hit_y_plus;
+    u16 hit_y_minus;
+    u16 hit_x_plus;
+    u16 hit_x_minus;
+    u16 hp;
+    u16 move;
+    u16 attr;
+    u16 misc;
+    /* 0x1A */ u16 unused_1A[3];
+} PickupSpawnTemplate;
 
-void *D_0026B090[8] = {
-    D_0026B0B0,
-    D_0026B0D0,
-    D_0026B0F0,
-    D_0026B110,
-    D_0026B150,
-    D_0026B130,
-    D_0028E7A8,
-    D_0028E7A4,
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(PickupSpawnTemplate) == 0x20, "pickup template stride");
+_Static_assert(offsetof(PickupSpawnTemplate, unused_1A) ==
+               sizeof(Entity) - offsetof(Entity, offset_y), "pickup template copy length");
+#endif
+
+extern PickupSpawnTemplate pickup_spawn_templates[];
+extern u8 released_pickup_source[];
+extern u8 idle_pickup_source[];
+
+/* The last two item handlers release the slot or return immediately. */
+void *pickup_spawn_sources[8] = {
+    &pickup_spawn_templates[0], &pickup_spawn_templates[1],
+    &pickup_spawn_templates[2], &pickup_spawn_templates[3],
+    &pickup_spawn_templates[5], &pickup_spawn_templates[4],
+    released_pickup_source, idle_pickup_source,
 };
 
-u16 D_0026B0B0[16] = {
-    0xFC00, 0xFD00, 0x0000, 0x0000, 0x0418, 0x0600, 0x0600, 0x0500,
-    0x0500, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-};
-
-u16 D_0026B0D0[16] = {
-    0xFC00, 0xFC00, 0x0000, 0x0000, 0x0420, 0x0600, 0x0600, 0x0700,
-    0x0700, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-};
-
-u16 D_0026B0F0[16] = {
-    0xFC00, 0xFD00, 0x0000, 0x0000, 0x0418, 0x0600, 0x0600, 0x0500,
-    0x0500, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-};
-
-u16 D_0026B110[16] = {
-    0xFC00, 0xFD00, 0x0000, 0x0000, 0x0000, 0x0600, 0x0600, 0x0500,
-    0x0500, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-};
-
-u16 D_0026B130[16] = {
-    0xFC00, 0xFD00, 0x0000, 0x0000, 0x0000, 0x0600, 0x0600, 0x0500,
-    0x0500, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-};
-
-u16 D_0026B150[16] = {
-    0xFC00, 0xFC00, 0x0000, 0x0000, 0x0420, 0x0600, 0x0600, 0x0500,
-    0x0500, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+PickupSpawnTemplate pickup_spawn_templates[6] = {
+    /* Power-up */     { -0x400, -0x300, 0, 0, 0x418, 0x600, 0x600, 0x500, 0x500 },
+    /* Max power-up */ { -0x400, -0x400, 0, 0, 0x420, 0x600, 0x600, 0x700, 0x700 },
+    /* Bomb */         { -0x400, -0x300, 0, 0, 0x418, 0x600, 0x600, 0x500, 0x500 },
+    /* P1 hyper */     { -0x400, -0x300, 0, 0,     0, 0x600, 0x600, 0x500, 0x500 },
+    /* P2 hyper */     { -0x400, -0x300, 0, 0,     0, 0x600, 0x600, 0x500, 0x500 },
+    /* Extend */       { -0x400, -0x400, 0, 0, 0x420, 0x600, 0x600, 0x500, 0x500 },
 };

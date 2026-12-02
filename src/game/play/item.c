@@ -225,11 +225,7 @@ loop_1:
     }
     reg_d0.w = 0x3C;
     reg_d0.h[0] &= reg_d1.h[0];
-#ifdef DDPDOJ_PC
-    item_kind_routines[reg_d0.h[0] / 4]();
-#else
-    ((Fn) *(u32 *)(((u8 *)item_kind_routines) + (reg_d0.h[0] & ~3)))();
-#endif
+    ARCADE_POINTER_TABLE_AT(Fn, item_kind_routines, reg_d0.h[0] & ~3)();
 next_2:
     reg_a6 += 0x40;
     cnt = reg_d7.h[0] - 1;
@@ -1163,8 +1159,8 @@ u8 item_taken_begin_with_sound_table[80] = {
 /* .sbss (the compiler lays these out in reverse) */
 u16 g_item_count __attribute__((aligned(4)));
 u16 g_item_test_cursor;
-u8 D_0028E7A8[4];
-u8 D_0028E7A4[4];
+u8 released_pickup_source[4];
+u8 idle_pickup_source[4];
 
 /* .bss (the compiler lays these out in reverse) */
 #ifdef DDPDOJ_PC
@@ -1193,8 +1189,8 @@ const PcFrameRegion pc_items_regions[] = {
     PC_FRAME_REGION(g_items),
     PC_FRAME_REGION(g_item_count),
     PC_FRAME_REGION(g_item_test_cursor),
-    PC_FRAME_REGION(D_0028E7A8),
-    PC_FRAME_REGION(D_0028E7A4),
+    PC_FRAME_REGION(released_pickup_source),
+    PC_FRAME_REGION(idle_pickup_source),
     { NULL, 0 },
 };
 #endif
