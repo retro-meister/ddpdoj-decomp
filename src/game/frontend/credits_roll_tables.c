@@ -1,6 +1,7 @@
 /* Tables of the staff credits. */
 #include "common.h"
 #include "credits_roll.h"
+#include "layout_check.h"
 
 #ifdef DEATH_LABEL
 char credits_text_01[16] = "PRODUCER";
@@ -282,11 +283,9 @@ u32 g_credits_small_font[96] = {
 char credits_text_00[8] = "<STAFF>";
 #endif
 
-#ifdef DDPDOJ_PC
-_Static_assert(sizeof(CreditScriptLine) == 10, "credit line script stride");
+LAYOUT_ASSERT(sizeof(CreditScriptLine) == 10, "credit line script stride");
 #ifdef DEATH_LABEL
-_Static_assert(sizeof(CreditRollScript) == 416, "Death Label credit script size");
+LAYOUT_ASSERT(sizeof(CreditRollScript) == 416, "Death Label credit script size");
 #else
-_Static_assert(sizeof(CreditRollScript) == 352, "credit script size");
-#endif
+LAYOUT_ASSERT(sizeof(CreditRollScript) == 352, "credit script size");
 #endif
