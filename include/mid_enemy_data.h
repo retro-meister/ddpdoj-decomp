@@ -12,15 +12,6 @@ typedef struct {
 } EnemyDamageTrigger;
 
 typedef struct {
-    s8 normal, hit;
-} EnemyPalettePair;
-
-typedef struct {
-    EnemyPalettePair stage[5];
-    /* 0x0A */ u16 unused_0A[7];
-} EnemyStagePalettes;
-
-typedef struct {
     GroundEntityInit entities[2];
     EnemyDamageTrigger damage[4];
     u16 end_hp;

@@ -1,3 +1,4 @@
+#include "mounted_tank.h"
 #include "common.h"
 #include "black_label.h"
 #include "entity.h"
@@ -33,8 +34,7 @@ typedef struct {
 #define MOUNTED_TANK(pointer) ((MountedTank *)(pointer))
 
 s32 enemy_init_entities_n();
-extern u8 mounted_tank_a_start_table[];
-extern u8 D_00242020[];
+extern EnemyPalettePair mounted_tank_a_stage_palettes[];
 extern u8 small_tank_draw_routines[];
 extern u8 small_tank_a_body_sprites[];
 extern u8 small_tank_a_turret_sprites[];
@@ -78,7 +78,7 @@ void mounted_tank_a_start(void) {
     save_a6 = reg_a6;
     reg_tmp.h[1] = (*(u16 *)((u8 *)(save_a5) + (6)));
     reg_tmp.h[0] = (*(u16 *)((u8 *)(save_a5) + (8)));
-    reg_a0 = (u8 *)D_00242020;
+    reg_a0 = (u8 *)&mounted_tank_a_setup;
     reg_d7.w = 1;
     reg_a4 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     enemy_init_entities_n();
@@ -135,7 +135,7 @@ void mounted_tank_a_start(void) {
     reg_a0 = (u8 *)small_tank_a_turret_sprites;
     MOUNTED_TANK(reg_a6)->turret_sprite[0] = (reg_d6.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d6.h[0] & ~1)) : *(u16 *)reg_a0;
     MOUNTED_TANK(reg_a6)->turret_sprite[1] = ((reg_d6.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d6.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    reg_a0 = (u8 *)mounted_tank_a_start_table;
+    reg_a0 = (u8 *)mounted_tank_a_stage_palettes;
     reg_d0.h[0] = g_stage_x2;
     reg_a0 += reg_d0.h[0];
     ENTITY(reg_a6)->attr.sb.palette = (s8) *(s8 *)reg_a0;
@@ -161,9 +161,7 @@ void mounted_tank_a_start(void) {
 
 typedef void (*Fn)();
 
-extern u8 D_002420A8[];
 extern u8 small_tank_a_muzzles[];
-extern u8 D_0028C080[8];
 s32 bullet_fire_fast();
 s32 explosion_spawn();
 s32 enemy_hitbox_debug_draw();
@@ -451,7 +449,7 @@ block_g:
     EXPLOSION(reg_a0)->debris = 0;
     EXPLOSION(reg_a0)->debris_arg = 0;
     *(u16 *)reg_a6 = 0x8080;
-    reg_a0 = (u8 *)D_0028C080;
+    reg_a0 = (u8 *)&mounted_tank_smoke_sprite;
     ENTITY(reg_a6)->offset_y.h = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
     ENTITY(reg_a6)->offset_x.h = (u16) *(u16 *)reg_a0;
@@ -466,7 +464,7 @@ block_g:
 next_8:
     rng_next_0_to_2();
     reg_d0.h[0] *= 4;
-    reg_a0 = (u8 *)D_002420A8;
+    reg_a0 = (u8 *)mounted_tank_smoke_choices.frames;
     ENTITY(reg_a6)->hit_y_plus.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->hit_y_minus.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->hit_x_plus.sh = 1;
@@ -511,8 +509,6 @@ next_9:
 }
 
 s32 rng_next_masked();
-extern u8 D_00242058[];
-extern u8 D_00242070[];
 extern u8 small_tank_b_body_sprites[];
 extern u8 small_tank_b_turret_sprites[];
 extern u16 g_rank_6_16;
@@ -552,7 +548,7 @@ void mounted_tank_b_start(void) {
     save_a6 = reg_a6;
     reg_tmp.h[1] = (*(u16 *)((u8 *)(save_a5) + (6)));
     reg_tmp.h[0] = (*(u16 *)((u8 *)(save_a5) + (8)));
-    reg_a0 = (u8 *)D_00242070;
+    reg_a0 = (u8 *)&mounted_tank_b_setup;
     reg_d7.w = 1;
     reg_a4 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     enemy_init_entities_n();
@@ -608,7 +604,7 @@ void mounted_tank_b_start(void) {
     reg_a0 = (u8 *)small_tank_b_turret_sprites;
     MOUNTED_TANK(reg_a6)->turret_sprite[0] = (reg_d6.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d6.h[0] & ~1)) : *(u16 *)reg_a0;
     MOUNTED_TANK(reg_a6)->turret_sprite[1] = ((reg_d6.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d6.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    reg_a0 = (u8 *)D_00242058;
+    reg_a0 = (u8 *)mounted_tank_b_stage_palettes.stage;
     reg_d0.h[0] = g_stage_x2;
     reg_a0 += reg_d0.h[0];
     ENTITY(reg_a6)->attr.sb.palette = (s8) *(s8 *)reg_a0;
@@ -883,7 +879,7 @@ block_f:
     EXPLOSION(reg_a0)->debris = 0;
     EXPLOSION(reg_a0)->debris_arg = 0;
     *(u16 *)reg_a6 = 0x8080;
-    reg_a0 = (u8 *)D_0028C080;
+    reg_a0 = (u8 *)&mounted_tank_smoke_sprite;
     ENTITY(reg_a6)->offset_y.h = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
     ENTITY(reg_a6)->offset_x.h = (u16) *(u16 *)reg_a0;
@@ -898,7 +894,7 @@ block_f:
 next_8:
     rng_next_0_to_2();
     reg_d0.h[0] *= 4;
-    reg_a0 = (u8 *)D_002420A8;
+    reg_a0 = (u8 *)mounted_tank_smoke_choices.frames;
     ENTITY(reg_a6)->hit_y_plus.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->hit_y_minus.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->hit_x_plus.sh = 1;

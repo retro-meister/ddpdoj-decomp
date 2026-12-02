@@ -1,3 +1,4 @@
+#include "mounted_tank.h"
 #include "enemy_animation.h"
 #include "sprite_palette_data.h"
 #include "fade.h"
@@ -16,7 +17,6 @@ extern BombDisplayTable bomb_display_data;
 #include "sdk/ps2sdk.h"
 
 extern u16 laser_bomb_b_beam_frames[];
-extern u16 D_002420A8[];
 extern u16 player_weapon_tables[];
 extern u16 ship0_shot_lists_1[];
 extern u16 ship0_shot_lists_2[];
@@ -231,8 +231,6 @@ extern u16 spread_bomb_phase2_template[];
 extern u16 spread_bomb_phase3_template[];
 extern u16 laser_bomb_b_beam_table[];
 extern u16 laser_bomb_template[];
-extern u16 D_00242020[];
-extern u16 D_00242070[];
 extern u16 small_tank_a_state[];
 extern u16 small_tank_b_state[];
 extern u16 large_tank_entities[];
@@ -3951,19 +3949,16 @@ void pointers_store_part_9(void) {
     STORE_ARCADE_ADDRESS(D_00263CF0 + 4, ((u16 *)stage4_wave_cannon_start_table));
 }
 
-extern u16 D_002420C0[];
-extern u16 D_002420D0[];
-extern u16 D_002420E0[];
 
 
 void pointers_store_part_10(void) {
-    STORE_ARCADE_ADDRESS(D_00242020 + 20, entity_draw_layer1);
-    STORE_ARCADE_ADDRESS(D_00242020 + 22, sprite_draw_layer1);
-    STORE_ARCADE_ADDRESS(D_00242070 + 20, entity_draw_layer1);
-    STORE_ARCADE_ADDRESS(D_00242070 + 22, sprite_draw_layer1);
-    STORE_ARCADE_ADDRESS(((u16 *)D_002420A8), D_002420C0);
-    STORE_ARCADE_ADDRESS(D_002420A8 + 2, D_002420D0);
-    STORE_ARCADE_ADDRESS(D_002420A8 + 4, D_002420E0);
+    STORE_ARCADE_ADDRESS(mounted_tank_a_setup.draw_body, entity_draw_layer1);
+    STORE_ARCADE_ADDRESS(mounted_tank_a_setup.draw_turret, sprite_draw_layer1);
+    STORE_ARCADE_ADDRESS(mounted_tank_b_setup.draw_body, entity_draw_layer1);
+    STORE_ARCADE_ADDRESS(mounted_tank_b_setup.draw_turret, sprite_draw_layer1);
+    STORE_ARCADE_ADDRESS(mounted_tank_smoke_choices.frames[0], mounted_tank_smoke_frames[0]);
+    STORE_ARCADE_ADDRESS(mounted_tank_smoke_choices.frames[1], mounted_tank_smoke_frames[1]);
+    STORE_ARCADE_ADDRESS(mounted_tank_smoke_choices.frames[2], mounted_tank_smoke_frames[2]);
 }
 
 void pointers_store_part_11(void) {

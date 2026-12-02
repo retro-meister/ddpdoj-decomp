@@ -4,6 +4,15 @@
 #include "game_address.h"
 
 typedef struct {
+    s8 normal, hit;
+} EnemyPalettePair;
+
+typedef struct {
+    EnemyPalettePair stage[5];
+    /* 0x0A */ u16 unused_0A[7];
+} EnemyStagePalettes;
+
+typedef struct {
     u16 flags;
     s16 offset_y;
     s16 offset_x;

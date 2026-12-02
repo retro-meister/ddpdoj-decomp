@@ -1,3 +1,4 @@
+#include "mounted_tank.h"
 #include "score_hud.h"
 #include "bullet_preset.h"
 #include "ground_enemy_data.h"
@@ -23,8 +24,6 @@ _Static_assert(sizeof(ExplosionScriptEntry) == 8, "Packed frame and timing addre
 _Static_assert(offsetof(struct ExplosionScript32Frames, frames) == 0x10, "Explosion frame data offset");
 _Static_assert(sizeof(explosion_script_14) == 0x90, "Complete explosion script size");
 
-extern u16 D_00242020[];
-extern u16 D_00242058[];
 extern u16 D_0028C0E0[];
 
 
@@ -57,7 +56,7 @@ static int check_enemy_animation(void)
 
 int main(void)
 {
-    return !(same_address(D_00242058, D_00242020 + 0x38 / sizeof(u16), "mounted tank table") &&
+    return !((sizeof(MountedTankSetup) == 0x38 && mounted_tank_b_stage_palettes.stage[3].hit == 21) &&
              (sizeof(g_bullet_move_addresses) == MAIN_OR_DEATH_LABEL(0x90, 0xa0)) &&
              same_address(&g_replay_file_loaded.checksum, (u8 *)&g_replay_file_loaded + 0x202e8, "loaded replay checksum") &&
              (battleship_setup.damage_animations[0].hp_low == 0x2A00 && battleship_setup.end_hp[0] == 0xFFFF) &&
