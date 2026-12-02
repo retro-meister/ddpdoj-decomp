@@ -15,7 +15,7 @@ void p2_laser_segment_b(void);
 void laser_segment_move(void);
 void p1_laser_front_hyper(void);
 void p2_laser_front_hyper(void);
-void laser_front_update();
+void laser_front_update(u16 moved_y);
 void laser_muzzle_update(u16 option_y);
 void laser_muzzle_update_strong(u16 option_y);
 void p1_laser_ship_glow_hyper(void);
@@ -482,18 +482,14 @@ void p1_laser_front_strong(void) {
     p1_laser_front_hyper();
 }
 
-void p1_laser_front_hyper(void)
-{
-  u16 value = g_player1.record.ship.moved_y.h;
-  int new_var;
-  reg_a0 = g_p1_laser_beam.bytes;
-  if ((!new_var) && (!new_var))
-  {
-  }
-  reg_d2.h[0] = (new_var = g_player1.record.ship.x.h);
-  reg_a1 = (u8 *)&g_p1_laser_impact;
-  reg_d1.h[0] = value;
-  laser_front_update(value);
+void p1_laser_front_hyper(void) {
+    u16 moved_y = g_player1.record.ship.moved_y.h;
+
+    reg_a0 = g_p1_laser_beam.bytes;
+    reg_d1.h[0] = moved_y;
+    reg_d2.h[0] = g_player1.record.ship.x.h;
+    reg_a1 = (u8 *)&g_p1_laser_impact;
+    laser_front_update(moved_y);
 }
 
 
@@ -509,38 +505,22 @@ void p2_laser_front_strong(void) {
     p2_laser_front_hyper();
 }
 
-inline int inline_fn(u16 arg0, u16 arg1, u16 arg2)
-{
-  return (arg0 && arg1) && arg2;
-}
+void p2_laser_front_hyper(void) {
+    u16 moved_y = g_player2.record.ship.moved_y.h;
 
-void p2_laser_front_hyper(void)
-{
-  u16 sourceValue = g_player2.record.ship.moved_y.h;
-  u16 new_var;
-  u16 new_var3;
-  int new_var2;
-  reg_a0 = g_p2_laser_beam.bytes;
-  new_var = sourceValue;
-  new_var2 = 0;
-  new_var3 = g_player2.record.ship.x.h;
-  reg_a1 = (u8 *)&g_p2_laser_impact;
-  if (!new_var)
-  {
-  }
-  if (inline_fn(new_var, new_var, new_var))
-  {
-  }
-  reg_d1.h[new_var2] = new_var;
-  reg_d2.h[new_var2] = new_var3;
-  laser_front_update(new_var);
+    reg_a0 = g_p2_laser_beam.bytes;
+    reg_d1.h[0] = moved_y;
+    reg_d2.h[0] = g_player2.record.ship.x.h;
+    reg_a1 = (u8 *)&g_p2_laser_impact;
+    laser_front_update(moved_y);
 }
 
 void sparks_spawn_for_laser(void);
 extern u16 g_p2_laser_bomb_active;
 extern u16 g_p1_laser_bomb_active;
 
-void laser_front_update() {
+void laser_front_update(u16 moved_y) {
+    (void)moved_y;
     reg_d1.h[0] += 0x800;
     ENTITY(reg_a6)->y.h += reg_d1.h[0];
     ENTITY(reg_a6)->x.h = reg_d2.h[0];

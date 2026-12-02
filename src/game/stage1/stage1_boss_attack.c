@@ -488,7 +488,7 @@ void stage1_boss_fire_gatling_a(void) {
 
 extern u16 g_loop;
 
-void stage1_boss_fire_beam_fan() {
+void stage1_boss_fire_beam_fan(void) {
     u32 tmp;
 
     reg_d0.h[0] = BEAM(reg_a4)->speed;
@@ -569,9 +569,9 @@ void stage1_boss_fire_right_beam(void) {
                 reg_d6.w = reg_d0.w;
                 reg_d1.b[0] = BEAM(reg_a4)->direction;
             } else if (temp_v1 == 1) {
-                stage1_boss_fire_beam_fan(reg_a4);
+                stage1_boss_fire_beam_fan();
             } else {
-                stage1_boss_fire_beam_fan(reg_a4);
+                stage1_boss_fire_beam_fan();
             }
         }
         BEAM(reg_a4)->speed += 4;
@@ -637,9 +637,9 @@ void stage1_boss_fire_left_beam(void) {
                 reg_d6.w = reg_d0.w;
                 reg_d1.b[0] = BEAM(reg_a4)->direction;
             } else if (temp_v1 == 1) {
-                stage1_boss_fire_beam_fan(reg_a4);
+                stage1_boss_fire_beam_fan();
             } else {
-                stage1_boss_fire_beam_fan(reg_a4);
+                stage1_boss_fire_beam_fan();
             }
         }
         BEAM(reg_a4)->speed += 4;

@@ -8,14 +8,7 @@
 #include "common.h"
 #include "score_cell.h"
 #include "black_label.h"
-#ifdef DDPDOJ_PC
 #include "arcade_gameplay.h"
-#else
-s32 deferred_text_clear();
-s32 deferred_text_put();
-void p1_boss_hits_score();
-void p2_boss_hits_score();
-#endif
 #ifdef DDPDOJ_PC
 #include "pc_replay_storage.h"
 #endif
@@ -866,20 +859,17 @@ void p1_boss_hits_continue(void) {
 extern u16 g_boss_hits;
 
 void p1_boss_hits_add(void) {
-#ifndef DDPDOJ_PC
-    extern void p1_boss_hits_score(u16);
-#endif
     g_boss_hits += reg_d0.h[0];
     if (!(reg_d1.w & 0x40)) {
-        ARCADE_REGISTER_CALL(p1_boss_hits_score, reg_d0.h[0]);
+        p1_boss_hits_score();
         return;
     }
     g_boss_hits += reg_d0.h[0];
-    ARCADE_REGISTER_CALL(p1_boss_hits_score, reg_d0.h[0]);
+    p1_boss_hits_score();
 }
 
 
-void p1_boss_hits_score()
+void p1_boss_hits_score(void)
 {
     if ((s32)g_boss_hits > 0x7FFF) {
         g_boss_hits = 0x7FFF;
@@ -1070,19 +1060,16 @@ void p2_boss_hits_continue(void) {
 
 
 void p2_boss_hits_add(void) {
-#ifndef DDPDOJ_PC
-    extern void p2_boss_hits_score(u16);
-#endif
     g_boss_hits += reg_d0.h[0];
     if (!(reg_d1.w & 0x40)) {
-        ARCADE_REGISTER_CALL(p2_boss_hits_score, reg_d0.h[0]);
+        p2_boss_hits_score();
         return;
     }
     g_boss_hits += reg_d0.h[0];
-    ARCADE_REGISTER_CALL(p2_boss_hits_score, reg_d0.h[0]);
+    p2_boss_hits_score();
 }
 
-void p2_boss_hits_score()
+void p2_boss_hits_score(void)
 {
     if ((s32)g_boss_hits > 0x7FFF) {
         g_boss_hits = 0x7FFF;
@@ -1508,7 +1495,7 @@ void p2_chain_state_clear(void)
     reg_d0.w = savedD0;
 }
 
-void score_cell_bump() {
+void score_cell_bump(void) {
     *(u16 *)(reg_a0 + 6) += 1;
     *(u16 *)reg_a0 = 1;
 }
@@ -1523,7 +1510,7 @@ void p1_score_digits_grow(void) {
         temp_s0 = reg_a0;
         g_p1_score_digits = temp_a0 + 1;
         reg_a0 = ((u8 *)&g_extra_score_cells.pair.players[0]);
-        score_cell_bump(temp_a0);
+        score_cell_bump();
         reg_a0 = temp_s0;
     }
 }
@@ -1538,7 +1525,7 @@ void p2_score_digits_grow(void) {
         temp_s0 = reg_a0;
         g_p2_score_digits = temp_a0 + 1;
         reg_a0 = ((u8 *)&g_extra_score_cells.pair.players[1]);
-        score_cell_bump(temp_a0);
+        score_cell_bump();
         reg_a0 = temp_s0;
     }
 }
@@ -2266,7 +2253,6 @@ void score_panel_intro_begin(void) {
 }
 
 void hud_p1_caption_clear(void) {
-    void deferred_text_clear(void);
     reg_d0.h[0] = 0xD4;
     reg_d2.sh[0] = 7;
     reg_d3.sh[0] = 7;
@@ -2275,7 +2261,6 @@ void hud_p1_caption_clear(void) {
 }
 
 void hud_p2_caption_clear(void) {
-    void deferred_text_clear(void);
     reg_d0.h[0] = 0xD4;
     reg_d1.h[0] = 0x1400;
     reg_d2.sh[0] = 7;
@@ -2298,7 +2283,6 @@ extern Reg32 reg_d0;
 extern Reg32 reg_d1;
 
 void hud_p1_caption_put(void) {
-    extern void deferred_text_put(void);
     reg_d0.h[0] = 0xD4;
     reg_d2.sh[0] = 7;
     reg_d3.sh[0] = 1;
@@ -2319,7 +2303,6 @@ void hud_p2_caption_refresh(void) {
 }
 
 void hud_p2_caption_put(void) {
-    extern void deferred_text_put(void);
     reg_d0.h[0] = 0xD4;
     reg_d1.h[0] = 0x1A00;
     reg_d2.sh[0] = 7;
@@ -2330,7 +2313,6 @@ void hud_p2_caption_put(void) {
 
 void hud_p1_caption_clear_shifted(void)
 {
-    extern void deferred_text_clear(void);
     reg_d0.h[0] = 0xD4;
     reg_d1.h[0] = 0;
     reg_d2.h[0] = 7;

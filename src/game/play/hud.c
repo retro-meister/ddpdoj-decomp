@@ -67,7 +67,7 @@ void hud_setup(void) {
 
 void sprite_draw_with_score(void);
 
-void sprite_draw_with_score_entry() {
+void sprite_draw_with_score_entry(void) {
     sprite_draw_with_score();
 }
 
@@ -944,7 +944,7 @@ void hud_p1_gauge_plate_draw(void)
         reg_d1.h[1] = reg_d1.h[0];
         reg_d1.h[0] = 0;
         reg_d1.h[0] += offset;
-        sprite_draw_with_score_entry(savedRegister);
+        sprite_draw_with_score_entry();
         reg_d7.w = 0;
         hud_p1_hyper_gauge_draw_at();
     }

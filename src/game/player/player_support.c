@@ -53,10 +53,10 @@ MaximumPaletteLoad p2_maximum_level_colors[3] = {
 void p1_laser_clear(void);
 void p2_laser_clear(void);
 void laser_entities_clear(void);
-void p2_hyper_stock_draw();
-void p1_hyper_stock_draw();
+void p2_hyper_stock_draw(u8 *player);
+void p1_hyper_stock_draw(u8 *player);
 void hyper_stock_draw_trail(void);
-void position_trail_fill();
+void position_trail_fill(void);
 void power_up_refused(void);
 void power_max_refused(void);
 void bomb_stock_draw(void);
@@ -195,14 +195,16 @@ void hyper_stock_draw(void) {
 
 extern s32 g_p2_position_trail[16];
 
-void p2_hyper_stock_draw() {
+void p2_hyper_stock_draw(u8 *player) {
+    (void)player;
     reg_a0 = (u8 *)((u8 *)g_p2_position_trail);
     hyper_stock_draw_trail();
 }
 
 extern s32 g_p1_position_trail[16];
 
-void p1_hyper_stock_draw() {
+void p1_hyper_stock_draw(u8 *player) {
+    (void)player;
     reg_a0 = (u8 *)((u8 *)g_p1_position_trail);
     hyper_stock_draw_trail();
 }
@@ -293,7 +295,7 @@ void p2_position_trail_fill(void) {
     reg_d1.h[1] = src;
     reg_d1.h[0] = PLAYER(g_player2.bytes)->x.h;
     reg_a0 = (u8 *)((u8 *)g_p2_position_trail);
-    position_trail_fill(src);
+    position_trail_fill();
 }
 
 void p1_position_trail_fill(void) {
@@ -301,10 +303,10 @@ void p1_position_trail_fill(void) {
     reg_d1.h[1] = src;
     reg_d1.h[0] = PLAYER(g_player1.bytes)->x.h;
     reg_a0 = (u8 *)((u8 *)g_p1_position_trail);
-    position_trail_fill(src);
+    position_trail_fill();
 }
 
-void position_trail_fill() {
+void position_trail_fill(void) {
     reg_d0.h[0] = 0xF;
     do {
         *(*(u16 **)&reg_a0) = reg_d1.h[1];
