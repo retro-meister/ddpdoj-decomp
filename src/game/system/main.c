@@ -98,23 +98,7 @@ extern s8 g_cd_async_state;
 extern s8 g_cd_async_busy;
 extern s8 g_stage_load_finished;
 
-#ifdef DDPDOJ_PC
-void game_boot_begin(void) {
-    pc_arcade_address_init();
-#else
-#ifdef DDPDOJ_BONUS_FEATURES
-void game_main(s32 argc, char **argv) {
-    s32 strcmp(const char *, const char *);
-#else
-void game_main(void) {
-#endif
-    s32 t1;
-    s32 t2;
-    u32 t3;
-#ifdef DDPDOJ_BONUS_FEATURES
-    g_black_label_active = argc > 0 && strcmp(argv[argc - 1], "black-label") == 0;
-#endif
-#endif
+static inline void boot_init_game(void) {
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active) {
         black_label_title_init();
@@ -184,97 +168,79 @@ void game_main(void) {
     reg_d0.h[0] = TASK_ATTRACT;
     task_start();
     *(s16 *)(reg_a0 + 4) = 0x11;
-#ifndef DDPDOJ_PC
-    printf("memory[%x]\n", (u32)memalign(0x40, 0x10));
-#endif
-    g_cd_async_state = 0;
-#ifdef DDPDOJ_PC
-    boot_phase = 0;
-    disc_notice_begin();
 }
 
-bool game_boot_frame(void) {
-    u32 t3 = boot_phase;
-    if (t3 == 5) {
-        return true;
-    }
-#else
-    t3 = 0;
-    disc_notice_begin();
-    printf("cd_read start\n");
-    do {
-#endif
-        sys_begin_frame();
-        switch (t3) {
-        case 0:
-            font_load_async();
-            if (g_cd_async_busy == 0) {
-                g_cd_async_state = 0;
-                t3 += 1;
-                g_cd_async_busy = 1;
-            }
-            break;
-        case 1:
-            sprite_header_load_async();
-            if (g_cd_async_busy == 0) {
-                g_cd_async_state = 0;
-                t3 += 1;
-                g_cd_async_busy = 1;
-            }
-            break;
-        case 2:
-            sprite_pixels_load_async();
-            if (g_cd_async_busy == 0) {
-                g_cd_async_state = 0;
-                t3 += 1;
-                g_stage = 0;
-                g_cd_async_busy = 1;
-                g_stage_load_state = 0;
-            }
-            break;
-        case 3:
-            stage_load_step();
-            if (g_stage_load_state == 0) {
-                g_cd_async_state = 0;
-                g_cd_async_busy = 1;
-                t3 += 1;
-                disc_notice_end();
-            }
-            break;
-        case 4:
-            if (g_disc_notice_kind == 0) {
-                t3 += 1;
-            }
-            break;
-        case 5:
-            break;
+enum {
+    BOOT_LOAD_FONT,
+    BOOT_LOAD_SPRITE_HEADER,
+    BOOT_LOAD_SPRITE_PIXELS,
+    BOOT_LOAD_STAGE,
+    BOOT_WAIT_FOR_NOTICE,
+    BOOT_LOAD_COMPLETE,
+};
+
+static inline u32 boot_load_frame(u32 phase) {
+    sys_begin_frame();
+    switch (phase) {
+    case BOOT_LOAD_FONT:
+        font_load_async();
+        if (g_cd_async_busy == 0) {
+            g_cd_async_state = 0;
+            phase += 1;
+            g_cd_async_busy = 1;
         }
-        sys_end_frame();
-#ifdef DDPDOJ_PC
-    boot_phase = t3;
-    if (boot_phase != 5) {
-        return false;
+        break;
+    case BOOT_LOAD_SPRITE_HEADER:
+        sprite_header_load_async();
+        if (g_cd_async_busy == 0) {
+            g_cd_async_state = 0;
+            phase += 1;
+            g_cd_async_busy = 1;
+        }
+        break;
+    case BOOT_LOAD_SPRITE_PIXELS:
+        sprite_pixels_load_async();
+        if (g_cd_async_busy == 0) {
+            g_cd_async_state = 0;
+            phase += 1;
+            g_stage = 0;
+            g_cd_async_busy = 1;
+            g_stage_load_state = 0;
+        }
+        break;
+    case BOOT_LOAD_STAGE:
+        stage_load_step();
+        if (g_stage_load_state == 0) {
+            g_cd_async_state = 0;
+            g_cd_async_busy = 1;
+            phase += 1;
+            disc_notice_end();
+        }
+        break;
+    case BOOT_WAIT_FOR_NOTICE:
+        if (g_disc_notice_kind == 0) {
+            phase += 1;
+        }
+        break;
+    case BOOT_LOAD_COMPLETE:
+        break;
     }
-    wallpaper_load(0x14B5, g_menu_wallpapers_1);
-    return true;
+    sys_end_frame();
+    return phase;
 }
 
-void game_run_frame(void) {
-    s32 t1;
-    s32 t2;
-#else
-    } while (t3 != 5);
-    wallpaper_load(0x14B5, g_menu_wallpapers_1);
-loop_15:
-#endif
+static inline s32 update_game_frame(void) {
+    s32 tasks_ran;
+    s32 resumed;
+
     sys_begin_frame();
     input_update_pressed();
-    t1 = 0;
-    t2 = 0;
+    resumed = 0;
+    tasks_ran = 0;
     if (g_paused != 0) {
         pause_update();
         if (g_paused == 0) {
-            t1 = 1;
+            resumed = 1;
             g_input_p1_previous = g_input_before_pause.p1_previous;
             g_input_p2_previous = g_input_before_pause.p2_previous;
             g_input_p1_pressed = g_input_before_pause.p1_pressed;
@@ -290,9 +256,9 @@ loop_15:
         if (g_stage_load_finished != 0) {
             g_game_frame_ran = 1;
         }
-        t2 = 1;
+        tasks_ran = 1;
     }
-    if ((g_paused == 0) && (t1 == 0)) {
+    if ((g_paused == 0) && (resumed == 0)) {
         g_input_before_pause.p1_previous = g_input_p1_previous;
         g_input_before_pause.p2_previous = g_input_p2_previous;
         g_input_before_pause.p1_pressed = g_input_p1_pressed;
@@ -308,18 +274,56 @@ loop_15:
     }
 #endif
     sys_end_frame();
-#ifdef DDPDOJ_PC
-    if (t2 != 0) {
-        replay_begin_pending();
-    }
-#else
-    if (t2 == 0) {
-        goto loop_15;
-    }
-    replay_begin_pending();
-    goto loop_15;
-#endif
+    return tasks_ran;
 }
+
+#ifdef DDPDOJ_PC
+void game_boot_begin(void) {
+    pc_arcade_address_init();
+    boot_init_game();
+    g_cd_async_state = 0;
+    boot_phase = BOOT_LOAD_FONT;
+    disc_notice_begin();
+}
+
+bool game_boot_frame(void) {
+    if (boot_phase == BOOT_LOAD_COMPLETE) return true;
+    boot_phase = boot_load_frame(boot_phase);
+    if (boot_phase != BOOT_LOAD_COMPLETE) return false;
+    wallpaper_load(0x14B5, g_menu_wallpapers_1);
+    return true;
+}
+
+void game_run_frame(void) {
+    if (update_game_frame()) replay_begin_pending();
+}
+#else
+#ifdef DDPDOJ_BONUS_FEATURES
+void game_main(s32 argc, char **argv) {
+    s32 strcmp(const char *, const char *);
+#else
+void game_main(void) {
+#endif
+    u32 phase;
+#ifdef DDPDOJ_BONUS_FEATURES
+    g_black_label_active = argc > 0 && strcmp(argv[argc - 1], "black-label") == 0;
+#endif
+    boot_init_game();
+    printf("memory[%x]\n", (u32)memalign(0x40, 0x10));
+    g_cd_async_state = 0;
+    phase = BOOT_LOAD_FONT;
+    disc_notice_begin();
+    printf("cd_read start\n");
+    do {
+        phase = boot_load_frame(phase);
+    } while (phase != BOOT_LOAD_COMPLETE);
+    wallpaper_load(0x14B5, g_menu_wallpapers_1);
+next_game_frame:
+    if (!update_game_frame()) goto next_game_frame;
+    replay_begin_pending();
+    goto next_game_frame;
+}
+#endif
 
 #ifdef DDPDOJ_PC
 s32 executable_launch(s32 mode) {
