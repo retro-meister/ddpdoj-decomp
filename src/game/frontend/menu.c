@@ -21,7 +21,7 @@ s32 executable_launch(s32 mode);
 #include "task.h"
 #include "sdk/ps2sdk.h"
 #include "pad.h"
-#include "gfx_types.h"
+#include "glyph_cache.h"
 #include "cd.h"
 
 #ifdef DDPDOJ_PC
@@ -37,7 +37,6 @@ s32 sprintf(char *buf, const char *format, ...);
 s32 start_buttons_take_credits();
 void text_flush(void);
 void text_queue_clear(void);
-void text_queue_glyph(s16 x, s16 y, s32 glyph, s32 w, s32 a4, s32 h, u16 attr, s32 z);
 #endif
 
 /* One line of a menu screen: where it is drawn, and the slide that brings it there. Positions of the
@@ -4576,9 +4575,6 @@ void menu_arcade_draw(void) {
 #pragma opt_dead_assignments off
 
 void menu_system_option_draw(void) {
-#ifndef DDPDOJ_PC
-    void text_queue_glyph(s16 x, s16 y, u16 glyph, s32 w, s32 a4, s32 h, u16 attr, u16 z);
-#endif
     s32 i;
     s32 x;
     s32 z;

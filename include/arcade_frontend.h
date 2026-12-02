@@ -25,6 +25,5 @@ void start_buttons_take_credits(void);
 void text_flush(void);
 void text_layer_print(void);
 void text_queue_clear(void);
-void text_queue_glyph(s32 x, s32 y, s32 texture, s32 page, s32 width, s32 height, s32 alpha, s32 depth);
 
 #endif

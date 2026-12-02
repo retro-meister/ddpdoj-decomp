@@ -439,15 +439,8 @@ void overlay_queue_sjis(s16 x, s16 y, const char *text, u16 texturePage, u16 gly
     }
 }
 
-void text_queue_glyph(x, y, textureId, texturePage, glyphWidth, glyphHeight, alpha, depth)
-    s16 x;
-    s16 y;
-    u16 textureId;
-    u16 texturePage;
-    u16 glyphWidth;
-    u16 glyphHeight;
-    u16 alpha;
-    u16 depth;
+void text_queue_glyph(s16 x, s16 y, u16 textureId, u16 texturePage,
+                      u16 glyphWidth, u16 glyphHeight, u16 alpha, u16 depth)
 {
     s32 id = textureId;
     s32 textureIndex;
