@@ -240,42 +240,54 @@ typedef struct {
 } Horn;
 
 typedef struct {
-    /* 0x00 */ s16 running;
-    /* 0x02 */ SlotTimer shot;
-    /* 0x04 */ SlotTimer burst;
-    /* 0x06 */ SlotTimer rounds;
-    /* 0x08 */ u8 round_interval;
-    /* 0x09 */ u8 shot_interval;
-    /* 0x0A */ Shot shots;
-    /* 0x0E */ Shot aimed;
-    /* 0x12 */ u8 direction;
-    /* 0x13 */ u8 turn;
+    /* 0x00 */ SlotTimer shot;
+    /* 0x02 */ SlotTimer burst;
+    /* 0x04 */ SlotTimer rounds;
+    /* 0x06 */ u8 round_interval;
+    /* 0x07 */ u8 shot_interval;
+    /* 0x08 */ Shot shots;
+    /* 0x0C */ Shot aimed;
+    /* 0x10 */ u8 direction;
+    /* 0x11 */ u8 turn;
+} Form1RageSettings;
+
+typedef struct {
+    s16 running;
+    Form1RageSettings settings;
 } Form1Rage;
 
 typedef struct {
-    /* 0x00 */ s16 running;
-    /* 0x02 */ SlotTimer shot;
-    /* 0x04 */ SlotTimer burst;
-    /* 0x06 */ u8 unused_06;
-    /* 0x07 */ u8 shot_interval;
-    /* 0x08 */ Shot aimed;
-    /* 0x0C */ Shot fixed;
-    /* 0x10 */ u8 fixed_turn;
-    /* 0x11 */ u8 fixed_direction;
+    /* 0x00 */ SlotTimer shot;
+    /* 0x02 */ SlotTimer burst;
+    /* 0x04 */ u8 unused_04;
+    /* 0x05 */ u8 shot_interval;
+    /* 0x06 */ Shot aimed;
+    /* 0x0A */ Shot fixed;
+    /* 0x0E */ u8 fixed_turn;
+    /* 0x0F */ u8 fixed_direction;
+} Form2MouthSettings;
+
+typedef struct {
+    s16 running;
+    Form2MouthSettings settings;
 } Form2Mouth;
 
 typedef Form2Mouth Stinger;
 
 typedef struct {
-    /* 0x00 */ s16 running;
-    /* 0x02 */ SlotTimer shot;
-    /* 0x04 */ SlotTimer burst;
-    /* 0x06 */ u8 round_interval;
-    /* 0x07 */ u8 shot_interval;
-    /* 0x08 */ u16 speed;
-    /* 0x0A */ u16 side_bullet;
-    /* 0x0C */ u16 middle_bullet;
-    /* 0x0E */ u16 muzzle;
+    /* 0x00 */ SlotTimer shot;
+    /* 0x02 */ SlotTimer burst;
+    /* 0x04 */ u8 round_interval;
+    /* 0x05 */ u8 shot_interval;
+    /* 0x06 */ u16 speed;
+    /* 0x08 */ u16 side_bullet;
+    /* 0x0A */ u16 middle_bullet;
+    /* 0x0C */ u16 muzzle;
+} JetSettings;
+
+typedef struct {
+    s16 running;
+    JetSettings settings;
 } Jet;
 
 typedef struct {
@@ -304,70 +316,142 @@ typedef struct {
 } Form3A;
 
 typedef struct {
-    /* 0x00 */ s16 running;
-    /* 0x02 */ SlotTimer shot;
-    /* 0x04 */ SlotTimer burst;
-    /* 0x06 */ u8 unused_06;
-    /* 0x07 */ u8 shot_interval;
-    /* 0x08 */ Shot shots;
-    /* 0x0C */ Shot child;
-    /* 0x10 */ u8 direction;
-    /* 0x11 */ u8 turn;
+    /* 0x00 */ SlotTimer shot;
+    /* 0x02 */ SlotTimer burst;
+    /* 0x04 */ u8 unused_04;
+    /* 0x05 */ u8 shot_interval;
+    /* 0x06 */ Shot shots;
+    /* 0x0A */ Shot child;
+    /* 0x0E */ u8 direction;
+    /* 0x0F */ u8 turn;
+} Form3BSettings;
+
+typedef struct {
+    s16 running;
+    Form3BSettings settings;
 } Form3B;
 
 typedef struct {
-    /* 0x00 */ s16 running;
-    /* 0x02 */ SlotTimer shot;
-    /* 0x04 */ SlotTimer burst;
-    /* 0x06 */ u8 track_direction;
-    /* 0x07 */ u8 shot_interval;
-    /* 0x08 */ Shot shots;
-    /* 0x0C */ Field16 other_0C;
+    /* 0x00 */ SlotTimer shot;
+    /* 0x02 */ SlotTimer burst;
+    /* 0x04 */ u8 track_direction;
+    /* 0x05 */ u8 shot_interval;
+    /* 0x06 */ Shot shots;
+} Form3CSettings;
+
+typedef struct {
+    s16 running;
+    Form3CSettings settings;
+    /* 0x0C */ SlotTimer shot_pause;
 } Form3C;
 
 typedef struct {
-    /* 0x00 */ s16 running;
-    /* 0x02 */ SlotTimer shot;
-    /* 0x04 */ SlotTimer burst;
-    /* 0x06 */ SlotTimer rounds;
-    /* 0x08 */ u8 round_interval;
-    /* 0x09 */ u8 shot_interval;
-    /* 0x0A */ Shot shots;
-    /* 0x0E */ u8 turn;
-    /* 0x0F */ u8 direction;
-    /* 0x10 */ SlotTimer spin_timer;
-    /* 0x12 */ u16 spin_step;
-    /* 0x14 */ SlotTimer accel_timer;
-    /* 0x16 */ u16 accel_step;
-    /* 0x18 */ u16 vector_speed;
-    /* 0x1A */ u8 unused_1A;
-    /* 0x1B */ u8 track_direction;
-    /* 0x1C */ u16 spin_step_add;
+    /* 0x00 */ SlotTimer shot;
+    /* 0x02 */ SlotTimer burst;
+    /* 0x04 */ SlotTimer rounds;
+    /* 0x06 */ u8 round_interval;
+    /* 0x07 */ u8 shot_interval;
+    /* 0x08 */ Shot shots;
+    /* 0x0C */ u8 turn;
+    /* 0x0D */ u8 direction;
+    /* 0x0E */ SlotTimer spin_timer;
+    /* 0x10 */ u16 spin_step;
+    /* 0x12 */ SlotTimer accel_timer;
+    /* 0x14 */ u16 accel_step;
+    /* 0x16 */ u16 vector_speed;
+    /* 0x18 */ u8 unused_18;
+    /* 0x19 */ u8 track_direction;
+    /* 0x1A */ u16 spin_step_add;
+} Form3DSettings;
+
+typedef struct {
+    s16 running;
+    Form3DSettings settings;
 } Form3D;
 
 typedef struct {
-    /* 0x00 */ s16 running;
-    /* 0x02 */ SlotTimer shot[3];
-    /* 0x08 */ SlotTimer burst;
-    /* 0x0A */ Shot volley[3];
-    /* 0x16 */ struct { u8 turn; u8 direction; } aim[3];
-    /* 0x1C */ u16 until_second;
-    /* 0x1E */ u16 until_third;
+    /* 0x00 */ SlotTimer shot[3];
+    /* 0x06 */ SlotTimer burst;
+    /* 0x08 */ Shot volley[3];
+    /* 0x14 */ struct { u8 turn; u8 direction; } aim[3];
+    /* 0x1A */ u16 until_second;
+    /* 0x1C */ u16 until_third;
+} Form3RageSettings;
+
+typedef struct {
+    s16 running;
+    Form3RageSettings settings;
 } Form3Rage;
+
+typedef struct {
+    JetSettings settings;
+    /* 0x0E */ u8 unused_0E[2];
+} JetPreset;
+
+extern JetPreset stage5_jet_preset;
+extern u32 stage5_jet_preset_size;
+
+extern Form2MouthSettings stage5_stinger_preset;
+extern u32 stage5_stinger_preset_size;
+
+extern Form3BSettings stage5_splitting_shot_preset;
+extern u32 stage5_splitting_shot_preset_size;
+
+typedef struct {
+    Form3CSettings settings;
+    /* 0x0A */ u8 unused_0A[6];
+} Form3CPreset;
+
+extern Form3CPreset stage5_mirrored_fans_preset;
+extern u32 stage5_mirrored_fans_preset_size;
+
+typedef struct {
+    Form3DSettings settings;
+    /* 0x1C */ u8 unused_1C[4];
+} Form3DPreset;
+
+extern Form3DPreset stage5_accelerating_spiral_preset;
+extern u32 stage5_accelerating_spiral_preset_size;
+
+typedef struct {
+    Form3RageSettings settings;
+    /* 0x1E */ u8 unused_1E[2];
+} Form3RagePreset;
+
+extern Form3RagePreset stage5_three_volleys_preset;
+extern u32 stage5_three_volleys_preset_size;
+
+typedef struct {
+    Form1RageSettings settings;
+    /* 0x12 */ u8 unused_12[14];
+} Form1RagePreset;
+
+extern Form1RagePreset stage5_loop1_rage_preset;
+extern u32 stage5_loop1_rage_preset_size;
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(JetSettings) == 14, "stage 5 jet preset size");
+_Static_assert(sizeof(Form2MouthSettings) == 16, "stage 5 stinger preset size");
+_Static_assert(sizeof(Form3BSettings) == 16, "stage 5 splitting shot preset size");
+_Static_assert(sizeof(Form3CSettings) == 10, "stage 5 mirrored fans preset size");
+_Static_assert(sizeof(Form3DSettings) == 28, "stage 5 accelerating spiral preset size");
+_Static_assert(sizeof(Form3RageSettings) == 30, "stage 5 three volleys preset size");
+_Static_assert(sizeof(Form1RageSettings) == 18, "stage 5 loop1 rage preset size");
+#endif
 
 #define ARM_GUNS(pointer) ((ArmGuns *)(pointer))
 #define MOUTH(pointer) ((Mouth *)(pointer))
 #define ARM_GUNS_B(pointer) ((ArmGunsB *)(pointer))
 #define HORN(pointer) ((Horn *)(pointer))
-#define FORM1_RAGE(pointer) ((Form1Rage *)(pointer))
-#define FORM2_MOUTH(pointer) ((Form2Mouth *)(pointer))
-#define JET(pointer) ((Jet *)(pointer))
+#define FORM1_RAGE(pointer) (&((Form1Rage *)(pointer))->settings)
+#define FORM2_MOUTH(pointer) (&((Form2Mouth *)(pointer))->settings)
+#define JET(pointer) (&((Jet *)(pointer))->settings)
 #define FORM2_HORN(pointer) ((Form2Horn *)(pointer))
-#define STINGER(pointer) ((Stinger *)(pointer))
+#define STINGER(pointer) (&((Stinger *)(pointer))->settings)
 #define FORM3_A(pointer) ((Form3A *)(pointer))
-#define FORM3_B(pointer) ((Form3B *)(pointer))
-#define FORM3_C(pointer) ((Form3C *)(pointer))
-#define FORM3_D(pointer) ((Form3D *)(pointer))
-#define FORM3_RAGE(pointer) ((Form3Rage *)(pointer))
+#define FORM3_B(pointer) (&((Form3B *)(pointer))->settings)
+#define FORM3_C(pointer) (&((Form3C *)(pointer))->settings)
+#define FORM3_D(pointer) (&((Form3D *)(pointer))->settings)
+#define FORM3_RAGE(pointer) (&((Form3Rage *)(pointer))->settings)
 
 #endif

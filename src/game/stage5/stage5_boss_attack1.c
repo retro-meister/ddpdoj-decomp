@@ -953,13 +953,10 @@ void stage5_boss_loop1_form1_rage_fire(void) {
     } while ((s16)(--reg_d7.h[0]) >= 0);
 }
 
-extern u16 D_00264800[];
-extern u32 D_0028DA14;
-
 void stage5_boss_fire_loop1_form1_rage_start(void) {
-    (*(u16 **)&reg_a0) = D_00264800;
-    reg_a1 = reg_a4 + 2;
-    reg_d0.w = ((u32) D_0028DA14 >> 1) - 1;
+    (*(u16 **)&reg_a0) = (u16 *)&stage5_loop1_rage_preset.settings;
+    reg_a1 = (u8 *)FORM1_RAGE(reg_a4);
+    reg_d0.w = ((u32) stage5_loop1_rage_preset_size >> 1) - 1;
     do {
         *(*(u16 **)&reg_a1) = *((u16 *)reg_a0);
         (*(u16 **)&reg_a0) += 1;
@@ -1097,9 +1094,13 @@ u16 stage5_boss_fire_loop1_form1_horn_table[32] = {
     0x06C0, 0xF940, 0xFFF0, 0x06C0, 0x06C0, 0x0010, 0x0000, 0x0000,
 };
 
-u16 D_00264800[16] = {
-    0x2080, 0x4545, 0x0000, 0x0B40, 0xFFFA, 0x0019, 0x0001, 0x0007,
-    0x0140, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+Form1RagePreset stage5_loop1_rage_preset = {
+    {
+        { 0x2080 }, { 0x4545 }, { 0 }, 0x40,
+        0xB, { 0xFFFA, 0x19 }, { 1, 7 }, 0x40,
+        1,
+    },
+    { 0 },
 };
 
 u32 stage5_boss_fire_loop1_form1_arm_guns_aimed_start_value = 22;
@@ -1110,4 +1111,4 @@ u32 stage5_boss_fire_loop1_form1_arm_guns_fixed_start_value = 24;
 
 u32 stage5_boss_fire_loop1_form1_horn_start_value = 20;
 
-u32 D_0028DA14 = 18;
+u32 stage5_loop1_rage_preset_size = sizeof(Form1RageSettings);

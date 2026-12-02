@@ -177,15 +177,12 @@ void twin_boss_rage_third_volley(void) {
 }
 
 s32 rng_next_unsigned();
-extern u16 D_00264550[];
-extern u32 D_0028D9F4;
-
 void twin_boss_fire_attack_b_start(void) {
     s32 sum;
 
-    reg_a0 = (u8 *) D_00264550;
-    reg_a1 = reg_a4 + 2;
-    reg_d0.w = ((u32) D_0028D9F4 >> 1) - 1;
+    reg_a0 = (u8 *)&stage5_splitting_shot_preset;
+    reg_a1 = (u8 *)FORM3_B(reg_a4);
+    reg_d0.w = ((u32) stage5_splitting_shot_preset_size >> 1) - 1;
     do {
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         reg_a0 += 2;
@@ -257,19 +254,16 @@ void twin_boss_fire_attack_b(void) {
     boss_attack_stop();
 }
 
-extern u16 D_00264560[];
-extern u32 D_0028D9F8;
-
 void twin_boss_fire_attack_c_start(void) {
-    reg_a0 = (u8 *) D_00264560;
-    reg_a1 = reg_a4 + 2;
-    reg_d0.w = ((u32) D_0028D9F8 >> 1) - 1;
+    reg_a0 = (u8 *)&stage5_mirrored_fans_preset.settings;
+    reg_a1 = (u8 *)FORM3_C(reg_a4);
+    reg_d0.w = ((u32) stage5_mirrored_fans_preset_size >> 1) - 1;
     do {
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         reg_a0 += 2;
         reg_a1 += 2;
     } while ((s16)(--reg_d0.h[0]) >= 0);
-    FORM3_C(reg_a4)->other_0C.h = 0x404;
+    ((Form3C *)reg_a4)->shot_pause.h = 0x404;
 }
 
 s32 enemy_switch_target_player();
@@ -342,10 +336,10 @@ block_9:
                 reg_d6.h[0] = 0xFFEA;
                 twin_boss_attack_c_fire();
             }
-            FORM3_C(reg_a4)->other_0C.b[1] -= 1;
+            ((Form3C *)reg_a4)->shot_pause.t.count -= 1;
             var_a1 = (s16 *)(reg_a4 + 0xD);
-            if (FORM3_C(reg_a4)->other_0C.b[1] == 0) {
-                FORM3_C(reg_a4)->other_0C.b[1] = (u8) FORM3_C(reg_a4)->other_0C.b[0];
+            if (((Form3C *)reg_a4)->shot_pause.t.count == 0) {
+                ((Form3C *)reg_a4)->shot_pause.t.count = (u8) ((Form3C *)reg_a4)->shot_pause.t.reload;
                 FORM3_C(reg_a4)->shot.t.count = 4U;
             }
             var_a0 = (u8 *)(reg_a4);
@@ -369,14 +363,11 @@ block_13:
 
 s32 rng_next_masked();
 s32 rng_next_0_to_2();
-extern u16 D_00264570[];
-extern u32 D_0028D9FC;
-
 void twin_boss_fire_spiral_start(void) {
     u16 *temp_a0;
-    reg_a0 = (u8 *)(D_00264570);
-    reg_a1 = (u8 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028D9FC >> 1) - 1;
+    reg_a0 = (u8 *)&stage5_accelerating_spiral_preset.settings;
+    reg_a1 = (u8 *)FORM3_D(reg_a4);
+    reg_d0.w = ((u32) stage5_accelerating_spiral_preset_size >> 1) - 1;
     do {
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         temp_a0 = (u16 *)(reg_a0 + 2);
@@ -529,14 +520,11 @@ next_2:
     }
 }
 
-extern u16 D_00264590[];
-extern u32 D_0028DA00;
-
 void twin_boss_fire_rage_start(void) {
     u16 *temp_a0;
-    reg_a0 = (u8 *)(D_00264590);
-    reg_a1 = (u8 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028DA00 >> 1) - 1;
+    reg_a0 = (u8 *)&stage5_three_volleys_preset.settings;
+    reg_a1 = (u8 *)FORM3_RAGE(reg_a4);
+    reg_d0.w = ((u32) stage5_three_volleys_preset_size >> 1) - 1;
     do {
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         temp_a0 = (u16 *)(reg_a0 + 2);
@@ -644,14 +632,11 @@ next_9:
     return;
 }
 
-extern u16 D_00264530[];
-extern u32 D_0028D9EC;
-
 void twin_boss_fire_stinger_start(void) {
     u16 *temp_a0;
-    reg_a0 = (u8 *)(D_00264530);
-    reg_a1 = (u8 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028D9EC >> 1) - 1;
+    reg_a0 = (u8 *)&stage5_stinger_preset;
+    reg_a1 = (u8 *)STINGER(reg_a4);
+    reg_d0.w = ((u32) stage5_stinger_preset_size >> 1) - 1;
     do {
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         temp_a0 = (u16 *)(reg_a0 + 2);
@@ -803,13 +788,10 @@ next_23:;
     }
 }
 
-extern u16 D_00264800[];
-extern u32 D_0028DA14;
-
 void twin_boss_fire_form1_rage_start(void) {
-    (*(u16 **)&reg_a0) = D_00264800;
-    reg_a1 = reg_a4 + 2;
-    reg_d0.w = ((u32) D_0028DA14 >> 1) - 1;
+    (*(u16 **)&reg_a0) = (u16 *)&stage5_loop1_rage_preset.settings;
+    reg_a1 = (u8 *)FORM1_RAGE(reg_a4);
+    reg_d0.w = ((u32) stage5_loop1_rage_preset_size >> 1) - 1;
     do {
         *(*(u16 **)&reg_a1) = *((u16 *)reg_a0);
         (*(u16 **)&reg_a0) += 1;
@@ -921,13 +903,10 @@ void twin_boss_jet_fire(void) {
     bullet_fire256_direct();
 }
 
-extern u16 D_00264390[];
-extern u32 D_0028D9E4;
-
 void twin_boss_fire_jet_start(void) {
-    (*(u16 **)&reg_a0) = D_00264390;
-    (*(u16 **)&reg_a1) = (u16 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028D9E4 >> 1) - 1;
+    (*(u16 **)&reg_a0) = (u16 *)&stage5_jet_preset.settings;
+    (*(u16 **)&reg_a1) = (u16 *)JET(reg_a4);
+    reg_d0.w = ((u32) stage5_jet_preset_size >> 1) - 1;
     do {
         *(*(u16 **)&reg_a1) = *((u16 *)reg_a0);
         (*(u16 **)&reg_a0) += 1;

@@ -1334,13 +1334,10 @@ void stage5_boss_jet_fire(void) {
     bullet_fire256_direct();
 }
 
-extern u16 D_00264390[];
-extern u32 D_0028D9E4;
-
 void stage5_boss_fire_form2_jet_start(void) {
-    (*(u16 **)&reg_a0) = D_00264390;
-    (*(u16 **)&reg_a1) = (u16 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028D9E4 >> 1) - 1;
+    (*(u16 **)&reg_a0) = (u16 *)&stage5_jet_preset.settings;
+    (*(u16 **)&reg_a1) = (u16 *)JET(reg_a4);
+    reg_d0.w = ((u32) stage5_jet_preset_size >> 1) - 1;
     do {
         *(*(u16 **)&reg_a1) = *((u16 *)reg_a0);
         (*(u16 **)&reg_a0) += 1;
@@ -1590,14 +1587,11 @@ fire_at_active_player:
     }
 }
 
-extern u16 D_00264530[];
-extern u32 D_0028D9EC;
-
 void stage5_boss_fire_form2_stinger_start(void) {
     u16 *temp_a0;
-    reg_a0 = (u8 *)(D_00264530);
-    reg_a1 = (u8 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028D9EC >> 1) - 1;
+    reg_a0 = (u8 *)&stage5_stinger_preset;
+    reg_a1 = (u8 *)STINGER(reg_a4);
+    reg_d0.w = ((u32) stage5_stinger_preset_size >> 1) - 1;
     do {
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         temp_a0 = (u16 *)(reg_a0 + 2);
@@ -1907,13 +1901,10 @@ void stage5_boss_form3_b_fire(void) {
     } while ((s16)(--reg_d7.h[0]) >= 0);
 }
 
-extern u16 D_00264550[];
-extern u32 D_0028D9F4;
-
 void stage5_boss_fire_form3_attack_b_start(void) {
-    (*(u16 **)&reg_a0) = D_00264550;
-    (*(u16 **)&reg_a1) = (u16 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028D9F4 >> 1) - 1;
+    (*(u16 **)&reg_a0) = (u16 *)&stage5_splitting_shot_preset;
+    (*(u16 **)&reg_a1) = (u16 *)FORM3_B(reg_a4);
+    reg_d0.w = ((u32) stage5_splitting_shot_preset_size >> 1) - 1;
     do {
         *(*(u16 **)&reg_a1) = *((u16 *)reg_a0);
         (*(u16 **)&reg_a0) += 1;
@@ -2024,19 +2015,16 @@ void stage5_boss_form3_c_fire(void) {
     bullet_fire256_direct();
 }
 
-extern u16 D_00264560[];
-extern u32 D_0028D9F8;
-
 void stage5_boss_fire_form3_attack_c_start(void) {
-    (*(u16 **)&reg_a0) = D_00264560;
-    (*(u16 **)&reg_a1) = (u16 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028D9F8 >> 1) - 1;
+    (*(u16 **)&reg_a0) = (u16 *)&stage5_mirrored_fans_preset.settings;
+    (*(u16 **)&reg_a1) = (u16 *)FORM3_C(reg_a4);
+    reg_d0.w = ((u32) stage5_mirrored_fans_preset_size >> 1) - 1;
     do {
         *(*(u16 **)&reg_a1) = *((u16 *)reg_a0);
         (*(u16 **)&reg_a0) += 1;
         (*(u16 **)&reg_a1) += 1;
     } while ((s16)(--reg_d0.h[0]) >= 0);
-    FORM3_C(reg_a4)->other_0C.sh = 0x404;
+    ((Form3C *)reg_a4)->shot_pause.sh = 0x404;
 }
 
 
@@ -2103,10 +2091,10 @@ block_9:
                 reg_d6.h[0] = 0xFFEA;
                 stage5_boss_form3_c_fire();
             }
-            FORM3_C(reg_a4)->other_0C.b[1] -= 1;
+            ((Form3C *)reg_a4)->shot_pause.t.count -= 1;
             var_a1 = (s16 *)(reg_a4 + 0xD);
-            if (FORM3_C(reg_a4)->other_0C.b[1] == 0) {
-                FORM3_C(reg_a4)->other_0C.b[1] = (u8) FORM3_C(reg_a4)->other_0C.b[0];
+            if (((Form3C *)reg_a4)->shot_pause.t.count == 0) {
+                ((Form3C *)reg_a4)->shot_pause.t.count = (u8) ((Form3C *)reg_a4)->shot_pause.t.reload;
                 FORM3_C(reg_a4)->shot.t.count = 4U;
             }
             var_a0 = (u8 *)(reg_a4);
@@ -2125,14 +2113,11 @@ block_13:
 }
 
 s32 rng_next_0_to_2();
-extern u16 D_00264570[];
-extern u32 D_0028D9FC;
-
 void stage5_boss_fire_form3_spiral_start(void) {
     u16 *temp_a0;
-    reg_a0 = (u8 *)(D_00264570);
-    reg_a1 = (u8 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028D9FC >> 1) - 1;
+    reg_a0 = (u8 *)&stage5_accelerating_spiral_preset.settings;
+    reg_a1 = (u8 *)FORM3_D(reg_a4);
+    reg_d0.w = ((u32) stage5_accelerating_spiral_preset_size >> 1) - 1;
     do {
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         temp_a0 = (u16 *)(reg_a0 + 2);
@@ -2344,14 +2329,11 @@ void stage5_boss_form3_rage_third_volley(void) {
     }
 }
 
-extern u16 D_00264590[];
-extern u32 D_0028DA00;
-
 void stage5_boss_fire_form3_rage_start(void) {
     u16 *temp_a0;
-    reg_a0 = (u8 *)(D_00264590);
-    reg_a1 = (u8 *)(reg_a4 + 2);
-    reg_d0.w = ((u32) D_0028DA00 >> 1) - 1;
+    reg_a0 = (u8 *)&stage5_three_volleys_preset.settings;
+    reg_a1 = (u8 *)FORM3_RAGE(reg_a4);
+    reg_d0.w = ((u32) stage5_three_volleys_preset_size >> 1) - 1;
     do {
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         temp_a0 = (u16 *)(reg_a0 + 2);
@@ -2543,8 +2525,12 @@ u16 stage5_boss_fire_form2_mouth_start_table[8] = {
     0x2080, 0x2727, 0x0600, 0x0000, 0x000B, 0x0006, 0x0004, 0x0006,
 };
 
-u16 D_00264390[8] = {
-    0x2080, 0x3B3B, 0x0320, 0x0000, 0x0013, 0x0013, 0x0014, 0x0000,
+JetPreset stage5_jet_preset = {
+    {
+        { 0x2080 }, { 0x3B3B }, 0x20, 3,
+        0, 0x13, 0x13, 0x14,
+    },
+    { 0 },
 };
 
 u8 stage5_boss_fire_form2_jet_table[32] = {
@@ -2591,30 +2577,47 @@ Stage5HornPair stage5_horn_spread_16[5] = {
     { { 0x06C0, -0x06C0, 0, -16 }, { 0x06C0, 0x06C0, 0, 16 } },
 };
 
-u16 D_00264530[8] = {
-    0x6080, 0x4F4F, 0x0500, 0x0000, 0x000C, 0x000A, 0x0017, 0x0003,
+Form2MouthSettings stage5_stinger_preset = {
+    { 0x6080 }, { 0x4F4F }, 0, 5,
+    { 0, 0xC }, { 0xA, 0x17 }, 3, 0,
 };
 
 u16 stage5_boss_fire_form3_attack_a_start_table[8] = {
     0x1080, 0x4545, 0x0300, 0x0009, 0x0007, 0x0007, 0x0001, 0x0000,
 };
 
-u16 D_00264550[8] = {
-    0x1080, 0x7777, 0x0500, 0x0006, 0x001C, 0x0003, 0x0016, 0x0200,
+Form3BSettings stage5_splitting_shot_preset = {
+    { 0x1080 }, { 0x7777 }, 0, 5,
+    { 6, 0x1C }, { 3, 0x16 }, 0, 2,
 };
 
-u16 D_00264560[8] = {
-    0x1080, 0xB3B3, 0x0100, 0x0013, 0x0003, 0x0000, 0x0000, 0x0000,
+Form3CPreset stage5_mirrored_fans_preset = {
+    {
+        { 0x1080 }, { 0xB3B3 }, 0, 1,
+        { 0x13, 3 },
+    },
+    { 0 },
 };
 
-u16 D_00264570[16] = {
-    0x20E0, 0x3B3B, 0x3B3B, 0x0750, 0xFFF9, 0x0022, 0x0001, 0x0101,
-    0x0002, 0x0B0B, 0x0001, 0x0012, 0x0000, 0x0000, 0x0000, 0x0000,
+Form3DPreset stage5_accelerating_spiral_preset = {
+    {
+        { 0x20E0 }, { 0x3B3B }, { 0x3B3B }, 0x50,
+        7, { 0xFFF9, 0x22 }, 1, 0,
+        { 0x101 }, 2, { 0xB0B }, 1,
+        0x12, 0, 0, 0,
+    },
+    { 0 },
 };
 
-u16 D_00264590[16] = {
-    0x0104, 0x2003, 0x4004, 0x3030, 0x000A, 0x000B, 0xFFFA, 0x001B,
-    0x0005, 0x000B, 0x00FE, 0x00FA, 0x0003, 0x0100, 0x0100, 0x0000,
+Form3RagePreset stage5_three_volleys_preset = {
+    {
+        { { 0x0104 }, { 0x2003 }, { 0x4004 } },
+        { 0x3030 },
+        { { 0xA, 0xB }, { 0xFFFA, 0x1B }, { 5, 0xB } },
+        { { 0xFE, 0 }, { 0xFA, 0 }, { 3, 0 } },
+        0x100, 0x100,
+    },
+    { 0 },
 };
 
 u32 stage5_boss_fire_form1_arm_guns_aimed_start_value = 0x16;
@@ -2629,18 +2632,18 @@ u32 stage5_boss_fire_form1_rage_start_value = 0x12;
 
 u32 stage5_boss_fire_form2_mouth_start_value = 0x10;
 
-u32 D_0028D9E4 = 0xE;
+u32 stage5_jet_preset_size = sizeof(JetSettings);
 
 u32 stage5_boss_fire_form2_horn_start_value = 0x12;
 
-u32 D_0028D9EC = 0x10;
+u32 stage5_stinger_preset_size = sizeof(Form2MouthSettings);
 
 u32 stage5_boss_fire_form3_attack_a_start_value = 0xE;
 
-u32 D_0028D9F4 = 0x10;
+u32 stage5_splitting_shot_preset_size = sizeof(Form3BSettings);
 
-u32 D_0028D9F8 = 0xA;
+u32 stage5_mirrored_fans_preset_size = sizeof(Form3CSettings);
 
-u32 D_0028D9FC = 0x1C;
+u32 stage5_accelerating_spiral_preset_size = sizeof(Form3DSettings);
 
-u32 D_0028DA00 = 0x1E;
+u32 stage5_three_volleys_preset_size = sizeof(Form3RageSettings);
