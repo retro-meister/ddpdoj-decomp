@@ -96,6 +96,16 @@ typedef struct {
 
 extern TallyBlackFade g_tally_black_fade;
 
+typedef struct {
+    u16 count;
+    FadeTargetRun runs[1];
+    /* 0x0E */ u16 unused_0E;
+} SingleTargetFade;
+
+extern SingleTargetFade stage5_midboss3_defeat_glow;
+extern SingleTargetFade stage5_midboss4_defeat_glow;
+extern SingleTargetFade stage5_midboss5_defeat_glow;
+
 extern TwoPaletteFade g_logo_palette_fade;
 extern TwoPaletteFade g_startup_palette_fade;
 

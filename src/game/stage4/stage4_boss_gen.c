@@ -3013,7 +3013,7 @@ u8 stage4_wave_cannon_table_3[64] = {
     0x00, 0x00, 0xE5, 0x1D, 0x00, 0x00, 0xE6, 0x1D, 0x00, 0x00, 0xE7, 0x1D, 0x00, 0x00, 0x00, 0x00,
 };
 
-CannonTargetFade wave_cannon_charge_fade = {
+SingleTargetFade wave_cannon_charge_fade = {
     1,
     {
         {0, 0x04C0, {POINTER_SLOT(3)}, 0x001F, 0x0008},
@@ -3021,7 +3021,7 @@ CannonTargetFade wave_cannon_charge_fade = {
     0,
 };
 
-CannonTargetFade wave_cannon_defeat_glow = {
+SingleTargetFade wave_cannon_defeat_glow = {
     1,
     {
         {0, 0x04C0, {POINTER_SLOT(3)}, 0x001F, 0x0018},

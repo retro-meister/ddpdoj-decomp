@@ -240,9 +240,6 @@ extern u16 stage1_midboss_entities[];
 extern u16 stage1_midboss_fade_script[];
 extern u16 D_00263030[];
 extern u16 D_00263A50[];
-extern u16 D_00265B60[];
-extern u16 D_00265F60[];
-extern u16 D_00266330[];
 
 
 void task_table_init(void);
@@ -3784,9 +3781,9 @@ void stage3_midboss_pointers_store(void) {
 
 
 void pointers_store_part_6(void) {
-    STORE_POINTER(D_00265B60 + 91, boss_destruction_glow_colors);
-    STORE_ARCADE_ADDRESS(D_00265F60 + 3, boss_destruction_glow_colors);
-    STORE_ARCADE_ADDRESS(D_00266330 + 3, boss_destruction_glow_colors);
+    STORE_POINTER(stage5_midboss3_defeat_glow.runs[0].palette, boss_destruction_glow_colors);
+    STORE_ARCADE_ADDRESS(stage5_midboss4_defeat_glow.runs[0].palette, boss_destruction_glow_colors);
+    STORE_ARCADE_ADDRESS(stage5_midboss5_defeat_glow.runs[0].palette, boss_destruction_glow_colors);
 }
 
 extern void entity_draw_layer1_keep(void);

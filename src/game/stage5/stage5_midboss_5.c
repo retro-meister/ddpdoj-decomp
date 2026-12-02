@@ -1,3 +1,4 @@
+#include "fade.h"
 #include "black_label.h"
 #include "common.h"
 #include "arcade_gameplay.h"
@@ -489,7 +490,6 @@ s32 ground_speeds_request();
 s32 fade_out_and_release();
 s32 score_add_no_chain();
 s32 score_add();
-extern u8 D_00266330[];
 extern u16 g_enemy_signal_4;
 extern u16 g_enemy_signal_3;
 extern u16 g_enemies_stopped;
@@ -545,7 +545,7 @@ void stage5_midboss5_main() {
                 ground_speeds_request();
                 reg_d0.w = 6;
                 stage5_midboss5_set_move();
-                reg_a0 = D_00266330;
+                reg_a0 = (u8 *)&stage5_midboss5_defeat_glow;
                 fade_out_and_release();
                 goto normal_palette;
             }
@@ -1271,8 +1271,8 @@ s32 rng_next();
 s32 bullet_cancel_with_flags();
 s32 vibration_start_pad1();
 s32 vibration_start_pad2();
-extern u16 stage5_midboss5_dying_table[];
-extern u16 stage5_midboss5_dying_table_2[];
+extern MidbossBlastList6 stage5_midboss5_dying_table;
+extern MidbossBlastList6 stage5_midboss5_dying_table_2;
 
 void stage5_midboss5_dying(void) {
     u16 temp_a0_2;
@@ -1293,7 +1293,7 @@ void stage5_midboss5_dying(void) {
             if (STAGE5_MIDBOSS5_DAMAGE(reg_a6)->blast_timer.b.countdown == 0) {
                 reg_d2.h[1] = ENTITY(reg_a6)->y.h;
                 reg_d2.h[0] = ENTITY(reg_a6)->x.h;
-                reg_a1 = (u8 *)(stage5_midboss5_dying_table_2);
+                reg_a1 = (u8 *)&stage5_midboss5_dying_table_2;
                 midboss_explode_by_table();
                 rng_next();
                 reg_d0.b[0] = (s8) reg_d0.b[0] * 2;
@@ -1330,7 +1330,7 @@ void stage5_midboss5_dying(void) {
             if ((s32) reg_tmp.b[0] <= 0) {
                 STAGE5_MIDBOSS5_DAMAGE(reg_a6)->blast_timer.b.countdown = (u8) STAGE5_MIDBOSS5_DAMAGE(reg_a6)->blast_timer.b.interval;
                 sfx_explosion_air_medium();
-                reg_a1 = (u8 *)(stage5_midboss5_dying_table);
+                reg_a1 = (u8 *)&stage5_midboss5_dying_table;
                 reg_a1 += STAGE5_MIDBOSS5_DAMAGE(reg_a6)->blast;
                 reg_d1.h[0] = *(u16 *)reg_a1;
                 reg_a1 += 2;
@@ -2105,24 +2105,32 @@ u8 D_00266270[32] = {
     0xA0, 0x02, 0xE0, 0x00, 0x60, 0x03, 0xA0, 0xFF, 0x00, 0x04, 0x80, 0xFE, 0x60, 0x04, 0x60, 0xFD,
 };
 
-u16 stage5_midboss5_dying_table[40] = {
-    0x0000, 0x0008, 0x0000, 0x0800, 0x0400, 0x0000, 0x0000, 0x0085,
-    0x0000, 0x0000, 0x0200, 0x0000, 0x0000, 0x008D, 0x0000, 0xF800,
-    0x0000, 0x0000, 0x0000, 0x0008, 0x0040, 0xF000, 0xFC00, 0x0000,
-    0x0000, 0x0085, 0x0000, 0xE800, 0xFC00, 0x0000, 0x0000, 0x008D,
-    0x0000, 0xE800, 0x0800, 0x0000, 0xFFFF, 0x0000, 0x0000, 0x0000,
+MidbossBlastList6 stage5_midboss5_dying_table = {
+    {
+        {0, 0x0008, 0, 2048, 1024, 0},
+        {0, 0x0085, 0, 0, 512, 0},
+        {0, 0x008D, 0, -2048, 0, 0},
+        {0, 0x0008, 0x0040, -4096, -1024, 0},
+        {0, 0x0085, 0, -6144, -1024, 0},
+        {0, 0x008D, 0, -6144, 2048, 0},
+    },
+    0xFFFF, {0},
 };
 
-u16 stage5_midboss5_dying_table_2[40] = {
-    0x0002, 0x0008, 0x0000, 0x0800, 0x0400, 0x0000, 0x0004, 0x0085,
-    0x0000, 0x0000, 0x0200, 0x0000, 0x0000, 0x008D, 0x0000, 0xF800,
-    0x0000, 0x0000, 0x0006, 0x0008, 0x0040, 0xF000, 0xFC00, 0x0000,
-    0x0008, 0x0085, 0x0000, 0xE800, 0xFC00, 0x0000, 0x000A, 0x008D,
-    0x0000, 0xE800, 0x0800, 0x0000, 0xFFFF, 0x0000, 0x0000, 0x0000,
+MidbossBlastList6 stage5_midboss5_dying_table_2 = {
+    {
+        {2, 0x0008, 0, 2048, 1024, 0},
+        {4, 0x0085, 0, 0, 512, 0},
+        {0, 0x008D, 0, -2048, 0, 0},
+        {6, 0x0008, 0x0040, -4096, -1024, 0},
+        {8, 0x0085, 0, -6144, -1024, 0},
+        {10, 0x008D, 0, -6144, 2048, 0},
+    },
+    0xFFFF, {0},
 };
 
-u8 D_00266330[16] = {
-    0x01, 0x00, 0x00, 0x00, 0x80, 0x04, 0x03, 0x00, 0x04, 0x00, 0x1F, 0x00, 0x09, 0x00, 0x00, 0x00,
+SingleTargetFade stage5_midboss5_defeat_glow = {
+    1, {{0, 0x0480, {POINTER_SLOT(3)}, 31, 9}}, 0,
 };
 
 u8 stage5_midboss5_small_missile_start_table[32] = {

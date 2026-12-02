@@ -52,4 +52,28 @@ typedef struct {
 #define BLAST_SHORT(kind, flip, start_y, start_x) kind, flip, start_y, start_x      /* four words */
 #define BLAST_END -1
 
+typedef struct {
+    u16 delay, kind, flip;
+    s16 start_y, start_x;
+    u16 move;
+} MidbossBlast;
+
+typedef struct {
+    MidbossBlast blasts[10];
+    u16 end;
+    /* 0x7A */ u16 unused_7A[3];
+} MidbossBlastList10;
+
+typedef struct {
+    MidbossBlast blasts[14];
+    u16 end;
+    /* 0xAA */ u16 unused_AA[3];
+} MidbossBlastList14;
+
+typedef struct {
+    MidbossBlast blasts[6];
+    u16 end;
+    /* 0x4A */ u16 unused_4A[3];
+} MidbossBlastList6;
+
 #endif
