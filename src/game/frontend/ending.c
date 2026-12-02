@@ -1,3 +1,4 @@
+#include "fade.h"
 #include "player_tables.h"
 #include "spare_entities.h"
 #include "common.h"
@@ -177,7 +178,7 @@ void picture_change_request(void) {
 
 #ifndef DEATH_LABEL
 s32 fade_in();
-extern u16 *picture_change_update_table[];
+extern EndingPictureBlackFade *picture_change_update_table[];
 
 void picture_change_update(void) {
     if (g_ending.sequence.picture_phase == 0) goto picture_update_done;

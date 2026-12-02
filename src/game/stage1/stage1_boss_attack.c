@@ -678,7 +678,7 @@ void stage1_boss_main_gun_shoot() {
     }
 }
 
-extern u8 D_0028DC38[];
+extern u8 main_gun_reload_by_level[];
 
 void stage1_boss_fire_right_main_gun_start(void) {
     MAIN_GUN(reg_a4)->wait = 0x38;
@@ -694,7 +694,7 @@ void stage1_boss_fire_right_main_gun_start(void) {
     MAIN_GUN(reg_a4)->unused_12 = 0;
     stage1_boss_main_gun_pace_set();
     boss_level_get_from_58();
-    MAIN_GUN(reg_a4)->spare.t.reload = *(D_0028DC38 + reg_d0.b[0]);
+    MAIN_GUN(reg_a4)->spare.t.reload = main_gun_reload_by_level[reg_d0.b[0]];
     stage1_boss_fire_right_main_gun();
 }
 
@@ -753,7 +753,7 @@ void stage1_boss_fire_left_main_gun_start(void) {
     MAIN_GUN(reg_a4)->unused_12 = 0;
     stage1_boss_main_gun_pace_set();
     boss_level_get_from_58();
-    MAIN_GUN(reg_a4)->spare.t.reload = *(D_0028DC38 + reg_d0.b[0]);
+    MAIN_GUN(reg_a4)->spare.t.reload = main_gun_reload_by_level[reg_d0.b[0]];
     stage1_boss_fire_left_main_gun();
 }
 
@@ -1411,6 +1411,6 @@ block_5:
     }
 }
 
-u8 D_0028DC38[8] = {
+u8 main_gun_reload_by_level[8] = {
     0x0B, 0x0A, 0x09, 0x08, 0x07, 0x06, 0x05, 0x04,
 };

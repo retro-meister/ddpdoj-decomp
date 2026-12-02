@@ -29,8 +29,6 @@ extern u16 stage2_boss_enter_flash[];
 extern u16 stage3_boss_enter_flash[];
 extern u16 stage3_boss_final_flash[];
 extern u16 stage3_boss_final_fade[];
-extern u16 stage1_boss_blast_flash[];
-extern u16 stage1_boss_final_flash[];
 extern u16 stage1_boss_enter_flash[];
 extern u16 stage4_boss_flash_palettes[];
 extern u16 stage4_boss_fade_palettes[];
@@ -223,7 +221,7 @@ void startup_pointers_store_a(void) {
     STORE_ARCADE_ADDRESS(stage3_boss_final_fade + 15, boss_destruction_glow_colors);
 }
 
-extern u16 D_00244930[];
+extern u16 stage1_boss_background_flash_colors[];
 extern u16 stage4_boss_flash_palettes_at_11[];
 extern u16 stage1_boss_palette[32];
 extern u8 stage4_boss_enter_flash_at_4[];
@@ -232,13 +230,13 @@ extern u8 stage4_boss_enter_flash_at_18[];
 
 
 void startup_pointers_store_b(void) {
-    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash + 4, ((u16 *)stage1_boss_palette));
-    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash + 11, stage1_boss_entrance_colors);
-    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash + 18, stage1_boss_entrance_colors);
-    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash + 25, stage1_boss_entrance_colors);
-    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash + 32, D_00244930);
-    STORE_ARCADE_ADDRESS(stage1_boss_final_flash + 4, boss_flash_restore_colors);
-    STORE_ARCADE_ADDRESS(stage1_boss_final_flash + 11, D_00244930);
+    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash.runs[0].palette, ((u16 *)stage1_boss_palette));
+    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash.runs[1].palette, stage1_boss_entrance_colors);
+    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash.runs[2].palette, stage1_boss_entrance_colors);
+    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash.runs[3].palette, stage1_boss_entrance_colors);
+    STORE_ARCADE_ADDRESS(stage1_boss_blast_flash.runs[4].palette, stage1_boss_background_flash_colors);
+    STORE_ARCADE_ADDRESS(stage1_boss_final_flash.runs[0].palette, boss_flash_restore_colors);
+    STORE_ARCADE_ADDRESS(stage1_boss_final_flash.runs[1].palette, stage1_boss_background_flash_colors);
     STORE_ARCADE_ADDRESS(stage1_boss_enter_flash + 4, ((u16 *)stage1_boss_palette));
     STORE_ARCADE_ADDRESS(stage1_boss_enter_flash + 11, stage1_boss_entrance_colors);
     STORE_ARCADE_ADDRESS(stage1_boss_enter_flash + 18, stage1_boss_entrance_colors);

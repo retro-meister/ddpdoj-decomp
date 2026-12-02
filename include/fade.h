@@ -109,6 +109,24 @@ extern SingleTargetFade stage5_midboss5_defeat_glow;
 extern TwoPaletteFade g_logo_palette_fade;
 extern TwoPaletteFade g_startup_palette_fade;
 
+typedef struct {
+    u16 count;
+    FadePaletteRun runs[5];
+} Stage1BlastFade;
+extern Stage1BlastFade stage1_boss_blast_flash;
+
+typedef struct {
+    u16 count;
+    FadePaletteRun runs[2];
+} Stage1FinalFade;
+extern Stage1FinalFade stage1_boss_final_flash;
+
+typedef struct {
+    u16 count;
+    FadeToBlackRun runs[2];
+    /* 0x12 */ u16 unused_12[7];
+} EndingPictureBlackFade;
+
 extern u16 palette_black[32];
 extern u16 palette_white[32];
 

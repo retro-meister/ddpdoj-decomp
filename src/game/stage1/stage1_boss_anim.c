@@ -1,3 +1,4 @@
+#include "fade.h"
 #include "common.h"
 #include "black_label.h"
 #include "entity.h"
@@ -263,17 +264,21 @@ u16 stage1_boss_final_blasts[] = {
     0xFFFF,
 };
 
-u16 stage1_boss_blast_flash[] = {
-    0x0005, 0x7FFF, 0x0000, 0x04C0, 0x0004, 0x0005, 0x001F, 0x0002,
-    0x7FFF, 0x0000, 0x0540, 0x000B, 0x000C, 0x001F, 0x0002, 0x7FFF,
-    0x0000, 0x0580, 0x0012, 0x0013, 0x001F, 0x0002, 0x7FFF, 0x0000,
-    0x05C0, 0x0019, 0x001A, 0x001F, 0x0002, 0x7FFF, 0x0008, 0x0500,
-    0x0020, 0x0021, 0x001F, 0x0002,
+Stage1BlastFade stage1_boss_blast_flash = {
+    5, {
+        {0x7FFF, 0x0000, 0x04C0, {0x0004, 0x0005}, 0x001F, 0x0002},
+        {0x7FFF, 0x0000, 0x0540, {0x000B, 0x000C}, 0x001F, 0x0002},
+        {0x7FFF, 0x0000, 0x0580, {0x0012, 0x0013}, 0x001F, 0x0002},
+        {0x7FFF, 0x0000, 0x05C0, {0x0019, 0x001A}, 0x001F, 0x0002},
+        {0x7FFF, 0x0008, 0x0500, {0x0020, 0x0021}, 0x001F, 0x0002},
+    },
 };
 
-u16 stage1_boss_final_flash[] = {
-    0x0002, 0x7FFF, 0x0000, 0x0780, 0x0004, 0x0005, 0x001F, 0x0004,
-    0x7FFF, 0x0008, 0x0500, 0x000B, 0x000C, 0x001F, 0x0004,
+Stage1FinalFade stage1_boss_final_flash = {
+    2, {
+        {0x7FFF, 0x0000, 0x0780, {0x0004, 0x0005}, 0x001F, 0x0004},
+        {0x7FFF, 0x0008, 0x0500, {0x000B, 0x000C}, 0x001F, 0x0004},
+    },
 };
 
 u16 stage1_boss_spin_levels[] = {
@@ -813,8 +818,8 @@ finish_boss_burst:
         boss_flash_running();
         if (cond_flag == 0) {
             g_slowdown_timer = 0xA;
-            if (GAME_RULE(0, 1)) stage1_boss_final_flash[7] = 3;
-            reg_a0 = ((u8 *)stage1_boss_final_flash);
+            if (GAME_RULE(0, 1)) stage1_boss_final_flash.runs[0].speed = 3;
+            reg_a0 = ((u8 *)&stage1_boss_final_flash);
             fade_in_and_release();
             reg_d0.w = 2;
             boss_part_hide();
@@ -927,7 +932,7 @@ finish_boss_burst:
                 EXPLODE(reg_a4)->toggle &= 1;
                 if (EXPLODE(reg_a4)->toggle == 0) {
                     g_slowdown_timer = 0xA;
-                    reg_a0 = ((u8 *)stage1_boss_blast_flash);
+                    reg_a0 = ((u8 *)&stage1_boss_blast_flash);
                     fade_in_and_release();
                     rng_next_unsigned();
                     reg_d1.b[0] = reg_d0.b[0];
