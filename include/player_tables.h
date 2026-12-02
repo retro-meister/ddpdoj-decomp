@@ -35,6 +35,41 @@ typedef struct {
 } OptionGlowFrame;
 
 typedef struct {
+    s16 offset_y, offset_x;
+    u16 draw, sprite, look;
+} OptionStartingSprite;
+
+typedef struct {
+    OptionStartingSprite first;
+    u16 turn_step;
+    union {
+        u32 retail_text_address;
+        struct { u16 other_0C, aim_direction; } words; /* 0x0C */
+    } aim;
+    PackedGameAddress active_frames;
+    u16 move, attributes, misc;
+    u16 second_flags;
+    OptionStartingSprite second;
+    PackedGameAddress reset_frames;
+    u16 second_aim;
+    /* 0x2C */ u16 other_2C[2];
+    u16 second_move, second_attributes, second_misc;
+    u16 input, animation_timer, frame_offset;
+    PackedGameAddress sprite_frames;
+    u16 speed_timer, restart_offset;
+    /* 0x44 */ u16 other_44;
+    u16 laser_sprite_offset;
+    /* 0x48 */ u16 other_48[2];
+    u16 movement_offset;
+    PackedGameAddress shadow_frames;
+    OptionGlowFrame shadow_sprites[2];
+    /* 0x5A */ u16 unused_5A[3];
+} OptionStartingStyle;
+
+extern OptionStartingStyle option_starting_styles[3];
+extern PackedGameAddress option_style_choices[4];
+
+typedef struct {
     OptionGlowFrame frames[3];
     /* 0x0C */ u16 unused_0C[2];
 } OptionGlowCycle;

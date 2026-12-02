@@ -292,7 +292,6 @@ void p2_options_update(void) {
 
 typedef void (*Fn)();
 
-extern u8 option_style_params[];
 extern u8 options_update_table[];
 extern u8 option_strong_params[];
 extern u8 option_hyper_params[];
@@ -323,7 +322,7 @@ next_20:
     reg_tmp.b[0] = *(u8 *)reg_a6;
     *(u8 *)reg_a6 |= 1;
     if (reg_tmp.b[0] & 1) goto next_100;
-    reg_a0 = (u8 *)option_style_params;
+    reg_a0 = (u8 *)option_style_choices;
     reg_d0.h[0] = *(u16 *)(reg_a4 + 0x5A);
     reg_d0.h[0] -= 2;
     reg_d0.h[0] *= 2;

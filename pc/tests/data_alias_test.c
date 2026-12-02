@@ -1,3 +1,4 @@
+#include "player_tables.h"
 #include "mounted_tank.h"
 #include "score_hud.h"
 #include "bullet_preset.h"
@@ -15,6 +16,8 @@ _Static_assert(sizeof(BossBarFlags) == 2 && offsetof(BossBarFlags, b.entering) =
 _Static_assert(sizeof(FrameTimer) == 2 && offsetof(FrameTimer, b.countdown) == 1, "HUD countdown byte");
 _Static_assert(sizeof(Stage3MidbossSetup) == 0xE0, "stage three midboss setup size");
 _Static_assert(offsetof(Stage3MidbossSetup, damage_script) == 0xCE, "stage three damage script relocation");
+_Static_assert(sizeof(OptionStartingStyle) == 96, "option starting style stride");
+_Static_assert(offsetof(OptionStartingStyle, shadow_frames) == 78, "option shadow frame relocation");
 _Static_assert(sizeof(GroundEntityInit) == 28, "ground Entity initializer");
 _Static_assert(sizeof(BattleshipSetup) == 0x110, "battleship setup size");
 _Static_assert(offsetof(BattleshipSetup, damage_animations) == 0xC4, "battleship damage triggers");
