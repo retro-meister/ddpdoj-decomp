@@ -19,7 +19,19 @@ typedef struct {
     u16 size; /* bits 0-8 height, bits 9-14 width / 16 */
 } ArcadeSprite;
 
-extern ArcadeSprite g_arcade_sprites[];
+#ifdef DEATH_LABEL
+#define ARCADE_SPRITE_CAPACITY 1200
+#else
+#define ARCADE_SPRITE_CAPACITY 512
+#endif
+
+typedef union {
+    ArcadeSprite entries[ARCADE_SPRITE_CAPACITY];
+    u8 bytes[sizeof(ArcadeSprite) * ARCADE_SPRITE_CAPACITY];
+} ArcadeSpriteList;
+
+extern ArcadeSpriteList g_arcade_sprite_list;
+
 
 extern SpriteImage *g_sprite_images; /* SPHED.PRS */
 extern u8 *g_sprite_pixels;          /* SPDAT.PRS */

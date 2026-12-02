@@ -1,3 +1,4 @@
+#include "arcade_sprite.h"
 #include "text_layer.h"
 #include "common.h"
 
@@ -76,10 +77,9 @@ void text_and_bg_layers_clear(void) {
     bg_layer_clear();
 }
 
-extern s32 g_arcade_sprites_as_s32_a[];
 
 void arcade_sprites_clear(void) {
-    (*(s32 **)&reg_a0) = g_arcade_sprites_as_s32_a;
+    reg_a0 = g_arcade_sprite_list.bytes;
     reg_d0.h[0] = MAIN_OR_DEATH_LABEL(0x4FF, 0xBB7);
     do {
         *(*(s32 **)&reg_a0) = 0;
@@ -142,21 +142,11 @@ void layers_clear_all(void) {
 /* .bss (the compiler lays these out in reverse) */
 BackgroundTileMap g_bg_layer;
 TextLayer g_text_layer;
-#ifdef DEATH_LABEL
-u8 g_arcade_sprites[12000];
-#else
-u8 g_arcade_sprites[5120];
-#endif
+ArcadeSpriteList g_arcade_sprite_list;
 s16 g_sprite_palette[1024];
 s16 g_bg_palette[1024];
 s32 g_text_palette[128];
 
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-
-PC_DATA_ALIAS(g_arcade_sprites_as_s32_a, g_arcade_sprites, 0x0);
-#endif
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
@@ -164,7 +154,7 @@ PC_DATA_ALIAS(g_arcade_sprites_as_s32_a, g_arcade_sprites, 0x0);
 const PcFrameRegion pc_screen_regions[] = {
     PC_FRAME_REGION(g_bg_layer),
     PC_FRAME_REGION(g_text_layer),
-    PC_FRAME_REGION(g_arcade_sprites),
+    PC_FRAME_REGION(g_arcade_sprite_list),
     PC_FRAME_REGION(g_sprite_palette),
     PC_FRAME_REGION(g_bg_palette),
     PC_FRAME_REGION(g_text_palette),

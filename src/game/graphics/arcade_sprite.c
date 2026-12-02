@@ -334,7 +334,7 @@ void arcade_sprite_draw(void) {
     u8 *pkt;
 
     count = 0;
-    p = g_arcade_sprites;
+    p = g_arcade_sprite_list.entries;
     prev = -1;
     buf = 0;
     while (1) {

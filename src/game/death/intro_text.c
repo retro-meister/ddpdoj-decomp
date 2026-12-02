@@ -1,3 +1,5 @@
+#include "gfx.h"
+#include "arcade_sprite.h"
 #include "common.h"
 #include "ending_data.h"
 
@@ -23,34 +25,8 @@ typedef struct {
     s32 glyphHeight;
 } TextScript;
 
-typedef struct {
-    s16 x0;
-    s16 x1;
-    s16 pad04[2];
-    s16 y0;
-    s16 y1;
-    s16 pad0C[2];
-    s16 u0;
-    s16 u1;
-    s16 pad14[2];
-    s16 v0;
-    s16 v1;
-    s16 pad1C[2];
-    s16 z;
-    s16 pad22;
-    s32 tex;
-    s32 clut;
-    s16 flags;
-    s16 attr;
-    u16 alpha;
-    s16 pad32;
-} GlyphQuad;
 
 void FlushCache(s32 mode);
-void *memset(void *dst, s32 value, u32 size);
-s32 sceGsExecLoadImage();
-s32 sceGsSetDefLoadImage();
-s32 sceGsSyncPath(s32 mode, u32 timeout);
 s32 rand(void);
 s32 text_layer_clear();
 s32 sprite_lists_build();
@@ -61,7 +37,6 @@ void text_queue_sjis_vertical(s16 x, s16 y, const char *text, u16 texturePage, u
 s32 text_flush();
 void gfx_draw_color_box(s32 x, s32 y, s32 w, s32 h, s32 depth, s32 alpha, s32 r, s32 g, s32 b);
 void quad_flush(void);
-s32 arcade_sprite_draw();
 void intro_picture_draw(TextScript *script);
 extern s8 intro_text_update_table[];
 extern u32 intro_picture_update_table[];
@@ -70,11 +45,8 @@ extern u16 ending_fade_in_09[];
 extern s32 g_tex_upload_tbp;
 extern s32 g_quad_count;
 extern TextScript intro_text_update_state;
-extern u8 g_arcade_sprites[12000];
 extern u8 g_splash_file_buf[];
 extern u8 g_noise_file_buf[];
-extern u8 g_gs_load_image_as_u8_a[];
-extern GlyphQuad g_quad_queue_as_GlyphQuad_a[];
 
 s32 four_digits_parse(u8 *digits) {
     return (digits[0] - '0') * 1000 + (digits[1] - '0') * 100 + (digits[2] - '0') * 10 + (digits[3] - '0');
@@ -86,9 +58,9 @@ s32 two_digits_parse(u8 *digits) {
 
 void intro_picture_upload(u8 *image) {
     g_tex_upload_tbp = 0x2240;
-    sceGsSetDefLoadImage(g_gs_load_image_as_u8_a, 0x2240, 8, 0x13, 0, 0, 0x200, 0x100);
+    sceGsSetDefLoadImage(&g_gs_load_image, 0x2240, 8, 0x13, 0, 0, 0x200, 0x100);
     FlushCache(0);
-    sceGsExecLoadImage(g_gs_load_image_as_u8_a, image + 0x200);
+    sceGsExecLoadImage(&g_gs_load_image, image + 0x200);
     sceGsSyncPath(0, 0);
 }
 
@@ -106,20 +78,20 @@ void intro_picture_draw(TextScript *script) {
         if (script->frame & 1) {
             shade = 0x80;
         }
-        g_quad_queue_as_GlyphQuad_a[0].attr = shade;
-        g_quad_queue_as_GlyphQuad_a[0].z = 1;
-        g_quad_queue_as_GlyphQuad_a[0].tex = 0x2240;
-        g_quad_queue_as_GlyphQuad_a[0].clut = 0x3836;
-        g_quad_queue_as_GlyphQuad_a[0].alpha = 0x80;
-        g_quad_queue_as_GlyphQuad_a[0].flags = 1;
-        g_quad_queue_as_GlyphQuad_a[0].x0 = 0xB0;
-        g_quad_queue_as_GlyphQuad_a[0].x1 = 0x1C0;
-        g_quad_queue_as_GlyphQuad_a[0].y0 = 0;
-        g_quad_queue_as_GlyphQuad_a[0].y1 = 0xE0;
-        g_quad_queue_as_GlyphQuad_a[0].u0 = 0x110;
-        g_quad_queue_as_GlyphQuad_a[0].v0 = 0;
-        g_quad_queue_as_GlyphQuad_a[0].u1 = 0x200;
-        g_quad_queue_as_GlyphQuad_a[0].v1 = 0xE0;
+        g_quad_queue[0].alpha = shade;
+        g_quad_queue[0].z = 1;
+        g_quad_queue[0].tbp = 0x2240;
+        g_quad_queue[0].cbp = 0x3836;
+        g_quad_queue[0].color = 0x80;
+        g_quad_queue[0].mode = 1;
+        g_quad_queue[0].x[0] = 0xB0;
+        g_quad_queue[0].x[1] = 0x1C0;
+        g_quad_queue[0].y[0] = 0;
+        g_quad_queue[0].y[1] = 0xE0;
+        g_quad_queue[0].u[0] = 0x110;
+        g_quad_queue[0].v[0] = 0;
+        g_quad_queue[0].u[1] = 0x200;
+        g_quad_queue[0].v[1] = 0xE0;
         g_quad_count = 1;
         quad_flush();
         intro_picture_upload(g_noise_file_buf);
@@ -130,20 +102,20 @@ void intro_picture_draw(TextScript *script) {
         }
         u = rand() % 0x110;
         v = rand() % 0x20;
-        g_quad_queue_as_GlyphQuad_a[0].attr = shade;
-        g_quad_queue_as_GlyphQuad_a[0].z = 1;
-        g_quad_queue_as_GlyphQuad_a[0].tex = 0x2240;
-        g_quad_queue_as_GlyphQuad_a[0].clut = 0x383C;
-        g_quad_queue_as_GlyphQuad_a[0].alpha = 0x80;
-        g_quad_queue_as_GlyphQuad_a[0].flags = 1;
-        g_quad_queue_as_GlyphQuad_a[0].x0 = 0xB0;
-        g_quad_queue_as_GlyphQuad_a[0].x1 = 0x1C0;
-        g_quad_queue_as_GlyphQuad_a[0].y0 = 0;
-        g_quad_queue_as_GlyphQuad_a[0].y1 = 0xE0;
-        g_quad_queue_as_GlyphQuad_a[0].u0 = u;
-        g_quad_queue_as_GlyphQuad_a[0].v0 = v;
-        g_quad_queue_as_GlyphQuad_a[0].u1 = u + 0xF0;
-        g_quad_queue_as_GlyphQuad_a[0].v1 = v + 0xE0;
+        g_quad_queue[0].alpha = shade;
+        g_quad_queue[0].z = 1;
+        g_quad_queue[0].tbp = 0x2240;
+        g_quad_queue[0].cbp = 0x383C;
+        g_quad_queue[0].color = 0x80;
+        g_quad_queue[0].mode = 1;
+        g_quad_queue[0].x[0] = 0xB0;
+        g_quad_queue[0].x[1] = 0x1C0;
+        g_quad_queue[0].y[0] = 0;
+        g_quad_queue[0].y[1] = 0xE0;
+        g_quad_queue[0].u[0] = u;
+        g_quad_queue[0].v[0] = v;
+        g_quad_queue[0].u[1] = u + 0xF0;
+        g_quad_queue[0].v[1] = v + 0xE0;
         g_quad_count = 1;
         quad_flush();
     }
@@ -159,16 +131,9 @@ void intro_picture_draw(TextScript *script) {
 }
 
 
-typedef struct {
-    u16 a;
-    u16 b;
-    u16 c;
-    u16 d;
-    u16 e;
-} ListHead;
 
 void intro_picture_update(TextScript *script) {
-    ListHead *head;
+    ArcadeSprite *head;
 
     if (script->picture != 0) {
         if (script->picture < 7) {
@@ -183,12 +148,12 @@ void intro_picture_update(TextScript *script) {
             sprite_palette_load();
             sprite_lists_build();
             arcade_sprite_draw();
-            head = (ListHead *) ((u16 *)g_arcade_sprites);
-            head->e = 0;
-            head->d = 0;
-            head->c = 0;
-            head->b = 0;
-            head->a = 0;
+            head = (ArcadeSprite *)g_arcade_sprite_list.bytes;
+            head->size = 0;
+            head->id = 0;
+            head->attr = 0;
+            head->y = 0;
+            head->x = 0;
         }
         intro_picture_draw(script);
     }

@@ -1,3 +1,4 @@
+#include "arcade_sprite.h"
 #include "common.h"
 #include "sprite_queue.h"
 #include "black_label.h"
@@ -114,7 +115,6 @@ extern u16 g_sprite_layer2_used;
 extern u16 g_sprite_layer1_used;
 extern u8 g_setting_hitbox_bullets_shown;
 extern u8 g_setting_hitbox_display;
-extern u8 g_arcade_sprites[];
 
 void sprite_lists_build(void) {
     u16 count;
@@ -306,7 +306,7 @@ emit_last_boss:
     sprite_list_emit();
 finish_layer1:
     count = g_sprite_layer1_used;
-    reg_a0 = (u8 *)g_arcade_sprites;
+    reg_a0 = g_arcade_sprite_list.bytes;
     reg_d7.h[0] = g_sprite_unused_count;
     reg_d1.h[0] = 0xA;
     reg_d0.h[0] = count;

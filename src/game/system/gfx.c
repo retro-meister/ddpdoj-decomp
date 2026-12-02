@@ -1791,13 +1791,6 @@ s32 g_bg_tile_offsets[4608];
 #endif
 RenderTarget g_render_target;
 
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-#ifdef DEATH_LABEL
-PC_DATA_ALIAS(g_quad_queue_as_GlyphQuad_a, g_quad_queue, 0);
-#endif
-#endif
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
