@@ -1,3 +1,4 @@
+#include "ranking_board.h"
 #include "menu_wallpaper.h"
 #include "replay_recording.h"
 #include "common.h"
@@ -4769,15 +4770,6 @@ s32 mc_save_ask_message_draw(s32 index) {
 }
 
 extern u8 g_game_mode;
-extern u16 g_stored_ranking_score_tops[5];
-extern u16 g_stored_ranking_continues[5];
-extern u16 g_stored_ranking_hits[5];
-extern u16 g_stored_ranking_power_styles[5];
-extern u16 g_stored_ranking_ship_types[5];
-extern u16 g_stored_ranking_stages[5];
-extern u16 g_stored_ranking_loops[5];
-extern s32 g_stored_ranking_names[15];
-extern s32 g_stored_ranking_scores[5];
 extern s8 g_display_offset_y;
 extern s8 g_display_offset_x;
 extern u8 g_stage_select_unlocked;
@@ -4803,26 +4795,6 @@ extern u8 g_setting_chute_type;
 extern u8 g_setting_demo_sound;
 extern u8 g_setting_continue;
 extern u8 g_setting_coin_mode;
-extern u8 g_stored_ranking_texts[5][30];
-extern u8 g_death_label_ranking_texts[5][30];
-extern u16 g_death_label_ranking_score_tops[5];
-extern u16 g_death_label_ranking_continues[5];
-extern u16 g_death_label_ranking_hits[5];
-extern u16 g_death_label_ranking_power_styles[5];
-extern u16 g_death_label_ranking_ship_types[5];
-extern u16 g_death_label_ranking_stages[5];
-extern u16 g_death_label_ranking_loops[5];
-extern s32 g_death_label_ranking_names[15];
-extern s32 g_death_label_ranking_scores[5];
-extern u16 g_ranking_score_tops[5];
-extern u16 g_ranking_continues[5];
-extern u16 g_ranking_hits[5];
-extern u16 g_ranking_power_styles[5];
-extern u16 g_ranking_ship_types[5];
-extern u16 g_ranking_stages[5];
-extern u16 g_ranking_loops[5];
-extern s32 g_ranking_names[15];
-extern s32 g_ranking_scores[5];
 extern s32 g_stage_ranking_scores[10][4][5];
 
 void save_block_from_settings(void) {
@@ -4831,55 +4803,55 @@ void save_block_from_settings(void) {
     s32 k;
 
     for (i = 0; i < 5; i++) {
-        g_mc_save_buf.file.settings.main_ranking.ship_types[i] = g_ranking_ship_types[i];
-        g_mc_save_buf.file.settings.main_ranking.power_styles[i] = g_ranking_power_styles[i];
-        g_mc_save_buf.file.settings.main_ranking.loops[i] = g_ranking_loops[i];
-        g_mc_save_buf.file.settings.main_ranking.stages[i] = g_ranking_stages[i];
-        g_mc_save_buf.file.settings.main_ranking.hits[i] = g_ranking_hits[i];
-        g_mc_save_buf.file.settings.main_ranking.scores[i] = g_ranking_scores[i];
-        g_mc_save_buf.file.settings.main_ranking.score_tops[i] = g_ranking_score_tops[i];
-        g_mc_save_buf.file.settings.main_ranking.continues[i] = g_ranking_continues[i];
-        g_mc_save_buf.file.settings.death_label_ranking.ship_types[i] = g_death_label_ranking_ship_types[i];
-        g_mc_save_buf.file.settings.death_label_ranking.power_styles[i] = g_death_label_ranking_power_styles[i];
-        g_mc_save_buf.file.settings.death_label_ranking.loops[i] = g_death_label_ranking_loops[i];
-        g_mc_save_buf.file.settings.death_label_ranking.stages[i] = g_death_label_ranking_stages[i];
-        g_mc_save_buf.file.settings.death_label_ranking.hits[i] = g_death_label_ranking_hits[i];
-        g_mc_save_buf.file.settings.death_label_ranking.scores[i] = g_death_label_ranking_scores[i];
-        g_mc_save_buf.file.settings.death_label_ranking.score_tops[i] = g_death_label_ranking_score_tops[i];
-        g_mc_save_buf.file.settings.death_label_ranking.continues[i] = g_death_label_ranking_continues[i];
+        g_mc_save_buf.file.settings.main_ranking.ship_types[i] = g_ranking_ship_types.places[i];
+        g_mc_save_buf.file.settings.main_ranking.power_styles[i] = g_ranking_power_styles.places[i];
+        g_mc_save_buf.file.settings.main_ranking.loops[i] = g_ranking_loops.places[i];
+        g_mc_save_buf.file.settings.main_ranking.stages[i] = g_ranking_stages.places[i];
+        g_mc_save_buf.file.settings.main_ranking.hits[i] = g_ranking_hits.places[i];
+        g_mc_save_buf.file.settings.main_ranking.scores[i] = g_ranking_scores.places[i];
+        g_mc_save_buf.file.settings.main_ranking.score_tops[i] = g_ranking_billions.places[i];
+        g_mc_save_buf.file.settings.main_ranking.continues[i] = g_ranking_continues.places[i];
+        g_mc_save_buf.file.settings.death_label_ranking.ship_types[i] = g_death_label_ranking_ship_types.places[i];
+        g_mc_save_buf.file.settings.death_label_ranking.power_styles[i] = g_death_label_ranking_power_styles.places[i];
+        g_mc_save_buf.file.settings.death_label_ranking.loops[i] = g_death_label_ranking_loops.places[i];
+        g_mc_save_buf.file.settings.death_label_ranking.stages[i] = g_death_label_ranking_stages.places[i];
+        g_mc_save_buf.file.settings.death_label_ranking.hits[i] = g_death_label_ranking_hits.places[i];
+        g_mc_save_buf.file.settings.death_label_ranking.scores[i] = g_death_label_ranking_scores.places[i];
+        g_mc_save_buf.file.settings.death_label_ranking.score_tops[i] = g_death_label_ranking_billions.places[i];
+        g_mc_save_buf.file.settings.death_label_ranking.continues[i] = g_death_label_ranking_continues.places[i];
     }
     for (i = 0; i < 15; i++) {
-        g_mc_save_buf.file.settings.main_ranking.names[i] = g_ranking_names[i];
-        g_mc_save_buf.file.settings.death_label_ranking.names[i] = g_death_label_ranking_names[i];
+        g_mc_save_buf.file.settings.main_ranking.names[i] = g_ranking_names.names.words[i];
+        g_mc_save_buf.file.settings.death_label_ranking.names[i] = g_death_label_ranking_names.names.words[i];
     }
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 30; j++) {
-            g_mc_save_buf.file.settings.death_label_ranking_texts[i][j] = g_death_label_ranking_texts[i][j];
-            g_mc_save_buf.file.settings.main_ranking_texts[i][j] = g_stored_ranking_texts[i][j];
+            g_mc_save_buf.file.settings.death_label_ranking_texts[i][j] = g_death_label_ranking_messages.places[i][j];
+            g_mc_save_buf.file.settings.main_ranking_texts[i][j] = g_stored_ranking_messages.places[i][j];
         }
     }
     if (g_game_mode == 2) {
         for (i = 0; i < 5; i++) {
-            g_mc_save_buf.file.settings.main_ranking.ship_types[i] = g_stored_ranking_ship_types[i];
-            g_mc_save_buf.file.settings.main_ranking.power_styles[i] = g_stored_ranking_power_styles[i];
-            g_mc_save_buf.file.settings.main_ranking.loops[i] = g_stored_ranking_loops[i];
-            g_mc_save_buf.file.settings.main_ranking.stages[i] = g_stored_ranking_stages[i];
-            g_mc_save_buf.file.settings.main_ranking.hits[i] = g_stored_ranking_hits[i];
-            g_mc_save_buf.file.settings.main_ranking.scores[i] = g_stored_ranking_scores[i];
-            g_mc_save_buf.file.settings.main_ranking.score_tops[i] = g_stored_ranking_score_tops[i];
-            g_mc_save_buf.file.settings.main_ranking.continues[i] = g_stored_ranking_continues[i];
-            g_mc_save_buf.file.settings.death_label_ranking.ship_types[i] = g_ranking_ship_types[i];
-            g_mc_save_buf.file.settings.death_label_ranking.power_styles[i] = g_ranking_power_styles[i];
-            g_mc_save_buf.file.settings.death_label_ranking.loops[i] = g_ranking_loops[i];
-            g_mc_save_buf.file.settings.death_label_ranking.stages[i] = g_ranking_stages[i];
-            g_mc_save_buf.file.settings.death_label_ranking.hits[i] = g_ranking_hits[i];
-            g_mc_save_buf.file.settings.death_label_ranking.scores[i] = g_ranking_scores[i];
-            g_mc_save_buf.file.settings.death_label_ranking.score_tops[i] = g_ranking_score_tops[i];
-            g_mc_save_buf.file.settings.death_label_ranking.continues[i] = g_ranking_continues[i];
+            g_mc_save_buf.file.settings.main_ranking.ship_types[i] = g_stored_ranking_ship_types.places[i];
+            g_mc_save_buf.file.settings.main_ranking.power_styles[i] = g_stored_ranking_power_styles.places[i];
+            g_mc_save_buf.file.settings.main_ranking.loops[i] = g_stored_ranking_loops.places[i];
+            g_mc_save_buf.file.settings.main_ranking.stages[i] = g_stored_ranking_stages.places[i];
+            g_mc_save_buf.file.settings.main_ranking.hits[i] = g_stored_ranking_hits.places[i];
+            g_mc_save_buf.file.settings.main_ranking.scores[i] = g_stored_ranking_scores.places[i];
+            g_mc_save_buf.file.settings.main_ranking.score_tops[i] = g_stored_ranking_billions.places[i];
+            g_mc_save_buf.file.settings.main_ranking.continues[i] = g_stored_ranking_continues.places[i];
+            g_mc_save_buf.file.settings.death_label_ranking.ship_types[i] = g_ranking_ship_types.places[i];
+            g_mc_save_buf.file.settings.death_label_ranking.power_styles[i] = g_ranking_power_styles.places[i];
+            g_mc_save_buf.file.settings.death_label_ranking.loops[i] = g_ranking_loops.places[i];
+            g_mc_save_buf.file.settings.death_label_ranking.stages[i] = g_ranking_stages.places[i];
+            g_mc_save_buf.file.settings.death_label_ranking.hits[i] = g_ranking_hits.places[i];
+            g_mc_save_buf.file.settings.death_label_ranking.scores[i] = g_ranking_scores.places[i];
+            g_mc_save_buf.file.settings.death_label_ranking.score_tops[i] = g_ranking_billions.places[i];
+            g_mc_save_buf.file.settings.death_label_ranking.continues[i] = g_ranking_continues.places[i];
         }
         for (i = 0; i < 15; i++) {
-            g_mc_save_buf.file.settings.main_ranking.names[i] = g_stored_ranking_names[i];
-            g_mc_save_buf.file.settings.death_label_ranking.names[i] = g_ranking_names[i];
+            g_mc_save_buf.file.settings.main_ranking.names[i] = g_stored_ranking_names.names.words[i];
+            g_mc_save_buf.file.settings.death_label_ranking.names[i] = g_ranking_names.names.words[i];
         }
     }
     g_mc_save_buf.file.settings.coin_mode = g_setting_coin_mode;
@@ -4928,55 +4900,55 @@ void save_block_to_settings(void) {
     s32 k;
 
     for (i = 0; i < 5; i++) {
-        g_ranking_ship_types[i] = g_mc_save_buf.file.settings.main_ranking.ship_types[i];
-        g_ranking_power_styles[i] = g_mc_save_buf.file.settings.main_ranking.power_styles[i];
-        g_ranking_loops[i] = g_mc_save_buf.file.settings.main_ranking.loops[i];
-        g_ranking_stages[i] = g_mc_save_buf.file.settings.main_ranking.stages[i];
-        g_ranking_hits[i] = g_mc_save_buf.file.settings.main_ranking.hits[i];
-        g_ranking_scores[i] = g_mc_save_buf.file.settings.main_ranking.scores[i];
-        g_ranking_score_tops[i] = g_mc_save_buf.file.settings.main_ranking.score_tops[i];
-        g_ranking_continues[i] = g_mc_save_buf.file.settings.main_ranking.continues[i];
-        g_stored_ranking_ship_types[i] = g_mc_save_buf.file.settings.main_ranking.ship_types[i];
-        g_stored_ranking_power_styles[i] = g_mc_save_buf.file.settings.main_ranking.power_styles[i];
-        g_stored_ranking_loops[i] = g_mc_save_buf.file.settings.main_ranking.loops[i];
-        g_stored_ranking_stages[i] = g_mc_save_buf.file.settings.main_ranking.stages[i];
-        g_stored_ranking_hits[i] = g_mc_save_buf.file.settings.main_ranking.hits[i];
-        g_stored_ranking_scores[i] = g_mc_save_buf.file.settings.main_ranking.scores[i];
-        g_stored_ranking_score_tops[i] = g_mc_save_buf.file.settings.main_ranking.score_tops[i];
-        g_stored_ranking_continues[i] = g_mc_save_buf.file.settings.main_ranking.continues[i];
-        g_death_label_ranking_ship_types[i] = g_mc_save_buf.file.settings.death_label_ranking.ship_types[i];
-        g_death_label_ranking_power_styles[i] = g_mc_save_buf.file.settings.death_label_ranking.power_styles[i];
-        g_death_label_ranking_loops[i] = g_mc_save_buf.file.settings.death_label_ranking.loops[i];
-        g_death_label_ranking_stages[i] = g_mc_save_buf.file.settings.death_label_ranking.stages[i];
-        g_death_label_ranking_hits[i] = g_mc_save_buf.file.settings.death_label_ranking.hits[i];
-        g_death_label_ranking_scores[i] = g_mc_save_buf.file.settings.death_label_ranking.scores[i];
-        g_death_label_ranking_score_tops[i] = g_mc_save_buf.file.settings.death_label_ranking.score_tops[i];
-        g_death_label_ranking_continues[i] = g_mc_save_buf.file.settings.death_label_ranking.continues[i];
+        g_ranking_ship_types.places[i] = g_mc_save_buf.file.settings.main_ranking.ship_types[i];
+        g_ranking_power_styles.places[i] = g_mc_save_buf.file.settings.main_ranking.power_styles[i];
+        g_ranking_loops.places[i] = g_mc_save_buf.file.settings.main_ranking.loops[i];
+        g_ranking_stages.places[i] = g_mc_save_buf.file.settings.main_ranking.stages[i];
+        g_ranking_hits.places[i] = g_mc_save_buf.file.settings.main_ranking.hits[i];
+        g_ranking_scores.places[i] = g_mc_save_buf.file.settings.main_ranking.scores[i];
+        g_ranking_billions.places[i] = g_mc_save_buf.file.settings.main_ranking.score_tops[i];
+        g_ranking_continues.places[i] = g_mc_save_buf.file.settings.main_ranking.continues[i];
+        g_stored_ranking_ship_types.places[i] = g_mc_save_buf.file.settings.main_ranking.ship_types[i];
+        g_stored_ranking_power_styles.places[i] = g_mc_save_buf.file.settings.main_ranking.power_styles[i];
+        g_stored_ranking_loops.places[i] = g_mc_save_buf.file.settings.main_ranking.loops[i];
+        g_stored_ranking_stages.places[i] = g_mc_save_buf.file.settings.main_ranking.stages[i];
+        g_stored_ranking_hits.places[i] = g_mc_save_buf.file.settings.main_ranking.hits[i];
+        g_stored_ranking_scores.places[i] = g_mc_save_buf.file.settings.main_ranking.scores[i];
+        g_stored_ranking_billions.places[i] = g_mc_save_buf.file.settings.main_ranking.score_tops[i];
+        g_stored_ranking_continues.places[i] = g_mc_save_buf.file.settings.main_ranking.continues[i];
+        g_death_label_ranking_ship_types.places[i] = g_mc_save_buf.file.settings.death_label_ranking.ship_types[i];
+        g_death_label_ranking_power_styles.places[i] = g_mc_save_buf.file.settings.death_label_ranking.power_styles[i];
+        g_death_label_ranking_loops.places[i] = g_mc_save_buf.file.settings.death_label_ranking.loops[i];
+        g_death_label_ranking_stages.places[i] = g_mc_save_buf.file.settings.death_label_ranking.stages[i];
+        g_death_label_ranking_hits.places[i] = g_mc_save_buf.file.settings.death_label_ranking.hits[i];
+        g_death_label_ranking_scores.places[i] = g_mc_save_buf.file.settings.death_label_ranking.scores[i];
+        g_death_label_ranking_billions.places[i] = g_mc_save_buf.file.settings.death_label_ranking.score_tops[i];
+        g_death_label_ranking_continues.places[i] = g_mc_save_buf.file.settings.death_label_ranking.continues[i];
     }
     for (i = 0; i < 15; i++) {
-        g_ranking_names[i] = g_mc_save_buf.file.settings.main_ranking.names[i];
-        g_death_label_ranking_names[i] = g_mc_save_buf.file.settings.death_label_ranking.names[i];
-        g_stored_ranking_names[i] = g_mc_save_buf.file.settings.main_ranking.names[i];
+        g_ranking_names.names.words[i] = g_mc_save_buf.file.settings.main_ranking.names[i];
+        g_death_label_ranking_names.names.words[i] = g_mc_save_buf.file.settings.death_label_ranking.names[i];
+        g_stored_ranking_names.names.words[i] = g_mc_save_buf.file.settings.main_ranking.names[i];
     }
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 30; j++) {
-            g_death_label_ranking_texts[i][j] = g_mc_save_buf.file.settings.death_label_ranking_texts[i][j];
-            g_stored_ranking_texts[i][j] = g_mc_save_buf.file.settings.main_ranking_texts[i][j];
+            g_death_label_ranking_messages.places[i][j] = g_mc_save_buf.file.settings.death_label_ranking_texts[i][j];
+            g_stored_ranking_messages.places[i][j] = g_mc_save_buf.file.settings.main_ranking_texts[i][j];
         }
     }
     if (g_game_mode == 2) {
         for (i = 0; i < 5; i++) {
-            g_ranking_ship_types[i] = g_mc_save_buf.file.settings.death_label_ranking.ship_types[i];
-            g_ranking_power_styles[i] = g_mc_save_buf.file.settings.death_label_ranking.power_styles[i];
-            g_ranking_loops[i] = g_mc_save_buf.file.settings.death_label_ranking.loops[i];
-            g_ranking_stages[i] = g_mc_save_buf.file.settings.death_label_ranking.stages[i];
-            g_ranking_hits[i] = g_mc_save_buf.file.settings.death_label_ranking.hits[i];
-            g_ranking_scores[i] = g_mc_save_buf.file.settings.death_label_ranking.scores[i];
-            g_ranking_score_tops[i] = g_mc_save_buf.file.settings.death_label_ranking.score_tops[i];
-            g_ranking_continues[i] = g_mc_save_buf.file.settings.death_label_ranking.continues[i];
+            g_ranking_ship_types.places[i] = g_mc_save_buf.file.settings.death_label_ranking.ship_types[i];
+            g_ranking_power_styles.places[i] = g_mc_save_buf.file.settings.death_label_ranking.power_styles[i];
+            g_ranking_loops.places[i] = g_mc_save_buf.file.settings.death_label_ranking.loops[i];
+            g_ranking_stages.places[i] = g_mc_save_buf.file.settings.death_label_ranking.stages[i];
+            g_ranking_hits.places[i] = g_mc_save_buf.file.settings.death_label_ranking.hits[i];
+            g_ranking_scores.places[i] = g_mc_save_buf.file.settings.death_label_ranking.scores[i];
+            g_ranking_billions.places[i] = g_mc_save_buf.file.settings.death_label_ranking.score_tops[i];
+            g_ranking_continues.places[i] = g_mc_save_buf.file.settings.death_label_ranking.continues[i];
         }
         for (i = 0; i < 15; i++) {
-            g_ranking_names[i] = g_mc_save_buf.file.settings.death_label_ranking.names[i];
+            g_ranking_names.names.words[i] = g_mc_save_buf.file.settings.death_label_ranking.names[i];
         }
     }
     g_setting_coin_mode = g_mc_save_buf.file.settings.coin_mode;
@@ -5044,31 +5016,31 @@ void save_snapshot_take(void) {
 
     g_autosave_step = 0;
     for (i = 0; i < 5; i++) {
-        g_save_snapshot.file.settings.main_ranking.ship_types[i] = g_ranking_ship_types[i];
-        g_save_snapshot.file.settings.main_ranking.power_styles[i] = g_ranking_power_styles[i];
-        g_save_snapshot.file.settings.main_ranking.loops[i] = g_ranking_loops[i];
-        g_save_snapshot.file.settings.main_ranking.stages[i] = g_ranking_stages[i];
-        g_save_snapshot.file.settings.main_ranking.hits[i] = g_ranking_hits[i];
-        g_save_snapshot.file.settings.main_ranking.scores[i] = g_ranking_scores[i];
-        g_save_snapshot.file.settings.main_ranking.score_tops[i] = g_ranking_score_tops[i];
-        g_save_snapshot.file.settings.main_ranking.continues[i] = g_ranking_continues[i];
-        g_save_snapshot.file.settings.death_label_ranking.ship_types[i] = g_death_label_ranking_ship_types[i];
-        g_save_snapshot.file.settings.death_label_ranking.power_styles[i] = g_death_label_ranking_power_styles[i];
-        g_save_snapshot.file.settings.death_label_ranking.loops[i] = g_death_label_ranking_loops[i];
-        g_save_snapshot.file.settings.death_label_ranking.stages[i] = g_death_label_ranking_stages[i];
-        g_save_snapshot.file.settings.death_label_ranking.hits[i] = g_death_label_ranking_hits[i];
-        g_save_snapshot.file.settings.death_label_ranking.scores[i] = g_death_label_ranking_scores[i];
-        g_save_snapshot.file.settings.death_label_ranking.score_tops[i] = g_death_label_ranking_score_tops[i];
-        g_save_snapshot.file.settings.death_label_ranking.continues[i] = g_death_label_ranking_continues[i];
+        g_save_snapshot.file.settings.main_ranking.ship_types[i] = g_ranking_ship_types.places[i];
+        g_save_snapshot.file.settings.main_ranking.power_styles[i] = g_ranking_power_styles.places[i];
+        g_save_snapshot.file.settings.main_ranking.loops[i] = g_ranking_loops.places[i];
+        g_save_snapshot.file.settings.main_ranking.stages[i] = g_ranking_stages.places[i];
+        g_save_snapshot.file.settings.main_ranking.hits[i] = g_ranking_hits.places[i];
+        g_save_snapshot.file.settings.main_ranking.scores[i] = g_ranking_scores.places[i];
+        g_save_snapshot.file.settings.main_ranking.score_tops[i] = g_ranking_billions.places[i];
+        g_save_snapshot.file.settings.main_ranking.continues[i] = g_ranking_continues.places[i];
+        g_save_snapshot.file.settings.death_label_ranking.ship_types[i] = g_death_label_ranking_ship_types.places[i];
+        g_save_snapshot.file.settings.death_label_ranking.power_styles[i] = g_death_label_ranking_power_styles.places[i];
+        g_save_snapshot.file.settings.death_label_ranking.loops[i] = g_death_label_ranking_loops.places[i];
+        g_save_snapshot.file.settings.death_label_ranking.stages[i] = g_death_label_ranking_stages.places[i];
+        g_save_snapshot.file.settings.death_label_ranking.hits[i] = g_death_label_ranking_hits.places[i];
+        g_save_snapshot.file.settings.death_label_ranking.scores[i] = g_death_label_ranking_scores.places[i];
+        g_save_snapshot.file.settings.death_label_ranking.score_tops[i] = g_death_label_ranking_billions.places[i];
+        g_save_snapshot.file.settings.death_label_ranking.continues[i] = g_death_label_ranking_continues.places[i];
     }
     for (i = 0; i < 15; i++) {
-        g_save_snapshot.file.settings.main_ranking.names[i] = g_ranking_names[i];
-        g_save_snapshot.file.settings.death_label_ranking.names[i] = g_death_label_ranking_names[i];
+        g_save_snapshot.file.settings.main_ranking.names[i] = g_ranking_names.names.words[i];
+        g_save_snapshot.file.settings.death_label_ranking.names[i] = g_death_label_ranking_names.names.words[i];
     }
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 30; j++) {
-            g_save_snapshot.file.settings.death_label_ranking_texts[i][j] = g_death_label_ranking_texts[i][j];
-            g_save_snapshot.file.settings.main_ranking_texts[i][j] = g_stored_ranking_texts[i][j];
+            g_save_snapshot.file.settings.death_label_ranking_texts[i][j] = g_death_label_ranking_messages.places[i][j];
+            g_save_snapshot.file.settings.main_ranking_texts[i][j] = g_stored_ranking_messages.places[i][j];
         }
     }
     g_save_snapshot.file.settings.coin_mode = g_setting_coin_mode;
@@ -5118,55 +5090,55 @@ s32 save_snapshot_changed_check(void) {
 
     stage = 0;
     for (i = 0; i < 5; i++) {
-        if (g_save_snapshot.file.settings.main_ranking.ship_types[i] != g_ranking_ship_types[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.ship_types[i] != g_ranking_ship_types.places[i]) {
             printf("typhi chg\n", i);
             goto settings_changed;
         }
-        if (g_save_snapshot.file.settings.main_ranking.power_styles[i] != g_ranking_power_styles[i]) {
-            printf("kyohi chg[%d] [%d][%d]\n", i, g_save_snapshot.file.settings.main_ranking.power_styles[i], g_ranking_power_styles[i]);
+        if (g_save_snapshot.file.settings.main_ranking.power_styles[i] != g_ranking_power_styles.places[i]) {
+            printf("kyohi chg[%d] [%d][%d]\n", i, g_save_snapshot.file.settings.main_ranking.power_styles[i], g_ranking_power_styles.places[i]);
             goto settings_changed;
         }
-        if (g_save_snapshot.file.settings.main_ranking.loops[i] != g_ranking_loops[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.loops[i] != g_ranking_loops.places[i]) {
             printf("roundhi chg\n", i);
             goto settings_changed;
         }
-        if (g_save_snapshot.file.settings.main_ranking.stages[i] != g_ranking_stages[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.stages[i] != g_ranking_stages.places[i]) {
             printf("areahi chg\n", i);
             goto settings_changed;
         }
-        if (g_save_snapshot.file.settings.main_ranking.hits[i] != g_ranking_hits[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.hits[i] != g_ranking_hits.places[i]) {
             printf("gphi chg\n", i);
             goto settings_changed;
         }
-        if (g_save_snapshot.file.settings.main_ranking.scores[i] != g_ranking_scores[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.scores[i] != g_ranking_scores.places[i]) {
             printf("scohi chg\n", i);
             goto settings_changed;
         }
-        if (g_save_snapshot.file.settings.main_ranking.score_tops[i] != g_ranking_score_tops[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.score_tops[i] != g_ranking_billions.places[i]) {
             printf("okuhi chg\n", i);
             goto settings_changed;
         }
-        if (g_save_snapshot.file.settings.main_ranking.continues[i] != g_ranking_continues[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.continues[i] != g_ranking_continues.places[i]) {
             printf("cnthi chg\n", i);
             goto settings_changed;
         }
-        if (g_save_snapshot.file.settings.death_label_ranking.ship_types[i] != g_death_label_ranking_ship_types[i] || g_save_snapshot.file.settings.death_label_ranking.power_styles[i] != g_death_label_ranking_power_styles[i] ||
-            g_save_snapshot.file.settings.death_label_ranking.loops[i] != g_death_label_ranking_loops[i] || g_save_snapshot.file.settings.death_label_ranking.stages[i] != g_death_label_ranking_stages[i] ||
-            g_save_snapshot.file.settings.death_label_ranking.hits[i] != g_death_label_ranking_hits[i] || g_save_snapshot.file.settings.death_label_ranking.scores[i] != g_death_label_ranking_scores[i] ||
-            g_save_snapshot.file.settings.death_label_ranking.score_tops[i] != g_death_label_ranking_score_tops[i] || g_save_snapshot.file.settings.death_label_ranking.continues[i] != g_death_label_ranking_continues[i]) {
+        if (g_save_snapshot.file.settings.death_label_ranking.ship_types[i] != g_death_label_ranking_ship_types.places[i] || g_save_snapshot.file.settings.death_label_ranking.power_styles[i] != g_death_label_ranking_power_styles.places[i] ||
+            g_save_snapshot.file.settings.death_label_ranking.loops[i] != g_death_label_ranking_loops.places[i] || g_save_snapshot.file.settings.death_label_ranking.stages[i] != g_death_label_ranking_stages.places[i] ||
+            g_save_snapshot.file.settings.death_label_ranking.hits[i] != g_death_label_ranking_hits.places[i] || g_save_snapshot.file.settings.death_label_ranking.scores[i] != g_death_label_ranking_scores.places[i] ||
+            g_save_snapshot.file.settings.death_label_ranking.score_tops[i] != g_death_label_ranking_billions.places[i] || g_save_snapshot.file.settings.death_label_ranking.continues[i] != g_death_label_ranking_continues.places[i]) {
             goto settings_changed;
         }
     }
     stage++;
     for (i = 0; i < 15; i++) {
-        if (g_save_snapshot.file.settings.main_ranking.names[i] != g_ranking_names[i] || g_save_snapshot.file.settings.death_label_ranking.names[i] != g_death_label_ranking_names[i]) {
+        if (g_save_snapshot.file.settings.main_ranking.names[i] != g_ranking_names.names.words[i] || g_save_snapshot.file.settings.death_label_ranking.names[i] != g_death_label_ranking_names.names.words[i]) {
             goto settings_changed;
         }
     }
     stage++;
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 30; j++) {
-            if (g_save_snapshot.file.settings.death_label_ranking_texts[i][j] != g_death_label_ranking_texts[i][j] || g_save_snapshot.file.settings.main_ranking_texts[i][j] != g_stored_ranking_texts[i][j]) {
+            if (g_save_snapshot.file.settings.death_label_ranking_texts[i][j] != g_death_label_ranking_messages.places[i][j] || g_save_snapshot.file.settings.main_ranking_texts[i][j] != g_stored_ranking_messages.places[i][j]) {
                 goto settings_changed;
             }
         }

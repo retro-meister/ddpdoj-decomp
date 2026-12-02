@@ -1,3 +1,4 @@
+#include "ranking_board.h"
 #include "menu_wallpaper.h"
 #include "replay_recording.h"
 #include "replay.h"
@@ -5269,8 +5270,6 @@ void menu_overlay_draw(void) {
 }
 
 extern void frame_draw_right_panel(s32 level);
-extern u8 g_stored_ranking_texts[160];
-extern u8 g_death_label_ranking_texts[272];
 
 void menu_notice_draw(void) {
 #ifndef DDPDOJ_PC
@@ -5316,7 +5315,7 @@ void menu_notice_draw(void) {
         buf[1] = 0;
         i = 0;
         y = 0;
-        p = MAIN_OR_DEATH_LABEL(((char *)g_death_label_ranking_texts), ((char *)g_stored_ranking_texts)) + g_menu_cursor * 0x1E;
+        p = MAIN_OR_DEATH_LABEL(((char *)g_death_label_ranking_messages.places), ((char *)g_stored_ranking_messages.places)) + g_menu_cursor * 0x1E;
         do {
             (*(char **)&reg_a0) = buf;
             *(*(char **)&reg_a0) = *p++;

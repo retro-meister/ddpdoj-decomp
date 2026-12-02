@@ -1,3 +1,4 @@
+#include "ranking_board.h"
 #include "cdvd.h"
 #include "black_label.h"
 #include "game_loop.h"
@@ -77,19 +78,18 @@ static void verify_icon(const char *card, const char *directory)
 
 static void test_card(const char *card, bool black)
 {
-    extern s32 g_ranking_scores_as_s32_a[];
-    require(g_ranking_scores_as_s32_a[0] == (black ? 0x1182223 : 0x729671), "Initialize mode ranking");
-    g_ranking_scores_as_s32_a[0] += 1;
+    require(g_ranking_scores.places[0] == (black ? 0x1182223 : 0x729671), "Initialize mode ranking");
+    g_ranking_scores.places[0] += 1;
     for (unsigned i = 0; i < SDL_arraysize(bindings); ++i) *bindings[i] = i + 1;
     g_setting_difficulty = 3;
     card_operation(true, 0);
     verify_icon(card, black ? "BISLPS-25233BL" : "BISLPS-25233");
-    g_ranking_scores_as_s32_a[0] = 0;
+    g_ranking_scores.places[0] = 0;
     for (unsigned i = 0; i < SDL_arraysize(bindings); ++i) *bindings[i] = 0;
     g_setting_difficulty = 0;
     card_operation(false, 0);
     save_block_to_settings();
-    require(g_ranking_scores_as_s32_a[0] == (black ? 0x1182224 : 0x729672), "Restore mode ranking");
+    require(g_ranking_scores.places[0] == (black ? 0x1182224 : 0x729672), "Restore mode ranking");
     require(g_setting_difficulty == 3, "Restore the saved difficulty");
 
     for (unsigned i = 0; i < SDL_arraysize(bindings); ++i)

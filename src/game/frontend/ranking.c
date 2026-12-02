@@ -1,3 +1,4 @@
+#include "ranking_board.h"
 #include "fade.h"
 #include "common.h"
 #include "entity.h"
@@ -325,12 +326,11 @@ void ranking_header_draw(void) {
 }
 
 extern u16 ranking_ship_types_draw_table[];
-extern u16 g_ranking_ship_types[5];
 
 void ranking_ship_types_draw(void) {
     u16 idx;
 
-    reg_a6 = (u8 *)((u16 *)g_ranking_ship_types);
+    reg_a6 = (u8 *)g_ranking_ship_types.places;
     reg_a0 = (u8 *)ranking_ship_types_draw_table;
     if (g_ranking_opened_from_menu != 0) {
         reg_d1.w = 0x62000A80;
@@ -354,12 +354,11 @@ void ranking_ship_types_draw(void) {
 }
 
 extern u8 ranking_power_styles_draw_table[];
-extern u16 g_ranking_power_styles[5];
 
 void ranking_power_styles_draw(void) {
     u16 temp_a0;
 
-    reg_a6 = (u8 *)(((u16 *)g_ranking_power_styles));
+    reg_a6 = (u8 *)(((u16 *)g_ranking_power_styles.places));
     reg_a0 = (u8 *)ranking_power_styles_draw_table;
     if (g_ranking_opened_from_menu != 0) {
         reg_d1.w = 0x5E0009C0;
@@ -398,13 +397,11 @@ void ranking_column_label_a_draw(void) {
 }
 
 extern u8 ranking_loops_and_stages_draw_table[];
-extern u16 g_ranking_stages[5];
-extern u16 g_ranking_loops[5];
 
 void ranking_loops_and_stages_draw(void) {
     reg_a0 = (u8 *)ranking_loops_and_stages_draw_table;
-    reg_a1 = (u8 *)((u16 *)g_ranking_loops);
-    reg_a2 = (u8 *)((s8 *)g_ranking_stages);
+    reg_a1 = (u8 *)g_ranking_loops.places;
+    reg_a2 = (u8 *)g_ranking_stages.places;
     if (g_ranking_opened_from_menu != 0) {
         reg_d1.h[0] = 0x5EC0;
     } else {
@@ -468,12 +465,11 @@ void ranking_column_label_b_draw(void) {
 }
 
 extern u8 ranking_hits_draw_table[];
-extern u16 g_ranking_hits[5];
 
 void ranking_hits_draw(void) {
     u32 tmp;
 
-    reg_a6 = (u8 *)((u16 *)g_ranking_hits);
+    reg_a6 = (u8 *)g_ranking_hits.places;
     reg_a0 = (u8 *)ranking_hits_draw_table;
     if (g_ranking_opened_from_menu != 0) {
         reg_d1.h[0] = 0x6380;
@@ -511,13 +507,12 @@ loop_1:
 
 extern u8 ranking_names_draw_table[];
 extern u8 ranking_names_draw_table_2[];
-extern s32 g_ranking_names[16];
 
 void ranking_names_draw(void) {
     s32 flag;
     u32 tmp;
 
-    reg_a6 = (u8 *)((u8 *)g_ranking_names);
+    reg_a6 = (u8 *)g_ranking_names.names.words;
     if (g_ranking_opened_from_menu != 0) {
         reg_d1.h[0] = 0x66C0;
     } else {
@@ -559,14 +554,12 @@ loop_1:
 
 extern u8 D_0026B520[];
 extern u8 D_0026B550[];
-extern u16 g_ranking_score_tops[5];
-extern s32 g_ranking_scores[8];
 
 void ranking_scores_draw(void) {
     u32 tmp;
 
-    reg_a1 = (u8 *)((u32 *)g_ranking_scores);
-    reg_a2 = (u8 *)((u16 *)g_ranking_score_tops);
+    reg_a1 = (u8 *)g_ranking_scores.places;
+    reg_a2 = (u8 *)g_ranking_billions.places;
     reg_a0 = (u8 *)D_0026B520;
     if (g_ranking_opened_from_menu != 0) {
         reg_d1.h[0] = 0x62C0;
@@ -623,12 +616,11 @@ next_2:
     } while ((s16)(--reg_d7.h[0]) >= 0);
 }
 
-extern u16 g_ranking_continues[5];
 
 void ranking_continues_draw(void) {
     u16 temp_a0;
 
-    reg_a6 = (u8 *)(((u16 *)g_ranking_continues));
+    reg_a6 = (u8 *)(((u16 *)g_ranking_continues.places));
     if (g_ranking_opened_from_menu != 0) {
         reg_d1.w = 0x62C02780;
     } else {

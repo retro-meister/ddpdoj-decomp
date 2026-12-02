@@ -2,6 +2,7 @@
    place only one block of a section in our link, so they are defined here. */
 #include "common.h"
 #include "score_cell.h"
+#include "ranking_board.h"
 
 /* .sbss (the compiler lays these out in reverse) */
 u32 g_p1_score;
@@ -136,16 +137,37 @@ u16 g_p1_hyper_effect_delay __attribute__((aligned(4)));
 u16 g_p2_hyper_effect_delay __attribute__((aligned(4)));
 
 /* .bss (the compiler lays these out in reverse) */
-u8 p1_rank_entry_insert_buffer[16];
-u8 p2_rank_entry_insert_buffer[16];
-s32 g_ranking_scores[8];
-s32 g_ranking_names[16];
-s32 g_death_label_ranking_scores[36];
-s32 g_death_label_ranking_names[16];
-s32 g_stored_ranking_scores[36];
-s32 g_stored_ranking_names[16];
-u8 g_death_label_ranking_texts[272];
-u8 g_stored_ranking_texts[160];
+RankingCandidate g_p1_rank_candidate;
+RankingCandidate g_p2_rank_candidate;
+ActiveRankingScores g_ranking_scores __attribute__((aligned(4)));
+RankingNameColumn g_ranking_names __attribute__((aligned(4)));
+RankingLoopColumn g_ranking_loops __attribute__((aligned(4)));
+RankingColumn g_ranking_stages __attribute__((aligned(4)));
+RankingColumn g_ranking_ship_types __attribute__((aligned(4)));
+RankingColumn g_ranking_power_styles __attribute__((aligned(4)));
+RankingColumn g_ranking_hits __attribute__((aligned(4)));
+RankingColumn g_ranking_continues __attribute__((aligned(4)));
+RankingColumn g_ranking_billions __attribute__((aligned(4)));
+RankingScoreColumn g_death_label_ranking_scores __attribute__((aligned(4)));
+RankingNameColumn g_death_label_ranking_names __attribute__((aligned(4)));
+RankingLoopColumn g_death_label_ranking_loops __attribute__((aligned(4)));
+RankingColumn g_death_label_ranking_stages __attribute__((aligned(4)));
+RankingColumn g_death_label_ranking_ship_types __attribute__((aligned(4)));
+RankingColumn g_death_label_ranking_power_styles __attribute__((aligned(4)));
+RankingColumn g_death_label_ranking_hits __attribute__((aligned(4)));
+RankingColumn g_death_label_ranking_continues __attribute__((aligned(4)));
+RankingColumn g_death_label_ranking_billions __attribute__((aligned(4)));
+RankingScoreColumn g_stored_ranking_scores __attribute__((aligned(4)));
+RankingNameColumn g_stored_ranking_names __attribute__((aligned(4)));
+RankingLoopColumn g_stored_ranking_loops __attribute__((aligned(4)));
+RankingColumn g_stored_ranking_stages __attribute__((aligned(4)));
+RankingColumn g_stored_ranking_ship_types __attribute__((aligned(4)));
+RankingColumn g_stored_ranking_power_styles __attribute__((aligned(4)));
+RankingColumn g_stored_ranking_hits __attribute__((aligned(4)));
+RankingColumn g_stored_ranking_continues __attribute__((aligned(4)));
+RankingColumn g_stored_ranking_billions __attribute__((aligned(4)));
+RankingMessages g_death_label_ranking_messages __attribute__((aligned(4)));
+StoredRankingMessages g_stored_ranking_messages __attribute__((aligned(16)));
 u8 scores_reset_buffer[80];
 ScoreDisplay g_score_display;
 ExtraScoreCells g_extra_score_cells;
@@ -158,76 +180,8 @@ s32 g_p2_position_trail[16];
 PC_DATA_ALIAS(g_boss_hp_bar_flags, pc_boss_bar_flags, 0);
 PC_DATA_ALIAS(g_boss_bar_flags, pc_boss_bar_flags, 1);
 
-PC_DATA_ALIAS(g_death_label_ranking_scores_as_s32_a, g_death_label_ranking_scores, 0x0);
-PC_DATA_ALIAS(g_ranking_score_tops, g_death_label_ranking_scores, 0x18);
-PC_DATA_ALIAS(g_ranking_score_tops_as_u16_a, g_death_label_ranking_scores, 0x18);
-PC_DATA_ALIAS(D_002BB342, g_death_label_ranking_scores, 0x22);
-PC_DATA_ALIAS(g_ranking_continues, g_death_label_ranking_scores, 0x28);
-PC_DATA_ALIAS(g_ranking_continues_as_u16_a, g_death_label_ranking_scores, 0x28);
-PC_DATA_ALIAS(D_002BB352, g_death_label_ranking_scores, 0x32);
-PC_DATA_ALIAS(g_ranking_hits, g_death_label_ranking_scores, 0x38);
-PC_DATA_ALIAS(g_ranking_hits_as_u16_a, g_death_label_ranking_scores, 0x38);
-PC_DATA_ALIAS(D_002BB362, g_death_label_ranking_scores, 0x42);
-PC_DATA_ALIAS(g_ranking_power_styles, g_death_label_ranking_scores, 0x48);
-PC_DATA_ALIAS(g_ranking_power_styles_as_u16_a, g_death_label_ranking_scores, 0x48);
-PC_DATA_ALIAS(D_002BB372, g_death_label_ranking_scores, 0x52);
-PC_DATA_ALIAS(g_ranking_ship_types, g_death_label_ranking_scores, 0x58);
-PC_DATA_ALIAS(g_ranking_ship_types_as_u16_a, g_death_label_ranking_scores, 0x58);
-PC_DATA_ALIAS(D_002BB382, g_death_label_ranking_scores, 0x62);
-PC_DATA_ALIAS(g_ranking_stages, g_death_label_ranking_scores, 0x68);
-PC_DATA_ALIAS(g_ranking_stages_as_u16_a, g_death_label_ranking_scores, 0x68);
-PC_DATA_ALIAS(D_002BB392, g_death_label_ranking_scores, 0x72);
-PC_DATA_ALIAS(g_ranking_loops, g_death_label_ranking_scores, 0x78);
-PC_DATA_ALIAS(g_ranking_loops_as_u16_a, g_death_label_ranking_scores, 0x78);
-PC_DATA_ALIAS(D_002BB3A2, g_death_label_ranking_scores, 0x82);
-
-PC_DATA_ALIAS(g_ranking_names_as_s32_a, g_ranking_names, 0x0);
-PC_DATA_ALIAS(D_002BB3EC, g_ranking_names, 0x3c);
-
-PC_DATA_ALIAS(g_ranking_scores_as_s32_a, g_ranking_scores, 0x0);
-PC_DATA_ALIAS(D_002BB404, g_ranking_scores, 0x14);
-
-PC_DATA_ALIAS(g_stored_ranking_scores_as_s32_a, g_stored_ranking_scores, 0x0);
-PC_DATA_ALIAS(g_death_label_ranking_score_tops, g_stored_ranking_scores, 0x18);
-PC_DATA_ALIAS(g_death_label_ranking_score_tops_as_u16_a, g_stored_ranking_scores, 0x18);
-PC_DATA_ALIAS(g_death_label_ranking_continues, g_stored_ranking_scores, 0x28);
-PC_DATA_ALIAS(g_death_label_ranking_continues_as_u16_a, g_stored_ranking_scores, 0x28);
-PC_DATA_ALIAS(g_death_label_ranking_hits, g_stored_ranking_scores, 0x38);
-PC_DATA_ALIAS(g_death_label_ranking_hits_as_u16_a, g_stored_ranking_scores, 0x38);
-PC_DATA_ALIAS(g_death_label_ranking_power_styles, g_stored_ranking_scores, 0x48);
-PC_DATA_ALIAS(g_death_label_ranking_power_styles_as_u16_a, g_stored_ranking_scores, 0x48);
-PC_DATA_ALIAS(g_death_label_ranking_ship_types, g_stored_ranking_scores, 0x58);
-PC_DATA_ALIAS(g_death_label_ranking_ship_types_as_u16_a, g_stored_ranking_scores, 0x58);
-PC_DATA_ALIAS(g_death_label_ranking_stages, g_stored_ranking_scores, 0x68);
-PC_DATA_ALIAS(g_death_label_ranking_stages_as_u16_a, g_stored_ranking_scores, 0x68);
-PC_DATA_ALIAS(g_death_label_ranking_loops, g_stored_ranking_scores, 0x78);
-PC_DATA_ALIAS(g_death_label_ranking_loops_as_u16_a, g_stored_ranking_scores, 0x78);
-
-PC_DATA_ALIAS(g_death_label_ranking_names_as_s32_a, g_death_label_ranking_names, 0x0);
-
-PC_DATA_ALIAS(g_death_label_ranking_texts_as_s8_a5_a30, g_death_label_ranking_texts, 0x0);
-PC_DATA_ALIAS(g_stored_ranking_score_tops, g_death_label_ranking_texts, 0x98);
-PC_DATA_ALIAS(g_stored_ranking_score_tops_as_u16_a, g_death_label_ranking_texts, 0x98);
-PC_DATA_ALIAS(g_stored_ranking_continues, g_death_label_ranking_texts, 0xa8);
-PC_DATA_ALIAS(g_stored_ranking_hits, g_death_label_ranking_texts, 0xb8);
-PC_DATA_ALIAS(g_stored_ranking_hits_as_u16_a, g_death_label_ranking_texts, 0xb8);
-PC_DATA_ALIAS(g_stored_ranking_power_styles, g_death_label_ranking_texts, 0xc8);
-PC_DATA_ALIAS(g_stored_ranking_power_styles_as_u16_a, g_death_label_ranking_texts, 0xc8);
-PC_DATA_ALIAS(g_stored_ranking_ship_types, g_death_label_ranking_texts, 0xd8);
-PC_DATA_ALIAS(g_stored_ranking_ship_types_as_u16_a, g_death_label_ranking_texts, 0xd8);
-PC_DATA_ALIAS(g_stored_ranking_stages, g_death_label_ranking_texts, 0xe8);
-PC_DATA_ALIAS(g_stored_ranking_stages_as_u16_a, g_death_label_ranking_texts, 0xe8);
-PC_DATA_ALIAS(g_stored_ranking_loops, g_death_label_ranking_texts, 0xf8);
-PC_DATA_ALIAS(g_stored_ranking_loops_as_u16_a, g_death_label_ranking_texts, 0xf8);
-
-
-
-PC_DATA_ALIAS(g_stored_ranking_texts_as_s8_a5_a30, g_stored_ranking_texts, 0x0);
-
-
 PC_DATA_ALIAS(g_p1_score_pending_as_u8, g_p1_score_pending, 0x0);
 PC_DATA_ALIAS(g_p2_score_pending_as_u8, g_p2_score_pending, 0x0);
-
 
 PC_DATA_ALIAS(D_0028E579, g_p2_hyper_effect_delay, 1);
 PC_DATA_ALIAS(D_0028E57D, g_p1_hyper_effect_delay, 1);
@@ -249,6 +203,13 @@ _Static_assert(offsetof(ScoreCell, attributes) == 8, "score cell attributes offs
 _Static_assert(offsetof(ExtraScoreCells, unused_14) == 20, "extra score cell pair size");
 _Static_assert(sizeof(ExtraScoreCells) == 32, "extra score cell storage size");
 
+_Static_assert(sizeof(RankingCandidate) == 16, "ranking candidate size");
+_Static_assert(sizeof(RankingScoreColumn) == 24, "ranking score span");
+_Static_assert(sizeof(RankingNameColumn) == 64, "ranking name span");
+_Static_assert(sizeof(RankingColumn) == 16 && sizeof(RankingLoopColumn) == 24, "ranking detail spans");
+_Static_assert(sizeof(ActiveRankingScores) == 32, "active ranking score span");
+_Static_assert(sizeof(RankingMessages) == 152 && sizeof(StoredRankingMessages) == 160, "ranking message spans");
+
 const PcFrameRegion pc_score_cells_regions[] = {
     PC_FRAME_REGION(g_score_display),
 #ifdef DEATH_LABEL
@@ -256,16 +217,38 @@ const PcFrameRegion pc_score_cells_regions[] = {
 #else
     PC_FRAME_REGION(g_extra_score_cells),
 #endif
-    PC_FRAME_REGION(p1_rank_entry_insert_buffer),
-    PC_FRAME_REGION(p2_rank_entry_insert_buffer),
+    PC_FRAME_REGION(g_p1_rank_candidate),
+    PC_FRAME_REGION(g_p2_rank_candidate),
+    /* Save slots keep the original score, name and detail spans in this order. */
     PC_FRAME_REGION(g_ranking_scores),
     PC_FRAME_REGION(g_ranking_names),
     PC_FRAME_REGION(g_stored_ranking_scores),
+    PC_FRAME_REGION(g_death_label_ranking_billions),
+    PC_FRAME_REGION(g_death_label_ranking_continues),
+    PC_FRAME_REGION(g_death_label_ranking_hits),
+    PC_FRAME_REGION(g_death_label_ranking_power_styles),
+    PC_FRAME_REGION(g_death_label_ranking_ship_types),
+    PC_FRAME_REGION(g_death_label_ranking_stages),
+    PC_FRAME_REGION(g_death_label_ranking_loops),
     PC_FRAME_REGION(g_stored_ranking_names),
     PC_FRAME_REGION(g_death_label_ranking_scores),
+    PC_FRAME_REGION(g_ranking_billions),
+    PC_FRAME_REGION(g_ranking_continues),
+    PC_FRAME_REGION(g_ranking_hits),
+    PC_FRAME_REGION(g_ranking_power_styles),
+    PC_FRAME_REGION(g_ranking_ship_types),
+    PC_FRAME_REGION(g_ranking_stages),
+    PC_FRAME_REGION(g_ranking_loops),
     PC_FRAME_REGION(g_death_label_ranking_names),
-    PC_FRAME_REGION(g_stored_ranking_texts),
-    PC_FRAME_REGION(g_death_label_ranking_texts),
+    PC_FRAME_REGION(g_stored_ranking_messages),
+    PC_FRAME_REGION(g_death_label_ranking_messages),
+    PC_FRAME_REGION(g_stored_ranking_billions),
+    PC_FRAME_REGION(g_stored_ranking_continues),
+    PC_FRAME_REGION(g_stored_ranking_hits),
+    PC_FRAME_REGION(g_stored_ranking_power_styles),
+    PC_FRAME_REGION(g_stored_ranking_ship_types),
+    PC_FRAME_REGION(g_stored_ranking_stages),
+    PC_FRAME_REGION(g_stored_ranking_loops),
     PC_FRAME_REGION(scores_reset_buffer),
     { NULL, 0 },
 };
