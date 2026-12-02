@@ -1,3 +1,4 @@
+#include "replay.h"
 #include "ship_exhaust.h"
 #include "ship_burst.h"
 #include "common.h"
@@ -788,16 +789,11 @@ extern u16 g_p1_death_count;
 extern u8 g_stage_select_choice;
 extern u8 g_p2_stage_start_timer;
 extern u8 g_p1_stage_start_timer;
-extern u8 D_0028E2A8;
+extern u8 g_start_hyper_time_percent;
 extern u16 g_start_hyper_gauge;
-extern u8 D_0028E2B0;
+extern u8 g_start_with_hyper_active;
 extern u8 g_start_rule_death;
 extern u8 g_simulation_active;
-extern u16 D_006E5BF0[];
-extern u16 D_006E5BF2[];
-extern u16 D_006E5BFC[];
-extern u16 D_006E5C12[];
-extern u16 D_006E5C14[];
 
 #if defined(DEATH_LABEL) || defined(DDPDOJ_BONUS_FEATURES)
 extern u16 g_attract_demo;
@@ -929,21 +925,21 @@ next_40:
 next_41:
 #ifndef DEATH_LABEL
     if (reg_a6 == ((u8 *)g_player1)) {
-        g_p1_death_count = D_006E5C14[0];
+        g_p1_death_count = g_replay_header.dropped_powerups;
     } else {
-        g_p2_death_count = D_006E5C14[0];
+        g_p2_death_count = g_replay_header.dropped_powerups;
     }
 #endif
     reg_d1.w = 0;
-    reg_d1.h[0] = D_006E5BF2[0];
+    reg_d1.h[0] = g_replay_header.shot_level;
     PLAYER(reg_a6)->shot_power.h = reg_d1.h[0];
-    reg_d1.h[0] = D_006E5BF0[0];
+    reg_d1.h[0] = g_replay_header.laser_level;
     PLAYER(reg_a6)->laser_power.h = reg_d1.h[0];
     weapon_level_data_set(reg_a6);
     g_p1_hyper_items = 0;
     g_p2_hyper_items = 0;
-    if (D_0028E2B0 != 0) goto next_60;
-    for (i = 0; i < D_006E5BFC[0]; i++) {
+    if (g_start_with_hyper_active != 0) goto next_60;
+    for (i = 0; i < g_replay_header.hyper_stock; i++) {
         if (reg_a6 == ((u8 *)g_player1)) {
             p1_hyper_item_take();
         } else {
@@ -1039,18 +1035,18 @@ next_45:
 #endif
 next_50:
     if (reg_a6 == ((u8 *)g_player1)) {
-        g_p1_hyper_total = D_006E5C12[0];
+        g_p1_hyper_total = g_replay_header.hyper_uses;
     } else {
-        g_p2_hyper_total = D_006E5C12[0];
+        g_p2_hyper_total = g_replay_header.hyper_uses;
     }
     goto next_76;
 next_60:
     if (reg_a6 == ((u8 *)g_player1)) {
-        g_p1_hyper_total = D_006E5C12[0];
+        g_p1_hyper_total = g_replay_header.hyper_uses;
     } else {
-        g_p2_hyper_total = D_006E5C12[0];
+        g_p2_hyper_total = g_replay_header.hyper_uses;
     }
-    n = D_006E5BFC[0];
+    n = g_replay_header.hyper_stock;
     if (n == 0) {
         n = 1;
     }
@@ -1072,8 +1068,8 @@ next_60:
                 g_p1_hyper_items_pending = val / 100;
             }
         }
-        if (D_0028E2A8 != 0) {
-            val = D_0028E2A8 & 0xFF;
+        if (g_start_hyper_time_percent != 0) {
+            val = g_start_hyper_time_percent & 0xFF;
             g_p1_hyper_time = (val * 0x960) / 100;
         }
         g_p1_hyper_combo_decay = 0;
@@ -1095,8 +1091,8 @@ next_60:
                 g_p2_hyper_items_pending = val / 100;
             }
         }
-        if (D_0028E2A8 != 0) {
-            val = D_0028E2A8 & 0xFF;
+        if (g_start_hyper_time_percent != 0) {
+            val = g_start_hyper_time_percent & 0xFF;
             g_p2_hyper_time = (val * 0x960) / 100;
         }
         g_p2_hyper_combo_decay = 0;
@@ -1167,10 +1163,6 @@ extern u16 g_p2_maximum_anim_delay_reset;
 extern u16 g_p2_maximum_anim_delay;
 extern u16 g_p1_maximum_anim_delay_reset;
 extern u16 g_p1_maximum_anim_delay;
-extern u16 D_006E5BF4[];
-extern u16 D_006E5BF6[];
-extern u16 D_006E5C0E[];
-extern u16 D_006E5C10[];
 
 void player_spawn_power_setup(void) {
     void p1_maximum_level_show(void);
@@ -1214,24 +1206,24 @@ void player_spawn_power_setup(void) {
         reg_d5.h[0] -= 2;
         reg_d5.b[0] = *(reg_a0 + reg_d5.h[0] + (!(reg_d5.h[0] & 1) ? 1 : -1));
         reg_d5.b[0] *= 2;
-        if (D_006E5BF4[0] == 6) {
+        if (g_replay_header.max_bomb == 6) {
             *(u8 *)(sa6 + 0x24) = (s32)reg_d5.b[0] / 2;
-        } else if ((s32)reg_d5.b[0] < (s32)(D_006E5BF4[0] + 1)) {
+        } else if ((s32)reg_d5.b[0] < (s32)(g_replay_header.max_bomb + 1)) {
             *(u8 *)(sa6 + 0x24) = reg_d5.b[0];
         } else {
-            *(u8 *)(sa6 + 0x24) = D_006E5BF4[0] + 1;
+            *(u8 *)(sa6 + 0x24) = g_replay_header.max_bomb + 1;
         }
-        if (D_006E5BF6[0] == 8) {
+        if (g_replay_header.stock_bomb == 8) {
             PLAYER(reg_a6)->bombs.b.count = PLAYER(reg_a6)->bombs.b.capacity;
-        } else if (D_006E5BF6[0] == 7) {
+        } else if (g_replay_header.stock_bomb == 7) {
             PLAYER(reg_a6)->bombs.b.count = PLAYER(reg_a6)->bombs.b.capacity;
             if (reg_a6 == ((u8 *)g_player1)) {
                 PLAYER(((u8 *)g_player1))->flags.b[1] &= 0xBF;
                 ((u8 *)g_player1)[0] |= 2;
-                g_player_afterimages.p1_maximum.count = D_006E5C10[0] + 1;
-                g_player_afterimages.p1_maximum.value = (D_006E5C10[0] + 1) * 0x16;
+                g_player_afterimages.p1_maximum.count = g_replay_header.maximum_multiplier + 1;
+                g_player_afterimages.p1_maximum.value = (g_replay_header.maximum_multiplier + 1) * 0x16;
                 p1_maximum_digits_update();
-                v1 = D_006E5C0E[0];
+                v1 = g_replay_header.maximum_level;
                 g_p1_maximum_level = v1 * 4;
                 p1_maximum_level_show();
                 g_p1_maximum_anim_delay_reset = 2 - v1;
@@ -1239,19 +1231,19 @@ void player_spawn_power_setup(void) {
             } else {
                 PLAYER(((u8 *)g_player2))->flags.b[1] &= 0xBF;
                 ((u8 *)g_player2)[0] |= 2;
-                g_player_afterimages.p2_maximum.count = D_006E5C10[0] + 1;
-                g_player_afterimages.p2_maximum.value = (D_006E5C10[0] + 1) * 0x16;
+                g_player_afterimages.p2_maximum.count = g_replay_header.maximum_multiplier + 1;
+                g_player_afterimages.p2_maximum.value = (g_replay_header.maximum_multiplier + 1) * 0x16;
                 p2_maximum_digits_update();
-                v2 = D_006E5C0E[0];
+                v2 = g_replay_header.maximum_level;
                 g_p2_maximum_level = v2 * 4;
                 p2_maximum_level_show();
                 g_p2_maximum_anim_delay_reset = 2 - v2;
                 g_p2_maximum_anim_delay = g_p2_maximum_anim_delay_reset;
             }
-        } else if ((s32)PLAYER(reg_a6)->bombs.b.capacity < (s32)D_006E5BF6[0]) {
+        } else if ((s32)PLAYER(reg_a6)->bombs.b.capacity < (s32)g_replay_header.stock_bomb) {
             PLAYER(reg_a6)->bombs.b.count = PLAYER(reg_a6)->bombs.b.capacity;
         } else {
-            PLAYER(reg_a6)->bombs.b.count = D_006E5BF6[0];
+            PLAYER(reg_a6)->bombs.b.count = g_replay_header.stock_bomb;
         }
         reg_a6 = sa6;
         reg_d1.w = sd1;
@@ -1461,7 +1453,7 @@ void player_displays_reset(void) {
     PLAYER(reg_a6)->laser_power.h = (u16) reg_d1.h[0];
     g_p1_hyper_items = 0;
     g_p2_hyper_items = 0;
-    for (i = 0; i < (s32) D_006E5BFC[0]; i++) {
+    for (i = 0; i < (s32) g_replay_header.hyper_stock; i++) {
         if (reg_a6 == ((u8 *)g_player1)) {
             p1_hyper_item_take();
         } else {
@@ -2494,7 +2486,6 @@ s32 vibration_start_pad2();
 extern u16 g_p2_continued;
 extern u16 g_p1_continued;
 #ifdef DEATH_LABEL
-extern u16 D_006E5C14[];
 #endif
 
 void player_destroyed_begin(void) {
@@ -2589,8 +2580,8 @@ choose_simulation_drops:
 #ifdef DEATH_LABEL
     reg_d7.w = 2;
     reg_d0.w = 0;
-    if (D_006E5C14[0] != 0) {
-        reg_d7.w = D_006E5C14[0];
+    if (g_replay_header.dropped_powerups != 0) {
+        reg_d7.w = g_replay_header.dropped_powerups;
         reg_d7.w -= 2;
         if ((s32) reg_d7.w < 0) goto start_ship_explosion;
         goto spawn_powerup;

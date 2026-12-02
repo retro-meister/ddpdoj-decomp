@@ -1,3 +1,4 @@
+#include "replay.h"
 #include "common.h"
 #include "coin_slot.h"
 #include "simulation.h"
@@ -647,38 +648,12 @@ void attract_step_ship_select(void) {
     *(u8 *)(reg_a0 + 5) = (u8) D_0028E7B4;
 }
 
-extern u8 D_0028DE40[];
-extern u8 D_0028DE44[];
-extern u8 attract_step_game_start_table[];
+extern u8 simulation_ship_codes[];
+extern u8 simulation_doll_codes[];
+extern u8 simulation_weapon_levels[];
 extern u8 g_game_mode;
 extern s8 g_menu_pad;
 extern u8 g_replay_mode;
-extern s16 D_006E5BE2[];
-extern s16 D_006E5BE4[];
-extern s16 D_006E5BE6[];
-extern s16 D_006E5BE8[];
-extern s16 D_006E5BEA_as_s16_a[];
-extern s16 D_006E5BEC_as_s16_a[];
-extern s16 D_006E5BEE_as_s16_a[];
-extern u16 D_006E5BF0[];
-extern u16 D_006E5BF2[];
-extern u16 D_006E5BF4[];
-extern u16 D_006E5BF6[];
-extern s16 D_006E5BF8_as_s16_a[];
-extern s16 D_006E5BFA_as_s16_a[];
-extern u16 D_006E5BFC[];
-extern s16 D_006E5BFE_as_s16_a[];
-extern s16 D_006E5C00_as_s16_a[];
-extern u16 D_006E5C02[];
-extern s16 D_006E5C04_as_s16_a[];
-extern u16 D_006E5C06[];
-extern u8 D_006E5C08[];
-extern s16 D_006E5C0A_as_s16_a[];
-extern s16 D_006E5C0C_as_s16_a[];
-extern u16 D_006E5C0E[];
-extern u16 D_006E5C10[];
-extern u16 D_006E5C12[];
-extern u16 D_006E5C14[];
 
 void attract_step_game_start(void) {
     void text_layer_clear(void);
@@ -697,34 +672,34 @@ void attract_step_game_start(void) {
     a = g_sim_menu_options.editing.ship.ship_type;
     b = g_sim_menu_options.editing.ship.doll_type;
     if (g_menu_pad == 0) {
-        D_006E5BE2[0] = D_0028DE40[a];
-        D_006E5BE4[0] = D_0028DE44[b];
+        g_replay_header.p1_type = simulation_ship_codes[a];
+        g_replay_header.p1_doll = simulation_doll_codes[b];
     } else {
-        D_006E5BE6[0] = D_0028DE40[a];
-        D_006E5BE8[0] = D_0028DE44[b];
+        g_replay_header.p2_type = simulation_ship_codes[a];
+        g_replay_header.p2_doll = simulation_doll_codes[b];
     }
-    D_006E5C04_as_s16_a[0] = 0;
-    D_006E5BEA_as_s16_a[0] = g_sim_menu_options.editing.ship.difficulty;
-    D_006E5BEC_as_s16_a[0] = g_sim_menu_options.editing.start.stage_selection / 5;
-    D_006E5BFE_as_s16_a[0] = g_sim_menu_options.editing.start.hyper_gauge;
-    ((s16 *)D_006E5BFC)[0] = g_sim_menu_options.editing.start.hyper_stock;
-    ((s16 *)D_006E5BF4)[0] = g_sim_menu_options.editing.start.bomb_capacity;
-    ((s16 *)D_006E5BF6)[0] = g_sim_menu_options.editing.start.bomb_stock;
-    D_006E5BF8_as_s16_a[0] = g_sim_menu_options.editing.start.start_point;
-    D_006E5BFA_as_s16_a[0] = g_sim_menu_options.editing.start.keep_power_on_death;
-    D_006E5C00_as_s16_a[0] = g_sim_menu_options.editing.start.rank;
-    ((s16 *)D_006E5C02)[0] = g_sim_menu_options.editing.start.custom_rank;
-    ((s16 *)D_006E5C06)[0] = g_sim_menu_options.editing.ship.ship_stock;
-    ((s16 *)D_006E5C08)[0] = g_sim_menu_options.editing.ship.extend;
-    D_006E5C0A_as_s16_a[0] = g_sim_menu_options.editing.start.hyper_active;
-    D_006E5C0C_as_s16_a[0] = g_sim_menu_options.editing.start.hyper_time;
-    ((s16 *)D_006E5C0E)[0] = g_sim_menu_options.editing.power.maximum_level;
-    ((s16 *)D_006E5C10)[0] = g_sim_menu_options.editing.power.maximum_multiplier;
-    ((s16 *)D_006E5C12)[0] = g_sim_menu_options.editing.power.hyper_uses;
-    D_006E5BEE_as_s16_a[0] = g_sim_menu_options.editing.start.stage_selection % 5;
-    ((s16 *)D_006E5BF0)[0] = attract_step_game_start_table[g_sim_menu_options.editing.power.laser_level];
-    ((s16 *)D_006E5BF2)[0] = attract_step_game_start_table[g_sim_menu_options.editing.power.shot_level];
-    ((s16 *)D_006E5C14)[0] = g_sim_menu_options.editing.power.dropped_powerups;
+    g_replay_header.bullet = 0;
+    g_replay_header.difficulty = g_sim_menu_options.editing.ship.difficulty;
+    g_replay_header.round = g_sim_menu_options.editing.start.stage_selection / 5;
+    g_replay_header.hyper_gauge = g_sim_menu_options.editing.start.hyper_gauge;
+    g_replay_header.hyper_stock = g_sim_menu_options.editing.start.hyper_stock;
+    g_replay_header.max_bomb = g_sim_menu_options.editing.start.bomb_capacity;
+    g_replay_header.stock_bomb = g_sim_menu_options.editing.start.bomb_stock;
+    g_replay_header.start = g_sim_menu_options.editing.start.start_point;
+    g_replay_header.death = g_sim_menu_options.editing.start.keep_power_on_death;
+    g_replay_header.rank = g_sim_menu_options.editing.start.rank;
+    g_replay_header.custom_rank = g_sim_menu_options.editing.start.custom_rank;
+    g_replay_header.ship_stock = g_sim_menu_options.editing.ship.ship_stock;
+    g_replay_header.extend = g_sim_menu_options.editing.ship.extend;
+    g_replay_header.hyper_active = g_sim_menu_options.editing.start.hyper_active;
+    g_replay_header.hyper_time_percent = g_sim_menu_options.editing.start.hyper_time;
+    g_replay_header.maximum_level = g_sim_menu_options.editing.power.maximum_level;
+    g_replay_header.maximum_multiplier = g_sim_menu_options.editing.power.maximum_multiplier;
+    g_replay_header.hyper_uses = g_sim_menu_options.editing.power.hyper_uses;
+    g_replay_header.stage = g_sim_menu_options.editing.start.stage_selection % 5;
+    g_replay_header.laser_level = simulation_weapon_levels[g_sim_menu_options.editing.power.laser_level];
+    g_replay_header.shot_level = simulation_weapon_levels[g_sim_menu_options.editing.power.shot_level];
+    g_replay_header.dropped_powerups = g_sim_menu_options.editing.power.dropped_powerups;
     reg_d0.h[0] = TASK_REPLAY;
     task_start();
     if (g_replay_mode == 2) {

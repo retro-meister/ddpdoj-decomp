@@ -1212,9 +1212,9 @@ void replay_run_begin(void) {
 
 extern void frame_counters_reset(void);
 extern u8 g_pad_input_locked;
-extern u8 D_0028E2A8;
+extern u8 g_start_hyper_time_percent;
 extern u16 g_start_hyper_gauge;
-extern u8 D_0028E2B0;
+extern u8 g_start_with_hyper_active;
 extern u8 g_start_rule_death;
 extern u8 g_simulation_boss_start;
 extern u8 g_start_rule_rank;
@@ -1276,9 +1276,9 @@ void replay_run_start(void) {
         g_simulation_boss_start = *(u8 *)&g_replay_header.start;
         g_start_rule_death = *(u8 *)&g_replay_header.death;
         g_start_rule_rank = *(u8 *)&g_replay_header.rank;
-        D_0028E2B0 = *(u8 *)&g_replay_header.unk2A;
+        g_start_with_hyper_active = *(u8 *)&g_replay_header.hyper_active;
         g_start_hyper_gauge = g_replay_header.hyper_gauge;
-        D_0028E2A8 = *(u8 *)&g_replay_header.unk2C;
+        g_start_hyper_time_percent = *(u8 *)&g_replay_header.hyper_time_percent;
         replay_header_apply();
         enemies_stop();
         step++;
@@ -1457,15 +1457,15 @@ void (*replay_screen_routines[])(void) = {
     replay_run_end,
 };
 
-u8 D_0028DE40[4] = {
+u8 simulation_ship_codes[4] = {
     0x00, 0x02, 0x00, 0x00,
 };
 
-u8 D_0028DE44[4] = {
+u8 simulation_doll_codes[4] = {
     0x02, 0x04, 0x06, 0x00,
 };
 
-u8 attract_step_game_start_table[8] = {
+u8 simulation_weapon_levels[8] = {
     0x00, 0x02, 0x04, 0x06, 0x08, 0x00, 0x00, 0x00,
 };
 
@@ -1504,7 +1504,6 @@ u8 g_replay_file[48];
 #endif
 
 #ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
 
 void pc_replay_frame_capture(PcReplayFrame *state) {
     state->recording = pc_replay;
@@ -1560,30 +1559,4 @@ bool pc_replay_frame_restore(const PcReplayFrame *state) {
     return true;
 }
 
-PC_DATA_ALIAS(D_006E5BE2, g_replay_header, 0x2);
-PC_DATA_ALIAS(D_006E5BE4, g_replay_header, 0x4);
-PC_DATA_ALIAS(D_006E5BE6, g_replay_header, 0x6);
-PC_DATA_ALIAS(D_006E5BE8, g_replay_header, 0x8);
-PC_DATA_ALIAS(D_006E5BEA_as_s16_a, g_replay_header, 0xa);
-PC_DATA_ALIAS(D_006E5BEC_as_s16_a, g_replay_header, 0xc);
-PC_DATA_ALIAS(D_006E5BEE_as_s16_a, g_replay_header, 0xe);
-PC_DATA_ALIAS(D_006E5BF0, g_replay_header, 0x10);
-PC_DATA_ALIAS(D_006E5BF2, g_replay_header, 0x12);
-PC_DATA_ALIAS(D_006E5BF4, g_replay_header, 0x14);
-PC_DATA_ALIAS(D_006E5BF6, g_replay_header, 0x16);
-PC_DATA_ALIAS(D_006E5BF8_as_s16_a, g_replay_header, 0x18);
-PC_DATA_ALIAS(D_006E5BFA_as_s16_a, g_replay_header, 0x1a);
-PC_DATA_ALIAS(D_006E5BFC, g_replay_header, 0x1c);
-PC_DATA_ALIAS(D_006E5BFE_as_s16_a, g_replay_header, 0x1e);
-PC_DATA_ALIAS(D_006E5C00_as_s16_a, g_replay_header, 0x20);
-PC_DATA_ALIAS(D_006E5C02, g_replay_header, 0x22);
-PC_DATA_ALIAS(D_006E5C04_as_s16_a, g_replay_header, 0x24);
-PC_DATA_ALIAS(D_006E5C06, g_replay_header, 0x26);
-PC_DATA_ALIAS(D_006E5C08, g_replay_header, 0x28);
-PC_DATA_ALIAS(D_006E5C0A_as_s16_a, g_replay_header, 0x2a);
-PC_DATA_ALIAS(D_006E5C0C_as_s16_a, g_replay_header, 0x2c);
-PC_DATA_ALIAS(D_006E5C0E, g_replay_header, 0x2e);
-PC_DATA_ALIAS(D_006E5C10, g_replay_header, 0x30);
-PC_DATA_ALIAS(D_006E5C12, g_replay_header, 0x32);
-PC_DATA_ALIAS(D_006E5C14, g_replay_header, 0x34);
 #endif

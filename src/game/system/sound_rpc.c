@@ -1196,7 +1196,6 @@ extern const char *g_bgm_file_paths[];
 extern const char *g_stage_bg_paths[];
 extern const char *g_data_file_paths[];
 extern const char *g_replay_file_paths[];
-extern ReplayHeader g_replay_file_headers[];
 
 void bgm_files_locate(void) {
     s32 i;
@@ -1247,7 +1246,7 @@ void replay_files_locate(void) {
         cd_read_sync(buf, 0x800, g_cd_file.lsn);
         dst = &g_replay_file_headers[i];
         memcpy(dst, buf, 0x42);
-        dst->unk00 = 1;
+        dst->status = 1;
     }
 #ifndef DDPDOJ_PC
     free(buf);

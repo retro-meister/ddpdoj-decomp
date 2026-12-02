@@ -1,3 +1,4 @@
+#include "replay.h"
 #include "common.h"
 #include "player_palette.h"
 #include "simulation.h"
@@ -301,7 +302,6 @@ extern u16 g_p1_continued;
 extern u16 g_p2_past_first_ship;
 extern u16 g_p1_past_first_ship;
 extern u8 g_simulation_active;
-extern u16 D_006E5C06[];
 
 void player_slot_next_ship(void) {
     u16 var_a0;
@@ -317,7 +317,7 @@ void player_slot_next_ship(void) {
     *(u16 *)reg_a0 -= 1;
     var_a0 = g_simulation_active;
     if ((var_a0 == 1) && ((s16) *(u16 *)reg_a0 < 0)) {
-        var_a0 = D_006E5C06[0];
+        var_a0 = g_replay_header.ship_stock;
         if (var_a0 == SIM_SHIP_STOCK_FREE) {
             *(u16 *)reg_a0 = 0U;
         }
@@ -561,10 +561,10 @@ void player_slot_start(void) {
         *(u16 *)reg_a0 = GAME_RULE(0U, g_loop2_starting_lives[PLAYER_SLOT(reg_a6)->player]);
     }
     if (g_simulation_active == 1) {
-        if (D_006E5C06[0] == SIM_SHIP_STOCK_FREE) {
+        if (g_replay_header.ship_stock == SIM_SHIP_STOCK_FREE) {
             *(u16 *)reg_a0 = 0U;
         } else {
-            *(u16 *)reg_a0 = (u16) D_006E5C06[0];
+            *(u16 *)reg_a0 = (u16) g_replay_header.ship_stock;
         }
     }
     reg_d0.h[0] = PLAYER_SLOT(reg_a6)->task;

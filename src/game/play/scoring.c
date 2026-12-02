@@ -1,3 +1,4 @@
+#include "replay.h"
 #include "common.h"
 #include "doll_select.h"
 #include "simulation.h"
@@ -1006,7 +1007,6 @@ extern u8 g_setting_start_round;
 extern u16 g_high_score_digits;
 extern u16 g_high_score_billions;
 extern u8 g_simulation_active;
-extern u16 D_006E5C06[];
 #ifdef DEATH_LABEL
 extern u8 death_D_00290DBC;
 extern s16 g_player2[];
@@ -1080,7 +1080,7 @@ void score_pending_apply_side(void) {
 no_extend:
 #endif
             reg_d0.w = *(u32 *)reg_a2;
-            if (((g_simulation_active == 0) || (D_006E5C06[0] != SIM_SHIP_STOCK_FREE)) && (g_setting_start_round == 0) && (reg_d0.w != -1U) && ((u32) *(u32 *)reg_a0 >= (u32) reg_d0.w)) {
+            if (((g_simulation_active == 0) || (g_replay_header.ship_stock != SIM_SHIP_STOCK_FREE)) && (g_setting_start_round == 0) && (reg_d0.w != -1U) && ((u32) *(u32 *)reg_a0 >= (u32) reg_d0.w)) {
                 t2 = (u16) *(s16 *)reg_a3;
                 if (t2 != 0x14) {
                     *(s16 *)reg_a3 = t2 + 1;

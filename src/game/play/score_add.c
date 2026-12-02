@@ -1,3 +1,4 @@
+#include "replay.h"
 #include "common.h"
 #include "score_cell.h"
 #include "black_label.h"
@@ -1196,14 +1197,13 @@ static const u32 black_label_first_extend[4] = { 0x02000000, 0x06000000, 0x00700
 static const u32 black_label_later_extend[4] = { 0x03000000, 0x06000000, 0x01100000, 0xffffffff };
 #endif
 extern u8 g_setting_extend;
-extern u8 D_006E5C08[];
 
 void extend_score_set(void)
 {
     reg_d0.w = 0;
     reg_d0.b[0] = g_setting_extend;
     if (g_simulation_active != 0) {
-        reg_d0.b[0] = D_006E5C08[0];
+        reg_d0.b[0] = *(u8 *)&g_replay_header.extend;
     }
 
         reg_a2 = (u8 *)GAME_RULE(extend_scores_first, black_label_first_extend);

@@ -1,3 +1,4 @@
+#include "replay.h"
 #include "common.h"
 #include "coin_slot.h"
 #include "simulation.h"
@@ -69,22 +70,6 @@ typedef struct {
 } Pair;
 
 typedef struct {
-    u16 status;
-    u16 f02;
-    u16 f04;
-    u16 f06;
-    u16 f08;
-    u16 f0A;
-    u16 f0C;
-    u16 f0E;
-    u8 pad10[0x28];
-    u8 f38;
-    u8 f39;
-    u8 f3A;
-    u8 f3B;
-} SaveInfo;
-
-typedef struct {
     u8 step;
     s8 state;
     s8 cursor;
@@ -105,10 +90,6 @@ typedef struct {
     u16 pad3290;
     u16 count2;
 } SaveBody;
-
-typedef struct {
-    s16 h[33];
-} Row;
 
 extern MenuItem g_menu_items[40][MENU_ITEMS_PER_PAGE];
 
@@ -2196,7 +2177,7 @@ void replay_slots_disc_scan(void);
 void replay_slots_disc_ready(void);
 void replay_slots_disc_select(void);
 s32 replay_slots_disc_load(void);
-void replay_slot_draw(s32 slot, s32 x, s32 y, s32 alpha, s32 selected, SaveInfo *info);
+void replay_slot_draw(s32 slot, s32 x, s32 y, s32 alpha, s32 selected, ReplayHeader *info);
 s32 replay_slots_draw(void);
 void menu_reset_keep_sim_rules(void);
 void menu_reset_keep_sim_rules_and_page(void);
@@ -6692,7 +6673,6 @@ s32 layers_clear_all();
 s32 fades_reset();
 s32 sound_stop_effects();
 s32 stage_map_reset();
-s32 replay_header_clear();
 extern u8 g_replay_save_asked;
 extern u8 g_replay_file_finalized;
 extern s16 g_slowdown_loop2_allowed;
@@ -8097,7 +8077,7 @@ extern char *strcpy(char *dst, const char *src);
 #endif
 extern void frame_draw_column(s32 x, s32 y, s32 alpha);
 
-void replay_slot_draw(s32 slot, s32 x, s32 y, s32 alpha, s32 selected, SaveInfo *info) {
+void replay_slot_draw(s32 slot, s32 x, s32 y, s32 alpha, s32 selected, ReplayHeader *info) {
     extern void glyph_queue_add(s32 x, s32 y, s32 z, s32 page, s32 alpha, s32 attr, s32 wide);
     u8 *save_a0;
     u8 *save_a1;
@@ -8148,12 +8128,12 @@ void replay_slot_draw(s32 slot, s32 x, s32 y, s32 alpha, s32 selected, SaveInfo 
     text_flush();
     glyph_queue_clear();
     reg_a0 = (u8 *)buf;
-    a = info->f04;
+    a = info->p1_doll;
     if (a != 0xFF) {
-        b = info->f02;
+        b = info->p1_type;
     } else {
-        b = info->f06;
-        a = info->f08;
+        b = info->p2_type;
+        a = info->p2_doll;
     }
     sprintf(buf, "NO.%02d", slot + 1);
     glyph_queue_add(x + g_replay_slot_layout[0], y + g_replay_slot_layout[1], 0x12C, 0, 0x80, alpha, 1);
@@ -8171,17 +8151,17 @@ void replay_slot_draw(s32 slot, s32 x, s32 y, s32 alpha, s32 selected, SaveInfo 
         glyph_queue_add(x + g_replay_slot_layout[0], y + g_replay_slot_layout[1] + 0x60, 0x12C, 0, 0x80, alpha, 1);
         break;
     default:
-        sprintf(buf, "STG %d-%d", info->f0C + 1, info->f0E + 1);
+        sprintf(buf, "STG %d-%d", info->round + 1, info->stage + 1);
         glyph_queue_add(x + g_replay_slot_layout[2], y + g_replay_slot_layout[3], 0x12C, 0, 0x80, alpha, 0);
-        sprintf(buf, "%s", g_replay_slot_difficulty_names[info->f0A]);
+        sprintf(buf, "%s", g_replay_slot_difficulty_names[info->difficulty]);
         glyph_queue_add(x + g_replay_slot_layout[4], y + g_replay_slot_layout[5], 0x12C, 0, 0x80, alpha, 0);
         sprintf(buf, "%s", g_replay_slot_ship_names[b / 2]);
         glyph_queue_add(x + g_replay_slot_layout[6], y + g_replay_slot_layout[7], 0x12C, 0, 0x80, alpha, 0);
         sprintf(buf, "%s", g_replay_slot_shot_names[a / 2]);
         glyph_queue_add(x + g_replay_slot_layout[8], y + g_replay_slot_layout[9], 0x12C, 0, 0x80, alpha, 0);
-        sprintf(buf, "%2d/%d", info->f38, info->f39);
+        sprintf(buf, "%2d/%d", info->session.month, info->session.day);
         glyph_queue_add(x + g_replay_slot_layout[10], y + g_replay_slot_layout[11], 0x12C, 0, 0x80, alpha, 0);
-        sprintf(buf, "%2d:%02d", info->f3A, info->f3B);
+        sprintf(buf, "%2d:%02d", info->session.hour, info->session.minute);
         glyph_queue_add(x + g_replay_slot_layout[12], y + g_replay_slot_layout[13], 0x12C, 0, 0x80, alpha, 0);
         break;
     }
@@ -8232,7 +8212,7 @@ s32 replay_slots_draw(void) {
     if (0 < g_replay_slots_alpha) {
         y = 0x18A;
         for (i = 0; i < 10; i++) {
-            replay_slot_draw(i, y, 0, g_replay_slots_alpha, (i == g_replay_slots_cursor) ? 1 : 0, (SaveInfo *)((u8 (*)[0x400])g_replay_slot_infos)[i]);
+            replay_slot_draw(i, y, 0, g_replay_slots_alpha, (i == g_replay_slots_cursor) ? 1 : 0, (ReplayHeader *)((u8 (*)[0x400])g_replay_slot_infos)[i]);
             y -= 0x22;
         }
     }
@@ -10601,14 +10581,12 @@ s32 clock_read(u8 *out)
 }
 
 
-extern u8 g_replay_file_headers[672];
-
 s32 replay_disc_headers_load(void) {
     s32 i;
 
     replay_slot_infos_clear();
     for (i = 0; i < 10; i++) {
-        *(Row *)((s16 (*)[512])g_replay_slot_infos)[i] = ((Row *)g_replay_file_headers)[i];
+        *(ReplayHeader *)((u8 (*)[0x400])g_replay_slot_infos)[i] = g_replay_file_headers[i];
     }
     return 1;
 }
@@ -10678,8 +10656,8 @@ extern void stage_doors_clear(void);
 extern void text_palette_load(void);
 extern void task_start(void);
 extern u8 g_default_text_palette[];
-extern u8 D_0028DE40[];
-extern u8 D_0028DE44[];
+extern u8 simulation_ship_codes[];
+extern u8 simulation_doll_codes[];
 extern u8 g_game_mode;
 extern u8 g_game_frame_ran;
 extern s8 g_bomb_panel_seen;
@@ -10773,11 +10751,11 @@ void simulation_task_begin() {
     g_sim_rules.p2_ship_type = 0xFF;
     g_sim_rules.p2_power_style = 0xFF;
     if (D_0028E7B4 & 1) {
-        g_sim_rules.p1_ship_type = D_0028DE40[0];
-        g_sim_rules.p1_power_style = D_0028DE44[0];
+        g_sim_rules.p1_ship_type = simulation_ship_codes[0];
+        g_sim_rules.p1_power_style = simulation_doll_codes[0];
     } else {
-        g_sim_rules.p2_ship_type = D_0028DE40[0];
-        g_sim_rules.p2_power_style = D_0028DE44[0];
+        g_sim_rules.p2_ship_type = simulation_ship_codes[0];
+        g_sim_rules.p2_power_style = simulation_doll_codes[0];
     }
     g_sim_rules.stage = 0;
     g_sim_rules.difficulty.h = 3;
@@ -11021,7 +10999,7 @@ void simulation_ships_start() {
 }
 
 /* .bss (the compiler lays these out in reverse) */
-u8 g_replay_file_headers[672];
+ReplayHeader g_replay_file_headers[10];
 SimulationMenuOptions g_sim_menu_options;
 #ifdef DDPDOJ_PC
 s8 g_menu_item_indices[40 * MENU_ITEMS_PER_PAGE];

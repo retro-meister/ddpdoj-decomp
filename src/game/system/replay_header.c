@@ -2,6 +2,13 @@
 #include "sdk/ps2sdk.h"
 #include "replay.h"
 
+#ifdef DDPDOJ_PC
+#include <stddef.h>
+_Static_assert(offsetof(ReplayHeader, laser_level) == 0x10, "replay weapon settings offset");
+_Static_assert(offsetof(ReplayHeader, format_version) == 0x36, "memory card replay version offset");
+_Static_assert(offsetof(ReplayHeader, session) == 0x38, "replay session date offset");
+#endif
+
 void replay_header_print(ReplayHeader *header) {
     printf("fig1p type[%d] doll[%d] \n", header->p1_type, header->p1_doll);
     printf("fig2p type[%d] doll[%d] \n", header->p2_type, header->p2_doll);

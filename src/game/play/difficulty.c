@@ -1,3 +1,4 @@
+#include "replay.h"
 #include "common.h"
 #include "entity.h"
 
@@ -51,7 +52,6 @@ extern u16 g_rank;
 extern u16 g_loop;
 extern u16 g_stage;
 extern u8 g_simulation_active;
-extern u16 D_006E5C02[];
 
 void rank_update(void) {
     reg_a0 = g_stage_base_ranks;
@@ -60,7 +60,7 @@ void rank_update(void) {
     reg_d1.b[0] = *(s8 *) (reg_a0 + reg_d2.h[0]);
     reg_d2.w = (u32)g_play_time;
     reg_d3.w = 8;
-    if (g_simulation_active != 0 && D_006E5C02[0] != 0) {
+    if (g_simulation_active != 0 && g_replay_header.custom_rank != 0) {
         reg_d1.b[0] = g_start_rule_rank;
     }
     reg_d2.w >>= reg_d3.w;
@@ -82,7 +82,7 @@ next_2:
     if (g_loop == 0) {
         goto next_3;
     }
-    if (g_simulation_active != 0 && D_006E5C02[0] != 0) {
+    if (g_simulation_active != 0 && g_replay_header.custom_rank != 0) {
         goto next_3;
     }
     g_rank = 0xFF;

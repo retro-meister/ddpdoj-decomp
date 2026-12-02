@@ -133,9 +133,9 @@ u8 g_simulation_boss_start __attribute__((aligned(4)));
 u8 g_start_rule_death __attribute__((aligned(4)));
 u8 g_ground_no_draw;
 u8 g_session_date[8];
-u8 D_0028E2B0 __attribute__((aligned(4)));
+u8 g_start_with_hyper_active __attribute__((aligned(4)));
 u16 g_start_hyper_gauge __attribute__((aligned(4)));
-u8 D_0028E2A8 __attribute__((aligned(4)));
+u8 g_start_hyper_time_percent __attribute__((aligned(4)));
 u8 g_stage_clear_wait_timer __attribute__((aligned(4)));
 u8 g_replay_save_asked __attribute__((aligned(4)));
 u16 g_stage_clear_color_index __attribute__((aligned(4)));
@@ -361,9 +361,9 @@ const PcFrameRegion pc_system_regions[] = {
     PC_FRAME_REGION(g_start_rule_death),
     PC_FRAME_REGION(g_ground_no_draw),
     PC_FRAME_REGION(g_session_date),
-    PC_FRAME_REGION(D_0028E2B0),
+    PC_FRAME_REGION(g_start_with_hyper_active),
     PC_FRAME_REGION(g_start_hyper_gauge),
-    PC_FRAME_REGION(D_0028E2A8),
+    PC_FRAME_REGION(g_start_hyper_time_percent),
     PC_FRAME_REGION(g_stage_clear_wait_timer),
     PC_FRAME_REGION(g_replay_save_asked),
     PC_FRAME_REGION(g_stage_clear_color_index),
