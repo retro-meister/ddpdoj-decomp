@@ -279,14 +279,14 @@ void sys_draw_replay_label(void) {
 #endif
         if (g_replay_taken_over != 0) {
             var_a2 = 0x88;
-            if (g_recorded_replay.header.p1_doll == 0xFF) {
+            if (g_recorded_replay.payload.header.p1_doll == 0xFF) {
                 var_a2 = 0x18;
             }
             label_draw(&g_render_target, 2, var_a2, "OVERRIDE");
             return;
         }
         var_a2_2 = 0x90;
-        if (g_recorded_replay.header.p1_doll == 0xFF) {
+        if (g_recorded_replay.payload.header.p1_doll == 0xFF) {
             var_a2_2 = 0x20;
         }
         label_draw(&g_render_target, 2, var_a2_2, "REPLAY");

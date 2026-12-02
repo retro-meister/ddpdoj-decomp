@@ -22,7 +22,6 @@ _Static_assert(sizeof(explosion_script_14) == 0x90, "Complete explosion script s
 
 extern u16 D_00242020[];
 extern u16 D_00242058[];
-extern s32 D_006C4AE8[];
 extern u16 D_0028C0E0[];
 
 extern s8 g_boss_hp_bar_flags;
@@ -60,7 +59,7 @@ int main(void)
     return !(same_address(&g_boss_bar_flags, (u8 *)&g_boss_hp_bar_flags + 1, "boss HUD transition flags") &&
              same_address(D_00242058, D_00242020 + 0x38 / sizeof(u16), "mounted tank table") &&
              (sizeof(g_bullet_move_addresses) == MAIN_OR_DEATH_LABEL(0x90, 0xa0)) &&
-             same_address(D_006C4AE8, g_replay_file_loaded + 0x202e8, "loaded replay checksum") &&
+             same_address(&g_replay_file_loaded.checksum, (u8 *)&g_replay_file_loaded + 0x202e8, "loaded replay checksum") &&
              (battleship_setup.damage_animations[0].hp_low == 0x2A00 && battleship_setup.end_hp[0] == 0xFFFF) &&
              check_enemy_animation());
 }

@@ -708,7 +708,7 @@ void select_step2_task_begin(void) {
     reg_d0.w = 0x11;
     sprite_palette_load();
     if (g_replay_mode == 1) {
-        replay_start_state_save(g_recorded_replay.stage_start);
+        replay_start_state_save(g_recorded_replay.payload.stage_start);
     }
     reg_d0.h[0] = TASK_GAME;
     task_start();

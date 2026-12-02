@@ -106,9 +106,6 @@ extern u16 D_0028E9B4;
 extern s8 g_cd_async_state;
 extern s8 g_cd_async_busy;
 extern s8 g_stage_load_finished;
-#ifndef DDPDOJ_PC
-extern u8 g_replay_file_loaded[];
-#endif
 
 #ifdef DDPDOJ_PC
 void game_boot_begin(void) {
@@ -141,10 +138,10 @@ void game_main(void) {
     g_cd_async_state = 0;
     printf("--card   size[%d]\n", 0x9A8);
     printf("--replay size[%d]\n", 0x206EC);
-    printf("--replay_data size[%d]\n", 0x202E8);
+    printf("--replay_data size[%d]\n", sizeof(ReplayPayload));
     replay_slot_infos_clear();
-    memset(&g_recorded_replay, 0, 0x202E8);
-    memset(g_replay_file_loaded, 0, 0x202E8);
+    memset(&g_recorded_replay, 0, sizeof(ReplayPayload));
+    memset(&g_replay_file_loaded, 0, sizeof(ReplayPayload));
     sim_rules_set_defaults();
     sys_start();
     pointer_tables_init();

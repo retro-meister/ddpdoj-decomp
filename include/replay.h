@@ -51,6 +51,8 @@ typedef struct {
     /* 0x40 */ u16 other_40;
 } ReplayHeader;
 
+enum { REPLAY_SESSION_OFFSET = 0x38 };
+
 typedef char ReplayHeaderSizeCheck[sizeof(ReplayHeader) == 0x42 ? 1 : -1];
 
 extern ReplayHeader g_replay_header;       /* of the replay being recorded or played */

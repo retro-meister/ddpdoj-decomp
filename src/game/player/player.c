@@ -2862,7 +2862,7 @@ void p1_draw(u8 arg0) {
 
     var_a0 = arg0;
     if ((g_stage == 0) && (var_a0 = g_replay_mode, (var_a0 == 2)) && (g_replay_position == 0)) {
-        reg_a6 = (u8 *)&g_recorded_replay.snapshot.p1_ship;
+        reg_a6 = (u8 *)&g_recorded_replay.payload.snapshot.p1_ship;
         reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
         if ((s16) reg_d0.h[0] < 0) {
             player_draw_plain();
@@ -2883,7 +2883,7 @@ void p2_draw(u8 arg0) {
 
     var_a0 = arg0;
     if ((g_stage == 0) && (var_a0 = g_replay_mode, (var_a0 == 2)) && (g_replay_position == 0)) {
-        reg_a6 = (u8 *)&g_recorded_replay.snapshot.p2_ship;
+        reg_a6 = (u8 *)&g_recorded_replay.payload.snapshot.p2_ship;
         reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
         if ((s16) reg_d0.h[0] < 0) {
             player_draw_plain();

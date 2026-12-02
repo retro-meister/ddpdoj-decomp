@@ -143,7 +143,27 @@ typedef struct {
     u16 enemy_signal_f;
     u16 boss_present;
     u8 player_slots[0x48];
-    /* 0x3266 */ u8 other_3266[0x4E];
+    u16 continue_pending_count;
+    /* 0x3268 */ u8 other_3268[0x14];
+    s32 p1_score;
+    s32 p2_score;
+    s32 high_score;
+    u16 p1_score_billions;
+    u16 p2_score_billions;
+    u16 high_score_billions;
+    u16 p1_score_digits;
+    u16 high_score_digits;
+    u16 p2_score_digits;
+    s32 p1_score_saved;
+    s32 p2_score_saved;
+    u16 p1_score_billions_saved;
+    u16 p2_score_billions_saved;
+    s32 p1_extend_score;
+    s32 p2_extend_score;
+    u16 p1_extend_setting;
+    u16 p2_extend_setting;
+    s32 p1_score_pending;
+    s32 p2_score_pending;
     u8 p1_score_cells[90];
     u8 p2_score_cells[90];
     u8 p1_extra_score[10];
@@ -194,9 +214,20 @@ typedef struct {
     s32 checksum;
     u8 input_mask[32];
     u8 inputs[0x1A5E0];
+} ReplayPayload;
+
+typedef struct {
+    ReplayPayload payload;
     /* 0x202E8 */ u8 unused_202E8[8];
 } ReplayRecording;
 
+typedef struct {
+    ReplayPayload payload;
+    s32 checksum;
+    /* 0x202EC */ u8 other_202EC[0x400];
+} ReplayCardFile;
+
+extern ReplayCardFile g_replay_file_loaded;
 extern ReplayRecording g_recorded_replay;
 
 void replay_file_pointers_decode(void *data);

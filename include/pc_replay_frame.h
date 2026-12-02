@@ -8,7 +8,7 @@
 
 typedef struct {
     ReplayRecording recording;
-    u8 loaded_file[PC_REPLAY_CARD_SIZE];
+    ReplayCardFile loaded_file;
     ReplayHeader header, header_saved;
     u32 replay_fade_id;
     u8 simulation_active;

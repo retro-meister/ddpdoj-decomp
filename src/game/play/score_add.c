@@ -2296,7 +2296,7 @@ void score_panel_intro_begin(void) {
     if (!(g_boss_present & 1)) {
         g_boss_hp_bar_move_count = 0x53;
         if (g_stage == 0 && g_replay_mode == 2) {
-            if (g_recorded_replay.snapshot.loop == 0) {
+            if (g_recorded_replay.payload.snapshot.loop == 0) {
                 g_boss_hp_bar_move_count += 0x42;
             } else {
                 g_boss_hp_bar_move_count += 0x6B;

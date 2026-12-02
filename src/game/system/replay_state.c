@@ -1109,12 +1109,18 @@ typedef struct {
 
 #ifdef DDPDOJ_PC
 _Static_assert(sizeof(ReplaySnapshot) == 0x5534, "recorded snapshot size");
+_Static_assert(offsetof(ReplayHeader, session) == REPLAY_SESSION_OFFSET, "replay session offset");
 _Static_assert(sizeof(ReplaySession) == 8, "replay session size");
 _Static_assert(offsetof(ReplayHeader, session) == 0x38, "replay session offset");
-_Static_assert(offsetof(ReplayRecording, snapshot) == 0x400, "recorded snapshot offset");
-_Static_assert(offsetof(ReplayRecording, stage_start) == 0x5934, "stage start snapshot offset");
-_Static_assert(offsetof(ReplayRecording, pads) == 0x5CD8, "recorded controller state offset");
-_Static_assert(offsetof(ReplayRecording, inputs) == 0x5D08, "recorded input stream offset");
+_Static_assert(offsetof(ReplayPayload, snapshot) == 0x400, "recorded snapshot offset");
+_Static_assert(offsetof(ReplayPayload, stage_start) == 0x5934, "stage start snapshot offset");
+_Static_assert(offsetof(ReplayPayload, pads) == 0x5CD8, "recorded controller state offset");
+_Static_assert(offsetof(ReplayPayload, inputs) == 0x5D08, "recorded input stream offset");
+_Static_assert(offsetof(ReplaySnapshot, p1_score) == 0x327c, "replay score offset");
+_Static_assert(offsetof(ReplaySnapshot, p2_score_digits) == 0x3292, "replay score digit offset");
+_Static_assert(sizeof(ReplayPayload) == 0x202e8, "replay payload size");
+_Static_assert(offsetof(ReplayCardFile, checksum) == 0x202e8, "card checksum offset");
+_Static_assert(sizeof(ReplayCardFile) == 0x206ec, "replay card file size");
 _Static_assert(sizeof(ReplayRecording) == 0x202F0, "recording storage size");
 _Static_assert(sizeof(PlayerWeaponLevels) == 8, "shot and option level cursors");
 _Static_assert(offsetof(ReplaySnapshot, weapon_levels) == 0x301C, "replay weapon level cursors");
@@ -1577,26 +1583,26 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     for (i = 0; i < 0x48; i++) {
         buf->player_slots[i] = g_player_slots[i];
     }
-    *(u16 *)(p + 0x3266) = g_continue_pending_count;
-    *(s32 *)(p + 0x327C) = (s32)g_p1_score;
-    *(s32 *)(p + 0x3280) = (s32)g_p2_score;
-    *(s32 *)(p + 0x3284) = g_high_score;
-    *(u16 *)(p + 0x3288) = g_p1_score_billions;
-    *(u16 *)(p + 0x328A) = g_p2_score_billions;
-    *(u16 *)(p + 0x328C) = g_high_score_billions;
-    *(u16 *)(p + 0x328E) = g_p1_score_digits;
-    *(u16 *)(p + 0x3290) = g_high_score_digits;
-    *(u16 *)(p + 0x3292) = g_p2_score_digits;
-    *(s32 *)(p + 0x3294) = (s32)g_p1_score_saved;
-    *(s32 *)(p + 0x3298) = (s32)g_p2_score_saved;
-    *(u16 *)(p + 0x329C) = g_p1_score_billions_saved;
-    *(u16 *)(p + 0x329E) = g_p2_score_billions_saved;
-    *(s32 *)(p + 0x32A0) = g_p1_extend_score;
-    *(s32 *)(p + 0x32A4) = g_p2_extend_score;
-    *(u16 *)(p + 0x32A8) = g_p1_extend_setting;
-    *(u16 *)(p + 0x32AA) = g_p2_extend_setting;
-    *(s32 *)(p + 0x32AC) = g_p1_score_pending;
-    *(s32 *)(p + 0x32B0) = g_p2_score_pending;
+    buf->continue_pending_count = g_continue_pending_count;
+    buf->p1_score = (s32)g_p1_score;
+    buf->p2_score = (s32)g_p2_score;
+    buf->high_score = g_high_score;
+    buf->p1_score_billions = g_p1_score_billions;
+    buf->p2_score_billions = g_p2_score_billions;
+    buf->high_score_billions = g_high_score_billions;
+    buf->p1_score_digits = g_p1_score_digits;
+    buf->high_score_digits = g_high_score_digits;
+    buf->p2_score_digits = g_p2_score_digits;
+    buf->p1_score_saved = (s32)g_p1_score_saved;
+    buf->p2_score_saved = (s32)g_p2_score_saved;
+    buf->p1_score_billions_saved = g_p1_score_billions_saved;
+    buf->p2_score_billions_saved = g_p2_score_billions_saved;
+    buf->p1_extend_score = g_p1_extend_score;
+    buf->p2_extend_score = g_p2_extend_score;
+    buf->p1_extend_setting = g_p1_extend_setting;
+    buf->p2_extend_setting = g_p2_extend_setting;
+    buf->p1_score_pending = g_p1_score_pending;
+    buf->p2_score_pending = g_p2_score_pending;
     for (i = 0; i < 90; i++) {
         buf->p1_score_cells[i] = g_p1_score_cells_as_Bank90.a[i];
     }
@@ -1743,72 +1749,72 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
 #ifdef DDPDOJ_PC
     if (!update_menu) return;
 #endif
-    g_recorded_replay.header.format_version = MAIN_OR_DEATH_LABEL(0xCB, 0x6E);
-    g_recorded_replay.header.difficulty = g_setting_difficulty;
-    g_recorded_replay.header.extend = g_setting_extend;
+    g_recorded_replay.payload.header.format_version = MAIN_OR_DEATH_LABEL(0xCB, 0x6E);
+    g_recorded_replay.payload.header.difficulty = g_setting_difficulty;
+    g_recorded_replay.payload.header.extend = g_setting_extend;
     if (*(s16 *)((u8 *)g_player1) < 0) {
-        g_recorded_replay.header.ship_stock = g_p1_lives;
+        g_recorded_replay.payload.header.ship_stock = g_p1_lives;
     } else {
-        g_recorded_replay.header.ship_stock = g_p2_lives;
+        g_recorded_replay.payload.header.ship_stock = g_p2_lives;
     }
-    g_recorded_replay.header.start = 0;
-    g_recorded_replay.header.custom_rank = 1;
-    g_recorded_replay.header.death = 0;
+    g_recorded_replay.payload.header.start = 0;
+    g_recorded_replay.payload.header.custom_rank = 1;
+    g_recorded_replay.payload.header.death = 0;
 #ifdef DEATH_LABEL
-    g_recorded_replay.header.dropped_powerups = 0;
+    g_recorded_replay.payload.header.dropped_powerups = 0;
 #endif
-    g_recorded_replay.header.rank = g_rank;
+    g_recorded_replay.payload.header.rank = g_rank;
     if (*(s16 *)((u8 *)g_player1) < 0) {
 #ifndef DEATH_LABEL
-        g_recorded_replay.header.dropped_powerups = g_p1_death_count;
-        if (g_recorded_replay.header.dropped_powerups > 8) {
-            g_recorded_replay.header.dropped_powerups = 8;
+        g_recorded_replay.payload.header.dropped_powerups = g_p1_death_count;
+        if (g_recorded_replay.payload.header.dropped_powerups > 8) {
+            g_recorded_replay.payload.header.dropped_powerups = 8;
         }
 #endif
         v = PLAYER(((u8 *)g_player1))->shot_power.h;
         if (v != 0) {
             v /= 2;
         }
-        g_recorded_replay.header.shot_level = v;
+        g_recorded_replay.payload.header.shot_level = v;
         v = PLAYER(((u8 *)g_player1))->laser_power.h;
         if (v != 0) {
             v /= 2;
         }
-        g_recorded_replay.header.laser_level = v;
-        g_recorded_replay.header.hyper_uses = g_p1_hyper_total;
+        g_recorded_replay.payload.header.laser_level = v;
+        g_recorded_replay.payload.header.hyper_uses = g_p1_hyper_total;
         if (g_p1_hyper_gauge != 0) {
             v = (u16)g_p1_hyper_gauge * 100 / 2400;
         } else {
             v = MAIN_OR_DEATH_LABEL(0, 1);
         }
         v += g_p1_hyper_items_pending * 100;
-        g_recorded_replay.header.hyper_gauge = v;
+        g_recorded_replay.payload.header.hyper_gauge = v;
         if (g_p1_hyper_time != 0) {
             v = (u16)g_p1_hyper_time * 100 / 2400;
         } else {
             v = 0;
         }
-        g_recorded_replay.header.hyper_time_percent = v;
+        g_recorded_replay.payload.header.hyper_time_percent = v;
         if (g_p1_hyper_in_effect != 0) {
-            g_recorded_replay.header.hyper_active = 1;
-            g_recorded_replay.header.hyper_stock = g_p1_hyper_level;
+            g_recorded_replay.payload.header.hyper_active = 1;
+            g_recorded_replay.payload.header.hyper_stock = g_p1_hyper_level;
         } else {
-            g_recorded_replay.header.hyper_active = 0;
-            g_recorded_replay.header.hyper_time_percent = 0;
-            g_recorded_replay.header.hyper_stock = g_p1_hyper_items;
+            g_recorded_replay.payload.header.hyper_active = 0;
+            g_recorded_replay.payload.header.hyper_time_percent = 0;
+            g_recorded_replay.payload.header.hyper_stock = g_p1_hyper_items;
         }
-        g_recorded_replay.header.max_bomb = PLAYER(((u8 *)g_player1))->bombs.b.capacity;
-        if (g_recorded_replay.header.max_bomb != 0) {
-            g_recorded_replay.header.max_bomb -= 1;
+        g_recorded_replay.payload.header.max_bomb = PLAYER(((u8 *)g_player1))->bombs.b.capacity;
+        if (g_recorded_replay.payload.header.max_bomb != 0) {
+            g_recorded_replay.payload.header.max_bomb -= 1;
         }
-        g_recorded_replay.header.stock_bomb = PLAYER(((u8 *)g_player1))->bombs.b.count;
+        g_recorded_replay.payload.header.stock_bomb = PLAYER(((u8 *)g_player1))->bombs.b.count;
 #ifdef DEATH_LABEL
         if (((u8 *)g_player1)[0] & 2) {
-            g_recorded_replay.header.stock_bomb = 7;
+            g_recorded_replay.payload.header.stock_bomb = 7;
         }
 #else
         if ((((u8 *)g_player1)[0] & 2) && !(PLAYER(((u8 *)g_player1))->flags.b[1] & 0x40) && g_player_afterimages.p1_maximum.value != 0) {
-            g_recorded_replay.header.stock_bomb = 7;
+            g_recorded_replay.payload.header.stock_bomb = 7;
         }
         if (*(u8 *)((u8 *)g_player1) & 2) {
             printf("------1  on-\n");
@@ -1827,64 +1833,64 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
         } else {
             v = 0;
         }
-        g_recorded_replay.header.maximum_multiplier = v;
+        g_recorded_replay.payload.header.maximum_multiplier = v;
         if (g_p1_maximum_level != 0) {
             v = (u16)g_p1_maximum_level / 4;
         } else {
             v = 0;
         }
-        g_recorded_replay.header.maximum_level = v;
+        g_recorded_replay.payload.header.maximum_level = v;
     } else {
 #ifndef DEATH_LABEL
-        g_recorded_replay.header.dropped_powerups = g_p2_death_count;
-        if (g_recorded_replay.header.dropped_powerups > 8) {
-            g_recorded_replay.header.dropped_powerups = 8;
+        g_recorded_replay.payload.header.dropped_powerups = g_p2_death_count;
+        if (g_recorded_replay.payload.header.dropped_powerups > 8) {
+            g_recorded_replay.payload.header.dropped_powerups = 8;
         }
 #endif
         v = PLAYER(((u8 *)g_player2))->shot_power.h;
         if (v != 0) {
             v /= 2;
         }
-        g_recorded_replay.header.shot_level = v;
+        g_recorded_replay.payload.header.shot_level = v;
         v = PLAYER(((u8 *)g_player2))->laser_power.h;
         if (v != 0) {
             v /= 2;
         }
-        g_recorded_replay.header.laser_level = v;
-        g_recorded_replay.header.hyper_uses = g_p2_hyper_total;
+        g_recorded_replay.payload.header.laser_level = v;
+        g_recorded_replay.payload.header.hyper_uses = g_p2_hyper_total;
         if (g_p2_hyper_gauge != 0) {
             v = (u16)g_p2_hyper_gauge * 100 / 2400;
         } else {
             v = MAIN_OR_DEATH_LABEL(0, 1);
         }
         v += g_p2_hyper_items_pending * 100;
-        g_recorded_replay.header.hyper_gauge = v;
+        g_recorded_replay.payload.header.hyper_gauge = v;
         if (g_p2_hyper_time != 0) {
             v = (u16)g_p2_hyper_time * 100 / 2400;
         } else {
             v = 0;
         }
-        g_recorded_replay.header.hyper_time_percent = v;
+        g_recorded_replay.payload.header.hyper_time_percent = v;
         if (g_p2_hyper_in_effect != 0) {
-            g_recorded_replay.header.hyper_active = 1;
-            g_recorded_replay.header.hyper_stock = g_p2_hyper_level;
+            g_recorded_replay.payload.header.hyper_active = 1;
+            g_recorded_replay.payload.header.hyper_stock = g_p2_hyper_level;
         } else {
-            g_recorded_replay.header.hyper_active = 0;
-            g_recorded_replay.header.hyper_time_percent = 0;
-            g_recorded_replay.header.hyper_stock = g_p2_hyper_items;
+            g_recorded_replay.payload.header.hyper_active = 0;
+            g_recorded_replay.payload.header.hyper_time_percent = 0;
+            g_recorded_replay.payload.header.hyper_stock = g_p2_hyper_items;
         }
-        g_recorded_replay.header.max_bomb = PLAYER(((u8 *)g_player2))->bombs.b.capacity;
-        if (g_recorded_replay.header.max_bomb != 0) {
-            g_recorded_replay.header.max_bomb -= 1;
+        g_recorded_replay.payload.header.max_bomb = PLAYER(((u8 *)g_player2))->bombs.b.capacity;
+        if (g_recorded_replay.payload.header.max_bomb != 0) {
+            g_recorded_replay.payload.header.max_bomb -= 1;
         }
-        g_recorded_replay.header.stock_bomb = PLAYER(((u8 *)g_player2))->bombs.b.count;
+        g_recorded_replay.payload.header.stock_bomb = PLAYER(((u8 *)g_player2))->bombs.b.count;
 #ifdef DEATH_LABEL
         if (((u8 *)g_player2)[0] & 2) {
-            g_recorded_replay.header.stock_bomb = 7;
+            g_recorded_replay.payload.header.stock_bomb = 7;
         }
 #else
         if ((((u8 *)g_player2)[0] & 2) && !(PLAYER(((u8 *)g_player2))->flags.b[1] & 0x40) && g_player_afterimages.p2_maximum.value != 0) {
-            g_recorded_replay.header.stock_bomb = 7;
+            g_recorded_replay.payload.header.stock_bomb = 7;
         }
         if (*(u8 *)((u8 *)g_player2) & 2) {
             printf("------1  on-\n");
@@ -1903,13 +1909,13 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
         } else {
             v = 0;
         }
-        g_recorded_replay.header.maximum_multiplier = v;
+        g_recorded_replay.payload.header.maximum_multiplier = v;
         if (g_p2_maximum_level != 0) {
             v = (u16)g_p2_maximum_level / 4;
         } else {
             v = 0;
         }
-        g_recorded_replay.header.maximum_level = v;
+        g_recorded_replay.payload.header.maximum_level = v;
     }
 }
 
@@ -2064,39 +2070,39 @@ void replay_snapshot_load(u8 *p) {
     g_enemy_signal_f = ((ReplaySnapshot *)p)->enemy_signal_f;
     (*(u16 *)&g_boss_present) = ((ReplaySnapshot *)p)->boss_present;
     for (i = 0; i < 0x48; i++) {
-        g_player_slots[i] = p[0x321E + i];
+        g_player_slots[i] = ((ReplaySnapshot *)p)->player_slots[i];
     }
-    g_continue_pending_count = *(u16 *)(p + 0x3266);
-    g_p1_score = *(s32 *)(p + 0x327C);
-    g_p2_score = *(s32 *)(p + 0x3280);
-    g_high_score = *(s32 *)(p + 0x3284);
-    g_p1_score_billions = *(u16 *)(p + 0x3288);
-    g_p2_score_billions = *(u16 *)(p + 0x328A);
-    g_high_score_billions = *(u16 *)(p + 0x328C);
-    g_p1_score_digits = *(u16 *)(p + 0x328E);
-    g_high_score_digits = *(u16 *)(p + 0x3290);
-    g_p2_score_digits = *(u16 *)(p + 0x3292);
-    g_p1_score_saved = *(s32 *)(p + 0x3294);
-    g_p2_score_saved = *(s32 *)(p + 0x3298);
-    g_p1_score_billions_saved = *(u16 *)(p + 0x329C);
-    g_p2_score_billions_saved = *(u16 *)(p + 0x329E);
-    g_p1_extend_score = *(s32 *)(p + 0x32A0);
-    g_p2_extend_score = *(s32 *)(p + 0x32A4);
-    g_p1_extend_setting = *(u16 *)(p + 0x32A8);
-    g_p2_extend_setting = *(u16 *)(p + 0x32AA);
-    g_p1_score_pending = *(s32 *)(p + 0x32AC);
-    g_p2_score_pending = *(s32 *)(p + 0x32B0);
+    g_continue_pending_count = ((ReplaySnapshot *)p)->continue_pending_count;
+    g_p1_score = ((ReplaySnapshot *)p)->p1_score;
+    g_p2_score = ((ReplaySnapshot *)p)->p2_score;
+    g_high_score = ((ReplaySnapshot *)p)->high_score;
+    g_p1_score_billions = ((ReplaySnapshot *)p)->p1_score_billions;
+    g_p2_score_billions = ((ReplaySnapshot *)p)->p2_score_billions;
+    g_high_score_billions = ((ReplaySnapshot *)p)->high_score_billions;
+    g_p1_score_digits = ((ReplaySnapshot *)p)->p1_score_digits;
+    g_high_score_digits = ((ReplaySnapshot *)p)->high_score_digits;
+    g_p2_score_digits = ((ReplaySnapshot *)p)->p2_score_digits;
+    g_p1_score_saved = ((ReplaySnapshot *)p)->p1_score_saved;
+    g_p2_score_saved = ((ReplaySnapshot *)p)->p2_score_saved;
+    g_p1_score_billions_saved = ((ReplaySnapshot *)p)->p1_score_billions_saved;
+    g_p2_score_billions_saved = ((ReplaySnapshot *)p)->p2_score_billions_saved;
+    g_p1_extend_score = ((ReplaySnapshot *)p)->p1_extend_score;
+    g_p2_extend_score = ((ReplaySnapshot *)p)->p2_extend_score;
+    g_p1_extend_setting = ((ReplaySnapshot *)p)->p1_extend_setting;
+    g_p2_extend_setting = ((ReplaySnapshot *)p)->p2_extend_setting;
+    g_p1_score_pending = ((ReplaySnapshot *)p)->p1_score_pending;
+    g_p2_score_pending = ((ReplaySnapshot *)p)->p2_score_pending;
     for (i = 0; i < 90; i++) {
-        g_p1_score_cells_as_Bank90.a[i] = p[0x32B4 + i];
+        g_p1_score_cells_as_Bank90.a[i] = ((ReplaySnapshot *)p)->p1_score_cells[i];
     }
     for (i = 0; i < 90; i++) {
-        g_p1_score_cells_as_Bank90.b[i] = p[0x330E + i];
+        g_p1_score_cells_as_Bank90.b[i] = ((ReplaySnapshot *)p)->p2_score_cells[i];
     }
     for (i = 0; i < 10; i++) {
-        g_extra_score_cells.pair.bytes.p1[i] = p[0x3368 + i];
+        g_extra_score_cells.pair.bytes.p1[i] = ((ReplaySnapshot *)p)->p1_extra_score[i];
     }
     for (i = 0; i < 10; i++) {
-        g_extra_score_cells.pair.bytes.p2[i] = p[0x3372 + i];
+        g_extra_score_cells.pair.bytes.p2[i] = ((ReplaySnapshot *)p)->p2_extra_score[i];
     }
     g_score_check_scratch = *(s32 *)(p + 0x337C);
     g_score_check_billions = *(u16 *)(p + 0x3380);
@@ -3385,7 +3391,7 @@ static void replay_bee_pickups_decode(u8 *file) {
 #endif
 
 void replay_file_pointers_decode(void *data) {
-    ReplayRecording *recording = (ReplayRecording *)data;
+    ReplayPayload *recording = (ReplayPayload *)data;
 #ifdef DDPDOJ_BONUS_FEATURES
     replay_bee_pickups_decode((u8 *)recording);
 #endif

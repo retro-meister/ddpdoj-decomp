@@ -18,8 +18,4 @@ enum {
     PC_REPLAY_BODY_OFFSET = 0x400,
 };
 
-extern u8 g_replay_file_loaded[PC_REPLAY_CARD_SIZE];
-
-#define D_006A4C00 (g_replay_file_loaded + PC_REPLAY_BODY_OFFSET)
-
 #endif

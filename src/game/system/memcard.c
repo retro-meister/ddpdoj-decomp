@@ -660,8 +660,6 @@ _Static_assert(sizeof(SettingsCardFile) == 0x9A8, "settings card transfer size")
 _Static_assert(sizeof(SettingsCardBuffer) == 0x9B0, "settings card buffer size");
 #endif
 
-extern u8 g_replay_file_loaded[];
-extern s32 D_006C4AE8[];
 
 void mc_buffer_checksum_put(void) {
     s32 size;
@@ -684,8 +682,8 @@ void mc_buffer_checksum_put(void) {
     case 8:
     case 9:
     case 10:
-        size = 0x202E8;
-        data = ((s8 *)g_replay_file_loaded);
+        size = sizeof(ReplayPayload);
+        data = ((s8 *)&g_replay_file_loaded);
         break;
     }
     sum = 0;
@@ -707,7 +705,7 @@ void mc_buffer_checksum_put(void) {
     case 8:
     case 9:
     case 10:
-        D_006C4AE8[0] = sum;
+        g_replay_file_loaded.checksum = sum;
         break;
     }
 }
@@ -735,8 +733,8 @@ s32 mc_buffer_checksum_check(void) {
     case 8:
     case 9:
     case 10:
-        size = 0x202E8;
-        data = ((s8 *)g_replay_file_loaded);
+        size = sizeof(ReplayPayload);
+        data = ((s8 *)&g_replay_file_loaded);
         break;
     }
     sum = 0;
@@ -761,7 +759,7 @@ s32 mc_buffer_checksum_check(void) {
     case 8:
     case 9:
     case 10:
-        if (D_006C4AE8[0] != sum) {
+        if (g_replay_file_loaded.checksum != sum) {
             result = 1;
         }
         break;
@@ -1224,61 +1222,61 @@ void mc_task_save_check_card(void) {
             }
             if (g_mc_file == 1) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY1") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY1") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
             if (g_mc_file == 2) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY2") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY2") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
             if (g_mc_file == 3) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY3") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY3") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
             if (g_mc_file == 4) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY4") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY4") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
             if (g_mc_file == 5) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY5") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY5") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
             if (g_mc_file == 6) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY6") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY6") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
             if (g_mc_file == 7) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY7") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY7") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
             if (g_mc_file == 8) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY8") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY8") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
             if (g_mc_file == 9) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY9") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY9") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
             if (g_mc_file == 10) {
                 entry = (CardDirectoryEntry *)((u8 *)g_card_directory + offset);
-                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY10") == 0) && (entry->size == 0x206EC)) {
+                if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY10") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                     missing = 0;
                 }
             }
@@ -2008,7 +2006,6 @@ void mc_task_write_game(void) {
 }
 
 extern u8 g_mc_replay_icon_file[];
-extern u8 g_replay_file_loaded[];
 void mc_task_write_replay(void) {
     s32 sceMcOpen(s32 arg0, s32 arg1, char *arg2, s32 arg3);
     s32 sceMcClose(s32 arg0);
@@ -2299,7 +2296,7 @@ void mc_task_write_replay(void) {
         }
         break;
     case 0x26:
-        if (sceMcWrite(g_mc_fd, g_replay_file_loaded, 0x206EC) == 0) {
+        if (sceMcWrite(g_mc_fd, &g_replay_file_loaded, sizeof(ReplayCardFile)) == 0) {
             g_mc_step += 1;
         } else {
             g_mc_wait -= 1;
@@ -2631,7 +2628,7 @@ void mc_task_load_check_card(void) {
             }
         }
         if (((u32)(g_mc_file - 1) <= 8) || (g_mc_file == 10)) {
-            if (g_card_directory[0].size != 0x206EC) {
+            if (g_card_directory[0].size != sizeof(ReplayCardFile)) {
                 error = 1;
             }
         }
@@ -2817,7 +2814,7 @@ void mc_task_read(void) {
         case 8:
         case 9:
         case 10:
-            status = sceMcRead(g_mc_fd, g_replay_file_loaded, 0x206EC);
+            status = sceMcRead(g_mc_fd, &g_replay_file_loaded, sizeof(ReplayCardFile));
             break;
         }
         if (status == 0) {
@@ -3425,61 +3422,61 @@ void mc_replay_headers_read(void) {
             do {
                 if (g_mc_file == 1) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY1") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY1") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
                 if (g_mc_file == 2) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY2") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY2") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
                 if (g_mc_file == 3) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY3") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY3") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
                 if (g_mc_file == 4) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY4") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY4") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
                 if (g_mc_file == 5) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY5") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY5") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
                 if (g_mc_file == 6) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY6") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY6") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
                 if (g_mc_file == 7) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY7") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY7") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
                 if (g_mc_file == 8) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY8") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY8") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
                 if (g_mc_file == 9) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY9") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY9") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
                 if (g_mc_file == 0xA) {
                     entry = (CardDirectoryEntry *)((u8 *)g_card_directory + off);
-                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY10") == 0) && (entry->size == 0x206EC)) {
+                    if ((strcmp(entry->name, (char *)"BISLPS-25233REPLAY10") == 0) && (entry->size == sizeof(ReplayCardFile))) {
                         ok = 0;
                     }
                 }
@@ -5450,32 +5447,32 @@ void replay_slot_infos_clear(void)
 
 
 void replay_slot_info_fill(s32 slot) {
-    g_card_replay_slots[slot].header.p1_type = g_recorded_replay.header.p1_type;
-    g_card_replay_slots[slot].header.p1_doll = g_recorded_replay.header.p1_doll;
-    g_card_replay_slots[slot].header.p2_type = g_recorded_replay.header.p2_type;
-    g_card_replay_slots[slot].header.p2_doll = g_recorded_replay.header.p2_doll;
-    g_card_replay_slots[slot].header.difficulty = g_recorded_replay.header.difficulty;
-    g_card_replay_slots[slot].header.round = g_recorded_replay.header.round;
-    g_card_replay_slots[slot].header.stage = g_recorded_replay.header.stage;
-    g_card_replay_slots[slot].header.status = g_recorded_replay.header.status;
-    g_card_replay_slots[slot].header.laser_level = g_recorded_replay.header.laser_level;
-    g_card_replay_slots[slot].header.shot_level = g_recorded_replay.header.shot_level;
-    g_card_replay_slots[slot].header.hyper_stock = g_recorded_replay.header.hyper_stock;
-    g_card_replay_slots[slot].header.hyper_gauge = g_recorded_replay.header.hyper_gauge;
-    g_card_replay_slots[slot].header.rank = g_recorded_replay.header.rank;
-    g_card_replay_slots[slot].header.start = g_recorded_replay.header.start;
-    g_card_replay_slots[slot].header.death = g_recorded_replay.header.death;
-    g_card_replay_slots[slot].header.max_bomb = g_recorded_replay.header.max_bomb;
-    g_card_replay_slots[slot].header.stock_bomb = g_recorded_replay.header.stock_bomb;
-    g_card_replay_slots[slot].header.custom_rank = g_recorded_replay.header.custom_rank;
-    g_card_replay_slots[slot].header.ship_stock = g_recorded_replay.header.ship_stock;
-    g_card_replay_slots[slot].header.extend = g_recorded_replay.header.extend;
-    g_card_replay_slots[slot].header.hyper_active = g_recorded_replay.header.hyper_active;
-    g_card_replay_slots[slot].header.hyper_time_percent = g_recorded_replay.header.hyper_time_percent;
-    g_card_replay_slots[slot].header.maximum_level = g_recorded_replay.header.maximum_level;
-    g_card_replay_slots[slot].header.maximum_multiplier = g_recorded_replay.header.maximum_multiplier;
-    g_card_replay_slots[slot].header.hyper_uses = g_recorded_replay.header.hyper_uses;
-    g_card_replay_slots[slot].header.format_version = g_recorded_replay.header.format_version;
+    g_card_replay_slots[slot].header.p1_type = g_recorded_replay.payload.header.p1_type;
+    g_card_replay_slots[slot].header.p1_doll = g_recorded_replay.payload.header.p1_doll;
+    g_card_replay_slots[slot].header.p2_type = g_recorded_replay.payload.header.p2_type;
+    g_card_replay_slots[slot].header.p2_doll = g_recorded_replay.payload.header.p2_doll;
+    g_card_replay_slots[slot].header.difficulty = g_recorded_replay.payload.header.difficulty;
+    g_card_replay_slots[slot].header.round = g_recorded_replay.payload.header.round;
+    g_card_replay_slots[slot].header.stage = g_recorded_replay.payload.header.stage;
+    g_card_replay_slots[slot].header.status = g_recorded_replay.payload.header.status;
+    g_card_replay_slots[slot].header.laser_level = g_recorded_replay.payload.header.laser_level;
+    g_card_replay_slots[slot].header.shot_level = g_recorded_replay.payload.header.shot_level;
+    g_card_replay_slots[slot].header.hyper_stock = g_recorded_replay.payload.header.hyper_stock;
+    g_card_replay_slots[slot].header.hyper_gauge = g_recorded_replay.payload.header.hyper_gauge;
+    g_card_replay_slots[slot].header.rank = g_recorded_replay.payload.header.rank;
+    g_card_replay_slots[slot].header.start = g_recorded_replay.payload.header.start;
+    g_card_replay_slots[slot].header.death = g_recorded_replay.payload.header.death;
+    g_card_replay_slots[slot].header.max_bomb = g_recorded_replay.payload.header.max_bomb;
+    g_card_replay_slots[slot].header.stock_bomb = g_recorded_replay.payload.header.stock_bomb;
+    g_card_replay_slots[slot].header.custom_rank = g_recorded_replay.payload.header.custom_rank;
+    g_card_replay_slots[slot].header.ship_stock = g_recorded_replay.payload.header.ship_stock;
+    g_card_replay_slots[slot].header.extend = g_recorded_replay.payload.header.extend;
+    g_card_replay_slots[slot].header.hyper_active = g_recorded_replay.payload.header.hyper_active;
+    g_card_replay_slots[slot].header.hyper_time_percent = g_recorded_replay.payload.header.hyper_time_percent;
+    g_card_replay_slots[slot].header.maximum_level = g_recorded_replay.payload.header.maximum_level;
+    g_card_replay_slots[slot].header.maximum_multiplier = g_recorded_replay.payload.header.maximum_multiplier;
+    g_card_replay_slots[slot].header.hyper_uses = g_recorded_replay.payload.header.hyper_uses;
+    g_card_replay_slots[slot].header.format_version = g_recorded_replay.payload.header.format_version;
     g_card_replay_slots[slot].header.status = 1;
     g_card_replay_slots[slot].header.other_40 = 0;
 }
@@ -5537,8 +5534,7 @@ s32 g_mc_port;
 /* .bss (the compiler lays these out in reverse) */
 SettingsCardBuffer g_mc_save_buf;
 #ifndef DDPDOJ_PC
-u8 D_006A4C00[131824];
-u8 g_replay_file_loaded[1024];
+ReplayCardFile g_replay_file_loaded;
 #endif
 SettingsCardBuffer g_save_snapshot;
 ReplayCardSlot g_card_replay_slots[12];

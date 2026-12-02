@@ -96,13 +96,13 @@ static void test_card(const char *card, bool black)
         require(*bindings[i] == i + 1, "Restore each player's button assignments");
 
     static u8 expected[PC_REPLAY_CARD_SIZE];
-    for (size_t i = 0; i < sizeof(expected); ++i) g_replay_file_loaded[i] = (u8)(i * 7 + i / 256 + black);
+    for (size_t i = 0; i < sizeof(expected); ++i) ((u8 *)&g_replay_file_loaded)[i] = (u8)(i * 7 + i / 256 + black);
     card_operation(true, 1);
     verify_icon(card, black ? "BISLPS-25233REPLAY1BL" : "BISLPS-25233REPLAY1");
-    SDL_memcpy(expected, g_replay_file_loaded, sizeof(expected));
-    SDL_memset(g_replay_file_loaded, 0, sizeof(expected));
+    SDL_memcpy(expected, &g_replay_file_loaded, sizeof(expected));
+    SDL_memset(&g_replay_file_loaded, 0, sizeof(expected));
     card_operation(false, 1);
-    require(SDL_memcmp(expected, g_replay_file_loaded, sizeof(expected)) == 0, "Reload the complete replay file");
+    require(SDL_memcmp(expected, &g_replay_file_loaded, sizeof(expected)) == 0, "Reload the complete replay file");
 }
 
 int main(int argc, char **argv)

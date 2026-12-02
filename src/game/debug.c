@@ -387,9 +387,6 @@ extern u8 D_0028DF08;
 extern u16 g_attract_demo;
 extern u8 g_replay_buffer_state;
 extern u8 g_replay_mode;
-#ifndef DDPDOJ_PC
-extern u8 g_replay_file_loaded[];
-#endif
 
 #ifdef DDPDOJ_BONUS_FEATURES
 static void black_label_demo_step(void) {
@@ -494,19 +491,19 @@ void attract_demo_start(void) {
     case 1:
         if (replay_disc_file_load(attract_demo_start_state_2) != 0) {
             D_0028DF08 += 1;
-            memcpy(&g_recorded_replay, g_replay_file_loaded, 0x202E8);
-            delta_encode(((u8 *)&g_recorded_replay.snapshot));
+            memcpy(&g_recorded_replay, &g_replay_file_loaded, sizeof(ReplayPayload));
+            delta_encode(((u8 *)&g_recorded_replay.payload.snapshot));
             replay_file_pointers_decode(&g_recorded_replay);
             g_replay_mode = 2;
-            g_loaded_replay_id.session.month = g_recorded_replay.header.session.month;
+            g_loaded_replay_id.session.month = g_recorded_replay.payload.header.session.month;
             reg_d0.h[0] = 0x14;
-            g_loaded_replay_id.session.day = g_recorded_replay.header.session.day;
-            g_loaded_replay_id.session.hour = g_recorded_replay.header.session.hour;
-            g_loaded_replay_id.session.minute = g_recorded_replay.header.session.minute;
-            g_loaded_replay_id.session.second = g_recorded_replay.header.session.second;
-            g_loaded_replay_id.session.stage_reached = g_recorded_replay.header.session.stage_reached;
-            g_loaded_replay_id.session.other_06[0] = g_recorded_replay.header.session.other_06[0];
-            g_loaded_replay_id.session.other_06[1] = g_recorded_replay.header.session.other_06[1];
+            g_loaded_replay_id.session.day = g_recorded_replay.payload.header.session.day;
+            g_loaded_replay_id.session.hour = g_recorded_replay.payload.header.session.hour;
+            g_loaded_replay_id.session.minute = g_recorded_replay.payload.header.session.minute;
+            g_loaded_replay_id.session.second = g_recorded_replay.payload.header.session.second;
+            g_loaded_replay_id.session.stage_reached = g_recorded_replay.payload.header.session.stage_reached;
+            g_loaded_replay_id.session.other_06[0] = g_recorded_replay.payload.header.session.other_06[0];
+            g_loaded_replay_id.session.other_06[1] = g_recorded_replay.payload.header.session.other_06[1];
             task_start();
             *(s8 *)(reg_a0 + 5) = 3;
         }
