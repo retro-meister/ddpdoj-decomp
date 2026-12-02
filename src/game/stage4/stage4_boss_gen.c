@@ -148,7 +148,7 @@ typedef void (*Fn)();
 
 extern u8 stage4_scroll_palettes_at_48[];
 extern u8 stage4_lift_start_table_2[];
-extern u8 stage4_lift_start_table_3[];
+extern GroundSingleEntityInit stage4_lift_entities;
 s32 mounted_tank_a_start();
 s32 mounted_tank_b_start();
 s32 enemy_init_entities_n();
@@ -156,7 +156,7 @@ s32 rng_next_unsigned();
 extern LiftTankMount lift_tank_a_mounts[8];
 
 void stage4_lift_start(void) {
-    reg_a0 = (u8 *)stage4_lift_start_table_3;
+    reg_a0 = (u8 *)&stage4_lift_entities;
     reg_d7.w = 0;
     enemy_init_entities_n();
     reg_a0 = (u8 *)stage4_lift_start_table_2;
@@ -2873,9 +2873,10 @@ u8 stage4_lift_start_table_2[32] = {
     0x0F, 0x20, 0x05, 0x00, 0x7C, 0x03, 0x00, 0x0C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-u8 stage4_lift_start_table_3[32] = {
-    0x00, 0x80, 0x00, 0xE6, 0x00, 0xEC, 0x00, 0x00, 0x85, 0x1D, 0xA0, 0x1A, 0x00, 0x14, 0x00, 0x10,
-    0x00, 0x10, 0x00, 0x10, 0x00, 0x12, 0x00, 0x10, 0x17, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage4_lift_entities = {
+    {
+        {0x8000, -6656, -5120, 0, 0x1D85, 0x1AA0, 0x1400, 0x1000, 0x1000, 0x1000, 0x1200, 0x1000, 0x0017, 0},
+    },
 };
 
 u8 stage4_lift_table[16] = {

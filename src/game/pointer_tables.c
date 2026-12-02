@@ -232,9 +232,6 @@ extern u16 laser_bomb_b_beam_table[];
 extern u16 laser_bomb_template[];
 extern u16 small_tank_a_state[];
 extern u16 small_tank_b_state[];
-extern u16 large_tank_entities[];
-extern u16 hatch_gunner_entities[];
-extern u16 stage1_midboss_entities[];
 extern u16 stage1_midboss_fade_script[];
 
 
@@ -3606,12 +3603,12 @@ void small_tank_pointers_store(void) {
     STORE_ARCADE_ADDRESS(small_tank_a_state + 12, sprite_draw_layer1);
     STORE_ARCADE_ADDRESS(small_tank_b_state + 10, entity_draw_layer1);
     STORE_ARCADE_ADDRESS(small_tank_b_state + 12, sprite_draw_layer1);
-    STORE_ARCADE_ADDRESS(large_tank_entities + 33, tank_damage_small_medium_large);
-    STORE_ARCADE_ADDRESS(large_tank_entities + 40, tank_damage_small_medium_large);
-    STORE_ARCADE_ADDRESS(large_tank_entities + 47, tank_damage_small_medium);
-    STORE_ARCADE_ADDRESS(large_tank_entities + 54, tank_damage_small_medium);
-    STORE_ARCADE_ADDRESS(hatch_gunner_entities + 33, tank_damage_small_medium_large);
-    STORE_ARCADE_ADDRESS(hatch_gunner_entities + 40, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(large_tank_entities.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(large_tank_entities.damage[1].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(large_tank_entities.damage[2].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(large_tank_entities.damage[3].script, tank_damage_small_medium);
+    STORE_ARCADE_ADDRESS(hatch_gunner_entities.damage[0].script, tank_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(hatch_gunner_entities.damage[1].script, tank_damage_small_medium_large);
 }
 
 extern u16 stage1_midboss_fade_script_at_60[];
@@ -3626,7 +3623,7 @@ extern u8 stage1_midboss_fade_script_at_25[];
 
 
 void stage1_midboss_pointers_store(void) {
-    STORE_ARCADE_ADDRESS(stage1_midboss_entities + 243, midboss_damage_small_medium_large);
+    STORE_ARCADE_ADDRESS(stage1_midboss_entities.damage[0].script, midboss_damage_small_medium_large);
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 4, boss_flash_restore_colors);
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 11, ((u16 *)stage1_midboss_fade_script_at_11));
     STORE_ARCADE_ADDRESS(stage1_midboss_fade_script + 18, ((u16 *)stage1_midboss_fade_script_at_18));

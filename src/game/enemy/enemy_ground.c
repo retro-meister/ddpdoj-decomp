@@ -2441,7 +2441,7 @@ extern s16 g_slowdown_boss_allowed;
 void battleship_b_start() {
     u16 temp_a1;
 
-    reg_a0 = (u8 *)battleship_b_entities;
+    reg_a0 = (u8 *)&battleship_b_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) BATTLESHIP_B(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) BATTLESHIP_B(reg_a5)->at_start.x;

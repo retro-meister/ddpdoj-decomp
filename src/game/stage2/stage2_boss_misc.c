@@ -11,10 +11,10 @@ void stage2_boss_shoulder_bullet_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern s32 stage2_boss_shoulder_bullet_start_table[];
+extern GroundSingleEntityInit stage2_boss_shoulder_bullet_entities;
 
 void stage2_boss_shoulder_bullet_start(void) {
-    reg_a0 = (u8 *)stage2_boss_shoulder_bullet_start_table;
+    reg_a0 = (u8 *)&stage2_boss_shoulder_bullet_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE2_SHOT(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) STAGE2_SHOT(reg_a5)->at_start.x;
@@ -262,10 +262,10 @@ void stage2_boss_ripple_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern s32 stage2_boss_ripple_start_table[];
+extern GroundSingleEntityInit stage2_boss_ripple_entities;
 
 void stage2_boss_ripple_start(void) {
-    reg_a0 = (u8 *)stage2_boss_ripple_start_table;
+    reg_a0 = (u8 *)&stage2_boss_ripple_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE2_SHOT(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) STAGE2_SHOT(reg_a5)->at_start.x;
@@ -316,8 +316,10 @@ block_4:
     sprite_draw_layer1();
 }
 
-s32 stage2_boss_shoulder_bullet_start_table[8] = {
-    0xFC008001, 0x0000FE00, 0x041001B8, 0x04000400, 0x02000200, 0x00007FFF, 0x0000001A, 0x00000000,
+GroundSingleEntityInit stage2_boss_shoulder_bullet_entities = {
+    {
+        {0x8001, -1024, -512, 0, 0x01B8, 0x0410, 0x0400, 0x0400, 0x0200, 0x0200, 0x7FFF, 0, 0x001A, 0},
+    },
 };
 
 GroundSingleEntityInit stage2_boss_spread_bullet_entities = {
@@ -338,8 +340,10 @@ GroundSingleEntityInit stage2_boss_dropped_bomb_entities = {
     },
 };
 
-s32 stage2_boss_ripple_start_table[8] = {
-    0xFC008000, 0x0000FE00, 0x041001B8, 0x04000400, 0x02000200, 0x00007FFF, 0x0000001A, 0x00000000,
+GroundSingleEntityInit stage2_boss_ripple_entities = {
+    {
+        {0x8000, -1024, -512, 0, 0x01B8, 0x0410, 0x0400, 0x0400, 0x0200, 0x0200, 0x7FFF, 0, 0x001A, 0},
+    },
 };
 
 u32 stage2_boss_ripple_table[8] = {

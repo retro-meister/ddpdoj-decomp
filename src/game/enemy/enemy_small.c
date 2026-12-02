@@ -832,11 +832,10 @@ s32 direction_between();
 extern u16 g_direction_sprites_a[];
 extern u16 large_tank_palettes[];
 extern u16 large_tank_state[];
-extern u16 large_tank_entities[];
 extern u16 large_tank_part_sprites[];
 
 void large_tank_start(void) {
-    reg_a0 = (u8 *)(large_tank_entities);
+    reg_a0 = (u8 *)&large_tank_entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     LARGE_TANK(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];
@@ -1208,11 +1207,10 @@ void hatch_gunner_first(void) {
 
 extern u16 hatch_gunner_palettes[];
 extern u16 hatch_gunner_state[];
-extern u16 hatch_gunner_entities[];
 extern u16 hatch_gunner_part_sprites[];
 
 void hatch_gunner_start(void) {
-    reg_a0 = (u8 *)(hatch_gunner_entities);
+    reg_a0 = (u8 *)&hatch_gunner_entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     HATCH_GUNNER(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];

@@ -1328,12 +1328,12 @@ void stage2_boss_hangar_first(void) {
 }
 
 extern u32 stage2_boss_hangar_start_table[];
-extern u32 stage2_boss_hangar_start_table_2[];
+extern GroundSingleEntityInit stage2_boss_hangar_entities;
 
 
 void stage2_boss_hangar_start(void)
 {
-    reg_a0 = (u8 *)((ArcadeSavedAddress)stage2_boss_hangar_start_table_2);
+    reg_a0 = (u8 *)&stage2_boss_hangar_entities;
     enemy_init_entities();
 
     reg_a0 = (u8 *)((ArcadeSavedAddress)stage2_boss_hangar_start_table);
@@ -1498,8 +1498,10 @@ u32 stage2_boss_hangar_start_table[4] = {
     0x01E00000, 0x00F80202, 0x1BC70000, 0x00000000,
 };
 
-u32 stage2_boss_hangar_start_table_2[8] = {
-    0xFE008000, 0x0000DC00, 0x27201BB7, 0x00000000, 0x00000000, 0x10000000, 0x00001500, 0x00000000,
+GroundSingleEntityInit stage2_boss_hangar_entities = {
+    {
+        {0x8000, -512, -9216, 0, 0x1BB7, 0x2720, 0, 0, 0, 0, 0, 0x1000, 0x1500, 0},
+    },
 };
 
 u16 stage2_boss_hangar_table[128] = {

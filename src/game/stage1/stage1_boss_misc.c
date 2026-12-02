@@ -290,10 +290,10 @@ void stage1_boss_shell_first(void) {
 }
 
 s32 enemy_init_entities();                            /* extern */
-extern s32 stage1_boss_shell_start_table[];
+extern GroundSingleEntityInit stage1_boss_shell_entities;
 
 void stage1_boss_shell_start(void) {
-    reg_a0 = (u8 *)stage1_boss_shell_start_table;
+    reg_a0 = (u8 *)&stage1_boss_shell_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE1_SHELL(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) STAGE1_SHELL(reg_a5)->at_start.x;
@@ -539,8 +539,10 @@ GroundTwoEntityInit stage1_boss_breakable_bullet_b_entities = {
     },
 };
 
-s32 stage1_boss_shell_start_table[8] = {
-    0xFC008001, 0x0000FE00, 0x041001B8, 0x02000200, 0x02000200, 0x00007FFF, 0x0000001A, 0x00000000,
+GroundSingleEntityInit stage1_boss_shell_entities = {
+    {
+        {0x8001, -1024, -512, 0, 0x01B8, 0x0410, 0x0200, 0x0200, 0x0200, 0x0200, 0x7FFF, 0, 0x001A, 0},
+    },
 };
 
 u32 stage1_boss_shell_table[16] = {
