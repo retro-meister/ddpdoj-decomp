@@ -275,23 +275,21 @@ u8 g_palette_bank_b[2048];
 u8 g_palette_bank_a[2048];
 u8 fade_areas_4[480];
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(sizeof(PalettePulseTimer) == 2, "palette pulse timer size");
-_Static_assert(offsetof(PalettePulseTimer, delay.remaining) == 1, "palette pulse countdown offset");
+LAYOUT_ASSERT(sizeof(PalettePulseTimer) == 2, "palette pulse timer size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(PalettePulseTimer, delay.remaining) == 1, "palette pulse countdown offset");
 
-const PcFrameRegion pc_palette_regions[] = {
-    PC_FRAME_REGION(fade_areas_1),
-    PC_FRAME_REGION(fade_areas_3),
-    PC_FRAME_REGION(fade_areas_5),
-    PC_FRAME_REGION(g_palette_pulse_brightness),
-    PC_FRAME_REGION(g_palette_pulse_step),
-    PC_FRAME_REGION(g_palette_pulse_timer.delay.remaining),
-    PC_FRAME_REGION(g_palette_pulse_timer.delay.interval),
-    PC_FRAME_REGION(g_palette_bank_b),
-    PC_FRAME_REGION(g_palette_bank_a),
-    PC_FRAME_REGION(fade_areas_4),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_palette_regions)
+    PC_FRAME_REGION(fade_areas_1)
+    PC_FRAME_REGION(fade_areas_3)
+    PC_FRAME_REGION(fade_areas_5)
+    PC_FRAME_REGION(g_palette_pulse_brightness)
+    PC_FRAME_REGION(g_palette_pulse_step)
+    PC_FRAME_REGION(g_palette_pulse_timer.delay.remaining)
+    PC_FRAME_REGION(g_palette_pulse_timer.delay.interval)
+    PC_FRAME_REGION(g_palette_bank_b)
+    PC_FRAME_REGION(g_palette_bank_a)
+    PC_FRAME_REGION(fade_areas_4)
+PC_FRAME_GROUP_END

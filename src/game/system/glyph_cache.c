@@ -152,22 +152,20 @@ s16 g_glyph_cache_map[0x22C4] __attribute__((aligned(16)));
 SmallGlyphCacheStorage g_glyph_cache_sub_storage __attribute__((aligned(16)));
 s16 g_glyph_cache_sub_map[0x1000] __attribute__((aligned(16)));
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(sizeof(GlyphCacheEntry) == 12, "glyph cache entry stride");
-_Static_assert(offsetof(GlyphCacheStorage, list.cells) == 24, "links before main cells");
-_Static_assert(offsetof(SmallGlyphCacheStorage, list.cells) == 24, "links before small cells");
-_Static_assert(offsetof(GlyphCacheStorage, list.end_probe) == 0x402 * 12, "main free range end");
-_Static_assert(offsetof(SmallGlyphCacheStorage, list.end_probe) == 0xe3 * 12, "small free range end");
-_Static_assert(sizeof(GlyphCacheStorage) == 0x403 * 12, "main cache save size");
-_Static_assert(sizeof(SmallGlyphCacheStorage) == 0xe4 * 12, "small cache save size");
+LAYOUT_ASSERT(sizeof(GlyphCacheEntry) == 12, "glyph cache entry stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(GlyphCacheStorage, list.cells) == 24, "links before main cells");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SmallGlyphCacheStorage, list.cells) == 24, "links before small cells");
+LAYOUT_ASSERT(LAYOUT_OFFSET(GlyphCacheStorage, list.end_probe) == 0x402 * 12, "main free range end");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SmallGlyphCacheStorage, list.end_probe) == 0xe3 * 12, "small free range end");
+LAYOUT_ASSERT(sizeof(GlyphCacheStorage) == 0x403 * 12, "main cache save size");
+LAYOUT_ASSERT(sizeof(SmallGlyphCacheStorage) == 0xe4 * 12, "small cache save size");
 
-const PcFrameRegion pc_glyph_cache_regions[] = {
-    PC_FRAME_REGION(g_glyph_cache_storage),
-    PC_FRAME_REGION(g_glyph_cache_map),
-    PC_FRAME_REGION(g_glyph_cache_sub_storage),
-    PC_FRAME_REGION(g_glyph_cache_sub_map),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_glyph_cache_regions)
+    PC_FRAME_REGION(g_glyph_cache_storage)
+    PC_FRAME_REGION(g_glyph_cache_map)
+    PC_FRAME_REGION(g_glyph_cache_sub_storage)
+    PC_FRAME_REGION(g_glyph_cache_sub_map)
+PC_FRAME_GROUP_END

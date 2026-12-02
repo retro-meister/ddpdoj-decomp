@@ -1792,28 +1792,26 @@ s32 g_bg_tile_offsets[4608];
 RenderTarget g_render_target;
 
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(offsetof(ClutStorage, sprite) == 0x1000, "sprite CLUT offset");
-_Static_assert(offsetof(ClutStorage, general) == 0x2000, "general CLUT offset");
-_Static_assert(sizeof(ClutStorage) == 0x2800, "CLUT storage size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ClutStorage, sprite) == 0x1000, "sprite CLUT offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ClutStorage, general) == 0x2000, "general CLUT offset");
+LAYOUT_ASSERT(sizeof(ClutStorage) == 0x2800, "CLUT storage size");
 
-const PcFrameRegion pc_graphics_regions[] = {
-    PC_FRAME_REGION(g_stage_unpack_state),
-    PC_FRAME_REGION(g_stage_map_alpha),
-    PC_FRAME_REGION(g_stage_map_marker_level),
-    PC_FRAME_REGION(g_stage_map_marker_step),
-    PC_FRAME_REGION(g_stage_map_state),
-    PC_FRAME_REGION(g_screen_width),
-    PC_FRAME_REGION(g_screen_margin),
-    PC_FRAME_REGION(g_label_timer),
-    PC_FRAME_REGION(g_label_fade),
-    PC_FRAME_REGION(g_bg_tile_offsets),
-    PC_FRAME_REGION(g_clut_storage.general),
-    PC_FRAME_REGION(g_clut_storage.sprite),
-    PC_FRAME_REGION(g_clut_storage.background),
-    PC_FRAME_REGION(g_render_target),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_graphics_regions)
+    PC_FRAME_REGION(g_stage_unpack_state)
+    PC_FRAME_REGION(g_stage_map_alpha)
+    PC_FRAME_REGION(g_stage_map_marker_level)
+    PC_FRAME_REGION(g_stage_map_marker_step)
+    PC_FRAME_REGION(g_stage_map_state)
+    PC_FRAME_REGION(g_screen_width)
+    PC_FRAME_REGION(g_screen_margin)
+    PC_FRAME_REGION(g_label_timer)
+    PC_FRAME_REGION(g_label_fade)
+    PC_FRAME_REGION(g_bg_tile_offsets)
+    PC_FRAME_REGION(g_clut_storage.general)
+    PC_FRAME_REGION(g_clut_storage.sprite)
+    PC_FRAME_REGION(g_clut_storage.background)
+    PC_FRAME_REGION(g_render_target)
+PC_FRAME_GROUP_END

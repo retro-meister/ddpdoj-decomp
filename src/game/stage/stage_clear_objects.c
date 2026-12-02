@@ -401,13 +401,10 @@ s16 g_stage_door_open_requested __attribute__((aligned(4)));
 s16 g_stage_door_closing __attribute__((aligned(4)));
 s16 g_stage_door_close_requested __attribute__((aligned(4)));
 
-#ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
-const PcFrameRegion pc_clear_door_regions[] = {
-    PC_FRAME_REGION(g_stage_door_open_requested),
-    PC_FRAME_REGION(g_stage_door_closing),
-    PC_FRAME_REGION(g_stage_door_close_requested),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_clear_door_regions)
+    PC_FRAME_REGION(g_stage_door_open_requested)
+    PC_FRAME_REGION(g_stage_door_closing)
+    PC_FRAME_REGION(g_stage_door_close_requested)
+PC_FRAME_GROUP_END

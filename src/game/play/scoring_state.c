@@ -159,65 +159,63 @@ s32 g_p1_position_trail[16];
 s32 g_p2_position_trail[16];
 
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(sizeof(ScoreDigitRow) == 90, "score digit row size");
-_Static_assert(sizeof(ScoreDisplay) == 192, "score display storage size");
+LAYOUT_ASSERT(sizeof(ScoreDigitRow) == 90, "score digit row size");
+LAYOUT_ASSERT(sizeof(ScoreDisplay) == 192, "score display storage size");
 
-_Static_assert(sizeof(ScoreCell) == 10, "score cell size");
-_Static_assert(offsetof(ScoreCell, tile) == 6, "score cell tile offset");
-_Static_assert(offsetof(ScoreCell, attributes) == 8, "score cell attributes offset");
-_Static_assert(offsetof(ExtraScoreCells, unused_14) == 20, "extra score cell pair size");
-_Static_assert(sizeof(ExtraScoreCells) == 32, "extra score cell storage size");
+LAYOUT_ASSERT(sizeof(ScoreCell) == 10, "score cell size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ScoreCell, tile) == 6, "score cell tile offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ScoreCell, attributes) == 8, "score cell attributes offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ExtraScoreCells, unused_14) == 20, "extra score cell pair size");
+LAYOUT_ASSERT(sizeof(ExtraScoreCells) == 32, "extra score cell storage size");
 
-_Static_assert(sizeof(RankingCandidate) == 16, "ranking candidate size");
-_Static_assert(sizeof(RankingScoreColumn) == 24, "ranking score span");
-_Static_assert(sizeof(RankingNameColumn) == 64, "ranking name span");
-_Static_assert(sizeof(RankingColumn) == 16 && sizeof(RankingLoopColumn) == 24, "ranking detail spans");
-_Static_assert(sizeof(ActiveRankingScores) == 32, "active ranking score span");
-_Static_assert(sizeof(RankingMessages) == 152 && sizeof(StoredRankingMessages) == 160, "ranking message spans");
+LAYOUT_ASSERT(sizeof(RankingCandidate) == 16, "ranking candidate size");
+LAYOUT_ASSERT(sizeof(RankingScoreColumn) == 24, "ranking score span");
+LAYOUT_ASSERT(sizeof(RankingNameColumn) == 64, "ranking name span");
+LAYOUT_ASSERT(sizeof(RankingColumn) == 16 && sizeof(RankingLoopColumn) == 24, "ranking detail spans");
+LAYOUT_ASSERT(sizeof(ActiveRankingScores) == 32, "active ranking score span");
+LAYOUT_ASSERT(sizeof(RankingMessages) == 152 && sizeof(StoredRankingMessages) == 160, "ranking message spans");
 
-const PcFrameRegion pc_score_cells_regions[] = {
-    PC_FRAME_REGION(g_score_display),
+PC_FRAME_GROUP(pc_score_cells_regions)
+    PC_FRAME_REGION(g_score_display)
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(g_extra_score_cells.pair.players),
+    PC_FRAME_REGION(g_extra_score_cells.pair.players)
 #else
-    PC_FRAME_REGION(g_extra_score_cells),
+    PC_FRAME_REGION(g_extra_score_cells)
 #endif
-    PC_FRAME_REGION(g_p1_rank_candidate),
-    PC_FRAME_REGION(g_p2_rank_candidate),
+    PC_FRAME_REGION(g_p1_rank_candidate)
+    PC_FRAME_REGION(g_p2_rank_candidate)
     /* Save slots keep the original score, name and detail spans in this order. */
-    PC_FRAME_REGION(g_ranking_scores),
-    PC_FRAME_REGION(g_ranking_names),
-    PC_FRAME_REGION(g_stored_ranking_scores),
-    PC_FRAME_REGION(g_death_label_ranking_billions),
-    PC_FRAME_REGION(g_death_label_ranking_continues),
-    PC_FRAME_REGION(g_death_label_ranking_hits),
-    PC_FRAME_REGION(g_death_label_ranking_power_styles),
-    PC_FRAME_REGION(g_death_label_ranking_ship_types),
-    PC_FRAME_REGION(g_death_label_ranking_stages),
-    PC_FRAME_REGION(g_death_label_ranking_loops),
-    PC_FRAME_REGION(g_stored_ranking_names),
-    PC_FRAME_REGION(g_death_label_ranking_scores),
-    PC_FRAME_REGION(g_ranking_billions),
-    PC_FRAME_REGION(g_ranking_continues),
-    PC_FRAME_REGION(g_ranking_hits),
-    PC_FRAME_REGION(g_ranking_power_styles),
-    PC_FRAME_REGION(g_ranking_ship_types),
-    PC_FRAME_REGION(g_ranking_stages),
-    PC_FRAME_REGION(g_ranking_loops),
-    PC_FRAME_REGION(g_death_label_ranking_names),
-    PC_FRAME_REGION(g_stored_ranking_messages),
-    PC_FRAME_REGION(g_death_label_ranking_messages),
-    PC_FRAME_REGION(g_stored_ranking_billions),
-    PC_FRAME_REGION(g_stored_ranking_continues),
-    PC_FRAME_REGION(g_stored_ranking_hits),
-    PC_FRAME_REGION(g_stored_ranking_power_styles),
-    PC_FRAME_REGION(g_stored_ranking_ship_types),
-    PC_FRAME_REGION(g_stored_ranking_stages),
-    PC_FRAME_REGION(g_stored_ranking_loops),
-    PC_FRAME_REGION(scores_reset_buffer),
-    { NULL, 0 },
-};
-#endif
+    PC_FRAME_REGION(g_ranking_scores)
+    PC_FRAME_REGION(g_ranking_names)
+    PC_FRAME_REGION(g_stored_ranking_scores)
+    PC_FRAME_REGION(g_death_label_ranking_billions)
+    PC_FRAME_REGION(g_death_label_ranking_continues)
+    PC_FRAME_REGION(g_death_label_ranking_hits)
+    PC_FRAME_REGION(g_death_label_ranking_power_styles)
+    PC_FRAME_REGION(g_death_label_ranking_ship_types)
+    PC_FRAME_REGION(g_death_label_ranking_stages)
+    PC_FRAME_REGION(g_death_label_ranking_loops)
+    PC_FRAME_REGION(g_stored_ranking_names)
+    PC_FRAME_REGION(g_death_label_ranking_scores)
+    PC_FRAME_REGION(g_ranking_billions)
+    PC_FRAME_REGION(g_ranking_continues)
+    PC_FRAME_REGION(g_ranking_hits)
+    PC_FRAME_REGION(g_ranking_power_styles)
+    PC_FRAME_REGION(g_ranking_ship_types)
+    PC_FRAME_REGION(g_ranking_stages)
+    PC_FRAME_REGION(g_ranking_loops)
+    PC_FRAME_REGION(g_death_label_ranking_names)
+    PC_FRAME_REGION(g_stored_ranking_messages)
+    PC_FRAME_REGION(g_death_label_ranking_messages)
+    PC_FRAME_REGION(g_stored_ranking_billions)
+    PC_FRAME_REGION(g_stored_ranking_continues)
+    PC_FRAME_REGION(g_stored_ranking_hits)
+    PC_FRAME_REGION(g_stored_ranking_power_styles)
+    PC_FRAME_REGION(g_stored_ranking_ship_types)
+    PC_FRAME_REGION(g_stored_ranking_stages)
+    PC_FRAME_REGION(g_stored_ranking_loops)
+    PC_FRAME_REGION(scores_reset_buffer)
+PC_FRAME_GROUP_END

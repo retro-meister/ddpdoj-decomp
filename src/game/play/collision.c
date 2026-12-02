@@ -1458,16 +1458,13 @@ u16 g_player_was_hit __attribute__((aligned(4)));
 u16 collision_reset_state_2 __attribute__((aligned(4)));
 u16 collision_reset_state __attribute__((aligned(4)));
 
-#ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
-const PcFrameRegion pc_collision_regions[] = {
-    PC_FRAME_REGION(g_collision_hit_bits),
-    PC_FRAME_REGION(g_collision_bounds),
-    PC_FRAME_REGION(g_laser_damage_suppressed),
-    PC_FRAME_REGION(g_player_was_hit),
-    PC_FRAME_REGION(collision_reset_state_2),
-    PC_FRAME_REGION(collision_reset_state),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_collision_regions)
+    PC_FRAME_REGION(g_collision_hit_bits)
+    PC_FRAME_REGION(g_collision_bounds)
+    PC_FRAME_REGION(g_laser_damage_suppressed)
+    PC_FRAME_REGION(g_player_was_hit)
+    PC_FRAME_REGION(collision_reset_state_2)
+    PC_FRAME_REGION(collision_reset_state)
+PC_FRAME_GROUP_END

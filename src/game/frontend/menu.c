@@ -10662,150 +10662,148 @@ s32 g_stage_ranking_scores[10][4][5];
 RankingScoreText g_menu_ranking_score_texts;
 SimulationRules g_sim_rules;
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(sizeof(MenuItemSelections) == 40 * MENU_ITEMS_PER_PAGE, "menu selection storage size");
-_Static_assert(offsetof(MenuItemSelections, options.system.p2_btn_d) == 0x100, "fourth player two binding");
-_Static_assert(offsetof(MenuItemSelections, options.death.ship_type) == 0x171, "Death Label ship selection");
-_Static_assert(sizeof(SimPowerOptions) == 12, "simulation power settings copy size");
-_Static_assert(sizeof(SimShipOptions) == 10, "simulation ship settings copy size");
-_Static_assert(sizeof(SimStartOptions) == 22, "simulation start settings copy size");
-_Static_assert(offsetof(SimulationMenuOptions, stored.start) == 0x20, "stored start settings offset");
-_Static_assert(offsetof(SimulationMenuOptions, editing.power) == 0x38, "power settings offset");
-_Static_assert(offsetof(SimulationMenuOptions, editing.ship) == 0x48, "ship settings offset");
-_Static_assert(offsetof(SimulationMenuOptions, editing.start) == 0x60, "start settings offset");
-_Static_assert(sizeof(SimulationMenuOptions) == 0x80, "simulation menu settings size");
+LAYOUT_ASSERT(sizeof(MenuItemSelections) == 40 * MENU_ITEMS_PER_PAGE, "menu selection storage size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(MenuItemSelections, options.system.p2_btn_d) == 0x100, "fourth player two binding");
+LAYOUT_ASSERT(LAYOUT_OFFSET(MenuItemSelections, options.death.ship_type) == 0x171, "Death Label ship selection");
+LAYOUT_ASSERT(sizeof(SimPowerOptions) == 12, "simulation power settings copy size");
+LAYOUT_ASSERT(sizeof(SimShipOptions) == 10, "simulation ship settings copy size");
+LAYOUT_ASSERT(sizeof(SimStartOptions) == 22, "simulation start settings copy size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SimulationMenuOptions, stored.start) == 0x20, "stored start settings offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SimulationMenuOptions, editing.power) == 0x38, "power settings offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SimulationMenuOptions, editing.ship) == 0x48, "ship settings offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SimulationMenuOptions, editing.start) == 0x60, "start settings offset");
+LAYOUT_ASSERT(sizeof(SimulationMenuOptions) == 0x80, "simulation menu settings size");
 
-const PcFrameRegion pc_menu_regions[] = {
-    PC_FRAME_REGION(g_menu_item_indices),
-    PC_FRAME_REGION(g_sim_rules),
-    PC_FRAME_REGION(g_stage_ranking_scores),
-    PC_FRAME_REGION(g_menu_card_save_step),
-    PC_FRAME_REGION(g_menu_card_load_step),
+PC_FRAME_GROUP(pc_menu_regions)
+    PC_FRAME_REGION(g_menu_item_indices)
+    PC_FRAME_REGION(g_sim_rules)
+    PC_FRAME_REGION(g_stage_ranking_scores)
+    PC_FRAME_REGION(g_menu_card_save_step)
+    PC_FRAME_REGION(g_menu_card_load_step)
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(g_death_label_round),
-    PC_FRAME_REGION(g_death_round_restore_scores),
-    PC_FRAME_REGION(g_death_round_p1_saved_max_hits),
-    PC_FRAME_REGION(g_death_round_p2_saved_max_hits),
+    PC_FRAME_REGION(g_death_label_round)
+    PC_FRAME_REGION(g_death_round_restore_scores)
+    PC_FRAME_REGION(g_death_round_p1_saved_max_hits)
+    PC_FRAME_REGION(g_death_round_p2_saved_max_hits)
 #endif
-    PC_FRAME_REGION(g_disc_notice_step),
-    PC_FRAME_REGION(disc_notice_draw_state_2),
-    PC_FRAME_REGION(disc_notice_draw_state),
-    PC_FRAME_REGION(g_stage_load_finished),
+    PC_FRAME_REGION(g_disc_notice_step)
+    PC_FRAME_REGION(disc_notice_draw_state_2)
+    PC_FRAME_REGION(disc_notice_draw_state)
+    PC_FRAME_REGION(g_stage_load_finished)
 #ifndef DEATH_LABEL
-    PC_FRAME_REGION(settings_reset_state_5),
+    PC_FRAME_REGION(settings_reset_state_5)
 #endif
-    PC_FRAME_REGION(g_replay_save_prompt_step),
-    PC_FRAME_REGION(g_replay_save_prompt_active),
-    PC_FRAME_REGION(g_replay_slots_alpha),
-    PC_FRAME_REGION(g_replay_slots_fade),
-    PC_FRAME_REGION(g_replay_slots_cursor),
-    PC_FRAME_REGION(g_replay_slots_state),
-    PC_FRAME_REGION(g_replay_slots_step),
-    PC_FRAME_REGION(g_replay_slots_pad),
-    PC_FRAME_REGION(g_replay_slots_from_disc),
-    PC_FRAME_REGION(g_replay_slots_saving),
-    PC_FRAME_REGION(g_replay_slot_loaded),
-    PC_FRAME_REGION(g_menu_pad),
-    PC_FRAME_REGION(g_menu_replay_chosen),
-    PC_FRAME_REGION(g_menu_simulation),
-    PC_FRAME_REGION(g_menu_sim_setting),
-    PC_FRAME_REGION(g_menu_sim_player),
-    PC_FRAME_REGION(g_menu_sim_rules),
-    PC_FRAME_REGION(g_menu_sim_param),
-    PC_FRAME_REGION(g_menu_stage_difficulty),
-    PC_FRAME_REGION(g_menu_stage_select),
-    PC_FRAME_REGION(g_menu_file_select),
-    PC_FRAME_REGION(g_menu_practice_ranking),
-    PC_FRAME_REGION(g_pause_menu_cursor),
-    PC_FRAME_REGION(g_pause_box_fade_state),
-    PC_FRAME_REGION(g_pause_box_alpha),
-    PC_FRAME_REGION(g_pause_confirm_cursor),
-    PC_FRAME_REGION(g_pause_item_shrink),
-    PC_FRAME_REGION(g_pause_input_delay),
-    PC_FRAME_REGION(menu_reset_state),
-    PC_FRAME_REGION(g_menu_main_alpha),
-    PC_FRAME_REGION(g_menu_game_option_alpha),
-    PC_FRAME_REGION(g_menu_save_load_alpha),
-    PC_FRAME_REGION(g_menu_debug_option_alpha),
-    PC_FRAME_REGION(g_menu_arcade_alpha),
-    PC_FRAME_REGION(g_menu_system_option_alpha),
-    PC_FRAME_REGION(g_menu_ranking_alpha),
-    PC_FRAME_REGION(g_menu_alpha_a),
+    PC_FRAME_REGION(g_replay_save_prompt_step)
+    PC_FRAME_REGION(g_replay_save_prompt_active)
+    PC_FRAME_REGION(g_replay_slots_alpha)
+    PC_FRAME_REGION(g_replay_slots_fade)
+    PC_FRAME_REGION(g_replay_slots_cursor)
+    PC_FRAME_REGION(g_replay_slots_state)
+    PC_FRAME_REGION(g_replay_slots_step)
+    PC_FRAME_REGION(g_replay_slots_pad)
+    PC_FRAME_REGION(g_replay_slots_from_disc)
+    PC_FRAME_REGION(g_replay_slots_saving)
+    PC_FRAME_REGION(g_replay_slot_loaded)
+    PC_FRAME_REGION(g_menu_pad)
+    PC_FRAME_REGION(g_menu_replay_chosen)
+    PC_FRAME_REGION(g_menu_simulation)
+    PC_FRAME_REGION(g_menu_sim_setting)
+    PC_FRAME_REGION(g_menu_sim_player)
+    PC_FRAME_REGION(g_menu_sim_rules)
+    PC_FRAME_REGION(g_menu_sim_param)
+    PC_FRAME_REGION(g_menu_stage_difficulty)
+    PC_FRAME_REGION(g_menu_stage_select)
+    PC_FRAME_REGION(g_menu_file_select)
+    PC_FRAME_REGION(g_menu_practice_ranking)
+    PC_FRAME_REGION(g_pause_menu_cursor)
+    PC_FRAME_REGION(g_pause_box_fade_state)
+    PC_FRAME_REGION(g_pause_box_alpha)
+    PC_FRAME_REGION(g_pause_confirm_cursor)
+    PC_FRAME_REGION(g_pause_item_shrink)
+    PC_FRAME_REGION(g_pause_input_delay)
+    PC_FRAME_REGION(menu_reset_state)
+    PC_FRAME_REGION(g_menu_main_alpha)
+    PC_FRAME_REGION(g_menu_game_option_alpha)
+    PC_FRAME_REGION(g_menu_save_load_alpha)
+    PC_FRAME_REGION(g_menu_debug_option_alpha)
+    PC_FRAME_REGION(g_menu_arcade_alpha)
+    PC_FRAME_REGION(g_menu_system_option_alpha)
+    PC_FRAME_REGION(g_menu_ranking_alpha)
+    PC_FRAME_REGION(g_menu_alpha_a)
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(g_menu_death_option_alpha),
+    PC_FRAME_REGION(g_menu_death_option_alpha)
 #endif
-    PC_FRAME_REGION(g_menu_alpha_b),
-    PC_FRAME_REGION(g_menu_alpha),
-    PC_FRAME_REGION(g_menu_left_panel_alpha),
-    PC_FRAME_REGION(g_menu_task_phase),
-    PC_FRAME_REGION(g_menu_page),
-    PC_FRAME_REGION(g_menu_main_unread_flag),
-    PC_FRAME_REGION(g_menu_main_step),
-    PC_FRAME_REGION(g_menu_game_option_step),
-    PC_FRAME_REGION(g_menu_save_load_step),
-    PC_FRAME_REGION(g_menu_debug_option_step),
-    PC_FRAME_REGION(g_menu_arcade_step),
-    PC_FRAME_REGION(g_menu_system_option_step),
-    PC_FRAME_REGION(g_result_notice_step),
-    PC_FRAME_REGION(g_menu_launch_step),
+    PC_FRAME_REGION(g_menu_alpha_b)
+    PC_FRAME_REGION(g_menu_alpha)
+    PC_FRAME_REGION(g_menu_left_panel_alpha)
+    PC_FRAME_REGION(g_menu_task_phase)
+    PC_FRAME_REGION(g_menu_page)
+    PC_FRAME_REGION(g_menu_main_unread_flag)
+    PC_FRAME_REGION(g_menu_main_step)
+    PC_FRAME_REGION(g_menu_game_option_step)
+    PC_FRAME_REGION(g_menu_save_load_step)
+    PC_FRAME_REGION(g_menu_debug_option_step)
+    PC_FRAME_REGION(g_menu_arcade_step)
+    PC_FRAME_REGION(g_menu_system_option_step)
+    PC_FRAME_REGION(g_result_notice_step)
+    PC_FRAME_REGION(g_menu_launch_step)
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(g_menu_death_option_step),
+    PC_FRAME_REGION(g_menu_death_option_step)
 #endif
-    PC_FRAME_REGION(g_menu_ranking_step),
-    PC_FRAME_REGION(g_menu_cursor),
-    PC_FRAME_REGION(g_menu_box_fade_state),
-    PC_FRAME_REGION(g_menu_box_alpha),
-    PC_FRAME_REGION(g_menu_main_fade_state),
-    PC_FRAME_REGION(g_menu_game_option_fade_state),
-    PC_FRAME_REGION(g_menu_save_load_fade_state),
-    PC_FRAME_REGION(g_menu_debug_option_fade_state),
-    PC_FRAME_REGION(g_menu_arcade_fade_state),
-    PC_FRAME_REGION(g_menu_system_option_fade_state),
-    PC_FRAME_REGION(g_result_notice_state),
-    PC_FRAME_REGION(g_menu_alpha_a_fade_state),
+    PC_FRAME_REGION(g_menu_ranking_step)
+    PC_FRAME_REGION(g_menu_cursor)
+    PC_FRAME_REGION(g_menu_box_fade_state)
+    PC_FRAME_REGION(g_menu_box_alpha)
+    PC_FRAME_REGION(g_menu_main_fade_state)
+    PC_FRAME_REGION(g_menu_game_option_fade_state)
+    PC_FRAME_REGION(g_menu_save_load_fade_state)
+    PC_FRAME_REGION(g_menu_debug_option_fade_state)
+    PC_FRAME_REGION(g_menu_arcade_fade_state)
+    PC_FRAME_REGION(g_menu_system_option_fade_state)
+    PC_FRAME_REGION(g_result_notice_state)
+    PC_FRAME_REGION(g_menu_alpha_a_fade_state)
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(g_menu_death_option_fade_state),
+    PC_FRAME_REGION(g_menu_death_option_fade_state)
 #endif
-    PC_FRAME_REGION(g_menu_alpha_b_fade_state),
-    PC_FRAME_REGION(g_menu_main_cursor),
-    PC_FRAME_REGION(g_menu_game_option_cursor),
-    PC_FRAME_REGION(g_menu_save_load_cursor),
-    PC_FRAME_REGION(g_menu_debug_option_cursor),
-    PC_FRAME_REGION(g_menu_arcade_cursor),
-    PC_FRAME_REGION(g_menu_system_option_cursor),
-    PC_FRAME_REGION(g_result_notice_unread_flag),
-    PC_FRAME_REGION(g_menu_launch_cursor),
+    PC_FRAME_REGION(g_menu_alpha_b_fade_state)
+    PC_FRAME_REGION(g_menu_main_cursor)
+    PC_FRAME_REGION(g_menu_game_option_cursor)
+    PC_FRAME_REGION(g_menu_save_load_cursor)
+    PC_FRAME_REGION(g_menu_debug_option_cursor)
+    PC_FRAME_REGION(g_menu_arcade_cursor)
+    PC_FRAME_REGION(g_menu_system_option_cursor)
+    PC_FRAME_REGION(g_result_notice_unread_flag)
+    PC_FRAME_REGION(g_menu_launch_cursor)
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(g_menu_death_option_cursor),
+    PC_FRAME_REGION(g_menu_death_option_cursor)
 #endif
-    PC_FRAME_REGION(g_menu_ranking_cursor),
-    PC_FRAME_REGION(g_menu_fade_state),
-    PC_FRAME_REGION(g_menu_exit_code),
-    PC_FRAME_REGION(g_ranking_entry_index),
-    PC_FRAME_REGION(g_menu_notice_step),
-    PC_FRAME_REGION(g_menu_ranking_state_b),
-    PC_FRAME_REGION(g_menu_ranking_state_a),
-    PC_FRAME_REGION(g_menu_notice_alpha),
-    PC_FRAME_REGION(g_menu_launch_kind),
-    PC_FRAME_REGION(g_menu_display_offset_x),
-    PC_FRAME_REGION(g_menu_display_offset_y),
-    PC_FRAME_REGION(result_notice_slide_state),
-    PC_FRAME_REGION(menu_ranking_scores_format_state),
-    PC_FRAME_REGION(menu_card_save_page_state),
-    PC_FRAME_REGION(menu_card_load_page_state),
-    PC_FRAME_REGION(g_result_menu_step),
-    PC_FRAME_REGION(g_result_menu_cursor),
-    PC_FRAME_REGION(g_result_menu_box_alpha),
-    PC_FRAME_REGION(g_result_menu_box_fade_state),
-    PC_FRAME_REGION(replay_slots_card_save_state),
-    PC_FRAME_REGION(replay_save_prompt_update_disc_state),
-    PC_FRAME_REGION(g_replay_disc_load_step),
-    PC_FRAME_REGION(g_replay_disc_load_slot),
+    PC_FRAME_REGION(g_menu_ranking_cursor)
+    PC_FRAME_REGION(g_menu_fade_state)
+    PC_FRAME_REGION(g_menu_exit_code)
+    PC_FRAME_REGION(g_ranking_entry_index)
+    PC_FRAME_REGION(g_menu_notice_step)
+    PC_FRAME_REGION(g_menu_ranking_state_b)
+    PC_FRAME_REGION(g_menu_ranking_state_a)
+    PC_FRAME_REGION(g_menu_notice_alpha)
+    PC_FRAME_REGION(g_menu_launch_kind)
+    PC_FRAME_REGION(g_menu_display_offset_x)
+    PC_FRAME_REGION(g_menu_display_offset_y)
+    PC_FRAME_REGION(result_notice_slide_state)
+    PC_FRAME_REGION(menu_ranking_scores_format_state)
+    PC_FRAME_REGION(menu_card_save_page_state)
+    PC_FRAME_REGION(menu_card_load_page_state)
+    PC_FRAME_REGION(g_result_menu_step)
+    PC_FRAME_REGION(g_result_menu_cursor)
+    PC_FRAME_REGION(g_result_menu_box_alpha)
+    PC_FRAME_REGION(g_result_menu_box_fade_state)
+    PC_FRAME_REGION(replay_slots_card_save_state)
+    PC_FRAME_REGION(replay_save_prompt_update_disc_state)
+    PC_FRAME_REGION(g_replay_disc_load_step)
+    PC_FRAME_REGION(g_replay_disc_load_slot)
 #ifndef DEATH_LABEL
-    PC_FRAME_REGION(g_menu_launch_choice),
+    PC_FRAME_REGION(g_menu_launch_choice)
 #endif
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP_END

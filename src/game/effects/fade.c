@@ -964,19 +964,16 @@ s32 g_fade_target_blue;
 FadeColorSlot g_palette_fade_runs[20] __attribute__((aligned(16)));
 FadeChainEntry g_palette_fade_chains[3] __attribute__((aligned(16)));
 
-#ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
-const PcFrameRegion pc_fade_regions[] = {
-    PC_FRAME_REGION(fades_reset_state),
-    PC_FRAME_REGION(g_fade_step_red),
-    PC_FRAME_REGION(g_fade_step_green),
-    PC_FRAME_REGION(g_fade_step_blue),
-    PC_FRAME_REGION(g_fade_target_red),
-    PC_FRAME_REGION(g_fade_target_green),
-    PC_FRAME_REGION(g_fade_target_blue),
-    PC_FRAME_REGION(g_palette_fade_runs),
-    PC_FRAME_REGION(g_palette_fade_chains),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_fade_regions)
+    PC_FRAME_REGION(fades_reset_state)
+    PC_FRAME_REGION(g_fade_step_red)
+    PC_FRAME_REGION(g_fade_step_green)
+    PC_FRAME_REGION(g_fade_step_blue)
+    PC_FRAME_REGION(g_fade_target_red)
+    PC_FRAME_REGION(g_fade_target_green)
+    PC_FRAME_REGION(g_fade_target_blue)
+    PC_FRAME_REGION(g_palette_fade_runs)
+    PC_FRAME_REGION(g_palette_fade_chains)
+PC_FRAME_GROUP_END

@@ -1563,17 +1563,15 @@ u8 *g_player_join_saved_a6;
 /* .bss (the compiler lays these out in reverse) */
 EnemyAnimationPool g_enemy_anims;
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(sizeof(EnemyAnimationEntity) == 0x26, "enemy animation slot size");
-_Static_assert(offsetof(EnemyAnimationEntity, parent) == 0x10, "enemy animation parent offset");
-_Static_assert(offsetof(EnemyAnimationEntity, restart_script) == 0x1E, "enemy animation script offset");
-_Static_assert(offsetof(EnemyAnimationPool, active_count) == 0x17C, "enemy animation count offset");
-_Static_assert(sizeof(EnemyAnimationPool) == 0x180, "enemy animation savestate region size");
+LAYOUT_ASSERT(sizeof(EnemyAnimationEntity) == 0x26, "enemy animation slot size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(EnemyAnimationEntity, parent) == 0x10, "enemy animation parent offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(EnemyAnimationEntity, restart_script) == 0x1E, "enemy animation script offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(EnemyAnimationPool, active_count) == 0x17C, "enemy animation count offset");
+LAYOUT_ASSERT(sizeof(EnemyAnimationPool) == 0x180, "enemy animation savestate region size");
 
-const PcFrameRegion pc_enemy_anim_regions[] = {
-    PC_FRAME_REGION(g_enemy_anims),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_enemy_anim_regions)
+    PC_FRAME_REGION(g_enemy_anims)
+PC_FRAME_GROUP_END

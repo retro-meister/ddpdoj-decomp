@@ -216,16 +216,13 @@ TwoPaletteFade g_startup_palette_fade = {
     0,
 };
 
-#ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
-const PcFrameRegion pc_slowdown_regions[] = {
+PC_FRAME_GROUP(pc_slowdown_regions)
 #ifdef DDPDOJ_BONUS_FEATURES
-    PC_FRAME_REGION(shake_frame),
-    PC_FRAME_REGION(burst_wait),
-    PC_FRAME_REGION(g_boss_shake_y),
-    PC_FRAME_REGION(g_boss_shake_x),
+    PC_FRAME_REGION(shake_frame)
+    PC_FRAME_REGION(burst_wait)
+    PC_FRAME_REGION(g_boss_shake_y)
+    PC_FRAME_REGION(g_boss_shake_x)
 #endif
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP_END

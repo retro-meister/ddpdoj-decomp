@@ -1172,15 +1172,12 @@ u8 idle_pickup_source[4];
 
 ItemPoolSlot g_item_slots[ITEM_SLOT_COUNT] __attribute__((aligned(16)));
 
-#ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
-const PcFrameRegion pc_items_regions[] = {
-    PC_FRAME_REGION(g_item_slots),
-    PC_FRAME_REGION(g_item_count),
-    PC_FRAME_REGION(g_item_test_cursor),
-    PC_FRAME_REGION(released_pickup_source),
-    PC_FRAME_REGION(idle_pickup_source),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_items_regions)
+    PC_FRAME_REGION(g_item_slots)
+    PC_FRAME_REGION(g_item_count)
+    PC_FRAME_REGION(g_item_test_cursor)
+    PC_FRAME_REGION(released_pickup_source)
+    PC_FRAME_REGION(idle_pickup_source)
+PC_FRAME_GROUP_END

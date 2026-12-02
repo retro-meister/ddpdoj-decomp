@@ -1871,110 +1871,108 @@ s16 g_sprite_debris_dropped __attribute__((aligned(4)));
 
 SpriteQueueStorage g_sprite_queues __attribute__((aligned(16)));
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(offsetof(SpriteQueueStorage, last_boss) == 0x0, "last_boss queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, laser_trail) == 0x30, "laser_trail queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, hyper_display) == 0xb0, "hyper_display queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, hyper_ready) == 0x130, "hyper_ready queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, maximum) == 0x150, "maximum queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, stage_clear2) == 0x170, "stage_clear2 queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, stage_clear1) == 0x1f0, "stage_clear1 queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, ship_select) == 0x270, "ship_select queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, bombs) == 0x2f0, "bombs queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, sight) == 0x730, "sight queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, score) == 0x7b0, "score queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, warning) == 0x930, "warning queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, bullets2) == 0x9f0, "bullets2 queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, bullets) == MAIN_OR_DEATH_LABEL(0x13d0, 0x3b30), "bullets queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, sparks) == MAIN_OR_DEATH_LABEL(0x1db0, 0x6c70), "sparks queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, players) == MAIN_OR_DEATH_LABEL(0x2080, 0x6f40), "players queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, options) == MAIN_OR_DEATH_LABEL(0x2140, 0x7000), "options queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, player_lasers) == MAIN_OR_DEATH_LABEL(0x2170, 0x7030), "player_lasers queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, player_shots) == MAIN_OR_DEATH_LABEL(0x2470, 0x7330), "player_shots queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, debris2) == MAIN_OR_DEATH_LABEL(0x27d0, 0x7690), "debris2 queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, debris1) == MAIN_OR_DEATH_LABEL(0x28c0, 0x7780), "debris1 queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, player_shadows) == MAIN_OR_DEATH_LABEL(0x29b0, 0x7870), "player_shadows queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, items) == MAIN_OR_DEATH_LABEL(0x2a00, 0x78c0), "items queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, items_first) == MAIN_OR_DEATH_LABEL(0x2b30, 0x79f0), "items_first queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, special_items) == MAIN_OR_DEATH_LABEL(0x2c60, 0x7b20), "special_items queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, extra) == MAIN_OR_DEATH_LABEL(0x2fb0, 0x7e70), "extra queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, layer5) == MAIN_OR_DEATH_LABEL(0x5e60, 0xebf0), "layer5 queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, layer4) == MAIN_OR_DEATH_LABEL(0x75c0, 0x122b0), "layer4 queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, layer3) == MAIN_OR_DEATH_LABEL(0x8d20, 0x15970), "layer3 queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, layer2) == MAIN_OR_DEATH_LABEL(0xa480, 0x19030), "layer2 queue offset");
-_Static_assert(offsetof(SpriteQueueStorage, layer1) == MAIN_OR_DEATH_LABEL(0xbbe0, 0x1c6f0), "layer1 queue offset");
-_Static_assert(sizeof(SpriteQueueStorage) == MAIN_OR_DEATH_LABEL(0xea90, 0x23470), "sprite queue storage size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, last_boss) == 0x0, "last_boss queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, laser_trail) == 0x30, "laser_trail queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, hyper_display) == 0xb0, "hyper_display queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, hyper_ready) == 0x130, "hyper_ready queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, maximum) == 0x150, "maximum queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, stage_clear2) == 0x170, "stage_clear2 queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, stage_clear1) == 0x1f0, "stage_clear1 queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, ship_select) == 0x270, "ship_select queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, bombs) == 0x2f0, "bombs queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, sight) == 0x730, "sight queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, score) == 0x7b0, "score queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, warning) == 0x930, "warning queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, bullets2) == 0x9f0, "bullets2 queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, bullets) == MAIN_OR_DEATH_LABEL(0x13d0, 0x3b30), "bullets queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, sparks) == MAIN_OR_DEATH_LABEL(0x1db0, 0x6c70), "sparks queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, players) == MAIN_OR_DEATH_LABEL(0x2080, 0x6f40), "players queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, options) == MAIN_OR_DEATH_LABEL(0x2140, 0x7000), "options queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, player_lasers) == MAIN_OR_DEATH_LABEL(0x2170, 0x7030), "player_lasers queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, player_shots) == MAIN_OR_DEATH_LABEL(0x2470, 0x7330), "player_shots queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, debris2) == MAIN_OR_DEATH_LABEL(0x27d0, 0x7690), "debris2 queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, debris1) == MAIN_OR_DEATH_LABEL(0x28c0, 0x7780), "debris1 queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, player_shadows) == MAIN_OR_DEATH_LABEL(0x29b0, 0x7870), "player_shadows queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, items) == MAIN_OR_DEATH_LABEL(0x2a00, 0x78c0), "items queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, items_first) == MAIN_OR_DEATH_LABEL(0x2b30, 0x79f0), "items_first queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, special_items) == MAIN_OR_DEATH_LABEL(0x2c60, 0x7b20), "special_items queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, extra) == MAIN_OR_DEATH_LABEL(0x2fb0, 0x7e70), "extra queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, layer5) == MAIN_OR_DEATH_LABEL(0x5e60, 0xebf0), "layer5 queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, layer4) == MAIN_OR_DEATH_LABEL(0x75c0, 0x122b0), "layer4 queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, layer3) == MAIN_OR_DEATH_LABEL(0x8d20, 0x15970), "layer3 queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, layer2) == MAIN_OR_DEATH_LABEL(0xa480, 0x19030), "layer2 queue offset");
+LAYOUT_ASSERT(LAYOUT_OFFSET(SpriteQueueStorage, layer1) == MAIN_OR_DEATH_LABEL(0xbbe0, 0x1c6f0), "layer1 queue offset");
+LAYOUT_ASSERT(sizeof(SpriteQueueStorage) == MAIN_OR_DEATH_LABEL(0xea90, 0x23470), "sprite queue storage size");
 
-const PcFrameRegion pc_sprite_queue_regions[] = {
-    PC_FRAME_REGION(g_sprite_layer1_used),
-    PC_FRAME_REGION(g_sprite_layer2_used),
-    PC_FRAME_REGION(g_sprite_layer3_used),
-    PC_FRAME_REGION(g_sprite_layer4_used),
-    PC_FRAME_REGION(g_sprite_layer5_used),
-    PC_FRAME_REGION(g_sprite_extra_used),
-    PC_FRAME_REGION(g_sprite_special_items_used),
-    PC_FRAME_REGION(g_sprite_items_first_used),
-    PC_FRAME_REGION(g_sprite_items_used),
-    PC_FRAME_REGION(g_sprite_player_shadows_used),
-    PC_FRAME_REGION(g_sprite_debris1_used),
-    PC_FRAME_REGION(g_sprite_debris2_used),
-    PC_FRAME_REGION(g_sprite_player_shots_used),
-    PC_FRAME_REGION(g_sprite_player_lasers_used),
-    PC_FRAME_REGION(g_sprite_options_used),
-    PC_FRAME_REGION(g_sprite_players_used),
-    PC_FRAME_REGION(g_sprite_sparks_used),
-    PC_FRAME_REGION(g_sprite_bullets_used),
-    PC_FRAME_REGION(g_sprite_bullets2_used),
-    PC_FRAME_REGION(g_sprite_warning_used),
-    PC_FRAME_REGION(g_sprite_score_used),
-    PC_FRAME_REGION(g_sprite_sight_used),
-    PC_FRAME_REGION(g_sprite_laser_trail_used),
-    PC_FRAME_REGION(g_sprite_bombs_used),
-    PC_FRAME_REGION(g_sprite_ship_select_used),
-    PC_FRAME_REGION(g_sprite_stage_clear1_used),
-    PC_FRAME_REGION(g_sprite_stage_clear2_used),
-    PC_FRAME_REGION(g_sprite_maximum_used),
-    PC_FRAME_REGION(g_sprite_hyper_ready_used),
-    PC_FRAME_REGION(g_sprite_hyper_display_used),
-    PC_FRAME_REGION(g_sprite_last_boss_used),
-    PC_FRAME_REGION(g_sprite_unused_count),
-    PC_FRAME_REGION(g_sprite_overflow_count),
-    PC_FRAME_REGION(g_sprite_overflow_bytes),
-    PC_FRAME_REGION(g_sprite_sparks_dropped),
-    PC_FRAME_REGION(g_sprite_debris_dropped),
-    PC_FRAME_REGION(g_sprite_queues.layer1),
-    PC_FRAME_REGION(g_sprite_queues.layer2),
-    PC_FRAME_REGION(g_sprite_queues.layer3),
-    PC_FRAME_REGION(g_sprite_queues.layer4),
-    PC_FRAME_REGION(g_sprite_queues.layer5),
-    PC_FRAME_REGION(g_sprite_queues.extra),
-    PC_FRAME_REGION(g_sprite_queues.special_items),
-    PC_FRAME_REGION(g_sprite_queues.items_first),
-    PC_FRAME_REGION(g_sprite_queues.items),
-    PC_FRAME_REGION(g_sprite_queues.player_shadows),
-    PC_FRAME_REGION(g_sprite_queues.debris1),
-    PC_FRAME_REGION(g_sprite_queues.debris2),
-    PC_FRAME_REGION(g_sprite_queues.player_shots),
-    PC_FRAME_REGION(g_sprite_queues.player_lasers),
-    PC_FRAME_REGION(g_sprite_queues.options),
-    PC_FRAME_REGION(g_sprite_queues.players),
-    PC_FRAME_REGION(g_sprite_queues.sparks),
-    PC_FRAME_REGION(g_sprite_queues.bullets),
-    PC_FRAME_REGION(g_sprite_queues.bullets2),
-    PC_FRAME_REGION(g_sprite_queues.warning),
-    PC_FRAME_REGION(g_sprite_queues.score),
-    PC_FRAME_REGION(g_sprite_queues.sight),
-    PC_FRAME_REGION(g_sprite_queues.bombs),
-    PC_FRAME_REGION(g_sprite_queues.ship_select),
-    PC_FRAME_REGION(g_sprite_queues.stage_clear1),
-    PC_FRAME_REGION(g_sprite_queues.stage_clear2),
-    PC_FRAME_REGION(g_sprite_queues.maximum),
-    PC_FRAME_REGION(g_sprite_queues.hyper_ready),
-    PC_FRAME_REGION(g_sprite_queues.hyper_display),
-    PC_FRAME_REGION(g_sprite_queues.laser_trail),
-    PC_FRAME_REGION(g_sprite_queues.last_boss),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_sprite_queue_regions)
+    PC_FRAME_REGION(g_sprite_layer1_used)
+    PC_FRAME_REGION(g_sprite_layer2_used)
+    PC_FRAME_REGION(g_sprite_layer3_used)
+    PC_FRAME_REGION(g_sprite_layer4_used)
+    PC_FRAME_REGION(g_sprite_layer5_used)
+    PC_FRAME_REGION(g_sprite_extra_used)
+    PC_FRAME_REGION(g_sprite_special_items_used)
+    PC_FRAME_REGION(g_sprite_items_first_used)
+    PC_FRAME_REGION(g_sprite_items_used)
+    PC_FRAME_REGION(g_sprite_player_shadows_used)
+    PC_FRAME_REGION(g_sprite_debris1_used)
+    PC_FRAME_REGION(g_sprite_debris2_used)
+    PC_FRAME_REGION(g_sprite_player_shots_used)
+    PC_FRAME_REGION(g_sprite_player_lasers_used)
+    PC_FRAME_REGION(g_sprite_options_used)
+    PC_FRAME_REGION(g_sprite_players_used)
+    PC_FRAME_REGION(g_sprite_sparks_used)
+    PC_FRAME_REGION(g_sprite_bullets_used)
+    PC_FRAME_REGION(g_sprite_bullets2_used)
+    PC_FRAME_REGION(g_sprite_warning_used)
+    PC_FRAME_REGION(g_sprite_score_used)
+    PC_FRAME_REGION(g_sprite_sight_used)
+    PC_FRAME_REGION(g_sprite_laser_trail_used)
+    PC_FRAME_REGION(g_sprite_bombs_used)
+    PC_FRAME_REGION(g_sprite_ship_select_used)
+    PC_FRAME_REGION(g_sprite_stage_clear1_used)
+    PC_FRAME_REGION(g_sprite_stage_clear2_used)
+    PC_FRAME_REGION(g_sprite_maximum_used)
+    PC_FRAME_REGION(g_sprite_hyper_ready_used)
+    PC_FRAME_REGION(g_sprite_hyper_display_used)
+    PC_FRAME_REGION(g_sprite_last_boss_used)
+    PC_FRAME_REGION(g_sprite_unused_count)
+    PC_FRAME_REGION(g_sprite_overflow_count)
+    PC_FRAME_REGION(g_sprite_overflow_bytes)
+    PC_FRAME_REGION(g_sprite_sparks_dropped)
+    PC_FRAME_REGION(g_sprite_debris_dropped)
+    PC_FRAME_REGION(g_sprite_queues.layer1)
+    PC_FRAME_REGION(g_sprite_queues.layer2)
+    PC_FRAME_REGION(g_sprite_queues.layer3)
+    PC_FRAME_REGION(g_sprite_queues.layer4)
+    PC_FRAME_REGION(g_sprite_queues.layer5)
+    PC_FRAME_REGION(g_sprite_queues.extra)
+    PC_FRAME_REGION(g_sprite_queues.special_items)
+    PC_FRAME_REGION(g_sprite_queues.items_first)
+    PC_FRAME_REGION(g_sprite_queues.items)
+    PC_FRAME_REGION(g_sprite_queues.player_shadows)
+    PC_FRAME_REGION(g_sprite_queues.debris1)
+    PC_FRAME_REGION(g_sprite_queues.debris2)
+    PC_FRAME_REGION(g_sprite_queues.player_shots)
+    PC_FRAME_REGION(g_sprite_queues.player_lasers)
+    PC_FRAME_REGION(g_sprite_queues.options)
+    PC_FRAME_REGION(g_sprite_queues.players)
+    PC_FRAME_REGION(g_sprite_queues.sparks)
+    PC_FRAME_REGION(g_sprite_queues.bullets)
+    PC_FRAME_REGION(g_sprite_queues.bullets2)
+    PC_FRAME_REGION(g_sprite_queues.warning)
+    PC_FRAME_REGION(g_sprite_queues.score)
+    PC_FRAME_REGION(g_sprite_queues.sight)
+    PC_FRAME_REGION(g_sprite_queues.bombs)
+    PC_FRAME_REGION(g_sprite_queues.ship_select)
+    PC_FRAME_REGION(g_sprite_queues.stage_clear1)
+    PC_FRAME_REGION(g_sprite_queues.stage_clear2)
+    PC_FRAME_REGION(g_sprite_queues.maximum)
+    PC_FRAME_REGION(g_sprite_queues.hyper_ready)
+    PC_FRAME_REGION(g_sprite_queues.hyper_display)
+    PC_FRAME_REGION(g_sprite_queues.laser_trail)
+    PC_FRAME_REGION(g_sprite_queues.last_boss)
+PC_FRAME_GROUP_END

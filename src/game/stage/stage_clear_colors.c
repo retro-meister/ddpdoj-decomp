@@ -214,29 +214,27 @@ StageDoorPanelEntity g_stage_door_panels[2];
 s16 stage_doors_clear_buffer[8];
 StageTransitionState g_stage_transition;
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(sizeof(StageColorOrder) == 8, "stage color order stride");
-_Static_assert(offsetof(StageTransitionState, doors) == 0x28, "stage door state offset");
-_Static_assert(sizeof(StageTransitionState) == 0x30, "stage transition savestate size");
-_Static_assert(sizeof(StageDoorPanelEntity) == sizeof(Entity), "stage door entity stride");
-_Static_assert(offsetof(StageDoorPanelEntity, target_y) == 0x14, "stage door target offset");
-_Static_assert(sizeof(g_stage_door_panels) == 0x40, "stage door entity pair size");
-_Static_assert(offsetof(StageClearColor, palette) == sizeof(StageClearColor) / 2, "stage art palette word");
-_Static_assert(sizeof(StageColorClock) == 2, "stage color countdown size");
-_Static_assert(offsetof(StageColorClock, frames.remaining) == 1, "stage color countdown offset");
+LAYOUT_ASSERT(sizeof(StageColorOrder) == 8, "stage color order stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(StageTransitionState, doors) == 0x28, "stage door state offset");
+LAYOUT_ASSERT(sizeof(StageTransitionState) == 0x30, "stage transition savestate size");
+LAYOUT_ASSERT(sizeof(StageDoorPanelEntity) == sizeof(Entity), "stage door entity stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(StageDoorPanelEntity, target_y) == 0x14, "stage door target offset");
+LAYOUT_ASSERT(sizeof(g_stage_door_panels) == 0x40, "stage door entity pair size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(StageClearColor, palette) == sizeof(StageClearColor) / 2, "stage art palette word");
+LAYOUT_ASSERT(sizeof(StageColorClock) == 2, "stage color countdown size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(StageColorClock, frames.remaining) == 1, "stage color countdown offset");
 
-const PcFrameRegion pc_clear_color_regions[] = {
-    PC_FRAME_REGION(g_stage_reveal_phase),
-    PC_FRAME_REGION(g_stage_color_clock.frames.remaining),
-    PC_FRAME_REGION(g_stage_color_clock.frames.period),
-    PC_FRAME_REGION(g_stage_zoom_index),
-    PC_FRAME_REGION(g_stage_colors_remaining),
-    PC_FRAME_REGION(g_stage_background_draw_mode),
-    PC_FRAME_REGION(g_stage_door_panels),
-    PC_FRAME_REGION(stage_doors_clear_buffer),
-    PC_FRAME_REGION(g_stage_transition),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_clear_color_regions)
+    PC_FRAME_REGION(g_stage_reveal_phase)
+    PC_FRAME_REGION(g_stage_color_clock.frames.remaining)
+    PC_FRAME_REGION(g_stage_color_clock.frames.period)
+    PC_FRAME_REGION(g_stage_zoom_index)
+    PC_FRAME_REGION(g_stage_colors_remaining)
+    PC_FRAME_REGION(g_stage_background_draw_mode)
+    PC_FRAME_REGION(g_stage_door_panels)
+    PC_FRAME_REGION(stage_doors_clear_buffer)
+    PC_FRAME_REGION(g_stage_transition)
+PC_FRAME_GROUP_END

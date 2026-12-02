@@ -786,30 +786,28 @@ ShipSelectPanel g_ship_select_state[2];
 u16 g_ship_select_pulse_source[32];
 u16 ship_select_palette_pulse_buffer[32];
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(sizeof(ShipSelectPanel) == 0x70, "ship selection panel stride");
-_Static_assert(offsetof(ShipSelectPanel, ship_start_position) == 0x56, "selected ship launch position");
+LAYOUT_ASSERT(sizeof(ShipSelectPanel) == 0x70, "ship selection panel stride");
+LAYOUT_ASSERT(LAYOUT_OFFSET(ShipSelectPanel, ship_start_position) == 0x56, "selected ship launch position");
 
-const PcFrameRegion pc_ship_select_regions[] = {
-    PC_FRAME_REGION(g_ship_select_state),
-    PC_FRAME_REGION(g_ship_select_pulse_source),
-    PC_FRAME_REGION(ship_select_palette_pulse_buffer),
-    PC_FRAME_REGION(g_departure_ships_started),
-    PC_FRAME_REGION(g_departure_music_started),
-    PC_FRAME_REGION(ship_select_palette_pulse_state),
-    PC_FRAME_REGION(g_ship_select_pulse_finished),
+PC_FRAME_GROUP(pc_ship_select_regions)
+    PC_FRAME_REGION(g_ship_select_state)
+    PC_FRAME_REGION(g_ship_select_pulse_source)
+    PC_FRAME_REGION(ship_select_palette_pulse_buffer)
+    PC_FRAME_REGION(g_departure_ships_started)
+    PC_FRAME_REGION(g_departure_music_started)
+    PC_FRAME_REGION(ship_select_palette_pulse_state)
+    PC_FRAME_REGION(g_ship_select_pulse_finished)
 #ifdef DDPDOJ_BONUS_FEATURES
-    PC_FRAME_REGION(g_black_label_single_loop),
-    PC_FRAME_REGION(round_select_delay),
-    PC_FRAME_REGION(round_select_blink),
-    PC_FRAME_REGION(round_select_done),
-    PC_FRAME_REGION(single_loop_highlighted),
+    PC_FRAME_REGION(g_black_label_single_loop)
+    PC_FRAME_REGION(round_select_delay)
+    PC_FRAME_REGION(round_select_blink)
+    PC_FRAME_REGION(round_select_done)
+    PC_FRAME_REGION(single_loop_highlighted)
 #endif
 #ifdef DEATH_LABEL
-    PC_FRAME_REGION(ship_select_unused_word),
+    PC_FRAME_REGION(ship_select_unused_word)
 #endif
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP_END

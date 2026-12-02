@@ -857,28 +857,26 @@ draw_flash:
 
 BossSlotStorage g_boss_slots __attribute__((aligned(16)));
 
-#ifdef DDPDOJ_PC
+#include "layout_check.h"
 #include "pc_frame_regions.h"
 
-_Static_assert(sizeof(BossRoutineSlot) == 0x20, "boss routine slot stride");
-_Static_assert(sizeof(BossPartDraw) == 8, "boss draw slot stride");
-_Static_assert(sizeof(BossAnimationSlots) == 0x170, "animation state save region");
-_Static_assert(sizeof(BossPhaseSlots) == 0xd0, "phase state save region");
-_Static_assert(offsetof(BossPhaseSlots, flash) == 0xc4, "boss flash offset");
-_Static_assert(sizeof(BossSlotStorage) == MAIN_OR_DEATH_LABEL(0x490, 0x4d0), "boss state clear size");
+LAYOUT_ASSERT(sizeof(BossRoutineSlot) == 0x20, "boss routine slot stride");
+LAYOUT_ASSERT(sizeof(BossPartDraw) == 8, "boss draw slot stride");
+LAYOUT_ASSERT(sizeof(BossAnimationSlots) == 0x170, "animation state save region");
+LAYOUT_ASSERT(sizeof(BossPhaseSlots) == 0xd0, "phase state save region");
+LAYOUT_ASSERT(LAYOUT_OFFSET(BossPhaseSlots, flash) == 0xc4, "boss flash offset");
+LAYOUT_ASSERT(sizeof(BossSlotStorage) == MAIN_OR_DEATH_LABEL(0x490, 0x4d0), "boss state clear size");
 
-const PcFrameRegion pc_boss_regions[] = {
-    PC_FRAME_POINTER(boss_move_table),
-    PC_FRAME_POINTER(boss_attack_table),
-    PC_FRAME_POINTER(boss_animation_table),
-    PC_FRAME_POINTER(boss_phase_table),
-    PC_FRAME_REGION(boss_has_parts),
-    PC_FRAME_REGION(g_boss_slots.animations),
-    PC_FRAME_REGION(g_boss_slots.phases),
-    PC_FRAME_REGION(g_boss_slots.movement),
-    PC_FRAME_REGION(g_boss_slots.parts),
-    PC_FRAME_REGION(g_boss_slots.attacks),
-    PC_FRAME_REGION(g_boss_slots.attack_overflow),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_boss_regions)
+    PC_FRAME_POINTER(boss_move_table)
+    PC_FRAME_POINTER(boss_attack_table)
+    PC_FRAME_POINTER(boss_animation_table)
+    PC_FRAME_POINTER(boss_phase_table)
+    PC_FRAME_REGION(boss_has_parts)
+    PC_FRAME_REGION(g_boss_slots.animations)
+    PC_FRAME_REGION(g_boss_slots.phases)
+    PC_FRAME_REGION(g_boss_slots.movement)
+    PC_FRAME_REGION(g_boss_slots.parts)
+    PC_FRAME_REGION(g_boss_slots.attacks)
+    PC_FRAME_REGION(g_boss_slots.attack_overflow)
+PC_FRAME_GROUP_END

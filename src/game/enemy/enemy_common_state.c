@@ -11,15 +11,12 @@ s16 g_settings_notice_time;
 u32 g_settings_notice_fade;
 
 
-#ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
-const PcFrameRegion pc_notice_regions[] = {
-    PC_FRAME_REGION(settings_notice_begin_state),
-    PC_FRAME_REGION(g_settings_notice_shown),
-    PC_FRAME_REGION(g_settings_notice_loaded),
-    PC_FRAME_REGION(g_settings_notice_time),
-    PC_FRAME_REGION(g_settings_notice_fade),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_notice_regions)
+    PC_FRAME_REGION(settings_notice_begin_state)
+    PC_FRAME_REGION(g_settings_notice_shown)
+    PC_FRAME_REGION(g_settings_notice_loaded)
+    PC_FRAME_REGION(g_settings_notice_time)
+    PC_FRAME_REGION(g_settings_notice_fade)
+PC_FRAME_GROUP_END

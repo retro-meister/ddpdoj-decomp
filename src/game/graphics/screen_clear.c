@@ -148,16 +148,13 @@ s16 g_bg_palette[1024];
 s32 g_text_palette[128];
 
 
-#ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
-const PcFrameRegion pc_screen_regions[] = {
-    PC_FRAME_REGION(g_bg_layer),
-    PC_FRAME_REGION(g_text_layer),
-    PC_FRAME_REGION(g_arcade_sprite_list),
-    PC_FRAME_REGION(g_sprite_palette),
-    PC_FRAME_REGION(g_bg_palette),
-    PC_FRAME_REGION(g_text_palette),
-    { NULL, 0 },
-};
-#endif
+PC_FRAME_GROUP(pc_screen_regions)
+    PC_FRAME_REGION(g_bg_layer)
+    PC_FRAME_REGION(g_text_layer)
+    PC_FRAME_REGION(g_arcade_sprite_list)
+    PC_FRAME_REGION(g_sprite_palette)
+    PC_FRAME_REGION(g_bg_palette)
+    PC_FRAME_REGION(g_text_palette)
+PC_FRAME_GROUP_END

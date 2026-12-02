@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_PC_FRAME_REGIONS_H
 #define DDPDOJ_PC_FRAME_REGIONS_H
 
+#ifdef DDPDOJ_PC
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -11,9 +12,13 @@ typedef struct {
     bool image_pointer;
 } PcFrameRegion;
 
-#define PC_FRAME_REGION(object) { &(object), sizeof(object), false }
-#define PC_FRAME_REGION_BYTES(object, bytes) { (object), (bytes), false }
-#define PC_FRAME_POINTER(object) { &(object), sizeof(uint32_t), true }
+/* Keep the save order beside the objects, including file-local storage. */
+#define PC_FRAME_GROUP(name) const PcFrameRegion name[] = {
+#define PC_FRAME_REGION(object) { &(object), sizeof(object), false },
+#define PC_FRAME_REGION_BYTES(object, bytes) { (object), (bytes), false },
+#define PC_FRAME_POINTER(object) { &(object), sizeof(uint32_t), true },
+#define PC_FRAME_GROUP_END { NULL, 0, false } };
+
 extern const PcFrameRegion pc_system_regions[], pc_game_flow_regions[];
 extern const PcFrameRegion pc_layer_regions[], pc_screen_regions[];
 
@@ -46,5 +51,13 @@ extern const PcFrameRegion pc_demo_input_regions[];
 size_t pc_frame_regions_size(void);
 bool pc_frame_regions_capture(void *buffer, size_t size);
 bool pc_frame_regions_restore(const void *buffer, size_t size);
+
+#else
+#define PC_FRAME_GROUP(name)
+#define PC_FRAME_REGION(object)
+#define PC_FRAME_REGION_BYTES(object, bytes)
+#define PC_FRAME_POINTER(object)
+#define PC_FRAME_GROUP_END
+#endif
 
 #endif

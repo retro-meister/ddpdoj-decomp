@@ -10,12 +10,11 @@ s8 g_cd_async_busy;
 s8 g_cd_async_state;
 sceCdlFILE g_cd_file;
 
-const PcFrameRegion pc_cd_regions[] = {
-    PC_FRAME_REGION(g_cd_last_read_size),
-    PC_FRAME_REGION(g_cd_retry_timer),
-    PC_FRAME_REGION(g_cd_total_bytes_read),
-    PC_FRAME_REGION(g_cd_async_busy),
-    PC_FRAME_REGION(g_cd_async_state),
-    PC_FRAME_REGION(g_cd_file),
-    { NULL, 0 },
-};
+PC_FRAME_GROUP(pc_cd_regions)
+    PC_FRAME_REGION(g_cd_last_read_size)
+    PC_FRAME_REGION(g_cd_retry_timer)
+    PC_FRAME_REGION(g_cd_total_bytes_read)
+    PC_FRAME_REGION(g_cd_async_busy)
+    PC_FRAME_REGION(g_cd_async_state)
+    PC_FRAME_REGION(g_cd_file)
+PC_FRAME_GROUP_END
