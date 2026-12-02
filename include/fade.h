@@ -30,6 +30,39 @@ typedef struct {
     u16 speed;
 } FadeToBlackRun;
 
+
+typedef struct {
+    u16 area_offset;
+    u16 color_offset;
+    PackedGameAddress palette;
+    u16 last_color;
+    u16 speed;
+} FadeTargetRun;
+
+typedef struct {
+    u16 count;
+    FadePaletteRun runs[7];
+    /* 0x64 */ u16 unused_64[6];
+} TallyColorFade;
+
+extern TallyColorFade g_tally_color_fade;
+
+typedef struct {
+    u16 count;
+    FadeTargetRun runs[8];
+    /* 0x62 */ u16 unused_62[7];
+} TallyWhiteFade;
+
+extern TallyWhiteFade g_tally_white_fade;
+
+typedef struct {
+    u16 count;
+    FadeTargetRun runs[19];
+    /* 0xE6 */ u16 unused_E6[5];
+} TallyBlackFade;
+
+extern TallyBlackFade g_tally_black_fade;
+
 extern TwoPaletteFade g_logo_palette_fade;
 extern TwoPaletteFade g_startup_palette_fade;
 

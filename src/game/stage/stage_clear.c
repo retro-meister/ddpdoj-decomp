@@ -1,3 +1,4 @@
+#include "fade.h"
 #include "common.h"
 #include "stage_tally.h"
 #include "black_label.h"
@@ -231,7 +232,6 @@ s32 stage_clear_colors_apply();
 s32 sprite_palette_load();
 s32 boss_hit_state_clear();
 s32 replay_start_run_end();
-extern u16 D_00269840[];
 extern u16 g_players_stage_clear;
 extern u16 g_player_shots_disabled;
 extern u8 g_game_frame_ran;
@@ -249,8 +249,6 @@ extern s16 g_sprite_palette[1024];
 #ifdef DEATH_LABEL
 s32 fade_out();
 s32 music_fade_out();
-extern u8 D_00269920[];
-extern u8 D_002698B0[];
 extern u8 g_game_mode;
 extern u16 g_p2_lives;
 extern u16 g_p1_lives;
@@ -350,9 +348,9 @@ update_clear_phase:
             g_p1_lives = death_D_00290434;
             g_p2_lives = death_D_00290438;
             if ((g_simulation_active != 0) || (g_replay_mode == 2)) {
-                reg_a0 = (u8 *)D_00269920;
+                reg_a0 = (u8 *)&g_tally_black_fade;
             } else {
-                reg_a0 = (u8 *)D_002698B0;
+                reg_a0 = (u8 *)&g_tally_white_fade;
             }
             *(u8 *)(reg_a5 + 7) = 0xB;
             fade_out();
@@ -403,7 +401,7 @@ update_clear_phase:
         *(u8 *)(reg_a5 + 6) -= 1;
         if (*(u8 *)(reg_a5 + 6) == 0) {
             stage_doors_close_request();
-            reg_a0 = (u8 *)(D_00269840);
+            reg_a0 = (u8 *)&g_tally_color_fade;
             fade_in_and_release();
             *(u8 *)(reg_a5 + 7) = 1U;
             reg_a0 = (u8 *)(((u16 *)g_sprite_palette));
@@ -587,8 +585,6 @@ extern u16 stage_clear_screen_update_table_2[];
 extern u16 stage_clear_screen_update_table_3[];
 extern u16 stage_clear_screen_update_table_4[];
 extern u16 stage_clear_screen_update_table_5[];
-extern u8 D_002698B0[];
-extern u8 D_00269920[];
 extern u16 stage_clear_screen_update_table_6[];
 extern u16 stage_clear_screen_update_table_7[];
 extern u8 D_00269AAE[];
@@ -963,7 +959,7 @@ finish_count_frame:
                     game_stage_set();
                 }
                 if ((*(u16 *)(reg_a5 + 4) == 0) && (g_simulation_active != 1)) {
-                    reg_a0 = (u8 *)(((u16 *)D_00269920));
+                    reg_a0 = (u8 *)&g_tally_black_fade;
                     *(u8 *)(reg_a5 + 7) = 0x15U;
                     g_stage_clear_screen_shown = 1;
                     hyper_ready_displays_reset();
@@ -981,7 +977,7 @@ finish_count_frame:
                     task_start();
                 } else if (g_game_mode == 2) {
                     death_D_00290568 = 0;
-                    reg_a0 = (u8 *)(((u16 *)D_00269920));
+                    reg_a0 = (u8 *)&g_tally_black_fade;
                     *(u8 *)(reg_a5 + 7) = 0x16U;
                     hyper_ready_displays_reset();
                     if (g_player1[0] < 0) {
@@ -998,9 +994,9 @@ finish_count_frame:
                     task_start();
                 } else {
                     if ((g_simulation_active != 0) || (g_replay_mode == 2)) {
-                        reg_a0 = (u8 *)((u16 *)D_00269920);
+                        reg_a0 = (u8 *)&g_tally_black_fade;
                     } else {
-                        reg_a0 = (u8 *)((u16 *)D_002698B0);
+                        reg_a0 = (u8 *)&g_tally_white_fade;
                     }
                     *(u8 *)(reg_a5 + 7) = 0xBU;
                     fade_out();
@@ -1051,16 +1047,16 @@ check_stage_loaded:
                 } else {
 start_results_fade:
                     if ((*(u16 *)(reg_a5 + 4) == 0) && (v2 = 1, (g_simulation_active != 1))) {
-                        reg_a0 = (u8 *)(((u16 *)D_00269920));
+                        reg_a0 = (u8 *)&g_tally_black_fade;
                         *(u8 *)(reg_a5 + 7) = 0x15U;
                         g_stage_clear_screen_shown = 1;
                         reg_d0.h[0] = 0x13;
                         task_start();
                     } else {
                         if ((g_simulation_active != 0) || (g_replay_mode == 2)) {
-                            reg_a0 = (u8 *)((u16 *)D_00269920);
+                            reg_a0 = (u8 *)&g_tally_black_fade;
                         } else {
-                            reg_a0 = (u8 *)((u16 *)D_002698B0);
+                            reg_a0 = (u8 *)&g_tally_white_fade;
                         }
                         *(u8 *)(reg_a5 + 7) = 0xBU;
                         fade_out();
@@ -1076,42 +1072,59 @@ start_results_fade:
     }
 }
 
-u16 D_00269840[56] = {
-    0x0007, 0x7FFF, 0x0000, 0x0440, 0x0004, 0x0005, 0x001F, 0x0003,
-    0x7FFF, 0x0000, 0x0480, 0x000B, 0x000C, 0x001F, 0x0003, 0x7FFF,
-    0x0000, 0x04C0, 0x0012, 0x0013, 0x001F, 0x0003, 0x7FFF, 0x0000,
-    0x0500, 0x0019, 0x001A, 0x001F, 0x0003, 0x7FFF, 0x0000, 0x0540,
-    0x0020, 0x0021, 0x001F, 0x0003, 0x7FFF, 0x0000, 0x0580, 0x0027,
-    0x0028, 0x001F, 0x0003, 0x7FFF, 0x0000, 0x0700, 0x002E, 0x002F,
-    0x001F, 0x0003, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+TallyColorFade g_tally_color_fade = {
+    7,
+    {
+        { 0x7fff, 0, 0x440, { 4, 5 }, 31, 3 },
+        { 0x7fff, 0, 0x480, { 11, 12 }, 31, 3 },
+        { 0x7fff, 0, 0x4c0, { 18, 19 }, 31, 3 },
+        { 0x7fff, 0, 0x500, { 25, 26 }, 31, 3 },
+        { 0x7fff, 0, 0x540, { 32, 33 }, 31, 3 },
+        { 0x7fff, 0, 0x580, { 39, 40 }, 31, 3 },
+        { 0x7fff, 0, 0x700, { 46, 47 }, 31, 3 },
+    },
+    { 0 },
 };
 
-u8 D_002698B0[112] = {
-    0x08, 0x00, 0x00, 0x00, 0xC0, 0x05, 0x03, 0x00, 0x04, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00,
-    0x80, 0x04, 0x09, 0x00, 0x0A, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00, 0xC0, 0x04, 0x0F, 0x00,
-    0x10, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x05, 0x15, 0x00, 0x16, 0x00, 0x1F, 0x00,
-    0x03, 0x00, 0x00, 0x00, 0x40, 0x05, 0x1B, 0x00, 0x1C, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00,
-    0x80, 0x05, 0x21, 0x00, 0x22, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x04, 0x27, 0x00,
-    0x28, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x07, 0x2D, 0x00, 0x2E, 0x00, 0x1F, 0x00,
-    0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+TallyWhiteFade g_tally_white_fade = {
+    8,
+    {
+        { 0, 0x5c0, { 3, 4 }, 31, 3 },
+        { 0, 0x480, { 9, 10 }, 31, 3 },
+        { 0, 0x4c0, { 15, 16 }, 31, 3 },
+        { 0, 0x500, { 21, 22 }, 31, 3 },
+        { 0, 0x540, { 27, 28 }, 31, 3 },
+        { 0, 0x580, { 33, 34 }, 31, 3 },
+        { 0, 0x400, { 39, 40 }, 31, 3 },
+        { 0, 0x700, { 45, 46 }, 31, 3 },
+    },
+    { 0 },
 };
 
-u8 D_00269920[240] = {
-    0x13, 0x00, 0x00, 0x00, 0xC0, 0x05, 0x03, 0x00, 0x04, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00,
-    0x80, 0x04, 0x09, 0x00, 0x0A, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00, 0xC0, 0x04, 0x0F, 0x00,
-    0x10, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x05, 0x15, 0x00, 0x16, 0x00, 0x1F, 0x00,
-    0x03, 0x00, 0x00, 0x00, 0x40, 0x05, 0x1B, 0x00, 0x1C, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00,
-    0x80, 0x05, 0x21, 0x00, 0x22, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x04, 0x27, 0x00,
-    0x28, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x07, 0x2D, 0x00, 0x2E, 0x00, 0x1F, 0x00,
-    0x03, 0x00, 0x00, 0x00, 0xC0, 0x01, 0x33, 0x00, 0x34, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00,
-    0x00, 0x02, 0x39, 0x00, 0x3A, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x00, 0x00, 0x40, 0x02, 0x3F, 0x00,
-    0x40, 0x00, 0x1F, 0x00, 0x03, 0x00, 0x10, 0x00, 0xA0, 0x00, 0x45, 0x00, 0x46, 0x00, 0x0F, 0x00,
-    0x03, 0x00, 0x10, 0x00, 0xC0, 0x00, 0x4B, 0x00, 0x4C, 0x00, 0x0F, 0x00, 0x03, 0x00, 0x10, 0x00,
-    0xE0, 0x00, 0x51, 0x00, 0x52, 0x00, 0x0F, 0x00, 0x03, 0x00, 0x10, 0x00, 0x00, 0x01, 0x57, 0x00,
-    0x58, 0x00, 0x0F, 0x00, 0x03, 0x00, 0x10, 0x00, 0x20, 0x01, 0x5D, 0x00, 0x5E, 0x00, 0x0F, 0x00,
-    0x03, 0x00, 0x10, 0x00, 0x40, 0x01, 0x63, 0x00, 0x64, 0x00, 0x0F, 0x00, 0x03, 0x00, 0x10, 0x00,
-    0x60, 0x01, 0x69, 0x00, 0x6A, 0x00, 0x0F, 0x00, 0x03, 0x00, 0x10, 0x00, 0x00, 0x00, 0x6F, 0x00,
-    0x70, 0x00, 0x0F, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+TallyBlackFade g_tally_black_fade = {
+    19,
+    {
+        { 0, 0x5c0, { 3, 4 }, 31, 3 },
+        { 0, 0x480, { 9, 10 }, 31, 3 },
+        { 0, 0x4c0, { 15, 16 }, 31, 3 },
+        { 0, 0x500, { 21, 22 }, 31, 3 },
+        { 0, 0x540, { 27, 28 }, 31, 3 },
+        { 0, 0x580, { 33, 34 }, 31, 3 },
+        { 0, 0x400, { 39, 40 }, 31, 3 },
+        { 0, 0x700, { 45, 46 }, 31, 3 },
+        { 0, 0x1c0, { 51, 52 }, 31, 3 },
+        { 0, 0x200, { 57, 58 }, 31, 3 },
+        { 0, 0x240, { 63, 64 }, 31, 3 },
+        { 16, 0xa0, { 69, 70 }, 15, 3 },
+        { 16, 0xc0, { 75, 76 }, 15, 3 },
+        { 16, 0xe0, { 81, 82 }, 15, 3 },
+        { 16, 0x100, { 87, 88 }, 15, 3 },
+        { 16, 0x120, { 93, 94 }, 15, 3 },
+        { 16, 0x140, { 99, 100 }, 15, 3 },
+        { 16, 0x160, { 105, 106 }, 15, 3 },
+        { 16, 0, { 111, 112 }, 15, 3 },
+    },
+    { 0 },
 };
 
 u16 stage_clear_screen_update_table_6[16] = {
@@ -1165,6 +1178,10 @@ u16 death_D_00290434 __attribute__((aligned(4)));
 
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"
+
+_Static_assert(sizeof(TallyColorFade) == 112, "tally palette fade size");
+_Static_assert(sizeof(TallyWhiteFade) == 112, "tally white fade size");
+_Static_assert(sizeof(TallyBlackFade) == 240, "tally black fade size");
 
 PC_DATA_ALIAS(D_00269AAE, stage_clear_screen_update_table_7, 0x4e);
 PC_DATA_ALIAS(D_00269ADE, tally_bonus_sprite_draw_table, 0x2e);
