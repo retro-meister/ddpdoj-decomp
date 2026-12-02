@@ -5,29 +5,79 @@
 void boss_slots_step(void);
 void boss_flash_update(void);
 
-#ifdef DDPDOJ_PC
 typedef void (*BossRoutine)(void);
+
+typedef struct {
+    Field16 flags;
+    /* 0x02 */ u16 routine_data[15];
+} BossRoutineSlot;
+
+typedef struct {
+    Field16 flags;
+    u16 draw_address[2];
+    /* 0x06 */ u16 unused_06;
+} BossPartDraw;
+
+typedef struct {
+    u16 pending;
+    u16 requested;
+    u32 routine_table;
+    u16 entry_offset;
+    u16 current;
+    u16 running_data[MAIN_OR_DEATH_LABEL(16, 32)];
+    u16 pending_data[MAIN_OR_DEATH_LABEL(16, 32)];
+    u32 part_draw_table;
+} BossMovementSlots;
+
+typedef struct {
+    u32 routine_table;
+    BossRoutineSlot active[10];
+    BossRoutineSlot overflow;
+    /* 0x164 */ u32 unused_164;
+    s64 attack_table;
+} BossAnimationSlots;
+
+typedef struct {
+    u16 state;
+    u16 attributes;
+    u16 position;
+    u16 size;
+    u16 hold_frames;
+} BossFlashDisplay;
+
+typedef struct {
+    u32 routine_table;
+    BossRoutineSlot active[5];
+    BossRoutineSlot overflow;
+    BossFlashDisplay flash;
+    u16 finished;
+} BossPhaseSlots;
+
+typedef struct {
+    BossMovementSlots movement;
+    BossPartDraw parts[20];
+    BossAnimationSlots animations;
+    BossRoutineSlot attacks[10];
+    BossRoutineSlot attack_overflow;
+    BossPhaseSlots phases;
+} BossSlotStorage;
+
+extern BossSlotStorage g_boss_slots;
+
+#ifdef DDPDOJ_PC
 static BossRoutine *boss_move_table;
 static BossRoutine *boss_attack_table;
 static BossRoutine *boss_animation_table;
 static BossRoutine *boss_phase_table;
 static bool boss_has_parts;
-extern u8 D_00295E50[MAIN_OR_DEATH_LABEL(80, 144)];
-extern u8 D_00295EA0[160];
-extern u16 D_002960B0[160];
-extern s16 boss_attack_start_buffer[16];
-_Alignas(16) u8 boss_animation_storage[0x170];
-_Alignas(16) u8 boss_phase_storage[0xD0];
-extern u16 D_00295E5A[];
+#define BOSS_ATTACK_ENABLED (boss_attack_table != NULL)
 #else
-extern u8 D_00295E50[];
-extern u8 *D_00295E54[];
-extern u16 D_00295E5A[];
-extern u32 *D_00295E9C[];
-extern u8 D_00295EA0[];
-extern u8 *D_00295F40[];
-extern s64 D_002960A8[];
-extern u8 *D_00296210[];
+#define BOSS_ATTACK_ENABLED (g_boss_slots.animations.attack_table != 0)
+#define boss_move_table ((BossRoutine *)g_boss_slots.movement.routine_table)
+#define boss_animation_table ((BossRoutine *)g_boss_slots.animations.routine_table)
+#define boss_attack_table ((BossRoutine *)g_boss_slots.animations.attack_table)
+#define boss_phase_table ((BossRoutine *)g_boss_slots.phases.routine_table)
+#define boss_has_parts (g_boss_slots.movement.part_draw_table != 0)
 #endif
 
 void boss_slots_init(void) {
@@ -62,59 +112,53 @@ void boss_slots_init(void) {
     save_a4 = reg_a4;
     save_a5 = reg_a5;
     save_a6 = reg_a6;
+    memset(&g_boss_slots, 0, sizeof(g_boss_slots));
 #ifdef DDPDOJ_PC
-    memset(D_00295E50, 0, sizeof(D_00295E50));
-    memset(D_00295EA0, 0, sizeof(D_00295EA0));
-    memset(D_002960B0, 0, sizeof(D_002960B0));
-    memset(boss_attack_start_buffer, 0, sizeof(boss_attack_start_buffer));
-    memset(boss_animation_storage, 0, sizeof(boss_animation_storage));
-    memset(boss_phase_storage, 0, sizeof(boss_phase_storage));
     boss_move_table = (BossRoutine *)reg_a0;
     boss_attack_table = (BossRoutine *)reg_a1;
     boss_animation_table = (BossRoutine *)reg_a3;
     boss_phase_table = (BossRoutine *)reg_a4;
     boss_has_parts = reg_a2 != NULL;
     if (boss_move_table) {
-        D_00295E5A[0] = 0xffff;
+        g_boss_slots.movement.current = 0xffff;
     }
     if (boss_has_parts) {
         BossRoutine *draw = (BossRoutine *)reg_a2;
-        u16 *part = (u16 *)D_00295EA0;
-        for (unsigned i = 0; i < sizeof(D_00295EA0) / 8 && draw[i] != (BossRoutine)-1; ++i, part += 4) {
-            part[0] = 0x8000;
+        BossPartDraw *part = g_boss_slots.parts;
+        for (unsigned i = 0; i < sizeof(g_boss_slots.parts) / sizeof(*part) && draw[i] != (BossRoutine)-1; ++i, ++part) {
+            part->flags.h = 0x8000;
             u32 address = ARCADE_ADDRESS_ENCODE(draw[i]);
-            part[1] = (u16)(address >> 16);
-            part[2] = (u16)address;
+            part->draw_address[0] = (u16)(address >> 16);
+            part->draw_address[1] = (u16)address;
         }
     }
 #else
-    memset(D_00295E50, 0, MAIN_OR_DEATH_LABEL(0x490, 0x4D0));
     if (reg_a0 != 0) {
-        ((s32 *)D_00295E54)[0] = (int)reg_a0;
-        D_00295E5A[0] = 0xFFFF;
+        g_boss_slots.movement.routine_table = (int)reg_a0;
+        g_boss_slots.movement.current = 0xFFFF;
     }
     if (reg_a3 != 0) {
-        ((s32 *)D_00295F40)[0] = (int)reg_a3;
+        g_boss_slots.animations.routine_table = (int)reg_a3;
     }
     if (reg_a1 != 0) {
-        D_002960A8[0] = (s32)reg_a1;
+        g_boss_slots.animations.attack_table = (s32)reg_a1;
     }
     if (reg_a2 != 0) {
-        D_00295E9C[0] = (u32 *)reg_a2;
-        reg_a6 = (u8 *)D_00295EA0;
-loop_8:
+        g_boss_slots.movement.part_draw_table = (u32)reg_a2;
+        reg_a6 = (u8 *)g_boss_slots.parts;
+copy_part_routine:
         reg_d0.w = *(u32 *)reg_a2;
         reg_a2 += 4;
         if (reg_d0.w != -1U) {
-            ENTITY(reg_a6)->flags.h = 0x8000;
-            ENTITY(reg_a6)->y.h = (u16) reg_d0.h[1];
-            ENTITY(reg_a6)->x.h = (u16) reg_d0.h[0];
-            reg_a6 += 8;
-            goto loop_8;
+            ((BossPartDraw *)reg_a6)->flags.h = 0x8000;
+            ((BossPartDraw *)reg_a6)->draw_address[0] = reg_d0.h[1];
+            ((BossPartDraw *)reg_a6)->draw_address[1] = reg_d0.h[0];
+            reg_a6 += sizeof(BossPartDraw);
+            goto copy_part_routine;
         }
     }
     if (reg_a4 != 0) {
-        ((s32 *)D_00296210)[0] = (int)reg_a4;
+        g_boss_slots.phases.routine_table = (int)reg_a4;
     }
 #endif
     reg_d0.w = save_d0;
@@ -134,10 +178,9 @@ loop_8:
     reg_a6 = save_a6;
 }
 
-extern u16 D_002962DE[];
 
 void boss_slots_end(void) {
-    ((s16 *)D_002962DE)[0] = 1;
+    g_boss_slots.phases.finished = 1;
 }
 
 #pragma push
@@ -173,7 +216,6 @@ extern u16 g_p1_hyper_active;
 extern u8 g_boss_present_b1;
 extern u16 g_enemies_stopped;
 extern u16 g_true_last_boss;
-extern u16 D_002962DE[];
 extern u8 *reg_call_target_as_u8_p;
 
 void boss_slots_run(void) {
@@ -182,7 +224,7 @@ void boss_slots_run(void) {
     u32 temp_v0;
 
     cond_flag = 0;
-    if (D_002962DE[0] != 0) {
+    if (g_boss_slots.phases.finished != 0) {
         cond_flag = 1;
         return;
     }
@@ -197,18 +239,14 @@ void boss_slots_run(void) {
             }
         }
     }
-#ifdef DDPDOJ_PC
     if (boss_has_parts) {
-#else
-    if (((s32 *)D_00295E9C)[0] != 0) {
-#endif
-        reg_a4 = (u8 *)D_00295EA0;
+        reg_a4 = (u8 *)g_boss_slots.parts;
         reg_d7.h[0] = 0x13;
         do {
             temp_s1 = (u8 *)(reg_a4);
-            if ((0 > (s64)*(s16 *)((u8 *)(temp_s1) + (0))) && ((*(u8 *)((u8 *)(temp_s1) + (0))) & 1)) {
-                reg_tmp.h[1] = (*(u16 *)((u8 *)(temp_s1) + (2)));
-                reg_tmp.h[0] = (*(u16 *)((u8 *)(temp_s1) + (4)));
+            if ((0 > (s64)((BossPartDraw *)temp_s1)->flags.sh) && (((BossPartDraw *)temp_s1)->flags.b[0] & 1)) {
+                reg_tmp.h[1] = ((BossPartDraw *)temp_s1)->draw_address[0];
+                reg_tmp.h[0] = ((BossPartDraw *)temp_s1)->draw_address[1];
                 reg_a3 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
                 reg_call_target_as_u8_p = reg_a3;
                 temp_s0 = reg_d7.w;
@@ -216,41 +254,21 @@ void boss_slots_run(void) {
                 reg_a4 = temp_s1;
                 reg_d7.w = temp_s0;
             }
-            reg_a4 += 8;
+            reg_a4 += sizeof(BossPartDraw);
         } while ((s16)(--reg_d7.h[0]) >= 0);
     }
     boss_flash_update();
     cond_flag = 0;
 }
 
-extern u8 D_00295E7C[];
-extern u16 D_00295E52[];
-#ifndef DDPDOJ_PC
-extern u8 *D_00295E54[];
-#endif
-extern u16 D_00295E58[];
-extern u16 D_00295E5C[];
-#ifndef DDPDOJ_PC
-extern u8 *D_00295F40[];
-#endif
-extern u16 D_00295F44[];
-extern u16 D_002960B0[];
-#ifndef DDPDOJ_PC
-extern u8 *D_00296210[];
-#endif
-extern u16 D_00296214[];
 
 void boss_slots_step(void) {
     u32 t1;
     u32 t2;
     u32 t3;
 
-#ifdef DDPDOJ_PC
     if (boss_phase_table) {
-#else
-    if (D_00296210[0] != 0) {
-#endif
-        reg_a4 = (u8 *)(D_00296214);
+        reg_a4 = (u8 *)(g_boss_slots.phases.active);
         reg_d7.w = 4;
         do {
             reg_d0.h[0] = *(u16 *)reg_a4;
@@ -262,69 +280,48 @@ void boss_slots_step(void) {
                 if (reg_tmp.b[0] & 1) {
                     reg_d0.h[0] += 4;
                 }
-#ifdef DDPDOJ_PC
-                reg_a0 = (u8 *)boss_phase_table[reg_d0.h[0] / 4];
-#else
-                reg_a0 = D_00296210[0];
-                reg_a0 += reg_d0.h[0];
-                reg_a0 = *(u8 **)reg_a0;
-#endif
+                reg_a0 = (u8 *)boss_phase_table;
+                reg_a0 += reg_d0.h[0] * (sizeof(BossRoutine) / 4);
+                reg_a0 = (u8 *)*(BossRoutine *)reg_a0;
                 reg_call_target = (Fn)(reg_a0);
                 t1 = reg_d7.w;
                 reg_call_target();
                 reg_d7.w = t1;
             }
-            reg_a4 += 0x20;
+            reg_a4 += sizeof(BossRoutineSlot);
         } while ((s16)(--reg_d7.h[0]) >= 0);
     }
-#ifdef DDPDOJ_PC
     if (boss_move_table) {
-#else
-    if (D_00295E54[0] != 0) {
-#endif
-        if (((u16 *)D_00295E50)[0] != 0) {
-            ((u16 *)D_00295E50)[0] = 0;
-            reg_a0 = (u8 *)D_00295E7C;
-            D_00295E58[0] = 0;
-            reg_a1 = (u8 *)(D_00295E5C);
+        if (g_boss_slots.movement.pending != 0) {
+            g_boss_slots.movement.pending = 0;
+            reg_a0 = (u8 *)g_boss_slots.movement.pending_data;
+            g_boss_slots.movement.entry_offset = 0;
+            reg_a1 = (u8 *)(g_boss_slots.movement.running_data);
             reg_d0.h[0] = MAIN_OR_DEATH_LABEL(0xF, 0x1F);
-            D_00295E5A[0] = D_00295E52[0];
+            g_boss_slots.movement.current = g_boss_slots.movement.requested;
             do {
                 *(u16 *)reg_a1 = (u16) *(u16 *)reg_a0;
                 reg_a0 += 2;
                 reg_a1 += 2;
             } while ((s16)(--reg_d0.h[0]) >= 0);
         }
-#ifdef DDPDOJ_PC
         reg_a0 = (u8 *)boss_move_table;
-#else
-        reg_a0 = D_00295E54[0];
-#endif
-        reg_d0.h[0] = D_00295E5A[0];
+        reg_d0.h[0] = g_boss_slots.movement.current;
         if ((s16)(reg_d0.h[0]) != -1) {
             reg_d0.h[0] *= 8;
-            reg_d0.h[0] += D_00295E58[0];
-#ifdef DDPDOJ_PC
-            reg_a0 = (u8 *)boss_move_table[reg_d0.h[0] / 4];
-            reg_a4 = (u8 *)(D_00295E5C);
-#else
-            reg_a0 += reg_d0.h[0];
-            reg_a0 = *(u8 **)reg_a0;
-            reg_a4 = (u8 *)(D_00295E5C);
-#endif
+            reg_d0.h[0] += g_boss_slots.movement.entry_offset;
+            reg_a0 += reg_d0.h[0] * (sizeof(BossRoutine) / 4);
+            reg_a0 = (u8 *)*(BossRoutine *)reg_a0;
+            reg_a4 = (u8 *)g_boss_slots.movement.running_data;
             reg_call_target = (Fn)(reg_a0);
             reg_call_target();
-            if (D_00295E58[0] == 0) {
-                D_00295E58[0] += 4;
+            if (g_boss_slots.movement.entry_offset == 0) {
+                g_boss_slots.movement.entry_offset += 4;
             }
         }
     }
-#ifdef DDPDOJ_PC
-    if (boss_attack_table) {
-#else
-    if (D_002960A8[0] != 0) {
-#endif
-        reg_a4 = (u8 *)(D_002960B0);
+    if (BOSS_ATTACK_ENABLED) {
+        reg_a4 = (u8 *)(g_boss_slots.attacks);
         reg_d7.w = 9;
         do {
             reg_d0.h[0] = *(u16 *)reg_a4;
@@ -337,28 +334,20 @@ void boss_slots_step(void) {
                     reg_d0.h[0] += 4;
                 }
                 if (!(*(u8 *)(reg_a4 + 1) & 2)) {
-#ifdef DDPDOJ_PC
-                    reg_a0 = (u8 *)boss_attack_table[reg_d0.h[0] / 4];
-#else
-                    reg_a0 = (u8 *) D_002960A8[0];
-                    reg_a0 += reg_d0.h[0];
-                    reg_a0 = *(u8 **)reg_a0;
-#endif
+                    reg_a0 = (u8 *)boss_attack_table;
+                    reg_a0 += reg_d0.h[0] * (sizeof(BossRoutine) / 4);
+                    reg_a0 = (u8 *)*(BossRoutine *)reg_a0;
                     reg_call_target = (Fn)(reg_a0);
                     t2 = reg_d7.w;
                     reg_call_target();
                     reg_d7.w = t2;
                 }
             }
-            reg_a4 += 0x20;
+            reg_a4 += sizeof(BossRoutineSlot);
         } while ((s16)(--reg_d7.h[0]) >= 0);
     }
-#ifdef DDPDOJ_PC
     if (boss_animation_table) {
-#else
-    if (D_00295F40[0] != 0) {
-#endif
-        reg_a4 = (u8 *)(D_00295F44);
+        reg_a4 = (u8 *)(g_boss_slots.animations.active);
         reg_d7.w = 9;
         do {
             reg_d0.h[0] = *(u16 *)reg_a4;
@@ -370,45 +359,40 @@ void boss_slots_step(void) {
                 if (reg_tmp.b[0] & 1) {
                     reg_d0.h[0] += 4;
                 }
-#ifdef DDPDOJ_PC
-                reg_a0 = (u8 *)boss_animation_table[reg_d0.h[0] / 4];
-#else
-                reg_a0 = D_00295F40[0];
-                reg_a0 += reg_d0.h[0];
-                reg_a0 = *(u8 **)reg_a0;
-#endif
+                reg_a0 = (u8 *)boss_animation_table;
+                reg_a0 += reg_d0.h[0] * (sizeof(BossRoutine) / 4);
+                reg_a0 = (u8 *)*(BossRoutine *)reg_a0;
                 reg_call_target = (Fn)(reg_a0);
                 t3 = reg_d7.w;
                 reg_call_target();
                 reg_d7.w = t3;
             }
-            reg_a4 += 0x20;
+            reg_a4 += sizeof(BossRoutineSlot);
         } while ((s16)(--reg_d7.h[0]) >= 0);
     }
 }
 
-extern s16 D_002962B4[];
 
 void boss_phase_start(void) {
     s32 d0 = reg_d0.w;
     s32 d1 = reg_d1.w;
     u32 tmp;
 
-    reg_a0 = (u8 *) ((s16 *)D_00296214);
+    reg_a0 = (u8 *)g_boss_slots.phases.active;
     reg_d1.w = 4;
-loop_1:
-    if (*(s16 *) reg_a0 != 0) goto next_1;
+find_free_phase:
+    if (*(s16 *) reg_a0 != 0) goto advance_phase;
     reg_d0.h[0] |= 0x8000;
     *(s16 *) reg_a0 = reg_d0.h[0];
     reg_d1.w = d1;
     reg_d0.w = d0;
     return;
-next_1:
-    reg_a0 += 0x20;
+advance_phase:
+    reg_a0 += sizeof(BossRoutineSlot);
     tmp = reg_d1.h[0] - 1;
     reg_d1.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
-    reg_a0 = (u8 *) D_002962B4;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_free_phase;
+    reg_a0 = (u8 *) &g_boss_slots.phases.overflow;
     reg_d1.w = d1;
     reg_d0.w = d0;
 }
@@ -424,24 +408,24 @@ void boss_phase_running(void) {
     a0 = reg_a0;
     d0 = reg_d0.w;
     d2 = reg_d2.w;
-    reg_a0 = (u8 *) D_00296214;
+    reg_a0 = ((u8 *)&g_boss_slots.phases + sizeof(u32));
     reg_d1.w = 5;
-loop_1:
+find_phase:
     reg_d2.h[0] = *(u16 *) reg_a0;
-    if (reg_d2.h[0] == 0) goto next_1;
+    if (reg_d2.h[0] == 0) goto advance_phase;
     reg_d2.h[0] &= 0xFF;
-    if (reg_d0.h[0] != reg_d2.h[0]) goto next_1;
+    if (reg_d0.h[0] != reg_d2.h[0]) goto advance_phase;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
     reg_a0 = a0;
     cond_flag = 1;
     return;
-next_1:
-    reg_a0 += 0x20;
+advance_phase:
+    reg_a0 += sizeof(BossRoutineSlot);
     tmp = reg_d1.h[0] - 1;
     reg_d1.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_phase;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
@@ -460,19 +444,19 @@ void boss_phase_stop(void) {
     a0 = reg_a0;
     d0 = reg_d0.w;
     d2 = reg_d2.w;
-    reg_a0 = (u8 *) D_00296214;
+    reg_a0 = (u8 *) g_boss_slots.phases.active;
     reg_d1.w = 4;
-loop_1:
+find_phase_to_stop:
     reg_d2.h[0] = *(u16 *) reg_a0;
-    if (reg_d2.h[0] == 0) goto next_1;
+    if (reg_d2.h[0] == 0) goto advance_phase;
     reg_d2.h[0] &= 0xFF;
-    if (reg_d0.h[0] != reg_d2.h[0]) goto next_1;
+    if (reg_d0.h[0] != reg_d2.h[0]) goto advance_phase;
     *(u16 *) reg_a0 = 0;
-next_1:
-    reg_a0 += 0x20;
+advance_phase:
+    reg_a0 += sizeof(BossRoutineSlot);
     tmp = reg_d1.h[0] - 1;
     reg_d1.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_phase_to_stop;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
@@ -485,7 +469,7 @@ void boss_phase_stop_all(void)
   u32 savedDataRegister;
   s16 *firstEntry;
   savedDataRegister = reg_d0.w;
-  firstEntry = ((s16 *)D_00296214);
+  firstEntry = ((s16 *)g_boss_slots.phases.active);
   savedAddressRegister = ((s16 *)reg_a0);
   reg_d0.w = 4;
   if (reg_d0.w && reg_d0.w)
@@ -503,18 +487,18 @@ void boss_phase_stop_all(void)
 }
 
 void boss_movement_stop(void) {
-    D_00295E5A[0] = 0xFFFF;
+    g_boss_slots.movement.current = 0xFFFF;
 }
 
 void boss_movement_current(void) {
-    *(u16 *)&reg_d0 = D_00295E5A[0];
+    *(u16 *)&reg_d0 = g_boss_slots.movement.current;
 }
 
 
 void boss_movement_start(void) {
-    ((s16 *)D_00295E50)[0] = 1;
-    reg_a0 = (u8 *)D_00295E7C;
-    D_00295E52[0] = reg_d0.h[0];
+    g_boss_slots.movement.pending = 1;
+    reg_a0 = (u8 *)g_boss_slots.movement.pending_data;
+    g_boss_slots.movement.requested = reg_d0.h[0];
 }
 
 void boss_part_show(void) {
@@ -523,7 +507,7 @@ void boss_part_show(void) {
 
     savedData = reg_d0.w;
     savedAddress = reg_a0;
-    reg_a0 = D_00295EA0;
+    reg_a0 = (u8 *)g_boss_slots.parts;
     reg_d0.h[0] *= 8;
     reg_a0 += reg_d0.h[0];
     *(s16 *)reg_a0 |= 1;
@@ -539,7 +523,7 @@ void boss_part_show_all(void)
     s16 *table;
 
     savedData = reg_d0.w;
-    table = ((s16 *)D_00295EA0);
+    table = ((s16 *)g_boss_slots.parts);
     savedAddress = ((s16 *)reg_a0);
     (*(s16 **)&reg_a0) = table;
     reg_d0.h[0] = 0x13;
@@ -565,7 +549,7 @@ void boss_part_hide_all(void)
 
     savedDataRegister = reg_d0.w;
     savedAddressRegister = ((s16 *)reg_a0);
-    (*(s16 **)&reg_a0) = ((s16 *)D_00295EA0);
+    (*(s16 **)&reg_a0) = ((s16 *)g_boss_slots.parts);
     reg_d0.h[0] = 0x13;
 
     do {
@@ -591,7 +575,7 @@ void boss_part_hide(void)
   unsigned int new_var2;
   new_var2 = reg_d0.w;
   savedAddress = reg_a0;
-  reg_a0 = D_00295EA0;
+  reg_a0 = (u8 *)g_boss_slots.parts;
   reg_d0.h[0] *= 8;
   new_var = 0;
   reg_a0 += reg_d0.h[new_var];
@@ -600,7 +584,6 @@ void boss_part_hide(void)
   reg_d0.w = new_var2;
 }
 
-extern u16 D_00296084[];
 
 void boss_animation_start(void) {
     u32 t1;
@@ -612,7 +595,7 @@ void boss_animation_start(void) {
     s0 = reg_d0.w;
     saved = reg_d1.w;
     s2 = reg_d2.w;
-    reg_a0 = (u8 *)(D_00295F44);
+    reg_a0 = (u8 *)(g_boss_slots.animations.active);
     reg_d1.w = 9;
 loop_1:
     reg_d2.h[0] = *(u16 *)reg_a0;
@@ -623,13 +606,13 @@ loop_1:
     if (reg_d0.h[0] == reg_d2.h[0]) {
         goto block_8;
     }
-    reg_a0 += 0x20;
+    reg_a0 += sizeof(BossRoutineSlot);
     t1 = reg_d1.h[0] - 1;
     reg_d1.h[0] = t1;
     if (((s64) ((s64) (t1 & 0xFFFF) << 0x30) >> 0x30) >= 0) {
         goto loop_1;
     }
-    reg_a0 = (u8 *)(D_00295F44);
+    reg_a0 = (u8 *)(g_boss_slots.animations.active);
     reg_d1.w = 9;
 block_5:
     if ((s16) *(u16 *)reg_a0 != 0) {
@@ -642,7 +625,7 @@ block_5:
     reg_d2.w = s2;
     return;
 block_7:
-    reg_a0 += 0x20;
+    reg_a0 += sizeof(BossRoutineSlot);
     t2 = reg_d1.h[0] - 1;
     reg_d1.h[0] = t2;
     if (((s64) ((s64) (t2 & 0xFFFF) << 0x30) >> 0x30) >= 0) {
@@ -652,7 +635,7 @@ block_8:
     reg_d0.w = s0;
     reg_d1.w = saved;
     reg_d2.w = s2;
-    reg_a0 = (u8 *)(D_00296084);
+    reg_a0 = (u8 *)(&g_boss_slots.animations.overflow);
     return;
 }
 
@@ -667,24 +650,24 @@ void boss_animation_running(void) {
     a0 = reg_a0;
     d0 = reg_d0.w;
     d2 = reg_d2.w;
-    reg_a0 = (u8 *) D_00295F44;
+    reg_a0 = (u8 *) g_boss_slots.animations.active;
     reg_d1.w = 9;
-loop_1:
+find_animation:
     reg_d2.h[0] = *(u16 *) reg_a0;
-    if (reg_d2.h[0] == 0) goto next_1;
+    if (reg_d2.h[0] == 0) goto advance_animation;
     reg_d2.h[0] &= 0xFF;
-    if (reg_d0.h[0] != reg_d2.h[0]) goto next_1;
+    if (reg_d0.h[0] != reg_d2.h[0]) goto advance_animation;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
     reg_a0 = a0;
     cond_flag = 1;
     return;
-next_1:
-    reg_a0 += 0x20;
+advance_animation:
+    reg_a0 += sizeof(BossRoutineSlot);
     tmp = reg_d1.h[0] - 1;
     reg_d1.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_animation;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
@@ -703,47 +686,46 @@ void boss_animation_stop(void) {
     a0 = reg_a0;
     d0 = reg_d0.w;
     d2 = reg_d2.w;
-    reg_a0 = (u8 *) D_00295F44;
+    reg_a0 = (u8 *) g_boss_slots.animations.active;
     reg_d1.w = 9;
-loop_1:
+find_animation_to_stop:
     reg_d2.h[0] = *(u16 *) reg_a0;
-    if (reg_d2.h[0] == 0) goto next_1;
+    if (reg_d2.h[0] == 0) goto advance_animation;
     reg_d2.h[0] &= 0xFF;
-    if (reg_d0.h[0] != reg_d2.h[0]) goto next_1;
+    if (reg_d0.h[0] != reg_d2.h[0]) goto advance_animation;
     *(u16 *) reg_a0 = 0;
-next_1:
-    reg_a0 += 0x20;
+advance_animation:
+    reg_a0 += sizeof(BossRoutineSlot);
     tmp = reg_d1.h[0] - 1;
     reg_d1.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_animation_to_stop;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
     reg_a0 = a0;
 }
 
-extern s16 boss_attack_start_buffer[];
 
 void boss_attack_start(void) {
     s32 d0 = reg_d0.w;
     s32 d1 = reg_d1.w;
     u32 tmp;
 
-    reg_a0 = (u8 *) ((s16 *)D_002960B0);
+    reg_a0 = (u8 *)g_boss_slots.attacks;
     reg_d1.w = 9;
-loop_1:
-    if (*(s16 *) reg_a0 != 0) goto next_1;
+find_free_attack:
+    if (*(s16 *) reg_a0 != 0) goto advance_attack;
     reg_d0.h[0] |= 0x8000;
     *(s16 *) reg_a0 = reg_d0.h[0];
     reg_d1.w = d1;
     reg_d0.w = d0;
     return;
-next_1:
-    reg_a0 += 0x20;
+advance_attack:
+    reg_a0 += sizeof(BossRoutineSlot);
     tmp = reg_d1.h[0] - 1;
     reg_d1.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
-    reg_a0 = (u8 *) boss_attack_start_buffer;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_free_attack;
+    reg_a0 = (u8 *) &g_boss_slots.attack_overflow;
     reg_d1.w = d1;
     reg_d0.w = d0;
 }
@@ -759,24 +741,24 @@ void boss_attack_running(void) {
     a0 = reg_a0;
     d0 = reg_d0.w;
     d2 = reg_d2.w;
-    reg_a0 = (u8 *) D_002960B0;
+    reg_a0 = (u8 *) g_boss_slots.attacks;
     reg_d1.w = 9;
-loop_1:
+find_attack:
     reg_d2.h[0] = *(u16 *) reg_a0;
-    if (reg_d2.h[0] == 0) goto next_1;
+    if (reg_d2.h[0] == 0) goto advance_attack;
     reg_d2.h[0] &= 0xFF;
-    if (reg_d0.h[0] != reg_d2.h[0]) goto next_1;
+    if (reg_d0.h[0] != reg_d2.h[0]) goto advance_attack;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
     reg_a0 = a0;
     cond_flag = 1;
     return;
-next_1:
-    reg_a0 += 0x20;
+advance_attack:
+    reg_a0 += sizeof(BossRoutineSlot);
     tmp = reg_d1.h[0] - 1;
     reg_d1.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_attack;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
@@ -795,19 +777,19 @@ void boss_attack_stop(void) {
     a0 = reg_a0;
     d0 = reg_d0.w;
     d2 = reg_d2.w;
-    reg_a0 = (u8 *) D_002960B0;
+    reg_a0 = (u8 *) g_boss_slots.attacks;
     reg_d1.w = 9;
-loop_1:
+find_attack_to_stop:
     reg_d2.h[0] = *(u16 *) reg_a0;
-    if (reg_d2.h[0] == 0) goto next_1;
+    if (reg_d2.h[0] == 0) goto advance_attack;
     reg_d2.h[0] &= 0xFF;
-    if (reg_d0.h[0] != reg_d2.h[0]) goto next_1;
+    if (reg_d0.h[0] != reg_d2.h[0]) goto advance_attack;
     *(u16 *) reg_a0 = 0;
-next_1:
-    reg_a0 += 0x20;
+advance_attack:
+    reg_a0 += sizeof(BossRoutineSlot);
     tmp = reg_d1.h[0] - 1;
     reg_d1.h[0] = tmp;
-    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto loop_1;
+    if (((s64) ((s64) (u16) tmp << 0x30) >> 0x30) >= 0) goto find_attack_to_stop;
     reg_d0.w = d0;
     reg_d1.w = d1;
     reg_d2.w = d2;
@@ -821,7 +803,7 @@ void boss_attack_stop_all(void)
 
     savedDataRegister = reg_d0.w;
     savedAddressRegister = ((s16 *)reg_a0);
-    (*(s16 **)&reg_a0) = ((s16 *)D_002960B0);
+    (*(s16 **)&reg_a0) = ((s16 *)g_boss_slots.attacks);
     reg_d0.w = 9;
 
     do {
@@ -833,21 +815,16 @@ void boss_attack_stop_all(void)
     reg_d0.w = savedDataRegister;
 }
 
-extern u16 D_002962D4[];
-extern u16 D_002962D6[];
-extern u16 D_002962D8[];
-extern u16 D_002962DA[];
 void boss_flash_start(void) {
-    D_002962D6[0] = reg_d0.h[0];
-    ((s16 *)D_002962D4)[0] = 1;
-    ((s16 *)D_002962D8)[0] = 0x1C00;
-    ((s16 *)D_002962DA)[0] = 1;
+    g_boss_slots.phases.flash.attributes = reg_d0.h[0];
+    g_boss_slots.phases.flash.state = 1;
+    g_boss_slots.phases.flash.position = 0x1C00;
+    g_boss_slots.phases.flash.size = 1;
 }
 
-extern u16 D_002962D4[];
 
 void boss_flash_running(void) {
-    if (D_002962D4[0] == 0) {
+    if (g_boss_slots.phases.flash.state == 0) {
         cond_flag = 0;
         return;
     }
@@ -855,79 +832,42 @@ void boss_flash_running(void) {
 }
 
 s32 sprite_draw_with_warning_keep();
-extern u16 D_002962D8[];
-extern u16 D_002962DA[];
-extern u16 D_002962DC[];
 void boss_flash_update(void) {
-    if (D_002962D4[0] == 0) return;
-    if (D_002962D4[0] != 2) goto next_1;
-    D_002962DC[0] -= 1;
-    if (D_002962DC[0] != 0) goto next_1;
-    D_002962D4[0] = 0;
-next_1:
-    if (D_002962D4[0] != 1) goto next_2;
-    D_002962DA[0] += 0x20;
-    D_002962D8[0] -= 0x400;
-    if ((s16) D_002962D8[0] >= 0) goto next_2;
-    D_002962D8[0] = 0;
-    D_002962DA[0] = 0xE0;
-    D_002962D4[0] = 2;
-    D_002962DC[0] = 1;
-next_2:
+    if (g_boss_slots.phases.flash.state == 0) return;
+    if (g_boss_slots.phases.flash.state != 2) goto expand_flash;
+    g_boss_slots.phases.flash.hold_frames -= 1;
+    if (g_boss_slots.phases.flash.hold_frames != 0) goto expand_flash;
+    g_boss_slots.phases.flash.state = 0;
+expand_flash:
+    if (g_boss_slots.phases.flash.state != 1) goto draw_flash;
+    g_boss_slots.phases.flash.size += 0x20;
+    g_boss_slots.phases.flash.position -= 0x400;
+    if ((s16) g_boss_slots.phases.flash.position >= 0) goto draw_flash;
+    g_boss_slots.phases.flash.position = 0;
+    g_boss_slots.phases.flash.size = 0xE0;
+    g_boss_slots.phases.flash.state = 2;
+    g_boss_slots.phases.flash.hold_frames = 1;
+draw_flash:
     reg_d1.w = 0;
-    reg_d1.h[0] = D_002962D8[0];
+    reg_d1.h[0] = g_boss_slots.phases.flash.position;
     reg_d3.h[0] = 0x3800;
-    reg_d3.h[0] |= D_002962DA[0];
+    reg_d3.h[0] |= g_boss_slots.phases.flash.size;
     reg_d2.w = 0x10AA;
-    reg_d4.h[0] = D_002962D6[0];
+    reg_d4.h[0] = g_boss_slots.phases.flash.attributes;
     sprite_draw_with_warning_keep();
 }
 
-/* .bss (the compiler lays these out in reverse) */
-#ifndef DDPDOJ_PC
-u8 *D_00296210[52];
-#endif
-s16 boss_attack_start_buffer[16];
-u16 D_002960B0[160];
-#ifndef DDPDOJ_PC
-u8 *D_00295F40[92];
-#endif
-#ifdef DDPDOJ_PC
-_Alignas(16) u8 D_00295EA0[160];
-_Alignas(16) u8 D_00295E50[MAIN_OR_DEATH_LABEL(80, 144)];
-#else
-u8 D_00295EA0[160];
-#ifdef DEATH_LABEL
-u8 D_00295E50[144];
-#else
-u8 D_00295E50[80];
-#endif
-#endif
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_00295E52, D_00295E50, 0x2);
-PC_DATA_ALIAS(D_00295E58, D_00295E50, 0x8);
-PC_DATA_ALIAS(D_00295E5A, D_00295E50, 0xa);
-PC_DATA_ALIAS(D_00295E5C, D_00295E50, 0xc);
-PC_DATA_ALIAS(D_00295E7C, D_00295E50, MAIN_OR_DEATH_LABEL(0x2c, 0x4c));
-
-PC_DATA_ALIAS(D_00295F44, boss_animation_storage, 0x4);
-PC_DATA_ALIAS(D_00296084, boss_animation_storage, 0x144);
-
-PC_DATA_ALIAS(D_00296214, boss_phase_storage, 0x4);
-PC_DATA_ALIAS(D_002962B4, boss_phase_storage, 0xA4);
-PC_DATA_ALIAS(D_002962D4, boss_phase_storage, 0xC4);
-PC_DATA_ALIAS(D_002962D6, boss_phase_storage, 0xC6);
-PC_DATA_ALIAS(D_002962D8, boss_phase_storage, 0xC8);
-PC_DATA_ALIAS(D_002962DA, boss_phase_storage, 0xCA);
-PC_DATA_ALIAS(D_002962DC, boss_phase_storage, 0xCC);
-PC_DATA_ALIAS(D_002962DE, boss_phase_storage, 0xCE);
-#endif
+BossSlotStorage g_boss_slots __attribute__((aligned(16)));
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
+
+_Static_assert(sizeof(BossRoutineSlot) == 0x20, "boss routine slot stride");
+_Static_assert(sizeof(BossPartDraw) == 8, "boss draw slot stride");
+_Static_assert(sizeof(BossAnimationSlots) == 0x170, "animation state save region");
+_Static_assert(sizeof(BossPhaseSlots) == 0xd0, "phase state save region");
+_Static_assert(offsetof(BossPhaseSlots, flash) == 0xc4, "boss flash offset");
+_Static_assert(sizeof(BossSlotStorage) == MAIN_OR_DEATH_LABEL(0x490, 0x4d0), "boss state clear size");
 
 const PcFrameRegion pc_boss_regions[] = {
     PC_FRAME_POINTER(boss_move_table),
@@ -935,12 +875,12 @@ const PcFrameRegion pc_boss_regions[] = {
     PC_FRAME_POINTER(boss_animation_table),
     PC_FRAME_POINTER(boss_phase_table),
     PC_FRAME_REGION(boss_has_parts),
-    PC_FRAME_REGION(boss_animation_storage),
-    PC_FRAME_REGION(boss_phase_storage),
-    PC_FRAME_REGION(D_00295E50),
-    PC_FRAME_REGION(D_00295EA0),
-    PC_FRAME_REGION(D_002960B0),
-    PC_FRAME_REGION(boss_attack_start_buffer),
+    PC_FRAME_REGION(g_boss_slots.animations),
+    PC_FRAME_REGION(g_boss_slots.phases),
+    PC_FRAME_REGION(g_boss_slots.movement),
+    PC_FRAME_REGION(g_boss_slots.parts),
+    PC_FRAME_REGION(g_boss_slots.attacks),
+    PC_FRAME_REGION(g_boss_slots.attack_overflow),
     { NULL, 0 },
 };
 #endif
