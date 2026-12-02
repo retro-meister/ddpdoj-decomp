@@ -93,8 +93,8 @@ void stage5_midboss4_move_away(void);
 void stage5_midboss4_attack_stop(void);
 void stage5_midboss4_attack_set(void);
 void stage5_midboss4_attack(void);
-void stage5_midboss4_attack_fan();
-void stage5_midboss4_attack_beams();
+void stage5_midboss4_attack_fan(s64 attack, u16 attack_word);
+void stage5_midboss4_attack_beams(s64 attack, u16 attack_word);
 void stage5_midboss4_dying(void);
 void stage5_midboss4_wave_beam_draw_charge(void);
 void stage5_midboss4_wave_beam_draw_burst(void);
@@ -757,10 +757,6 @@ void stage5_midboss4_attack_set(void) {
 
 
 void stage5_midboss4_attack(void) {
-#ifndef DDPDOJ_PC
-    extern void stage5_midboss4_attack_fan(s64, u16);
-    extern void stage5_midboss4_attack_beams(s64, u16);
-#endif
     s64 temp_a0;
 
     reg_a4 = (u8 *)&STAGE5_MIDBOSS4_ATTACK(reg_a6)->values;
@@ -768,10 +764,10 @@ void stage5_midboss4_attack(void) {
     temp_a0 = (s64) ((s64) reg_d0.h[0] << 0x30) >> 0x30;
     if (temp_a0 != -1) {
         if (!(reg_d0.h[0] & 0xFFFF)) {
-            ARCADE_REGISTER_CALL(stage5_midboss4_attack_fan, temp_a0, reg_d0.h[0]);
+            stage5_midboss4_attack_fan(temp_a0, reg_d0.h[0]);
             return;
         }
-        ARCADE_REGISTER_CALL(stage5_midboss4_attack_beams, temp_a0, reg_d0.h[0]);
+        stage5_midboss4_attack_beams(temp_a0, reg_d0.h[0]);
     }
 }
 
@@ -780,8 +776,11 @@ extern u16 g_direction64_offsets_2CC[];
 extern u16 g_direction64_offsets_432[];
 extern u16 g_bullets_blocked;
 
-void stage5_midboss4_attack_fan() {
+void stage5_midboss4_attack_fan(s64 attack, u16 attack_word) {
     u16 temp_a1;
+
+    (void)attack;
+    (void)attack_word;
 
     if (STAGE5_MIDBOSS4_ATTACK(reg_a6)->started == 0) {
         reg_d0.w = 0;
@@ -892,26 +891,16 @@ void stage5_midboss4_attack_fan() {
 
 s32 spawn_request_add();
 
-#ifdef DDPDOJ_PC
-void stage5_midboss4_attack_beams(void)
-#else
-void stage5_midboss4_attack_beams(arg1)
-    u16 arg1;
-#endif
-{
-    u16 var_a1;
-
-#ifndef DDPDOJ_PC
-    var_a1 = arg1;
-#endif
+void stage5_midboss4_attack_beams(s64 attack, u16 attack_word) {
+    (void)attack;
     if (STAGE5_MIDBOSS4_ATTACK(reg_a6)->started == 0) {
         reg_d0.w = 2;
         stage5_midboss4_set_move();
         STAGE5_MIDBOSS4_BEAMS(reg_a4)->timer.both = 0x2828;
         rng_next_unsigned();
         reg_d0.h[0] &= 1;
-        var_a1 = reg_d0.h[0];
-        STAGE5_MIDBOSS4_BEAMS(reg_a4)->left = var_a1;
+        attack_word = reg_d0.h[0];
+        STAGE5_MIDBOSS4_BEAMS(reg_a4)->left = attack_word;
         STAGE5_MIDBOSS4_ATTACK(reg_a6)->started = 1U;
     }
     reg_tmp.b[0] = STAGE5_MIDBOSS4_BEAMS(reg_a4)->timer.b.countdown;

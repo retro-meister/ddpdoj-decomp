@@ -17,7 +17,7 @@ void p1_laser_front_hyper(void);
 void p2_laser_front_hyper(void);
 void laser_front_update();
 void laser_muzzle_update();
-void laser_muzzle_update_strong();
+void laser_muzzle_update_strong(u16 option_y);
 void p1_laser_ship_glow_hyper(void);
 void p2_laser_ship_glow_hyper(void);
 void laser_ship_glow_update(void);
@@ -684,9 +684,6 @@ block_9:
 
 
 void p1_laser_muzzle_strong(void) {
-#ifndef DDPDOJ_PC
-    extern void laser_muzzle_update_strong(u16);
-#endif
     extern void sfx_p1_laser_a_start();
     extern void sfx_p1_laser_b_start();
     reg_a4 = g_p1_options.active.bytes;
@@ -694,11 +691,11 @@ void p1_laser_muzzle_strong(void) {
     reg_d0.h[1] = g_p1_options.active.pair.satellites[0].y.h;
     reg_d0.h[0] = g_p1_options.active.pair.satellites[0].x.h;
     if (g_player1.record.ship.ship_type.h == 0) {
-        ARCADE_REGISTER_CALL(laser_muzzle_update_strong, g_p1_options.active.pair.satellites[0].y.h);
+        laser_muzzle_update_strong(g_p1_options.active.pair.satellites[0].y.h);
         return;
     }
     reg_a3 = (void *)sfx_p1_laser_b_start;
-    ARCADE_REGISTER_CALL(laser_muzzle_update_strong, g_p1_options.active.pair.satellites[0].y.h);
+    laser_muzzle_update_strong(g_p1_options.active.pair.satellites[0].y.h);
 }
 
 extern void sfx_p1_laser_hyper_start(void);
@@ -709,14 +706,11 @@ void p1_laser_muzzle_hyper(void) {
     reg_d0.h[0] = g_p1_options.active.pair.satellites[0].x.h;
     reg_a3 = (u8 *)sfx_p1_laser_hyper_start;
     reg_d0.h[1] = highWord;
-    ARCADE_REGISTER_CALL(laser_muzzle_update_strong, highWord);
+    laser_muzzle_update_strong(highWord);
 }
 
 
 void p2_laser_muzzle_strong(void) {
-#ifndef DDPDOJ_PC
-    extern void laser_muzzle_update_strong(u16);
-#endif
     extern void sfx_p2_laser_a_start();
     extern void sfx_p2_laser_b_start();
     reg_a4 = g_p2_options.active.bytes;
@@ -726,7 +720,7 @@ void p2_laser_muzzle_strong(void) {
     if (g_player2.record.ship.ship_type.h != 0) {
         reg_a3 = (void *)sfx_p2_laser_b_start;
     }
-    ARCADE_REGISTER_CALL(laser_muzzle_update_strong, g_p2_options.active.pair.satellites[0].y.h);
+    laser_muzzle_update_strong(g_p2_options.active.pair.satellites[0].y.h);
 }
 
 extern void sfx_p2_laser_hyper_start(void);
@@ -737,12 +731,14 @@ void p2_laser_muzzle_hyper(void) {
     reg_d0.h[0] = g_p2_options.active.pair.satellites[0].x.h;
     reg_a3 = (u8 *)sfx_p2_laser_hyper_start;
     reg_d0.h[1] = highWord;
-    ARCADE_REGISTER_CALL(laser_muzzle_update_strong, highWord);
+    laser_muzzle_update_strong(highWord);
 }
 
-void laser_muzzle_update_strong() {
+void laser_muzzle_update_strong(u16 option_y) {
     s64 temp_v1;
     u16 temp_a0;
+
+    (void)option_y;
 
     ENTITY(reg_a6)->y.h = (u16) reg_d0.h[1];
     ENTITY(reg_a6)->x.h = (u16) reg_d0.h[0];

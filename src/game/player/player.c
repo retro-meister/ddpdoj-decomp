@@ -46,7 +46,7 @@ void player_shot_fire_volley_b(void);
 void player_roll_recenter(void);
 void player_draw(void);
 void player_draw_plain(void);
-void player_draw_entering();
+void player_draw_entering(u16 player_flags);
 
 
 void player_option_delay_clear(void) {
@@ -2874,24 +2874,18 @@ void p2_draw(u8 arg0) {
 
 
 void p1_draw_while_entering(void) {
-#ifndef DDPDOJ_PC
-    extern void player_draw_entering(u16);
-#endif
     reg_a6 = (u8 *)((u16 *)g_player1.bytes);
     reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
     if ((((s64) ((s64) reg_d0.h[0] << 0x30) >> 0x30) >= 0) && (reg_d0.h[0] & 0xFFFF & 0x100)) {
-        ARCADE_REGISTER_CALL(player_draw_entering, reg_d0.h[0]);
+        player_draw_entering(reg_d0.h[0]);
     }
 }
 
 void p2_draw_while_entering(void) {
-#ifndef DDPDOJ_PC
-    extern void player_draw_entering(u16);
-#endif
     reg_a6 = (u8 *)((u16 *)g_player2.bytes);
     reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
     if ((((s64) ((s64) reg_d0.h[0] << 0x30) >> 0x30) >= 0) && (reg_d0.h[0] & 0xFFFF & 0x100)) {
-        ARCADE_REGISTER_CALL(player_draw_entering, reg_d0.h[0]);
+        player_draw_entering(reg_d0.h[0]);
     }
 }
 
@@ -3076,8 +3070,10 @@ void player_draw_plain(void) {
 
 void sprite_draw_with_players_keep(void);
 
-void player_draw_entering() {
+void player_draw_entering(u16 player_flags) {
     void entity_draw_with_players(void);
+
+    (void)player_flags;
     if (PLAYER(reg_a6)->flags.b[1] & 4) return;
     if (PLAYER(reg_a6)->input.h != 0) {
         PLAYER(reg_a6)->input.h -= 1;

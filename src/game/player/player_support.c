@@ -397,8 +397,10 @@ void maximum_marks_draw(void) {
 
 s32 sprite_draw_with_hyper_ready();
 
-void hyper_ready_mark_draw() {
+void hyper_ready_mark_draw(u16 player_flags) {
     u16 temp_a0;
+
+    (void)player_flags;
 
     reg_tmp.b[0] = *(u8 *)(reg_a0 + 1);
     *(u8 *)(reg_a0 + 1) -= 1;
@@ -428,23 +430,20 @@ extern Reg32 g_p1_hyper_ready_sprite;
 extern u16 g_frame_mod4;
 
 void hyper_ready_marks_draw(void) {
-#ifndef DDPDOJ_PC
-    extern void hyper_ready_mark_draw(u16);
-#endif
     if (g_select_screen_active == 0) {
         reg_d0.h[0] = PLAYER(g_player1.bytes)->flags.h;
         if ((((s64) ((s64) reg_d0.h[0] << 0x30) >> 0x30) < 0) && (g_p1_hyper_items != 0) && ((reg_d0.h[0] & 0xFFFF & 0x4000) || (g_player_afterimages.p1_maximum.value == 0) || (g_frame_mod4 != 0))) {
             reg_a0 = (u8 *)(&(*(s32 *)&g_p1_hyper_ready_anim_delay));
             reg_a1 = (u8 *)(&g_p1_hyper_ready_sprite);
             reg_d1.w = 0x810000;
-            ARCADE_REGISTER_CALL(hyper_ready_mark_draw, reg_d0.h[0]);
+            hyper_ready_mark_draw(reg_d0.h[0]);
         }
         reg_d0.h[0] = PLAYER(g_player2.bytes)->flags.h;
         if ((((s64) ((s64) reg_d0.h[0] << 0x30) >> 0x30) < 0) && (g_p2_hyper_items != 0) && ((reg_d0.h[0] & 0xFFFF & 0x4000) || (g_player_afterimages.p2_maximum.value == 0) || (g_game_frame & 2))) {
             reg_a0 = (u8 *)(&(*(s32 *)&g_p2_hyper_ready_anim_delay));
             reg_a1 = (u8 *)(&g_p2_hyper_ready_sprite);
             reg_d1.w = 0x811C00;
-            ARCADE_REGISTER_CALL(hyper_ready_mark_draw, reg_d0.h[0]);
+            hyper_ready_mark_draw(reg_d0.h[0]);
         }
     }
 }
