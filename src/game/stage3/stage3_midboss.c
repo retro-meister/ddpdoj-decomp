@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
@@ -149,8 +150,6 @@ s32 enemy_remove();
 s32 score_add_no_chain();
 s32 score_add();
 s32 bullet_cancel_with_flags_plain();
-s32 vibration_start_pad1();
-s32 vibration_start_pad2();
 extern u16 g_enemy_signal_4;
 
 void stage3_midboss_main(void) {

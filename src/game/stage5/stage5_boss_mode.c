@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "spare_entities.h"
 #include "bullet_pool.h"
 #include "common.h"
@@ -388,8 +389,6 @@ s32 rng_next_unsigned();
 s32 rng_next_0_to_3();
 s32 rng_next_word();
 s32 wreck_spawn_a();
-s32 vibration_start_pad1();
-s32 vibration_start_pad2();
 extern u8 g_slowdown_timer;
 
 void stage5_boss_mode_form1_explosion() {
@@ -797,7 +796,7 @@ void stage5_boss_mode_form2_explosion(void) {
         EXPLOSION(reg_a0)->debris = 0;
         EXPLOSION(reg_a0)->debris_arg = 0x400;
         EXPLOSION(reg_a0)->delay = 8;
-        vibration_start_pad1(0xC8, 0x50, 0x460, 0x400);
+        vibration_start_pad1(0xC8, 0x50);
         vibration_start_pad2(0xC8, 0x50);
 #ifdef DDPDOJ_BONUS_FEATURES
 flash_second_form:

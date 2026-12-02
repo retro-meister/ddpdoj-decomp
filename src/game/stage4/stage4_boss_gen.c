@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
@@ -685,8 +686,6 @@ s32 rng_next_word();
 s32 bullet_cancel_with_flags_plain();
 s32 direction256_between();
 s32 nearest_player_by_x();
-s32 vibration_start_pad1();
-s32 vibration_start_pad2();
 extern u16 g_enemy_signal_2;
 extern u16 g_enemy_signal_0;
 

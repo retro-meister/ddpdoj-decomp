@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "menu_sound.h"
 #include "ranking_board.h"
 #include "menu_wallpaper.h"
@@ -5888,8 +5889,6 @@ void pause_update(void) {
 }
 
 extern void streams_pause(void);
-extern void vibration_stop_all(void);
-extern void vibration_suspend(void);
 extern u16 g_pause_loop_choice;
 extern u16 g_pause_stage_choice;
 extern u16 g_loop;
@@ -5929,8 +5928,6 @@ extern s8 g_pause_confirm_cursor;
 
 
 extern void stage_clear_from_menu(void);
-extern void vibration_start_pad1(s32 a, s32 b);
-extern void vibration_start_pad2(s32 a, s32 b);
 extern u16 g_pause_player;
 extern u8 g_stage_jump_state;
 #ifdef DEATH_LABEL
@@ -5938,7 +5935,6 @@ extern u8 g_death_label_round;
 #endif
 extern s8 g_pause_menu_cursor;
 s32 streams_resume();
-s32 vibration_resume();
 extern u8 g_pause_lock_timer;
 s32 replay_start_run();
 s32 replay_start_result();

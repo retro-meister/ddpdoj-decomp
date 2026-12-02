@@ -17,8 +17,6 @@ void pause_check_start_button(void);
 void vram_clear_all(void);
 void fade_reset(void);
 void fade_update_and_draw(void);
-void vibration_start_active_pad(s16 arg0, s16 arg1);
-void vibration_update(void);
 
 
 #ifndef DDPDOJ_PC

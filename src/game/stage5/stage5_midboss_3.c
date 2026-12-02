@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "bullet_pool.h"
@@ -113,8 +114,6 @@ s32 score_add();
 s32 midboss_explode_by_table();
 s32 entity_follow_scroll();
 s32 aim_at_player();
-s32 vibration_start_pad1();
-s32 vibration_start_pad2();
 extern u8 stage5_midboss3_main_table[];
 extern MidbossBlastList14 stage5_midboss3_defeat_blasts;
 extern s16 g_slowdown_off;

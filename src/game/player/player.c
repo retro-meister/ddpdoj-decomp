@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "layout_check.h"
 #include "score_addition.h"
 #include "ground.h"
@@ -2459,8 +2460,6 @@ s32 p1_hyper_gauge_check_full();
 s32 p2_hyper_gauge_check_full();
 s32 p1_hyper_gauge_bonus_add();
 s32 p2_hyper_gauge_bonus_add();
-s32 vibration_start_pad1();
-s32 vibration_start_pad2();
 extern u16 g_p2_continued;
 extern u16 g_p1_continued;
 #ifdef DEATH_LABEL

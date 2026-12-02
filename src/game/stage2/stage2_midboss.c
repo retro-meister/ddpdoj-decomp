@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground.h"
 #include "bullet_pool.h"
@@ -159,8 +160,6 @@ s32 rng_next_unsigned();
 s32 bullet_cancel_with_flags_plain();
 s32 direction_steps_toward();
 s32 direction256_between();
-s32 vibration_start_pad1(s32, s32);
-s32 vibration_start_pad2(s32, s32);
 extern u16 g_direction64_offsets_432[];
 extern u16 stage1_midboss_direction64_offsets_166[];
 extern u16 stage2_midboss_table[];

@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "text_layer.h"
@@ -437,8 +438,6 @@ s32 score_add();
 s32 bullet_cancel_with_flags_plain();
 s32 entity_follow_scroll();
 s32 aim256_at_player();
-s32 vibration_start_pad1();
-s32 vibration_start_pad2();
 extern u8 g_direction64_offsets_432[];
 extern u8 g_slowdown_timer;
 extern u16 g_enemy_signal_1;

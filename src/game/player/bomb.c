@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "ground.h"
 #include "player_bomb.h"
 #include "black_label.h"
@@ -400,8 +401,6 @@ s32 entity_draw_with_bombs();
 s32 entity_draw_with_bombs_keep();
 s32 sprite_draw_with_bombs_keep();
 s32 rng_next_bit();
-s32 vibration_start_pad1();
-s32 vibration_start_pad2();
 extern u16 g_frame_mod2;
 
 void spread_bomb_update(void) {

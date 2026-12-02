@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
 #include "ground.h"
@@ -927,8 +928,6 @@ s32 sfx_explosion_extra_1();
 s32 midboss_explode_by_table();
 s32 rng_next();
 s32 bullet_cancel_with_flags();
-s32 vibration_start_pad1();
-s32 vibration_start_pad2();
 extern MidbossBlastList6 stage5_midboss4_dying_table;
 extern MidbossBlastList6 stage5_midboss4_dying_table_2;
 
@@ -977,7 +976,7 @@ void stage5_midboss4_dying(void) {
                 sfx_explosion_extra_1();
                 STAGE5_MIDBOSS4_DAMAGE(reg_a6)->blast_timer.b.countdown = 0x10U;
                 STAGE5_MIDBOSS4_DAMAGE(reg_a6)->dying_step = 2U;
-                vibration_start_pad1(0xB4, 0x3C, 0x10);
+                vibration_start_pad1(0xB4, 0x3C);
                 vibration_start_pad2(0xB4, 0x3C);
             }
         }

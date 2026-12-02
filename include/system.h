@@ -2,6 +2,7 @@
 #define DDPDOJ_SYSTEM_H
 
 #include "common.h"
+#include "pad_vibration.h"
 #include "gfx_types.h"
 #include "sdk/ps2sdk.h"
 
@@ -35,15 +36,6 @@ void fade_reset(void);
 void fade_start_in(void);
 void fade_start_out(void);
 void fade_update_and_draw(void);
-void vibration_stop_all(void);
-void vibration_stop_pad1(void);
-void vibration_stop_pad2(void);
-void vibration_start_pad1(s16 power, s16 frames);
-void vibration_start_pad2(s16 power, s16 frames);
-void vibration_start_active_pad(s16 power, s16 frames);
-void vibration_suspend(void);
-void vibration_resume(void);
-void vibration_update(void);
 
 void gfx_draw_shaded_box(s32 x, s32 y, s32 w, s32 h, s32 depth, s32 alpha);
 void gfx_draw_color_box(s32 x, s32 y, s32 w, s32 h, s32 depth, GfxBoxAlphaArg alpha, s32 r, s32 g, s32 b);

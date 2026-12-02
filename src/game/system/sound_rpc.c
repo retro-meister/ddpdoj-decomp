@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "menu_sound.h"
 #include "common.h"
 #include "sdk/ps2sdk.h"
@@ -648,8 +649,6 @@ void sfx_explosion_extra_5(void) {
     sfx_play(0x29);
 }
 
-s32 vibration_start_pad1(s32, s32);            /* extern */
-s32 vibration_start_pad2(s32, s32);            /* extern */
 extern u8 g_slowdown_timer;
 
 void sfx_explosion_boss(void) {
@@ -1014,7 +1013,6 @@ void sfx_p2_laser_b_stop(void) {
     sfx_stop_channel();
 }
 
-s32 vibration_stop_pad1();                            /* extern */
 
 void sfx_p1_laser_hyper_stop(void) {
     g_se_priority = 3;
@@ -1022,7 +1020,6 @@ void sfx_p1_laser_hyper_stop(void) {
     vibration_stop_pad1();
 }
 
-s32 vibration_stop_pad2();                            /* extern */
 
 void sfx_p2_laser_hyper_stop(void) {
     g_se_priority = 4;

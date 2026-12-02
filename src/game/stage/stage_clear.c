@@ -1,3 +1,4 @@
+#include "pad_vibration.h"
 #include "layout_check.h"
 #include "ground.h"
 #include "bullet_pool.h"
@@ -109,7 +110,6 @@ s32 fades_reset();
 s32 stage_doors_clear();
 s32 stage_clear_colors_reset();
 s32 chain_states_clear();
-s32 vibration_stop_all(s32, s32);
 s32 stage_map_hide();
 extern u16 g_players_hidden;
 extern u8 g_stage_jump_state;
@@ -128,7 +128,7 @@ void stage_clear_task_begin(void) {
     *(s8 *)(reg_a5 + 7) = 0;
     *(s8 *)(reg_a5 + 6) = 4;
     g_stage_jump_state = 0xFF;
-    vibration_stop_all(4, 1);
+    vibration_stop_all();
     stage_map_hide();
     fades_reset();
     stage_clear_state_clear();
