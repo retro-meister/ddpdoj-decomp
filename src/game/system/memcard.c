@@ -6,7 +6,6 @@
 #include "sdk/libmc.h"
 
 #include "black_label.h"
-s32 sprintf(char *buf, const char *format, ...);
 #include "sdk/ps2sdk.h"
 #include "pad.h"
 LAYOUT_ASSERT(sizeof(ReplayCardSlot) == 0x400, "memory card replay slot size");

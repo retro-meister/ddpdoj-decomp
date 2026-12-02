@@ -23,20 +23,7 @@ s32 executable_launch(s32 mode);
 #include "glyph_cache.h"
 #include "cd.h"
 
-#ifdef DDPDOJ_PC
 #include "arcade_frontend.h"
-#else
-s32 fade_start_out();
-void gfx_draw_color_box(s32 x, s32 y, s32 w, s32 h, s32 depth, s32 alpha, s32 r, s32 g, s32 b);
-void glyph_queue_add(s32 x, s32 y, s32 z, s32 page, s32 bright, s32 alpha, s32 flag);
-void glyph_queue_clear(void);
-void glyph_queue_flush(void);
-s32 music_stop();
-s32 sprintf(char *buf, const char *format, ...);
-s32 start_buttons_take_credits();
-void text_flush(void);
-void text_queue_clear(void);
-#endif
 
 /* One line of a menu screen: where it is drawn, and the slide that brings it there. Positions of the
    slide are in 1/10000. */
@@ -3372,8 +3359,6 @@ extern u8 g_game_mode;
 extern s32 g_ranking_entry_index;
 
 void menu_arcade_step2(void) {
-    extern void start_buttons_take_credits(void);
-    extern void fade_start_out(void);
     s32 var_a1;
 
     if (menu_cursor_input(0xE) == 0) {

@@ -241,7 +241,6 @@ s32 password_bits_unpack(void) {
 
 #ifndef DDPDOJ_PC
 s64 atoi();
-s32 sprintf();
 #endif
 void password_make(void) {
     u32 save_d0;
