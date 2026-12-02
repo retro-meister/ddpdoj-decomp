@@ -6,9 +6,6 @@
 #include "common.h"
 #include "black_label.h"
 #include "simulation.h"
-#ifdef DDPDOJ_PC
-#include "pc_replay_storage.h"
-#endif
 #include "player.h"
 #include "task.h"
 #include "entity.h"

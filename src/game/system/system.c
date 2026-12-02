@@ -4,7 +4,6 @@
 #include "black_label.h"
 #ifdef DDPDOJ_PC
 #include "pc_gs_game.h"
-#include "pc_replay_storage.h"
 #endif
 #include "sdk/ps2sdk.h"
 #include "pad.h"

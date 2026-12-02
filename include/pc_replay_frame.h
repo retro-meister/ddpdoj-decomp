@@ -2,7 +2,6 @@
 #define DDPDOJ_PC_REPLAY_FRAME_H
 
 #include "replay_recording.h"
-#include "pc_replay_storage.h"
 #include "replay.h"
 #include <stdbool.h>
 

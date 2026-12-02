@@ -12,7 +12,6 @@
 
 #ifdef DDPDOJ_PC
 #include "game_loop.h"
-#include "pc_replay_storage.h"
 #include <stdio.h>
 #include <string.h>
 static u32 boot_phase;

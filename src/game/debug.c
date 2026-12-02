@@ -3,9 +3,6 @@
 #include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
-#ifdef DDPDOJ_PC
-#include "pc_replay_storage.h"
-#endif
 #include "task.h"
 #include "sdk/ps2sdk.h"
 #include "debug_views.h"

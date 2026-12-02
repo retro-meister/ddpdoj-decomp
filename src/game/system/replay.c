@@ -70,8 +70,8 @@ void replay_filter_input(void) {
         reg_d0.b[0] = 0x80;
         break;
     case 1:
-        if ((u32)g_replay_position == 0x1A5E0) {
-            g_replay_position = 0x1A5DF;
+        if ((u32)g_replay_position == sizeof(g_recorded_replay.payload.inputs)) {
+            g_replay_position = sizeof(g_recorded_replay.payload.inputs) - 1;
             printf("replay buffer over!!!\n");
         }
         switch (g_replay_mode) {
@@ -185,8 +185,8 @@ void replay_filter_input(void) {
         reg_d0.b[0] = 0x80;
         break;
     case 1:
-        if ((u32)g_replay_position == 0x1A5E0) {
-            g_replay_position = 0x1A5DF;
+        if ((u32)g_replay_position == sizeof(g_recorded_replay.payload.inputs)) {
+            g_replay_position = sizeof(g_recorded_replay.payload.inputs) - 1;
             printf((const char *)"replay buffer over!!!\n");
         }
         switch (g_replay_mode) {
@@ -658,7 +658,7 @@ void replay_record_begin() {
     g_replay_position = 0;
     printf((const char *)"replay recording start!!\n");
     memset(&g_recorded_replay, 0, 0x400);
-    memset(g_recorded_replay.payload.inputs, 0, 0x1A5E0);
+    memset(g_recorded_replay.payload.inputs, 0, sizeof(g_recorded_replay.payload.inputs));
     memset(data, 0, sizeof(*data));
     replay_snapshot_save(data);
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -1439,7 +1439,7 @@ void pc_replay_frame_capture(PcReplayFrame *state) {
 }
 
 bool pc_replay_frame_restore(const PcReplayFrame *state) {
-    if ((u32)state->replay_position > PC_REPLAY_FILE_SIZE - 0x5D08) return false;
+    if ((u32)state->replay_position > sizeof(state->recording.payload.inputs)) return false;
     g_recorded_replay = state->recording;
     g_replay_file_loaded = state->loaded_file;
     g_replay_header = state->header;

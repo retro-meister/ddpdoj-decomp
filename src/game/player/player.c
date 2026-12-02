@@ -13,9 +13,6 @@
 #include "game_address.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
-#ifdef DDPDOJ_PC
-#include "pc_replay_storage.h"
-#endif
 #include "entity.h"
 #include "player.h"
 #include "player_tables.h"

@@ -17,9 +17,6 @@ s32 executable_launch(s32 mode);
 #else
 #define MENU_AFTER_DEATH 0
 #endif
-#ifdef DDPDOJ_PC
-#include "pc_replay_storage.h"
-#endif
 #include "task.h"
 #include "sdk/ps2sdk.h"
 #include "pad.h"

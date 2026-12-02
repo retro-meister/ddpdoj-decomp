@@ -5,7 +5,7 @@
 #include "ground_enemy_data.h"
 #include "common.h"
 #include "explosion_scripts.h"
-#include "pc_replay_storage.h"
+#include "replay_recording.h"
 #include "pc_enemy_animation.h"
 #include "enemy_animation.h"
 
