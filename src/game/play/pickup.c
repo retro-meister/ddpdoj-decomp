@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "bullet_preset.h"
 #include "common.h"
 #include "pickups.h"
@@ -1933,7 +1934,6 @@ extern s16 g_bullet_limit_raised_1[];
 extern s16 g_bullet_limit_raised_2[];
 extern u16 g_bullet_limit_raised_3[];
 extern u16 g_bullets_clear_request[];
-extern u16 g_bomb_entities[];
 #ifdef DEATH_LABEL
 extern u16 g_attract_demo;
 extern u8 g_twin_boss_bullet_speed_limit;
@@ -1957,7 +1957,7 @@ void bullet_spawn(void) {
     (*(u16 **)&g_bullet_spawn_saved_a1) = (u16 *) reg_a1;
     reg_d7.h[0] = g_bullets_blocked;
     reg_d7.h[0] += g_enemies_stopped;
-    reg_d7.h[0] += g_bomb_entities[0];
+    reg_d7.h[0] += g_bomb_entities.slots[0].entity.flags.h;
     if (reg_d7.h[0] != 0) {
         goto next_3;
     }
@@ -2010,10 +2010,10 @@ loop_2:
     cond_flag = 1;
     return;
 next_3:
-    if (0 <= (s64) (s16) g_bomb_entities[0]) {
+    if (0 <= (s64) (s16) g_bomb_entities.slots[0].entity.flags.h) {
         goto next_4;
     }
-    if (*(u8 *) g_bomb_entities & 1) {
+    if (g_bomb_entities.slots[0].entity.flags.b[0] & 1) {
         goto next_1;
     }
 next_4:
@@ -2302,7 +2302,7 @@ void bullet_spawn256(void) {
     (*(u16 **)&g_bullet_spawn_saved_a1) = (u16 *) reg_a1;
     reg_d7.h[0] = g_bullets_blocked;
     reg_d7.h[0] += g_enemies_stopped;
-    reg_d7.h[0] += g_bomb_entities[0];
+    reg_d7.h[0] += g_bomb_entities.slots[0].entity.flags.h;
     if (reg_d7.h[0] != 0) {
         goto next_3;
     }
@@ -2355,10 +2355,10 @@ loop_2:
     cond_flag = 1;
     return;
 next_3:
-    if (0 <= (s64) (s16) g_bomb_entities[0]) {
+    if (0 <= (s64) (s16) g_bomb_entities.slots[0].entity.flags.h) {
         goto next_4;
     }
-    if (*(u8 *) g_bomb_entities & 1) {
+    if (g_bomb_entities.slots[0].entity.flags.b[0] & 1) {
         goto next_1;
     }
 next_4:

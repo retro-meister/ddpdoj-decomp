@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "common.h"
 #include "arcade_gameplay.h"
 #include "entity.h"
@@ -395,16 +396,15 @@ s32 pickup_spawn_here();
 extern u8 g_boss_present;
 extern u16 g_bullet_cancel[];
 extern u16 g_bullet_cancel_kind[];
-extern u16 g_bomb_entities[];
 
 void breakable_bullet_check(void) {
     u32 temp_v1;
 
-    reg_d0.h[0] = g_bomb_entities[0];
+    reg_d0.h[0] = g_bomb_entities.slots[0].entity.flags.h;
     reg_d0.h[0] |= (*(u16 *)&g_boss_present);
     if ((s16) reg_d0.h[0] < 0) {
-        reg_d0.h[0] = g_bomb_entities[0];
-        if ((g_bomb_entities[0] & 0xFFFF) && (reg_d0.w & 1)) {
+        reg_d0.h[0] = g_bomb_entities.slots[0].entity.flags.h;
+        if ((g_bomb_entities.slots[0].entity.flags.h & 0xFFFF) && (reg_d0.w & 1)) {
             temp_v1 = reg_d1.b[0] & 0x5C;
             reg_d1.b[0] = temp_v1;
             if (!(temp_v1 & 0xFF)) {

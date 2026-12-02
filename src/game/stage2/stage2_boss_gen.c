@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
@@ -955,7 +956,6 @@ s32 bullet_cancel_with_flags();
 extern u16 g_direction64_offsets_432[];
 extern u16 stage2_wrecker_gun_table[];
 extern u16 g_rank_2_16;
-extern u16 g_bomb_entities[24];
 
 void stage2_wrecker_gun(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 *temp_v1;
@@ -994,7 +994,7 @@ block_6:
             if ((s16) WRECKER_GUN(reg_a5)->shield >= 0) {
                 ENTITY(reg_a6)->hp.h = 0x7FFFU;
                 reg_d0.w = 1;
-                if (((s16 *)g_bomb_entities)[0] < 0) {
+                if (g_bomb_entities.slots[0].entity.flags.sh < 0) {
                     reg_d0.w = 2;
                 }
                 WRECKER_GUN(reg_a5)->shield -= reg_d0.h[0];

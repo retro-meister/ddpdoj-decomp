@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "text_layer.h"
 #include "replay_recording.h"
 #include "common.h"
@@ -1375,7 +1376,6 @@ extern s32 g_p1_afterimage_positions[], g_p1_afterimage_sprites[];
 extern s32 g_p2_afterimage_positions[], g_p2_afterimage_sprites[];
 #define REPLAY_TRAIL(side, kind) g_##side##_afterimage_##kind
 #endif
-extern u16 g_bomb_entities[24];
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
 extern u8 g_player2[];
@@ -1453,7 +1453,7 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
         buf->p2_laser_impact.bytes[i] = g_p2_laser_impact.bytes[i];
     }
     for (i = 0; i < 0x870; i++) {
-        buf->bombs[i] = ((u8 *)g_bomb_entities)[i];
+        buf->bombs.bytes[i] = g_bomb_entities.bytes[i];
     }
     buf->laser_bomb_impact_frame = g_laser_bomb_impact_frame;
     buf->weapon_levels[0].shot.replay_word = g_p1_weapon_levels[0].shot.replay_word;
@@ -1942,7 +1942,7 @@ void replay_snapshot_load(u8 *p) {
         g_p2_laser_impact.bytes[i] = ((ReplaySnapshot *)p)->p2_laser_impact.bytes[i];
     }
     for (i = 0; i < 0x870; i++) {
-        ((u8 *)g_bomb_entities)[i] = p[0x27A2 + i];
+        g_bomb_entities.bytes[i] = ((ReplaySnapshot *)p)->bombs.bytes[i];
     }
     g_laser_bomb_impact_frame = ((ReplaySnapshot *)p)->laser_bomb_impact_frame;
     for (i = 0; i < 16; i++) {

@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "ground_enemy_data.h"
 #include "common.h"
 #include "black_label.h"
@@ -1486,7 +1487,6 @@ void stage3_large_gun_clear_signal(void) {
 
 s32 velocity_from_dir256();
 extern u16 g_rank;
-extern u16 g_bomb_entities[];
 
 void stage3_large_gun(void) {
     u16 temp_a0_2;
@@ -1512,7 +1512,7 @@ block_4:
     if ((s16) STAGE3_LARGE_GUN(reg_a5)->hp >= 0) {
         ENTITY(reg_a6)->hp.sh = 0x7FFF;
         reg_d0.h[0] = 1;
-        if (g_bomb_entities[0] != 0) {
+        if (g_bomb_entities.slots[0].entity.flags.h != 0) {
             reg_d0.h[0] = 2;
         }
         reg_tmp.h[0] = STAGE3_LARGE_GUN(reg_a5)->hp;

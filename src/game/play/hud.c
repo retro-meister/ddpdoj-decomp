@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "stage_tally.h"
 #include "common.h"
 #include "black_label.h"
@@ -531,7 +532,6 @@ extern u8 g_boss_bar_flags;
 extern u8 g_boss_present_b1;
 extern u16 g_loop;
 extern u16 g_stage;
-extern u16 g_bomb_entities[];
 
 void hud_boss_bar_enter(void) {
     s32 flag;
@@ -667,7 +667,7 @@ next_180:
     if (g_stage == 4) goto next_240;
 next_200:
     reg_d4.h[0] = 0x19;
-    reg_d2.h[0] = g_bomb_entities[0];
+    reg_d2.h[0] = g_bomb_entities.slots[0].entity.flags.h;
     if ((s16) reg_d2.h[0] >= 0) goto next_220;
     if (reg_d2.w & 1) goto next_240;
 next_220:

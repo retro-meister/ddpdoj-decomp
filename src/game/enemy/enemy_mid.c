@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "common.h"
 #include "pickups.h"
 #include "arcade_gameplay.h"
@@ -415,7 +416,6 @@ extern u16 g_enemies_stopped;
 extern u16 g_damage_blink_counter;
 extern u16 g_rank_3_16;
 extern u16 g_side_scroll_x[];
-extern u16 g_bomb_entities[];
 extern s16 g_player2[];
 extern s16 g_player1[];
 
@@ -462,7 +462,7 @@ next_40:
     ENTITY(reg_a6)->hp.h = reg_d0.h[0];
     ENTITY(reg_a6)[1].hp.h = reg_d0.h[0];
     reg_d0.h[0] = 1;
-    if (g_bomb_entities[0] == 0) goto next_42;
+    if (g_bomb_entities.slots[0].entity.flags.h == 0) goto next_42;
     reg_d0.h[0] = 2;
 next_42:
     reg_tmp.h[0] = MID_FLYER_A(reg_a5)->hp;
@@ -909,7 +909,7 @@ block_5:
         if ((s16) MID_FLYER_B(reg_a5)->hp >= 0) {
             ENTITY(reg_a6)->hp.h = 0x7FFFU;
             reg_d0.w = 1;
-            if (((s16 *)g_bomb_entities)[0] < 0) {
+            if (g_bomb_entities.slots[0].entity.flags.sh < 0) {
                 reg_d0.w = 2;
             }
             reg_tmp.h[0] = MID_FLYER_B(reg_a5)->hp;
@@ -3621,7 +3621,7 @@ next_3:
     ENTITY(reg_a6)->flags.b[1] &= 0xA3;
     if (ENTITY(reg_a6)->hp.sh < 0) goto block_3;
 next_4:
-    if (g_bomb_entities[0] != 0) goto next_9;
+    if (g_bomb_entities.slots[0].entity.flags.h != 0) goto next_9;
     players_alive_mask();
     if (reg_d0.h[0] == 0) goto block_rts;
     if (!(reg_d0.h[0] & 1)) goto next_6;

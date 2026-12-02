@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "replay_recording.h"
 #include "replay.h"
 #include "ship_exhaust.h"
@@ -344,7 +345,6 @@ extern u16 g_p1_maximum_anim_delay;
 extern u16 g_p2_maximum_level;
 extern u16 g_p1_maximum_level;
 extern u16 g_laser_bomb_impact_frame;
-extern u16 g_bomb_entities[];
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
 extern s16 g_player2[56];
@@ -492,7 +492,7 @@ void players_clear(void) {
     } while (var_t0_4 < 0x20);
     var_a2_2 = 0;
     do {
-        temp_a1_2 = (u8 *)(((u8 *)g_bomb_entities) + var_a2_2);
+        temp_a1_2 = (u8 *)(g_bomb_entities.bytes + var_a2_2);
         (*(s8 *)((u8 *)(temp_a1_2) + (0))) = 0;
         var_a2_2 += 8;
         (*(s8 *)((u8 *)(temp_a1_2) + (1))) = 0;
@@ -1945,7 +1945,7 @@ block_13:
                 if (*(u8 *)(reg_a5 + 6) != 0) {
                     reg_a1 = (u8 *)((u8 *)&g_p2_hyper_effect_flag);
                 }
-                if ((*(u16 *)reg_a1 == 0) && (reg_a1 = (u8 *)((u8 *)g_bomb_entities), ((s16) *(u16 *)reg_a1 >= 0))) {
+                if ((*(u16 *)reg_a1 == 0) && (reg_a1 = g_bomb_entities.bytes, ((s16) *(u16 *)reg_a1 >= 0))) {
                     g_slowdown_loop2_allowed = 1;
                     PLAYER(reg_a6)->bombs.b.count -= 1;
                     if (PLAYER(reg_a6)->bombs.b.count == 0) {
@@ -2439,7 +2439,7 @@ L_else:
     if (!(reg_tmp.b[0] & 4)) {
         reg_d0.w = 0;
         reg_d7.w = 0x2C;
-        reg_a0 = (u8 *)((u8 *)g_bomb_entities);
+        reg_a0 = g_bomb_entities.bytes;
         do {
             *(u16 *)reg_a0 = reg_d0.h[0];
             reg_a0 += 0x30;
@@ -3236,16 +3236,13 @@ u8 g_p1_laser_segments[32];
 u8 g_p2_laser_segments[32];
 LaserImpactState g_p1_laser_impact __attribute__((aligned(16)));
 LaserImpactState g_p2_laser_impact __attribute__((aligned(16)));
-#ifdef DDPDOJ_PC
-_Alignas(16) u16 g_bomb_entities[1080];
-#else
-u16 g_bomb_entities_1[1056];
-u16 g_bomb_entities[24];
-#endif
+PlayerBombPool g_bomb_entities __attribute__((aligned(16)));
 PlayerAfterimageStorage g_player_afterimages __attribute__((aligned(16)));
 
 #ifdef DDPDOJ_PC
 #include <stddef.h>
+_Static_assert(sizeof(PlayerBombEntity) == 48, "bomb slot stride");
+_Static_assert(sizeof(PlayerBombPool) == 0x870, "full bomb pool");
 _Static_assert(sizeof(PlayerLaserEntity) == 48, "laser part stride");
 _Static_assert(offsetof(PlayerLaserEntity, source) == 0x28, "laser part source");
 _Static_assert(sizeof(PlayerLaserPool) == 0x600, "complete player laser pool");
@@ -3272,7 +3269,6 @@ _Static_assert(sizeof(PlayerAfterimageStorage) == 0x120, "maximum bonus and afte
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"
 
-PC_DATA_ALIAS(D_0029CEBA, g_bomb_entities, 0x1a);
 
 
 
@@ -3281,7 +3277,6 @@ PC_DATA_ALIAS(D_0029F1F1, g_player2, 0x1);
 PC_DATA_ALIAS(D_0029F261, g_player1, 0x1);
 
 
-PC_DATA_ALIAS(g_bomb_entities_1, g_bomb_entities, 0x30);
 
 
 PC_DATA_ALIAS(g_p1_hyper_ready_sprite_lo, g_p1_hyper_ready_sprite, 0x2);

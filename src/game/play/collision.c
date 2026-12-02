@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "black_label.h"
 #include "common.h"
 #include "item_pool.h"
@@ -163,7 +164,6 @@ next_9:
     reg_a1 = save_a1;
 }
 
-extern u16 g_bomb_entities[];
 
 void bomb_bounds_get(void) {
     reg_d0.h[0] = 0xF800;
@@ -177,7 +177,7 @@ void bomb_bounds_get(void) {
     *(u16 *) reg_a5 = 0x7C00;
     reg_a5 += 2;
     reg_d5.h[0] = 0x2C;
-    reg_a6 = (u8 *)((u8 *)g_bomb_entities);
+    reg_a6 = g_bomb_entities.bytes;
 loop_1:
     reg_tmp.h[0] = ENTITY(reg_a6)->flags.h;
     reg_a6 += 2;
@@ -259,7 +259,6 @@ extern s16 g_bullet_limit_raised_1[];
 extern s16 g_bullet_limit_raised_2[];
 extern u16 g_bullet_limit_raised_3[];
 extern u16 g_bullets_clear_request[];
-extern u16 g_bomb_entities[];
 extern u8 g_pickups[3080];
 #ifdef DEATH_LABEL
 extern u16 g_attract_demo;
@@ -781,7 +780,7 @@ next_110:
         if (((s64) ((s64) (tmp_dec & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_110;
         laser_collisions();
 block_120:
-        reg_a6 = (u8 *)(g_bomb_entities);
+        reg_a6 = g_bomb_entities.bytes;
         reg_a0 = (u8 *)(reg_a6);
         reg_d5.h[0] = ENTITY(reg_a6)->flags.h;
         if (((s16)(reg_d5.h[0]) < 0) && (*(u8 *)reg_a4 & 0x40)) {

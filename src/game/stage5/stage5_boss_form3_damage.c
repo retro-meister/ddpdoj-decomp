@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
@@ -39,7 +40,6 @@ extern s16 g_bullet_limit_raised_1[];
 extern s16 g_bullet_limit_raised_2[];
 extern u16 g_bullet_limit_raised_3[];
 extern u16 g_bullets_clear_request[];
-extern u16 g_bomb_entities[];
 
 void stage5_boss_form3_take_damage(void) {
 #ifdef DEATH_LABEL
@@ -77,7 +77,7 @@ next_2:
     if (g_bullets_blocked != 0) {
         goto next_3;
     }
-    if (g_bomb_entities[0] == 0) {
+    if (g_bomb_entities.slots[0].entity.flags.h == 0) {
         goto next_4;
     }
     *(u16 *) (reg_a6 + 0x13A) = 40;
@@ -159,7 +159,7 @@ next_8:
     if (g_bullets_blocked != 0) {
         goto next_9;
     }
-    if (g_bomb_entities[0] != 0) {
+    if (g_bomb_entities.slots[0].entity.flags.h != 0) {
         goto next_9;
     }
     if (*(u16 *) (reg_a6 + 0x13A) != 0) {

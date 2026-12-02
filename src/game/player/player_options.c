@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "player_tables.h"
 #include "common.h"
 #include "player_palette.h"
@@ -975,10 +976,9 @@ void options_narrow_step(void) {
     }
 }
 
-extern u16 g_bomb_entities[];
 
 void options_widen_step(void) {
-    if ((g_bomb_entities[0] == 0) || !(*(u8 *)reg_a4 & 0x40)) {
+    if ((g_bomb_entities.slots[0].entity.flags.h == 0) || !(*(u8 *)reg_a4 & 0x40)) {
         reg_d0.b[0] = *(u8 *)(reg_a4 + 0x1B);
         if (*(u8 *)(reg_a4 + 0x38) != reg_d0.b[0]) {
             *(u8 *)(reg_a4 + 0x1B) += 1;

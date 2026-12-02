@@ -43,7 +43,6 @@ extern s8 g_menu_page, g_menu_main_step, g_menu_arcade_step, g_menu_cursor;
 extern s16 g_player1[], g_player2[];
 extern u32 g_p2_score;
 extern u16 g_game_frame, g_player_shot_count, g_player_laser_count, g_scroll_line;
-extern u16 g_bomb_entities[];
 extern u8 g_game_frame_ran;
 extern s32 g_replay_position;
 
@@ -585,7 +584,7 @@ int main(int argc, char **argv)
 #endif
         shot_frames += g_player_shot_count != 0;
         laser_frames += g_player_laser_count != 0;
-        if (g_bomb_entities[0] != 0) {
+        if (g_bomb_entities.slots[0].entity.flags.h != 0) {
             ++bomb_frames;
         } else if (bomb_frames) {
             bomb_finished = true;

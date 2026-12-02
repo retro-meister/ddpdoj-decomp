@@ -2,6 +2,7 @@
 #define DDPDOJ_REPLAY_RECORDING_H
 
 #include "player_tables.h"
+#include "player_bomb.h"
 #include "score_cell.h"
 #include "player.h"
 #include "replay.h"
@@ -35,7 +36,7 @@ typedef struct {
     u8 p2_laser_segments[0x20];
     /* 0x2762 */ LaserImpactState p1_laser_impact;
     /* 0x2782 */ LaserImpactState p2_laser_impact;
-    u8 bombs[0x870];
+    PlayerBombPool bombs;
     /* 0x3012 */ u8 other_3012[8];
     u16 laser_bomb_impact_frame;
     PlayerWeaponLevels weapon_levels[2];

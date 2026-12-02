@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "black_label.h"
 #include "common.h"
 #include "player.h"
@@ -6,10 +7,8 @@
 u16 spread_bomb_phase1_template[] = {
     0x4400, 0x1800, 0x1800, 0x1800, 0x1800, 0x0002, 0x0000, 0x0006,
     0x0008, 0x0009, 0x0001,
-#ifdef DDPDOJ_PC
-    /* The original copy reads four zero words from linker padding. */
+    /* The first phase copies four trailing zero words. */
     0, 0, 0, 0,
-#endif
 };
 
 u16 spread_bomb_a_phase1_frames[] = {
@@ -353,14 +352,13 @@ void bomb_afterglow_end(void);
 void bombs_clear(void);
 
 extern u16 g_bomb_afterglow_timer;
-extern u16 g_bomb_entities[];
 extern s16 g_player2[56];
 extern s16 g_player1[56];
 
 void bombs_update(void) {
     u8 *sa5;
 
-    reg_a6 = (u8 *)(g_bomb_entities);
+    reg_a6 = g_bomb_entities.bytes;
     reg_d0.h[0] = ENTITY(reg_a6)->flags.h;
     if ((s16) reg_d0.h[0] >= 0) {
         if (g_bomb_afterglow_timer != 0) {
@@ -469,7 +467,7 @@ void spread_bomb_update(void) {
     switch (ENTITY(reg_a6)->flags.b[0] & 2) { case 0: goto next_1; }
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(spread_bomb_b_phase1_frames);
     ENTITY(reg_a6)->misc.h = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x20) = (u16) reg_tmp.h[0];
+    ((PlayerBombEntity *)reg_a6)->frame_address_lo = (u16) reg_tmp.h[0];
     reg_a0 = (u8 *)sfx_spread_bomb_b;
 next_1:
     reg_call_target = (Fn)(reg_a0);
@@ -480,9 +478,9 @@ next_1:
 next_2:
     vibration_start_pad2(0xC8, 0x64);
 block_a:
-    if (*(u16 *)(reg_a6 + 0x28) != 0) goto block_c;
+    if (((PlayerBombEntity *)reg_a6)->animation.spread.phase != 0) goto block_c;
     reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_tmp.h[0] = ((PlayerBombEntity *)reg_a6)->frame_address_lo;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d1.h[0] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] += *(u16 *)reg_a0;
@@ -502,14 +500,14 @@ block_a:
     reg_d4.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
     sprite_draw_with_bombs_keep();
-    reg_tmp.b[0] = *(u8 *)(reg_a6 + 0x23);
-    *(u8 *)(reg_a6 + 0x23) -= 1;
+    reg_tmp.b[0] = ((PlayerBombEntity *)reg_a6)->frame_wait;
+    ((PlayerBombEntity *)reg_a6)->frame_wait -= 1;
     if ((s32) reg_tmp.b[0] > 0) goto block_rts_2;
-    *(u8 *)(reg_a6 + 0x23) = (u8) *(u8 *)(reg_a6 + 0x22);
+    ((PlayerBombEntity *)reg_a6)->frame_wait = (u8) ((PlayerBombEntity *)reg_a6)->frame_interval;
     if (*(u16 *)reg_a0 == 0xFFFF) goto block_b;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     ENTITY(reg_a6)->misc.h = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x20) = (u16) reg_tmp.h[0];
+    ((PlayerBombEntity *)reg_a6)->frame_address_lo = (u16) reg_tmp.h[0];
 block_rts_2:
     return;
 block_b:
@@ -570,9 +568,9 @@ block_b:
     if (!(ENTITY(reg_a6)->flags.b[0] & 2)) goto block_c;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(spread_bomb_b_phase2_frames);
     ENTITY(reg_a6)->misc.h = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x20) = (u16) reg_tmp.h[0];
+    ((PlayerBombEntity *)reg_a6)->frame_address_lo = (u16) reg_tmp.h[0];
 block_c:
-    if (*(u16 *)(reg_a6 + 0x28) != 1) goto block_e;
+    if (((PlayerBombEntity *)reg_a6)->animation.spread.phase != 1) goto block_e;
     reg_d1.w = 0x40;
     rng_next_bit();
     if (reg_d0.b[0] != 0) goto next_3;
@@ -580,18 +578,18 @@ block_c:
 next_3:
     ENTITY(reg_a6)->x.h += reg_d1.h[0];
     if (g_frame_mod2 != 0) goto block_rts;
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ((PlayerBombEntity *)reg_a6)->frame_offset;
     reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_tmp.h[0] = ((PlayerBombEntity *)reg_a6)->frame_address_lo;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x24);
-    *(u16 *)(reg_a6 + 0x24) -= 4;
+    reg_tmp.h[0] = ((PlayerBombEntity *)reg_a6)->frame_offset;
+    ((PlayerBombEntity *)reg_a6)->frame_offset -= 4;
     if (!((s32) reg_tmp.h[0] < 4)) goto next_4;
-    *(u16 *)(reg_a6 + 0x2A) -= 1;
-    if (*(u16 *)(reg_a6 + 0x2A) == 0) goto block_d;
-    *(u16 *)(reg_a6 + 0x24) = 0x1C;
+    ((PlayerBombEntity *)reg_a6)->animation.spread.cycles_left -= 1;
+    if (((PlayerBombEntity *)reg_a6)->animation.spread.cycles_left == 0) goto block_d;
+    ((PlayerBombEntity *)reg_a6)->frame_offset = 0x1C;
 next_4:
     entity_draw_with_bombs();
     return;
@@ -645,7 +643,7 @@ block_d:
     if (!(ENTITY(reg_a6)->flags.b[0] & 2)) goto block_e;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(spread_bomb_b_phase3_frames);
     ENTITY(reg_a6)->misc.h = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x20) = (u16) reg_tmp.h[0];
+    ((PlayerBombEntity *)reg_a6)->frame_address_lo = (u16) reg_tmp.h[0];
 block_e:
     temp = ENTITY(reg_a6)->flags.b[1];
     if (!(temp & 2)) goto next_5;
@@ -656,7 +654,7 @@ next_5:
     return;
 block_f:
     reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_tmp.h[0] = ((PlayerBombEntity *)reg_a6)->frame_address_lo;
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     ENTITY(reg_a6)->draw.h = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
@@ -668,12 +666,12 @@ block_f:
     if (reg_tmp.w == -1U) goto block_g;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     ENTITY(reg_a6)->misc.h = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a6 + 0x20) = (u16) reg_tmp.h[0];
+    ((PlayerBombEntity *)reg_a6)->frame_address_lo = (u16) reg_tmp.h[0];
     return;
 block_g:
     reg_a0 = (u8 *)((u8 *)g_player1);
     reg_d1.w = 0;
-    reg_a6 = (u8 *)((u8 *)g_bomb_entities);
+    reg_a6 = g_bomb_entities.bytes;
     if (ENTITY(reg_a6)->flags.sb[0] >= 0) goto next_6;
     reg_a0 = (u8 *)((u8 *)g_player2);
     reg_d1.w = 2;
@@ -966,14 +964,14 @@ void laser_bomb_update(arg3)
         if (ENTITY(reg_a6)->flags.b[0] & 2) {
             reg_tmp.w = ARCADE_ADDRESS_ENCODE(laser_bomb_b_base_frames);
             ENTITY(reg_a6)->misc.h = (u16) reg_tmp.h[1];
-            *(u16 *)(reg_a6 + 0x20) = (u16) reg_tmp.h[0];
+            ((PlayerBombEntity *)reg_a6)->frame_address_lo = (u16) reg_tmp.h[0];
             reg_tmp.w = ARCADE_ADDRESS_ENCODE(laser_bomb_b_beam_table);
-            *(u16 *)(reg_a6 + 0x28) = (u16) reg_tmp.h[1];
-            *(u16 *)(reg_a6 + 0x2A) = (u16) reg_tmp.h[0];
+            ((PlayerBombEntity *)reg_a6)->animation.laser.script[0] = (u16) reg_tmp.h[1];
+            ((PlayerBombEntity *)reg_a6)->animation.laser.script[1] = (u16) reg_tmp.h[0];
             reg_tmp.w = ARCADE_ADDRESS_ENCODE(laser_bomb_b_beam_frames);
-            *(u16 *)(reg_a6 + 0x2C) = (u16) reg_tmp.h[1];
+            ((PlayerBombEntity *)reg_a6)->animation.laser.beam_frames[0] = (u16) reg_tmp.h[1];
             var_a3 = reg_tmp.h[0];
-            *(u16 *)(reg_a6 + 0x2E) = var_a3;
+            ((PlayerBombEntity *)reg_a6)->animation.laser.beam_frames[1] = var_a3;
             reg_tmp.w = ARCADE_ADDRESS_ENCODE(laser_bomb_b_tip_frames);
             *(u16 *)(reg_a6 + 0x7FE) = (u16) reg_tmp.h[1];
             var_a2 = (u8 *) reg_tmp.h[0];
@@ -1004,15 +1002,15 @@ void laser_bomb_update(arg3)
     *(u16 *)(reg_a6 + 0x812) = (u16) reg_d0.h[1];
     *(u16 *)(reg_a6 + 0x814) = (u16) reg_d0.h[0];
     *(u16 *)(reg_a6 + 0x844) = (u16) reg_d0.h[0];
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x24);
-    *(u16 *)(reg_a6 + 0x24) -= 4;
+    reg_tmp.h[0] = ((PlayerBombEntity *)reg_a6)->frame_offset;
+    ((PlayerBombEntity *)reg_a6)->frame_offset -= 4;
     if ((s32) reg_tmp.h[0] < 4) {
-        *(u16 *)(reg_a6 + 0x24) = (u16) *(u16 *)(reg_a6 + 0x26);
+        ((PlayerBombEntity *)reg_a6)->frame_offset = (u16) ((PlayerBombEntity *)reg_a6)->restart_offset;
     }
     if (ENTITY(reg_a6)->hp.h == 0) {
-        reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+        reg_d0.h[0] = ((PlayerBombEntity *)reg_a6)->frame_offset;
         reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-        reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+        reg_tmp.h[0] = ((PlayerBombEntity *)reg_a6)->frame_address_lo;
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
         ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
         ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
@@ -1057,8 +1055,8 @@ block_36:
         return;
     }
 block_40:
-    reg_tmp.h[1] = *(u16 *)(reg_a6 + 0x28);
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x2A);
+    reg_tmp.h[1] = ((PlayerBombEntity *)reg_a6)->animation.laser.script[0];
+    reg_tmp.h[0] = ((PlayerBombEntity *)reg_a6)->animation.laser.script[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_tmp.h[1] = *(u16 *)reg_a0;
     reg_tmp.h[0] = *(u16 *)(reg_a0 + 2);
@@ -1079,13 +1077,13 @@ block_40:
         reg_a0 += 2;
         *(u16 *)(reg_a6 + 0x84C) = (u16) *(u16 *)reg_a0;
         reg_a0 += 2;
-        *(u16 *)(reg_a6 + 0x2C) = (u16) *(u16 *)reg_a0;
+        ((PlayerBombEntity *)reg_a6)->animation.laser.beam_frames[0] = (u16) *(u16 *)reg_a0;
         reg_a0 += 2;
-        *(u16 *)(reg_a6 + 0x2E) = (u16) *(u16 *)reg_a0;
+        ((PlayerBombEntity *)reg_a6)->animation.laser.beam_frames[1] = (u16) *(u16 *)reg_a0;
         reg_a0 += 2;
         reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
-        *(u16 *)(reg_a6 + 0x28) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a6 + 0x2A) = (u16) reg_tmp.h[0];
+        ((PlayerBombEntity *)reg_a6)->animation.laser.script[0] = (u16) reg_tmp.h[1];
+        ((PlayerBombEntity *)reg_a6)->animation.laser.script[1] = (u16) reg_tmp.h[0];
         laser_bomb_beam_rebuild();
         goto block_36;
     } else {
@@ -1096,7 +1094,6 @@ block_40:
 }
 extern s32 g_laser_bomb_hit_entity;
 extern u16 g_laser_bomb_hit_position;
-extern u16 g_bomb_entities_1[];
 
 #define W(o) (*(u16 *)(reg_a6 + (o)))
 
@@ -1123,7 +1120,7 @@ next_20:
     reg_a0 += reg_d4.h[0];
     reg_d7.w = 0x28;
     reg_d6.w = 0;
-    reg_a6 = (u8 *) g_bomb_entities_1;
+    reg_a6 = (u8 *)&g_bomb_entities.slots[1];
     reg_a2 = (u8 *) laser_bomb_segment_template;
 loop_40:
     if ((s16) W(0) < 0) goto next_100;
@@ -1208,12 +1205,12 @@ next_190:
 void laser_bomb_beam_draw_fading(void) {
     ArcadeSavedAddress base;
 
-    reg_tmp.h[1] = *(u16 *)(reg_a6 + 0x2C);
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x2E);
+    reg_tmp.h[1] = ((PlayerBombEntity *)reg_a6)->animation.laser.beam_frames[0];
+    reg_tmp.h[0] = ((PlayerBombEntity *)reg_a6)->animation.laser.beam_frames[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     base = (ArcadeSavedAddress)(reg_a0 + *(u16 *)(reg_a6 + 0x80A));
     reg_d7.w = 0x28;
-    reg_a6 = (u8 *)g_bomb_entities_1;
+    reg_a6 = (u8 *)&g_bomb_entities.slots[1];
     reg_a0 = (u8 *)base;
     reg_a2 = (u8 *)laser_bomb_segment_template;
     reg_d6.w = 0;
@@ -1358,7 +1355,7 @@ block_4:
 
 void laser_bomb_beam_rebuild(void) {
     reg_d7.w = 0x28;
-    reg_a1 = (u8 *) g_bomb_entities_1;
+    reg_a1 = (u8 *)&g_bomb_entities.slots[1];
     reg_d6.h[1] = *(u16 *) (reg_a5 + 2);
     reg_d6.h[0] = *(u16 *) (reg_a5 + 4);
     reg_tmp6.h[0] = reg_d6.h[0];
@@ -1377,8 +1374,8 @@ loop_20:
     if ((s16) --reg_d7.h[0] >= 0) goto loop_20;
     goto next_160;
 next_40:
-    reg_tmp.h[1] = *(u16 *) (reg_a6 + 0x2C);
-    reg_tmp.h[0] = *(u16 *) (reg_a6 + 0x2E);
+    reg_tmp.h[1] = ((PlayerBombEntity *)reg_a6)->animation.laser.beam_frames[0];
+    reg_tmp.h[0] = ((PlayerBombEntity *)reg_a6)->animation.laser.beam_frames[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_a0 += *(u16 *) (reg_a6 + 0x80A);
     reg_a2 = (u8 *) laser_bomb_segment_template;
@@ -1458,7 +1455,7 @@ extern u16 g_p2_laser_bomb_active;
 extern u16 g_p1_laser_bomb_active;
 
 void laser_bomb_end(void) {
-    reg_a6 = (u8 *)((s8 *)g_bomb_entities);
+    reg_a6 = g_bomb_entities.bytes;
     if (*(s8 *)reg_a6 >= 0) {
         reg_a0 = ((u8 *)g_player1);
         p1_laser_stop();
@@ -1478,7 +1475,7 @@ void laser_bomb_end(void) {
 void bomb_afterglow_end(void) {
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active) {
-        int second = *(s8 *)g_bomb_entities < 0;
+        int second = g_bomb_entities.slots[0].entity.flags.sb[0] < 0;
         Player *owner = PLAYER(second ? g_player2 : g_player1);
         Player *partner = PLAYER(second ? g_player1 : g_player2);
         if (owner->state.b.invincible == 0xFF) owner->state.b.invincible = 0;
@@ -1504,10 +1501,10 @@ void bombs_clear(void) {
     if (g_p2_combo_at_bomb != 0) {
         p2_chain_reset();
     }
-    reg_d7.w = 0x2C;
+    reg_d7.w = PLAYER_BOMB_SLOTS - 1;
     g_p1_laser_bomb_active = 0;
     g_p2_laser_bomb_active = 0;
-    reg_a0 = (u8 *)(g_bomb_entities);
+    reg_a0 = g_bomb_entities.bytes;
     reg_d0.w = 0;
     ((u8 *)g_player1)[0] &= 0xBF;
     ((u8 *)g_player2)[0] &= 0xBF;

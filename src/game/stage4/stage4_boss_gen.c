@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "common.h"
 #include "black_label.h"
 #include "ps2_text.h"
@@ -698,7 +699,6 @@ s32 vibration_start_pad1();
 s32 vibration_start_pad2();
 extern u16 g_enemy_signal_2;
 extern u16 g_enemy_signal_0;
-extern u16 g_bomb_entities[];
 
 void stage4_heavy_cannon(void) {
     s16 saved_x;
@@ -1064,7 +1064,7 @@ next_720:
     heavy_cannon_part2_remove();
     *(u16 *)(reg_a5 + 0x2E) = 0;
 next_740:
-    if (*(s16 *)g_bomb_entities == 0) goto block_e;
+    if (g_bomb_entities.slots[0].entity.flags.sh == 0) goto block_e;
     *(u16 *)(reg_a5 + 0x2E) = 0;
     goto block_e;
 block_b:

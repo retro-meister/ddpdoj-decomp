@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "fade.h"
 #include "bullet_preset.h"
 #include "common.h"
@@ -112,7 +113,6 @@ extern u16 g_bullet_limit_raised_3[];
 extern u16 g_bullets_clear_request[];
 extern u8 *D_00299770[];
 extern u16 g_side_scroll_step[];
-extern u16 g_bomb_entities[24];
 
 #define SLOT_PHASE MAIN_OR_DEATH_LABEL(D_00299762[0], *(u16 *)(g_bullets + 0x10682))
 #ifdef DDPDOJ_PC
@@ -249,7 +249,7 @@ void bullets_update_loop(void) {
     goto loop_10;
 
 L_bom_bui:
-    reg_d1.h[0] = *(u16 *)((u8 *)g_bomb_entities);
+    reg_d1.h[0] = *(u16 *)g_bomb_entities.bytes;
     if ((reg_d1.h[0] != 0) && (reg_d1.w & 1) && (0 <= (s64)(s16)g_boss_present_as_u16)) {
         goto block_12;
     }
@@ -272,7 +272,7 @@ loop_10:
         goto block_9;
     }
     g_bullets_alive[0] += 1;
-    reg_d1.h[0] = *(u16 *)((u8 *)g_bomb_entities);
+    reg_d1.h[0] = *(u16 *)g_bomb_entities.bytes;
     if ((s16)(reg_d1.h[0] |= (s16)g_boss_present_as_u16) < 0) {
         goto L_bom_bui;
     }

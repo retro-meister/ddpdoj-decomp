@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "common.h"
 #include "sprite_queue.h" /* Queue offsets depend on DEATH_LABEL. */
 #include "player.h"
@@ -217,7 +218,6 @@ extern struct SparkBombSetup spark_setup_bomb_2;
 #ifndef DDPDOJ_PC
 extern u8 D_00250D88[];
 #endif
-extern u16 g_bomb_entities[24];
 
 void sparks_spawn_for_bomb(void) {
 #ifndef DDPDOJ_PC
@@ -252,7 +252,7 @@ void sparks_spawn_for_bomb(void) {
     reg_d7.h[0] = 0xFFFF;
     reg_a0 = (u8 *)g_sparks;
     reg_d0.w = 0;
-    if (!(((u8 *)g_bomb_entities)[0] & 0x80)) {
+    if (!(g_bomb_entities.slots[0].entity.flags.b[0] & 0x80)) {
         sparks_spawn_limited();
         return;
     }
@@ -590,7 +590,7 @@ void spark_velocity_spread(void) {
         reg_d0.h[0] = *(u16 *)reg_a2;
     } else {
         reg_d3.h[0] = 2;
-        if (((u8 *)g_bomb_entities)[0] & 0x80) {
+        if (g_bomb_entities.slots[0].entity.flags.b[0] & 0x80) {
             reg_d3.h[0] = 3;
         }
         (*(u8 *)((u8 *)(reg_a0) + (-0x12))) = (u8) reg_d3.b[0];

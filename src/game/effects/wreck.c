@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "player_tables.h"
 #include "common.h"
 #include "item_pool.h"
@@ -96,7 +97,6 @@ extern u8 g_sparks[2048];
 extern u8 g_sparks_second_half[];
 extern u16 g_debris[];
 extern u8 g_explosions[4480];
-extern u16 g_bomb_entities[];
 extern u8 g_p2_laser_segments[32];
 extern u8 g_p1_laser_segments[32];
 extern s16 g_player2[];
@@ -165,7 +165,7 @@ void startup_pointers_store_a(void) {
     STORE_ARCADE_ADDRESS(continue_player2.countdown_digit, &g_continue_panels[1].countdown_digit);
     STORE_ARCADE_ADDRESS(player_starts[0].lives, &(*(u32 *)&g_p1_lives));
     STORE_ARCADE_ADDRESS(player_starts[1].lives, &(*(u32 *)&g_p2_lives));
-    STORE_POINTER(debug_list_views[0].entries, g_bomb_entities);
+    STORE_POINTER(debug_list_views[0].entries, g_bomb_entities.bytes);
     STORE_POINTER(debug_list_views[1].entries, ((u16 *)g_player1));
     STORE_POINTER(debug_list_views[2].entries, ((u16 *)g_player2));
     STORE_POINTER(debug_list_views[3].entries, ((u16 *)g_p1_options.active.bytes));

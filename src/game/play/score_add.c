@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "text_layer.h"
 #include "replay_recording.h"
 #include "replay.h"
@@ -63,11 +64,10 @@ extern s32 g_p1_score_pending;
 extern s32 g_p2_score_pending;
 extern s32 g_p2_extend_table;
 extern u8 g_boss_present_b1;
-extern u16 g_bomb_entities[];
 
 void score_add_no_chain(void) {
     if (!(ENTITY(reg_a6)->flags.b[1] & 2)) {
-        if ((g_boss_present_b1 & 4) && (reg_d2.h[0] = g_bomb_entities[0], ((s16) reg_d2.h[0] < 0)) && (reg_d2.w & 1) && (reg_d0.w = 1, ((s8) reg_d2.b[0] >= 0))) {
+        if ((g_boss_present_b1 & 4) && (reg_d2.h[0] = g_bomb_entities.slots[0].entity.flags.h, ((s16) reg_d2.h[0] < 0)) && (reg_d2.w & 1) && (reg_d0.w = 1, ((s8) reg_d2.b[0] >= 0))) {
             if (reg_d1.w & 0x10) {
                 reg_d0.h[0] += g_p1_hyper_active;
                 p1_boss_hit_chain();
@@ -265,7 +265,7 @@ void p1_laser_hit(void) {
     reg_d2.h[0] = PLAYER(((u8 *)g_player1))->ship_type.h;
     reg_a0 = (u8 *)laser_hit_step_by_ship;
     g_p1_laser_hit_step = (reg_d2.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d2.h[0] & ~1)) : *(u16 *)reg_a0;
-    reg_d2.h[0] = g_bomb_entities[0];
+    reg_d2.h[0] = g_bomb_entities.slots[0].entity.flags.h;
     if ((s16) reg_d2.h[0] >= 0) {
         goto next_1;
     }
@@ -373,7 +373,7 @@ void p2_laser_hit(void) {
     reg_d2.h[0] = PLAYER(((u8 *)g_player2))->ship_type.h;
     reg_a0 = (u8 *)laser_hit_step_by_ship;
     g_p1_laser_hit_step = (reg_d2.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d2.h[0] & ~1)) : *(u16 *)reg_a0;
-    reg_d2.h[0] = g_bomb_entities[0];
+    reg_d2.h[0] = g_bomb_entities.slots[0].entity.flags.h;
     if ((s16) reg_d2.h[0] >= 0) {
         goto next_1;
     }
@@ -691,7 +691,7 @@ void p1_boss_hit(void) {
         return;
     }
     reg_d3.w = reg_d0.w;
-    if ((((s16 *)g_bomb_entities)[0] >= 0) && (g_p1_combo_timer == 0)) {
+    if ((g_bomb_entities.slots[0].entity.flags.sh >= 0) && (g_p1_combo_timer == 0)) {
         reg_d0.w = 0;
         g_p1_combo_timer = 0xA;
         reg_d2.w = 8;
@@ -824,7 +824,7 @@ void p1_boss_hit_chain(void) {
 
 void p1_boss_hit_late_phase(void) {
     reg_d3.w = reg_d0.w;
-    if (((s16 *)g_bomb_entities)[0] < 0) {
+    if (g_bomb_entities.slots[0].entity.flags.sh < 0) {
         p1_boss_hits_continue();
         return;
     }
@@ -927,7 +927,7 @@ void p2_boss_hit(void) {
         return;
     }
     reg_d3.w = reg_d0.w;
-    if ((((s16 *)g_bomb_entities)[0] >= 0) && (g_p2_combo_timer == 0)) {
+    if ((g_bomb_entities.slots[0].entity.flags.sh >= 0) && (g_p2_combo_timer == 0)) {
         reg_d0.w = 0;
         g_p2_combo_timer = 0xA;
         reg_d2.w = 8;
@@ -1031,7 +1031,7 @@ void p2_boss_hit(void) {
 
 void p2_boss_hit_late_phase(void) {
     reg_d3.w = reg_d0.w;
-    if (((s16 *)g_bomb_entities)[0] < 0) {
+    if (g_bomb_entities.slots[0].entity.flags.sh < 0) {
         p2_boss_hits_continue();
         return;
     }

@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "common.h"
 #include "black_label.h"
 #ifdef DDPDOJ_PC
@@ -1333,10 +1334,9 @@ void bullets_hold_timer_tick(void) {
     }
 }
 
-extern u16 D_0029CEBA[];
 
 void boss_kill_counter_clamp(void) {
-    u16 *counter = (u16 *) &D_0029CEBA[0];
+    u16 *counter = &g_bomb_entities.slots[0].entity.move.h;
 
     if (*counter >= 0x14) {
         *counter = 0x14;

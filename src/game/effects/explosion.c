@@ -1,3 +1,4 @@
+#include "player_bomb.h"
 #include "player.h"
 #include "common.h"
 #include "black_label.h"
@@ -235,7 +236,6 @@ extern u16 g_game_frame;
 extern u8 g_explosions[];
 extern u16 g_explosion_count[];
 extern u16 g_side_scroll_step[];
-extern u16 g_bomb_entities[24];
 
 void explosions_update(void) {
     u16 x_save;
@@ -397,7 +397,7 @@ block_anim:
     EXPLOSION(reg_a6)->frames[0] = reg_tmp.h[1];
     EXPLOSION(reg_a6)->frames[1] = reg_tmp.h[0];
 block_disp:
-    reg_a0 = (u8 *)((u8 *)g_bomb_entities);
+    reg_a0 = g_bomb_entities.bytes;
     if (!(0 > *(s16 *)reg_a0)) goto block_draw;
     reg_d0.h[0] = g_game_frame;
     reg_d0.h[0] &= 1;
