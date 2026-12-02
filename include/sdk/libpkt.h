@@ -2,21 +2,22 @@
 #define DDPDOJ_SDK_LIBPKT_H
 
 #include "types.h"
+#include "layout_check.h"
 
 typedef struct {
-#ifdef DDPDOJ_PC
-    u8 *base;
     u8 *cursor;
+    u8 *base;
+    u8 *dma_tag;
     u8 *open_tag;
-#else
-    u32 words[4];
-#endif
 } sceGifPacket;
+
+LAYOUT_ASSERT(sizeof(sceGifPacket) == 4 * sizeof(void *), "GIF packet descriptor size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(sceGifPacket, open_tag) == 3 * sizeof(void *), "GIF tag pointer offset");
 
 void sceGifPkInit(sceGifPacket *packet, void *base);
 void sceGifPkReset(sceGifPacket *packet);
-void sceGifPkTerminate(sceGifPacket *packet);
-s32 sceGifPkSize(sceGifPacket *packet);
+void *sceGifPkTerminate(sceGifPacket *packet);
+u32 sceGifPkSize(sceGifPacket *packet);
 void sceGifPkAddGsData(sceGifPacket *packet, u64 data, ...);
 void sceGifPkOpenGifTag(sceGifPacket *packet, unsigned __int128 tag);
 void sceGifPkCloseGifTag(sceGifPacket *packet);

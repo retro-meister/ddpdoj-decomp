@@ -21,17 +21,26 @@ void sceGifPkInit(sceGifPacket *packet, void *base)
 void sceGifPkReset(sceGifPacket *packet)
 {
     packet->cursor = packet->base;
+    packet->dma_tag = NULL;
     packet->open_tag = NULL;
 }
 
-void sceGifPkTerminate(sceGifPacket *packet)
+void *sceGifPkTerminate(sceGifPacket *packet)
 {
     align_packet(packet);
+    if (packet->dma_tag) {
+        u32 tag;
+        memcpy(&tag, packet->dma_tag, sizeof(tag));
+        tag += (u32)((packet->cursor - packet->dma_tag) / 16 - 1);
+        memcpy(packet->dma_tag, &tag, sizeof(tag));
+        packet->dma_tag = NULL;
+    }
+    return packet->cursor;
 }
 
-s32 sceGifPkSize(sceGifPacket *packet)
+u32 sceGifPkSize(sceGifPacket *packet)
 {
-    return (s32)((packet->cursor - packet->base) / 16);
+    return (u32)((packet->cursor - packet->base) / 16);
 }
 
 void sceGifPkAddGsData(sceGifPacket *packet, u64 data, ...)

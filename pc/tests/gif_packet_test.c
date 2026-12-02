@@ -112,5 +112,15 @@ int main(void)
         fputs("Gallery GIF packet padding or reset is incorrect\n", stderr);
         return 1;
     }
+    sceGifPkReset(&packet);
+    packet.dma_tag = packet.cursor;
+    sceGifPkAddGsData(&packet, 0x70000000);
+    sceGifPkAddGsData(&packet, 0);
+    sceGifPkAddGsData(&packet, 42);
+    if (sceGifPkTerminate(&packet) != buffer + 4 || buffer[0] != 0x70000001 ||
+        buffer[2] != 42 || buffer[3] != 0 || packet.dma_tag != NULL) {
+        fputs("DMA tag length or packet end is incorrect\n", stderr);
+        return 1;
+    }
     return 0;
 }
