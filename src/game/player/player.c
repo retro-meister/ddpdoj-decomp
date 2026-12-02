@@ -345,8 +345,6 @@ extern u16 g_p2_maximum_level;
 extern u16 g_p1_maximum_level;
 extern u16 g_laser_bomb_impact_frame;
 extern u16 g_bomb_entities[];
-extern u8 D_0029D710[];
-extern u8 D_0029D730[];
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
 extern u8 g_p2_laser_entities[];
@@ -477,8 +475,8 @@ void players_clear(void) {
     } while (var_t0_3 < 0x20);
     var_t0_4 = 0;
     do {
-        temp_a2_5 = (u8 *)(D_0029D730 + var_t0_4);
-        temp_a3_4 = (u8 *)(D_0029D710 + var_t0_4);
+        temp_a2_5 = (u8 *)((u8 *)&g_p1_laser_impact + var_t0_4);
+        temp_a3_4 = (u8 *)((u8 *)&g_p2_laser_impact + var_t0_4);
         (*(s8 *)((u8 *)(temp_a2_5) + (0))) = 0;
         var_t0_4 += 8;
         (*(s8 *)((u8 *)(temp_a3_4) + (0))) = 0;
@@ -3266,8 +3264,8 @@ u8 g_p2_laser_entities[1296];
 #endif
 u8 g_p1_laser_segments[32];
 u8 g_p2_laser_segments[32];
-u8 D_0029D730[32];
-u8 D_0029D710[32];
+LaserImpactState g_p1_laser_impact __attribute__((aligned(16)));
+LaserImpactState g_p2_laser_impact __attribute__((aligned(16)));
 #ifdef DDPDOJ_PC
 _Alignas(16) u16 g_bomb_entities[1080];
 #else
@@ -3278,6 +3276,9 @@ PlayerAfterimageStorage g_player_afterimages __attribute__((aligned(16)));
 
 #ifdef DDPDOJ_PC
 #include <stddef.h>
+_Static_assert(sizeof(LaserImpactEntity) == 0x20, "laser impact entity size");
+_Static_assert(offsetof(LaserImpactEntity, frames) == 0x12, "laser impact animation address");
+_Static_assert(offsetof(LaserImpactEntity, palette) == 0x1c, "laser impact palette offset");
 _Static_assert(sizeof(MaximumBonus) == 0x10, "maximum bonus size");
 _Static_assert(offsetof(MaximumBonus, value_digits) == 4, "maximum value digits offset");
 _Static_assert(offsetof(MaximumBonus, count) == 12, "maximum count offset");

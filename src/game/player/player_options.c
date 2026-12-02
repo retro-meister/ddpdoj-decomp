@@ -1,3 +1,4 @@
+#include "player_tables.h"
 #include "common.h"
 #include "player_palette.h"
 #include "black_label.h"
@@ -264,14 +265,13 @@ void option_setup_from_template(void) {
     reg_a1 += 2;
 }
 
-extern u8 D_0029D730[];
 extern u8 g_p1_options[80];
 extern s16 g_player1[56];
 
 void p1_options_update(void) {
     reg_a6 = (u8 *)((s16 *)g_p1_options);
     reg_a4 = (u8 *)((s32 *)g_player1);
-    reg_a2 = (u8 *)((s32 *)D_0029D730);
+    reg_a2 = (u8 *)&g_p1_laser_impact;
     reg_d7.w = 1;
     if (*(s16 *)reg_a6 < 0) {
         options_update();
@@ -281,14 +281,13 @@ void p1_options_update(void) {
     p2_options_update();
 }
 
-extern u8 D_0029D710[];
 extern u8 g_p2_options[];
 extern s16 g_player2[56];
 
 void p2_options_update(void) {
     reg_a6 = (u8 *)((s16 *)g_p2_options);
     reg_a4 = (u8 *)((s32 *)g_player2);
-    reg_a2 = (u8 *)((s32 *)D_0029D710);
+    reg_a2 = (u8 *)&g_p2_laser_impact;
     if (*(s16 *)reg_a6 < 0) {
         options_update();
     }
@@ -311,7 +310,6 @@ s32 player_option_delay_clear();
 extern u8 g_game_frame_ran;
 extern s32 g_replay_position;
 extern u8 g_replay_mode;
-extern u8 D_0029D710[];
 
 void options_update(void) {
     u32 temp;
@@ -322,7 +320,7 @@ void options_update(void) {
 loop_10:
     reg_a6 = (u8 *)g_p2_options;
     reg_a4 = (u8 *)((u8 *)g_player2);
-    reg_a2 = (u8 *)D_0029D710;
+    reg_a2 = (u8 *)&g_p2_laser_impact;
     if (*(s16 *)reg_a6 < 0) goto next_20;
     return;
 next_20:
@@ -1061,7 +1059,6 @@ extern u16 option_sprites_b_tables[2];
 extern u16 option_strong_sprites_b_tables[2];
 extern u16 g_p2_laser_stop_y;
 extern u16 g_p1_laser_stop_y;
-extern u8 D_0029D730[];
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
 extern u8 g_p2_laser_entities[];
@@ -1077,13 +1074,13 @@ void options_laser_fire(void) {
     }
     reg_a0 = (u8 *)&g_p1_laser_stop_y;
     reg_a1 = (u8 *)g_p1_laser_entities;
-    reg_a2 = (u8 *)D_0029D730;
+    reg_a2 = (u8 *)&g_p1_laser_impact;
     reg_a3 = (u8 *)g_p1_laser_segments;
     reg_d4.h[0] = PLAYER(((s32 *)g_player1))->moved_y.h;
     if (reg_d7.h[0] != 0) goto next_10;
     reg_a0 = (u8 *)&g_p2_laser_stop_y;
     reg_a1 = (u8 *)g_p2_laser_entities;
-    reg_a2 = (u8 *)D_0029D710;
+    reg_a2 = (u8 *)&g_p2_laser_impact;
     reg_a3 = (u8 *)g_p2_laser_segments;
     reg_d4.h[0] = PLAYER(((u8 *)g_player2))->moved_y.h;
 next_10:
@@ -1095,9 +1092,9 @@ next_10:
     *(u16 *)(reg_a3 + 4) = reg_d0.h[0];
     if (reg_a3[1] & 0x10) goto next_30;
     if (*(u16 *)(reg_a3 + 0xC) != 0) goto next_40;
-    if (*(u16 *)(reg_a2 + 0x16) == 0) goto next_20;
-    *(u16 *)(reg_a2 + 0x16) -= 1;
-    if (*(u16 *)(reg_a2 + 0x16) != 0) goto next_60;
+    if (((LaserImpactEntity *)reg_a2)->linger_frames == 0) goto next_20;
+    ((LaserImpactEntity *)reg_a2)->linger_frames -= 1;
+    if (((LaserImpactEntity *)reg_a2)->linger_frames != 0) goto next_60;
 next_20:
     *(u16 *)(reg_a3 + 6) += 0x800;
     reg_tmp.b[0] = ENTITY(reg_a6)->flags.b[0];

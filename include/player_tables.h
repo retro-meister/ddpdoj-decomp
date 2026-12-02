@@ -22,6 +22,27 @@ typedef struct {
     PackedGameAddress frames;
 } LaserImpactStyle;
 
+typedef struct {
+    u16 flags;
+    u16 y;
+    u16 x;
+    LaserImpactFrame display;
+    u16 frame_offset;
+    PackedGameAddress frames;
+    u16 linger_frames;
+    u16 restart_offset;
+    /* 0x1A */ u16 other_1A;
+    u8 palette;
+    /* 0x1D */ u8 other_1D[3];
+} LaserImpactEntity;
+
+typedef union {
+    LaserImpactEntity entity;
+    u8 bytes[sizeof(LaserImpactEntity)];
+} LaserImpactState;
+
+extern LaserImpactState g_p1_laser_impact;
+extern LaserImpactState g_p2_laser_impact;
 extern LaserImpactAnimation laser_impact_animations[16];
 extern LaserImpactStyle laser_impact_styles[4][5];
 

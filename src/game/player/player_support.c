@@ -90,7 +90,6 @@ extern u8 *reg_save_a2;
 extern u8 *reg_save_a1;
 extern ArcadeSavedAddress reg_save_a0;
 extern u16 g_p1_hyper_active;
-extern u8 D_0029D730[];
 extern u8 g_p1_laser_segments[];
 extern u8 g_p1_laser_entities[];
 extern u8 g_p1_options[];
@@ -121,7 +120,7 @@ void p1_laser_clear(void) {
     reg_call_target();
     reg_a6 = (u8 *)g_p1_laser_entities;
     reg_a0 = (u8 *)g_p1_laser_segments;
-    reg_a1 = (u8 *)D_0029D730;
+    reg_a1 = (u8 *)&g_p1_laser_impact;
     reg_a2 = (u8 *)g_p1_options;
     laser_entities_clear();
 }
@@ -135,7 +134,6 @@ void p2_laser_stop(void) {
 }
 
 extern u16 g_p2_hyper_active;
-extern u8 D_0029D710[];
 extern u8 g_p2_laser_segments[];
 extern u8 g_p2_laser_entities[];
 extern u8 g_p2_options[];
@@ -166,7 +164,7 @@ void p2_laser_clear(void) {
     reg_call_target();
     reg_a6 = (u8 *)g_p2_laser_entities;
     reg_a0 = (u8 *)g_p2_laser_segments;
-    reg_a1 = (u8 *)D_0029D710;
+    reg_a1 = (u8 *)&g_p2_laser_impact;
     reg_a2 = (u8 *)g_p2_options;
     laser_entities_clear();
 }

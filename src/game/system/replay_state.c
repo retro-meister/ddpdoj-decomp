@@ -1376,8 +1376,6 @@ extern s32 g_p2_afterimage_positions[], g_p2_afterimage_sprites[];
 #define REPLAY_TRAIL(side, kind) g_##side##_afterimage_##kind
 #endif
 extern u16 g_bomb_entities[24];
-extern u8 D_0029D710[];
-extern u8 D_0029D730[];
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
 extern u8 g_p2_laser_entities[];
@@ -1456,8 +1454,8 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
         buf->p2_laser_segments[i] = g_p2_laser_segments[i];
     }
     for (i = 0; i < 0x20; i++) {
-        buf->other_2762[i] = D_0029D730[i];
-        buf->other_2782[i] = D_0029D710[i];
+        buf->p1_laser_impact.bytes[i] = g_p1_laser_impact.bytes[i];
+        buf->p2_laser_impact.bytes[i] = g_p2_laser_impact.bytes[i];
     }
     for (i = 0; i < 0x870; i++) {
         buf->bombs[i] = ((u8 *)g_bomb_entities)[i];
@@ -1945,8 +1943,8 @@ void replay_snapshot_load(u8 *p) {
         g_p2_laser_segments[i] = p[0x2742 + i];
     }
     for (i = 0; i < 0x20; i++) {
-        D_0029D730[i] = p[0x2762 + i];
-        D_0029D710[i] = p[0x2782 + i];
+        g_p1_laser_impact.bytes[i] = ((ReplaySnapshot *)p)->p1_laser_impact.bytes[i];
+        g_p2_laser_impact.bytes[i] = ((ReplaySnapshot *)p)->p2_laser_impact.bytes[i];
     }
     for (i = 0; i < 0x870; i++) {
         ((u8 *)g_bomb_entities)[i] = p[0x27A2 + i];
