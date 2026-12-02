@@ -1,82 +1,65 @@
+#include "system.h"
+#include "gfx.h"
+#include "arcade_sprite.h"
 #include "palette.h"
 #include "layout_check.h"
 #include "game_address.h"
 #include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
-#ifdef DDPDOJ_PC
-#include "pc_replay_storage.h"
-#endif
 #include "task.h"
 
 #ifdef DDPDOJ_PC
 #include "game_loop.h"
+#include "pc_replay_storage.h"
 #include <stdio.h>
 #include <string.h>
-#define FRAME_ROUTINE(name) void name(void)
-void wallpaper_load(s32 index, u16 *source);
-extern u16 g_menu_wallpapers_1[];
 static u32 boot_phase;
-#else
-s32 memalign();
-s32 memset();
-s32 printf();
-#define FRAME_ROUTINE(name) s32 name()
-s32 wallpaper_load();
-extern u8 g_menu_wallpapers_1[];
 #endif
 
-FRAME_ROUTINE(layers_reset);
-FRAME_ROUTINE(layers_clear_all);
-FRAME_ROUTINE(coin_init);
-FRAME_ROUTINE(frame_counters_init);
-FRAME_ROUTINE(frame_counters_advance);
-FRAME_ROUTINE(game_init);
-FRAME_ROUTINE(ending_state_clear);
-FRAME_ROUTINE(attract_demo_state_clear);
-FRAME_ROUTINE(fades_reset);
-FRAME_ROUTINE(fades_update);
-FRAME_ROUTINE(players_clear);
-FRAME_ROUTINE(input_clear);
-FRAME_ROUTINE(input_update_pressed);
-FRAME_ROUTINE(pointer_tables_init);
-FRAME_ROUTINE(sound_init);
-FRAME_ROUTINE(sound_unused);
-FRAME_ROUTINE(checked_pointers_store);
-FRAME_ROUTINE(sprite_lists_reset);
-FRAME_ROUTINE(sprite_lists_build);
-FRAME_ROUTINE(palettes_init);
-FRAME_ROUTINE(hud_setup);
-FRAME_ROUTINE(rankings_set_defaults);
-FRAME_ROUTINE(scores_reset);
-FRAME_ROUTINE(display_control_init);
-FRAME_ROUTINE(display_control_bit_0_on);
-FRAME_ROUTINE(display_control_unused);
-FRAME_ROUTINE(zoom_init);
-FRAME_ROUTINE(test_mode_init);
-FRAME_ROUTINE(settings_reset);
-FRAME_ROUTINE(collision_reset);
-FRAME_ROUTINE(slowdown_init);
-FRAME_ROUTINE(slowdown_update);
-FRAME_ROUTINE(startup_pointers_store_a);
-FRAME_ROUTINE(startup_pointers_store_b);
-FRAME_ROUTINE(font_load_async);
-FRAME_ROUTINE(sys_start);
-FRAME_ROUTINE(sys_begin_frame);
-FRAME_ROUTINE(sys_end_frame);
-FRAME_ROUTINE(stage_load_step);
-FRAME_ROUTINE(text_layer_clear_edge_top);
-FRAME_ROUTINE(text_layer_clear_edge_bottom);
-FRAME_ROUTINE(arcade_sprite_init);
-FRAME_ROUTINE(sprite_header_load_async);
-FRAME_ROUTINE(sprite_pixels_load_async);
-FRAME_ROUTINE(sim_rules_set_defaults);
-FRAME_ROUTINE(pause_update);
-FRAME_ROUTINE(disc_notice_begin);
-FRAME_ROUTINE(disc_notice_end);
-FRAME_ROUTINE(replay_slot_infos_clear);
-FRAME_ROUTINE(replay_begin_pending);
-#undef FRAME_ROUTINE
+extern u16 g_menu_wallpapers_1[];
+
+void layers_reset(void);
+void layers_clear_all(void);
+void coin_init(void);
+void frame_counters_init(void);
+void frame_counters_advance(void);
+void game_init(void);
+void ending_state_clear(void);
+void attract_demo_state_clear(void);
+void fades_reset(void);
+void fades_update(void);
+void players_clear(void);
+void input_clear(void);
+void input_update_pressed(void);
+void pointer_tables_init(void);
+void sound_init(void);
+void sound_unused(void);
+void checked_pointers_store(void);
+void sprite_lists_reset(void);
+void sprite_lists_build(void);
+void palettes_init(void);
+void hud_setup(void);
+void rankings_set_defaults(void);
+void scores_reset(void);
+void display_control_init(void);
+void display_control_bit_0_on(void);
+void display_control_unused(void);
+void zoom_init(void);
+void test_mode_init(void);
+void settings_reset(void);
+void collision_reset(void);
+void slowdown_init(void);
+void slowdown_update(void);
+void startup_pointers_store_a(void);
+void startup_pointers_store_b(void);
+void font_load_async(void);
+void sim_rules_set_defaults(void);
+void pause_update(void);
+void disc_notice_begin(void);
+void disc_notice_end(void);
+void replay_slot_infos_clear(void);
+void replay_begin_pending(void);
 
 extern u8 text_palette_0[];
 extern u8 text_palette_1[];
@@ -204,7 +187,7 @@ void game_main(void) {
     task_start();
     *(s16 *)(reg_a0 + 4) = 0x11;
 #ifndef DDPDOJ_PC
-    printf("memory[%x]\n", memalign(0x40, 0x10));
+    printf("memory[%x]\n", (u32)memalign(0x40, 0x10));
 #endif
     g_cd_async_state = 0;
 #ifdef DDPDOJ_PC
