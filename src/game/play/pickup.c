@@ -7,15 +7,7 @@
 #include "common.h"
 #include "pickups.h"
 #include "pickup_effect.h"
-#ifdef DDPDOJ_PC
 #include "arcade_gameplay.h"
-#else
-void bullet_fire256_direct(void);
-s32 entity_draw_with_special_items();
-s32 rng_next_bit();
-s32 sprite_draw_with_special_items();
-s32 velocity_from_direction();
-#endif
 #include "layers.h"
 #include "entity.h"
 #include "sdk/ps2sdk.h"
@@ -54,20 +46,22 @@ extern u16 g_bullet_count;
 
 #ifdef DDPDOJ_PC
 void pickup_draw_alternating(void) {
-    u16 arg0;
+    u16 frame;
 #else
-void pickup_draw_alternating(u16 arg0) {
-    extern void entity_draw_with_special_items(u16);
+/* Retail callers leave a0 in place on the path that skips the frame check. */
+void pickup_draw_alternating(frame)
+u32 frame;
+{
 #endif
     if (g_bullet_count >= GAME_RULE(0x34, 60)) {
         reg_d0.w = 1;
         reg_d0.h[0] &= reg_d7.h[0];
-        arg0 = g_frame_mod2;
-        if (arg0 == reg_d0.h[0]) {
+        frame = g_frame_mod2;
+        if (frame == reg_d0.h[0]) {
             return;
         }
     }
-    ARCADE_REGISTER_CALL(entity_draw_with_special_items, arg0);
+    ARCADE_REGISTER_CALL(entity_draw_with_special_items, frame);
 }
 
 
@@ -534,7 +528,6 @@ void pickup_collect_score_item() {
 
 
 void score_pickup_kind0(void) {
-    void pickup_draw_alternating(void);
     if ((u16)(reg_d1.h[0] &= 0x1800) != 0) {
         pickup_collect_score_item();
         return;
@@ -728,9 +721,6 @@ next_1:
 
 
 void score_pickup_air_star_medium(void) {
-#ifndef DDPDOJ_PC
-    s32 pickup_draw_alternating();
-#endif
     u32 temp_v0;
 
     temp_v0 = reg_d1.h[0] & 0x1800;
@@ -760,9 +750,6 @@ void score_pickup_air_star_medium(void) {
 
 
 void score_pickup_air_star_large(void) {
-#ifndef DDPDOJ_PC
-    s32 pickup_draw_alternating();
-#endif
     u32 temp_v0;
 
     temp_v0 = reg_d1.h[0] & 0x1800;
@@ -792,9 +779,6 @@ void score_pickup_air_star_large(void) {
 
 
 void score_pickup_air_star_huge(void) {
-#ifndef DDPDOJ_PC
-    s32 pickup_draw_alternating();
-#endif
     u32 temp_v0;
 
     temp_v0 = reg_d1.h[0] & 0x1800;

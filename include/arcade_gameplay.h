@@ -33,7 +33,7 @@ void enemy_remove(ARCADE_REGISTER_ARGS);
 void enemy_variant_offset_c_get(void);
 void entity_draw_with_bullets(void);
 void entity_draw_with_players(void);
-void entity_draw_with_special_items(void);
+void entity_draw_with_special_items(ARCADE_REGISTER_ARGS);
 void entity_velocity(void);
 void hyper_ready_mark_draw(u16 player_flags);
 void item_release(void);
