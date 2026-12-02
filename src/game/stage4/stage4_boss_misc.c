@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_preset.h"
 #include "common.h"
 #include "black_label.h"
@@ -218,7 +219,6 @@ extern u16 g_enemy_signal_9;
 extern u16 g_enemy_signal_8;
 extern Field16 g_enemy_signal_6;
 extern u16 g_enemies_stopped;
-extern u16 g_side_scroll_step[];
 extern u16 *reg_a4_as_u16_p;
 
 void stage4_boss_cutter(void) {
@@ -302,7 +302,7 @@ next_130:
     reg_d2.h[0] = (s16) reg_d2.h[0] * 8;
     reg_d3.h[0] = (s16) reg_d3.h[0] * 8;
     if (STAGE4_CUTTER(reg_a5)->released != 1) goto next_140;
-    reg_d0.h[0] = g_side_scroll_step[0];
+    reg_d0.h[0] = g_ground_state.scroll_step;
     ENTITY(reg_a6)[1].hit_y_minus.h -= reg_d0.h[0];
     reg_d2.h[0] += ENTITY(reg_a6)[1].hit_y_plus.h;
     reg_d3.h[0] += ENTITY(reg_a6)[1].hit_y_minus.h;

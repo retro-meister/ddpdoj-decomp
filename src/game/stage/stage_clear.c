@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "sprite_palette_data.h"
 #include "player.h"
@@ -589,8 +590,6 @@ extern u16 g_p2_stage_stars_large;
 extern u16 g_p1_stage_stars_small;
 extern u16 g_p1_stage_stars_large;
 extern s8 g_menu_pad;
-extern u16 g_side_scroll_x[];
-extern u16 g_side_scroll_step[];
 
 #ifdef DEATH_LABEL
 s32 hyper_ready_displays_reset();
@@ -633,8 +632,8 @@ void stage_clear_screen_update(void) {
         g_stage_clear_flags.b[1] |= 2;
         reg_d0.w = 0;
         t5 = reg_d0.h[0];
-        g_side_scroll_x[0] = t5;
-        g_side_scroll_step[0] = t5;
+        g_ground_state.side_x = t5;
+        g_ground_state.scroll_step = t5;
         reg_a0 = (u8 *)(name_entry_and_tally_colors);
         reg_d0.h[0] = 0x11;
         sprite_palette_load();

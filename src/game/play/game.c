@@ -11,8 +11,6 @@
 #include "pc_enemy_animation.h"
 #endif
 
-extern u8 g_player_slots[];
-extern u8 g_player_slot2[];
 #include "enemy.h"
 #include "task.h"
 #include "entity.h"
@@ -141,9 +139,9 @@ extern u16 g_two_player_state;
 extern u16 g_two_player_game;
 
 void game_players_count(void) {
-    reg_a2 = (u8 *)g_player_slots;
+    reg_a2 = (u8 *)g_player_slots.pair.players;
     g_two_player_game = 0;
-    reg_a3 = (u8 *)g_player_slot2;
+    reg_a3 = (u8 *)&g_player_slots.pair.players[1];
     reg_d0.h[1] = PLAYER_SLOT(reg_a2)->ship_task[0];
     reg_d0.h[0] = PLAYER_SLOT(reg_a2)->ship_task[1];
     if (reg_d0.w != 0) {
@@ -215,7 +213,7 @@ void player_slots_init(void) {
     u16 temp_a0;
     u16 temp_a1;
     reg_a0 = (u8 *)&player_starts[0];
-    reg_a6 = (u8 *)g_player_slots;
+    reg_a6 = (u8 *)g_player_slots.pair.players;
     reg_d7.w = 1;
     do {
         PLAYER_SLOT(reg_a6)->other_0C[0] = ((PlayerStart *)reg_a0)->other_00[0];
@@ -262,9 +260,9 @@ void player_slots_init(void) {
 }
 
 void player_slot_request(void) {
-    reg_a0 = (u8 *)g_player_slots;
+    reg_a0 = (u8 *)g_player_slots.pair.players;
     if (reg_d0.h[0] != 0) {
-        reg_a0 = (u8 *)g_player_slot2;
+        reg_a0 = (u8 *)&g_player_slots.pair.players[1];
     }
     PLAYER_SLOT(reg_a0)->step = reg_d1.h[0];
     PLAYER_SLOT(reg_a0)->other_02 = 0;
@@ -280,7 +278,7 @@ void player_slots_update(arg0)
     u32 temp_s0;
 
     var_a0 = (u16 *)(arg0);
-    reg_a6 = (u8 *)(g_player_slots);
+    reg_a6 = (u8 *)g_player_slots.pair.players;
     reg_d7.w = 1;
     do {
         reg_d0.h[0] = PLAYER_SLOT(reg_a6)->step;
@@ -430,13 +428,13 @@ void player_join(void) {
     g_player_join_saved_a5 = reg_a5;
     g_player_join_saved_a6 = reg_a6;
     if (reg_d2.h[0] != 0) {
-        reg_a6 = (u8 *)g_player_slot2;
+        reg_a6 = (u8 *)&g_player_slots.pair.players[1];
         g_p2_ship_type = reg_d0.h[0];
         g_p2_power_style = reg_d1.h[0];
         player_slot_join();
         return;
     }
-    reg_a6 = (u8 *)g_player_slots;
+    reg_a6 = (u8 *)g_player_slots.pair.players;
     g_p1_ship_type = reg_d0.h[0];
     g_p1_power_style = reg_d1.h[0];
     player_slot_join();
@@ -603,8 +601,8 @@ s32 music_stop();
 extern s32 g_misc_task_handle;
 
 void player_slot_game_over(void) {
-    reg_a2 = g_player_slots;
-    reg_a3 = g_player_slot2;
+    reg_a2 = (u8 *)g_player_slots.pair.players;
+    reg_a3 = (u8 *)&g_player_slots.pair.players[1];
     reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->other_task_1C;
     task_request_stop();
     reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->other_task_1C;
@@ -656,8 +654,8 @@ void player_slot_continue_wait(void) {
 }
 
 void player_slot_clear_task_flags(void) {
-    reg_a2 = (u8 *)g_player_slots;
-    reg_a3 = (u8 *)g_player_slot2;
+    reg_a2 = (u8 *)g_player_slots.pair.players;
+    reg_a3 = (u8 *)&g_player_slots.pair.players[1];
     reg_d0.h[1] = PLAYER_SLOT(reg_a2)->other_task_20[0];
     reg_d0.h[0] = PLAYER_SLOT(reg_a2)->other_task_20[1];
     task_find();
@@ -761,7 +759,7 @@ void game_state_clear(void) {
     g_enemy_signal_1 = 0;
     g_enemy_signal_0 = 0;
     do {
-        temp_a2 = (u8 *)(g_player_slots + var_a1);
+        temp_a2 = (u8 *)(g_player_slots.bytes + var_a1);
         (*(s8 *)((u8 *)(temp_a2) + (0))) = 0;
         var_a1 += 8;
         (*(s8 *)((u8 *)(temp_a2) + (1))) = 0;
@@ -813,10 +811,10 @@ void game_ships_start(void) {
     save_a4 = reg_a4;
     save_a5 = reg_a5;
     save_a6 = reg_a6;
-    reg_a2 = (u8 *)g_player_slots;
+    reg_a2 = (u8 *)g_player_slots.pair.players;
     save_d2 = reg_d2.w;
     save_d3 = reg_d3.w;
-    reg_a3 = (u8 *)g_player_slot2;
+    reg_a3 = (u8 *)&g_player_slots.pair.players[1];
     save_d4 = reg_d4.w;
     save_d5 = reg_d5.w;
     save_d6 = reg_d6.w;
@@ -877,8 +875,8 @@ void game_ships_start(void) {
 }
 
 void game_ships_stop(void) {
-    reg_a2 = g_player_slots;
-    reg_a3 = g_player_slot2;
+    reg_a2 = (u8 *)g_player_slots.pair.players;
+    reg_a3 = (u8 *)&g_player_slots.pair.players[1];
     reg_a0 = (u8 *)PLAYER_SLOT(reg_a2)->ship_task;
     task_request_stop();
     reg_a0 = (u8 *)PLAYER_SLOT(reg_a3)->ship_task;

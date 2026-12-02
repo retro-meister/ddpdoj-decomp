@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "player.h"
 #include "common.h"
 #include "entity.h"
@@ -66,7 +67,6 @@ extern Fn player_shot_update_routines[16];
 extern u16 g_player_shot_count;
 extern u16 g_p2_hyper_active;
 extern u16 g_p1_hyper_active;
-extern u16 g_side_scroll_step[];
 
 void player_shots_update(void) {
     u8 *saved_a4;
@@ -74,7 +74,7 @@ void player_shots_update(void) {
     u32 t;
 
     reg_a6 = g_player_shots.bytes;
-    reg_d6.h[0] = g_side_scroll_step[0];
+    reg_d6.h[0] = g_ground_state.scroll_step;
     g_player_shot_count = 0;
     saved_a4 = reg_a4;
     saved_a5 = reg_a5;

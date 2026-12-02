@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "player_bomb.h"
 #include "black_label.h"
 #include "common.h"
@@ -402,12 +403,11 @@ s32 rng_next_bit();
 s32 vibration_start_pad1();
 s32 vibration_start_pad2();
 extern u16 g_frame_mod2;
-extern u16 g_side_scroll_step[];
 
 void spread_bomb_update(void) {
     u8 temp;
 
-    reg_d1.h[0] = g_side_scroll_step[0];
+    reg_d1.h[0] = g_ground_state.scroll_step;
     ENTITY(reg_a6)->x.h -= reg_d1.h[0];
     temp = ENTITY(reg_a6)->flags.b[1];
     if (temp & 1) goto block_a;

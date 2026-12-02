@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "player_bomb.h"
 #include "common.h"
@@ -416,7 +417,6 @@ extern u16 g_bullets_blocked;
 extern u16 g_enemies_stopped;
 extern u16 g_damage_blink_counter;
 extern u16 g_rank_3_16;
-extern u16 g_side_scroll_x[];
 
 void mid_flyer_a(void) {
     u32 cnt;
@@ -428,7 +428,7 @@ void mid_flyer_a(void) {
     reg_d0.h[1] = ENTITY(reg_a6)->y.h;
     reg_d0.h[0] = ENTITY(reg_a6)->x.h;
     reg_d0.h[0] += 0x1800;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp1.w = 0;
     reg_tmp1.h[0] = 0x9800;
     reg_tmp.w = 0;
@@ -1751,7 +1751,7 @@ void mid_flyer_d(void) {
     reg_d0.h[1] = ENTITY(reg_a6)->y.h;
     reg_d0.h[0] = ENTITY(reg_a6)->x.h;
     reg_d0.h[0] += 0x1600;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp1.w = 0;
     reg_tmp1.h[0] = 0x9C00;
     reg_tmp.w = 0;
@@ -3033,7 +3033,7 @@ next_90:
     reg_tmp1.w = 0;
     reg_tmp.w = 0;
     reg_d0.h[0] += 0x1400;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp1.h[0] = 0xA000;
     reg_tmp.h[0] = reg_d0.h[0];
     saved = reg_tmp.w;
@@ -3565,7 +3565,7 @@ void bee_container(void) {
     reg_d0.h[1] = ENTITY(reg_a6)->y.h;
     reg_d0.h[0] = ENTITY(reg_a6)->x.h;
     reg_d0.h[0] += 0xC00;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp.w = 0;
     reg_tmp.h[0] = reg_d0.h[0];
     saved = reg_tmp.w;
@@ -3703,7 +3703,7 @@ void star_container(void) {
     reg_tmp.w = saved + reg_tmp1.w;
     reg_d0.h[0] += 0x8C00;
     if (reg_tmp.h[1] != 0) goto next_1;
-    reg_d0.h[0] = g_side_scroll_x[0];
+    reg_d0.h[0] = g_ground_state.side_x;
     reg_d0.h[0] = (s16) reg_d0.h[0] + 0x800;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d1.h[0] += 0x400;
@@ -4928,7 +4928,7 @@ void mid_tank_horizontal_b(void) {
                 *(s16 *)reg_a0 = t6 + reg_d3.h[0];
             }
         }
-        v1 = g_side_scroll_x[0];
+        v1 = g_ground_state.side_x;
         reg_d0.h[1] = ENTITY(reg_a6)->y.h;
         reg_d0.h[0] = ENTITY(reg_a6)->x.h;
         reg_tmp.w = 0;

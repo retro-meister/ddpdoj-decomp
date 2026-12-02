@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "effect_tables.h"
 #include "common.h"
 #include "direction_vector.h"
@@ -81,7 +82,6 @@ extern u16 g_frame_mod8;
 extern u16 g_frame_mod2;
 extern u16 g_game_frame;
 extern u8 g_boss_present;
-extern u16 g_side_scroll_step[];
 extern u8 *reg_call_target_as_u8_p;
 
 void debris_update_loop(void) {
@@ -154,7 +154,7 @@ next_4:
     reg_d1.h[0] -= 0x58;
     *(u16 *)(reg_a2 + 0) += reg_d1.h[0];
 next_7:
-    reg_d1.h[0] = g_side_scroll_step[0];
+    reg_d1.h[0] = g_ground_state.scroll_step;
     *(u16 *)(reg_a2 + 2) -= reg_d1.h[0];
     if (0 > (s64) (s32) reg_d6.w) goto next_anim;
     reg_d1.h[1] = *(u16 *)(reg_a2 + 0);

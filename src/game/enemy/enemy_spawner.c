@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "common.h"
 #include "entity.h"
 #include "enemy.h"
@@ -87,7 +88,6 @@ s32 enemy_request_start_flags();
 s32 enemy_remove();
 s32 entity_follow_scroll();
 extern u16 g_enemies_stopped;
-extern u16 g_side_scroll_x[];
 
 void enemy_spawner_main(void) {
     if (ENTITY(reg_a6)->offset_x.h != 0) goto scroll_done;
@@ -98,7 +98,7 @@ scroll_done:
     reg_tmp1.w = 0;
     reg_tmp.w = 0;
     reg_d0.h[0] += 0x1C00;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp1.h[0] = 0x9000;
     reg_tmp.h[0] = reg_d0.h[0];
     reg_tmp.w += reg_tmp1.w;

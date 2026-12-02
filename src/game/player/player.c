@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "score_hud.h"
 #include "player_bomb.h"
@@ -1679,7 +1680,6 @@ extern u16 g_p2_combo_at_bomb;
 extern u16 g_p1_combo_at_bomb;
 extern u16 g_scroll_line;
 extern u16 g_two_player_game;
-extern u16 g_side_scroll_step[];
 
 void player_update(void) {
     u32 tmp_dec;
@@ -1866,7 +1866,7 @@ block_13:
         PLAYER(reg_a6)->x.h = (u16) reg_d3.h[0];
         if ((g_two_player_game == 0) && !(PLAYER(reg_a6)->flags.b[0] & 0x20)) {
             reg_d3.h[0] = PLAYER(reg_a6)->x.h;
-            reg_d0.h[0] = g_side_scroll_step[0];
+            reg_d0.h[0] = g_ground_state.scroll_step;
             reg_d3.h[0] -= reg_d0.h[0];
             PLAYER(reg_a6)->x.h = (u16) reg_d3.h[0];
         }

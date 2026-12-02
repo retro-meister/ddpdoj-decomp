@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "player_bomb.h"
 #include "player.h"
 #include "common.h"
@@ -219,7 +220,6 @@ s32 debris_spawn();
 s32 entity_follow_scroll();
 s32 velocity_from_dir256();
 extern u16 g_game_frame;
-extern u16 g_side_scroll_step[];
 
 void explosions_update(void) {
     u16 x_save;
@@ -294,7 +294,7 @@ block_fire:
     EXPLOSION(reg_a6)->attr.h = x_save;
     EXPLOSION(reg_a6)->debris = 0xFFFF;
 block_debris:
-    reg_d0.h[0] = g_side_scroll_step[0];
+    reg_d0.h[0] = g_ground_state.scroll_step;
     EXPLOSION(reg_a6)->x -= reg_d0.h[0];
     if (EXPLOSION(reg_a6)->follows_scroll == 0) goto block_shift;
     entity_follow_scroll();

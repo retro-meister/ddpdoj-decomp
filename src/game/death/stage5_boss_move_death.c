@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "spare_entities.h"
 #include "common.h"
 #include "enemy.h"
@@ -285,7 +286,6 @@ void twin_boss_first_wander_a(void) {
     reg_a6 = save_a6;
 }
 
-extern u16 g_side_scroll_step[];
 
 void twin_boss_second_wander_a_start(void) {
     u8 *save_a6;
@@ -295,7 +295,7 @@ void twin_boss_second_wander_a_start(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_a_start(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;
@@ -309,7 +309,7 @@ void twin_boss_second_wander_a(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_a(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;
@@ -342,7 +342,7 @@ void twin_boss_second_wander_b_start(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_b_start(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;
@@ -356,7 +356,7 @@ void twin_boss_second_wander_b(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_b(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;
@@ -389,7 +389,7 @@ void twin_boss_second_wander_c_start(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_c_start(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;
@@ -403,7 +403,7 @@ void twin_boss_second_wander_c(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_c(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;
@@ -436,7 +436,7 @@ void twin_boss_second_wander_d_start(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_d_start(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;
@@ -450,7 +450,7 @@ void twin_boss_second_wander_d(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_d(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;
@@ -483,7 +483,7 @@ void twin_boss_second_wander_e_start(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_e_start(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;
@@ -497,7 +497,7 @@ void twin_boss_second_wander_e(void) {
     save_a4 = reg_a4;
     reg_a6 = (u8 *)&g_enemy_entity_pools.active.twins.second_boss;
     reg_a4 += 0x10;
-    ENTITY(reg_a6)->x.h -= g_side_scroll_step[0];
+    ENTITY(reg_a6)->x.h -= g_ground_state.scroll_step;
     twin_boss_wander_e(1);
     reg_a6 = save_a6;
     reg_a4 = save_a4;

@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "fade.h"
 #include "common.h"
 #include "black_label.h"
@@ -485,14 +486,13 @@ void stage1_boss_right_wreck_start(void) {
 s32 boss_part_hide();
 s32 sfx_explosion_ground_small();
 s32 sfx_explosion_ground_medium();
-extern u16 g_side_scroll_step[];
 
 void stage1_boss_right_wreck(void) {
     u32 temp_a1;
     u8 temp_a0;
     u8 temp_v1;
 
-    reg_d0.h[0] = g_side_scroll_step[0];
+    reg_d0.h[0] = g_ground_state.scroll_step;
     temp_a1 = ENTITY(reg_a6)[1].x.h;
     ENTITY(reg_a6)[1].x.h = (u16) (temp_a1 - reg_d0.h[0]);
     temp_a0 = WRECK(reg_a4)->step;
@@ -555,7 +555,7 @@ void stage1_boss_left_wreck(void) {
     u8 *var_a1;
 
     var_a1 = (u8 *)(reg_a6);
-    reg_d0.h[0] = g_side_scroll_step[0];
+    reg_d0.h[0] = g_ground_state.scroll_step;
     (*(u16 *)((u8 *)(var_a1) + (0x64))) -= reg_d0.h[0];
     if (WRECK(reg_a4)->blasts & 4) {
         reg_tmp.b[0] = WRECK(reg_a4)->blast[2].t.count;

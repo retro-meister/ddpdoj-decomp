@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "common.h"
 #include "arcade_gameplay.h"
 #include "entity.h"
@@ -166,12 +167,11 @@ void stage5_boss_parts_follow(void) {
 }
 
 s32 rng_next_unsigned();
-extern u16 g_side_scroll_x[];
 
 void stage5_boss_move_enter_start() {
     ENTITY(reg_a6)->y.h = 0xB000;
     ENTITY(reg_a6)->x.h = 0x1C00U;
-    reg_d0.h[0] = g_side_scroll_x[0];
+    reg_d0.h[0] = g_ground_state.side_x;
     ENTITY(reg_a6)->x.h -= reg_d0.h[0];
     rng_next_unsigned();
     ENTITY(reg_a6)->move.b.dir = (u8) reg_d0.b[0];

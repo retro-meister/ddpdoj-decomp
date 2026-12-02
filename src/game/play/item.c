@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "common.h"
 #include "arcade_gameplay.h"
 #include "entity.h"
@@ -192,7 +193,6 @@ typedef void (*Fn)();
 
 s32 item_update_one();
 extern u16 g_item_count;
-extern u16 g_side_scroll_step[];
 
 void items_update(void) {
     u32 cnt;
@@ -212,7 +212,7 @@ check_item_slot:
     if (reg_d1.h[0] == 0) {
         goto skip_empty_slot;
     }
-    reg_d0.h[0] = g_side_scroll_step[0];
+    reg_d0.h[0] = g_ground_state.scroll_step;
     ENTITY(reg_a6)->x.h -= reg_d0.h[0];
     flags = ENTITY(reg_a6)->flags.b[0];
     if ((flags & 0x80) || (flags & 1)) {
@@ -1059,7 +1059,7 @@ void item_taken_begin_with_sound(void) {
 void item_taken_drift_set() {
     s16 temp_a0;
 
-    reg_d1.h[0] = g_side_scroll_step[0];
+    reg_d1.h[0] = g_ground_state.scroll_step;
     temp_a0 = ENTITY(reg_a6)->x.sh;
     reg_d1.h[0] = (s16) reg_d1.h[0] + temp_a0;
     ENTITY(reg_a6)->move.sb.dir = 0x30;

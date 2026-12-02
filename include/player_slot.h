@@ -29,6 +29,21 @@ typedef struct {
     /* 0x20 */ u16 other_task_20[2];
 } PlayerSlot;
 
+typedef union {
+    struct {
+        PlayerSlot players[2];
+        /* 0x48 */ u8 unused_48[8];
+    } pair;
+    u8 bytes[0x50];
+} PlayerSlotStorage;
+
+extern PlayerSlotStorage g_player_slots;
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(PlayerSlot) == 0x24, "player game-task slot stride");
+_Static_assert(sizeof(PlayerSlotStorage) == 0x50, "saved player game-task slots");
+#endif
+
 #define PLAYER_SLOT(p) ((PlayerSlot *)(p))
 
 extern PlayerStart player_starts[2];

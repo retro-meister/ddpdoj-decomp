@@ -1,8 +1,8 @@
+#include "ground.h"
 #include "common.h"
 #include "entity.h"
 #include "sdk/ps2sdk.h"
 void scroll_events_run_line(void);
-extern u16 g_side_scroll_step[];
 
 s32 hud_update();
 s32 score_pending_apply();

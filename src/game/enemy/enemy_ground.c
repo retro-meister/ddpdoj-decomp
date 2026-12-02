@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "player_bomb.h"
 #include "ground_enemy_data.h"
@@ -1955,7 +1956,6 @@ void small_flyer_b_first(void) {
 }
 
 s32 rng_next_word();
-extern u16 g_side_scroll_x[];
 
 void small_flyer_b_start(void) {
     reg_a0 = (u8 *)small_flyer_b_entities.entities;
@@ -1969,7 +1969,7 @@ void small_flyer_b_start(void) {
         reg_tmp.w = 0x74001C00;
         ENTITY(reg_a6)->y.h = (u16) reg_tmp.h[1];
         ENTITY(reg_a6)->x.h = (u16) reg_tmp.h[0];
-        reg_d0.h[0] = g_side_scroll_x[0];
+        reg_d0.h[0] = g_ground_state.side_x;
         ENTITY(reg_a6)->x.h -= reg_d0.h[0];
         goto block_3;
     }
@@ -2159,7 +2159,6 @@ void stage3_cloud_first(void) {
     enemy_set_entity_count(1);
 }
 
-extern u16 g_side_scroll_x_prev[];
 
 void stage3_cloud_start(void) {
     reg_a0 = (u8 *)stage3_cloud_entities.entities;
@@ -2172,7 +2171,7 @@ void stage3_cloud_start(void) {
     ENTITY(reg_a6)->x.h = (u16) reg_tmp.h[0];
     reg_d1.w = 0;
     reg_d1.h[0] -= 0x800;
-    reg_d1.h[0] -= g_side_scroll_x_prev[0];
+    reg_d1.h[0] -= g_ground_state.previous_side_x;
     ENTITY(reg_a6)->x.h = (u16) reg_d1.h[0];
     ENTITY(reg_a6)[1].y.h = (u16) ENTITY(reg_a6)->y.h;
     ENTITY(reg_a6)[1].x.h = (u16) ENTITY(reg_a6)->x.h;

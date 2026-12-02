@@ -8,7 +8,6 @@
 
 typedef void (*Fn)(void);
 void scroll_events_run_line(void);
-extern u16 g_side_scroll_step[];
 extern u16 g_stage;
 extern u8 g_simulation_active;
 
@@ -47,7 +46,7 @@ void scenery_run(void) {
         reg_d7.w = 7;
         do {
             if (SCENERY(reg_a6)->flags.b[1] != 0) {
-                reg_d0.h[0] = g_side_scroll_step[0];
+                reg_d0.h[0] = g_ground_state.scroll_step;
                 SCENERY(reg_a6)->x.h -= reg_d0.h[0];
                 reg_tmp.h[1] = SCENERY(reg_a6)->routine[0];
                 reg_tmp.h[0] = SCENERY(reg_a6)->routine[1];
@@ -392,7 +391,6 @@ void scroll_event_line_hold(void) {
     SCROLL_EVENT_READER(reg_a6)->line_after_loop = (u16) reg_d0.h[0];
 }
 
-extern u16 g_side_scroll_x_prev[];
 
 void scroll_event_scenery(void) {
     u16 *temp_a0;
@@ -408,7 +406,7 @@ void scroll_event_scenery(void) {
     reg_a1 = (u8 *)temp_a0;
     if (g_scroll_events.replaying == 0) {
         reg_d1.h[0] -= 0x800;
-        reg_d1.h[0] -= g_side_scroll_x_prev[0];
+        reg_d1.h[0] -= g_ground_state.previous_side_x;
         scenery_start();
     }
 }
@@ -496,14 +494,3 @@ void scroll_event_flags(void) {
 ScrollEventsState g_scroll_events;
 GroundState g_ground_state;  /* the ground unit's; it lies inside this unit's block */
 SceneryState g_scenery;
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(g_side_scroll_x_prev, g_ground_state, 0x6);
-PC_DATA_ALIAS(g_side_scroll_x, g_ground_state, 0x8);
-PC_DATA_ALIAS(g_side_scroll_pixels, g_ground_state, 0xa);
-PC_DATA_ALIAS(g_side_scroll_step, g_ground_state, 0xc);
-PC_DATA_ALIAS(g_ground_map_row, g_ground_state, 0x1c);
-PC_DATA_ALIAS(g_ground_map_row_offset, g_ground_state, 0x1e);
-#endif

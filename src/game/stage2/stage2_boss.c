@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "black_label.h"
 #include "common.h"
@@ -37,7 +38,6 @@ extern u8 *g_boss_hp;
 extern s32 g_boss_hp_unit;
 extern u8 g_boss_present_b1;
 extern u16 g_loop;
-extern u16 g_side_scroll_x[];
 
 void stage2_boss_start(void) {
     reg_a0 = (u8 *)stage2_boss_start_table;
@@ -48,7 +48,7 @@ void stage2_boss_start(void) {
     reg_tmp.w = 0x9C001C00;
     ENTITY(reg_a6)->y.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->x.h = (u16) reg_tmp.h[0];
-    reg_d0.h[0] = g_side_scroll_x[0];
+    reg_d0.h[0] = g_ground_state.side_x;
     ENTITY(reg_a6)->x.h -= reg_d0.h[0];
     reg_a0 = (u8 *)stage2_boss_move_routines;
     reg_a1 = (u8 *)stage2_boss_fire_routines;

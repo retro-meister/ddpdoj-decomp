@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "spare_entities.h"
 #include "black_label.h"
 #include "common.h"
@@ -197,14 +198,13 @@ s32 direction_turn_toward();
 s32 entity_distance_to();
 extern u8 g_boss_present_b1;
 extern u16 g_boss_hyper_wait;
-extern u16 g_side_scroll_x[];
 
 void stage1_boss_move_enter(void) {
     u8 temp_v0_2;
 
     reg_d2.h[0] = 0x5400;
     reg_d3.h[0] = 0x1C00;
-    reg_d3.h[0] -= g_side_scroll_x[0];
+    reg_d3.h[0] -= g_ground_state.side_x;
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     direction_between();
@@ -224,7 +224,7 @@ void stage1_boss_move_enter(void) {
     } while ((s16)(--reg_d0.h[0]) >= 0);
     reg_d2.h[0] = 0x5400;
     reg_d3.h[0] = 0x1C00;
-    reg_d3.h[0] -= g_side_scroll_x[0];
+    reg_d3.h[0] -= g_ground_state.side_x;
     entity_distance_to();
     if ((s16) reg_d0.h[0] < 0x1801) {
         MOVE(reg_a4)->arrived = 1U;

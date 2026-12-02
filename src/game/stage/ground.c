@@ -381,8 +381,6 @@ extern u8 g_p1_stage_start_timer;
 extern u16 g_p2_hyper_effect_flag;
 extern u16 g_p1_hyper_effect_flag;
 extern u16 g_enemies_stopped;
-extern u16 g_ground_map_row[];
-extern u16 g_ground_map_row_offset[];
 
 void ground_step(void) {
     u16 temp_a0;
@@ -463,8 +461,8 @@ void ground_step(void) {
             GROUND_TASK(reg_a5)->plane_row = (u16) reg_d1.h[0];
         }
         GROUND_TASK(reg_a5)->row_offset = (u16) reg_d5.h[0];
-        g_ground_map_row[0] = GROUND_TASK(reg_a5)->plane_row;
-        g_ground_map_row_offset[0] = GROUND_TASK(reg_a5)->row_offset;
+        g_ground_state.map_row = GROUND_TASK(reg_a5)->plane_row;
+        g_ground_state.map_row_offset = GROUND_TASK(reg_a5)->row_offset;
         reg_d6.h[0] = GROUND_TASK(reg_a5)->second_speed;
         reg_d1.w = 0;
         reg_d1.h[0] = g_ground_state.side_step;
@@ -670,10 +668,6 @@ next_4:
 block_rts:;
 }
 
-extern u16 g_side_scroll_x_prev[];
-extern u16 g_side_scroll_x[];
-extern u16 g_side_scroll_pixels[];
-extern u16 g_side_scroll_step[];
 
 void side_scroll_step(void) {
     if (g_ground_state.side_by_push != 0) {
@@ -717,13 +711,13 @@ next_4:
     reg_d1.h[0] >>= 6;
     reg_d2.h[0] = reg_d1.h[0];
     reg_d1.h[0] <<= 6;
-    g_side_scroll_x_prev[0] = g_side_scroll_x[0];
-    g_side_scroll_x[0] = reg_d1.h[0];
-    reg_d0.h[0] = g_side_scroll_pixels[0];
-    g_side_scroll_pixels[0] = reg_d2.h[0];
+    g_ground_state.previous_side_x = g_ground_state.side_x;
+    g_ground_state.side_x = reg_d1.h[0];
+    reg_d0.h[0] = g_ground_state.side_pixels;
+    g_ground_state.side_pixels = reg_d2.h[0];
     reg_d2.h[0] -= reg_d0.h[0];
     reg_d2.h[0] <<= 6;
-    g_side_scroll_step[0] = reg_d2.h[0];
+    g_ground_state.scroll_step = reg_d2.h[0];
     g_ground_state.side_total -= reg_d2.h[0];
 }
 

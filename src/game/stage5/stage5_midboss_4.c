@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "fade.h"
 #include "common.h"
@@ -108,7 +109,6 @@ extern u8 stage5_midboss4_arrival_start_table_2[];
 extern u8 stage5_midboss4_arrival_start_table_3[];
 extern u8 stage5_midboss4_arrival_start_table_4[];
 extern u8 stage5_midboss4_arrival_start_table_5[];
-extern u16 g_side_scroll_x[];
 
 void stage5_midboss4_arrival_start(void) {
 
@@ -120,7 +120,7 @@ void stage5_midboss4_arrival_start(void) {
     reg_tmp.w = 0x30001C00;
     ENTITY(reg_a6)->y.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->x.h = (u16) reg_tmp.h[0];
-    reg_d0.h[0] = g_side_scroll_x[0];
+    reg_d0.h[0] = g_ground_state.side_x;
     ENTITY(reg_a6)->x.h -= reg_d0.h[0];
     reg_d0.h[0] = 0x12;
     reg_a0 = stage5_midboss4_arrival_start_table;
@@ -469,7 +469,7 @@ void stage5_midboss4_move_between_points(void) {
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d2.h[0] = *(u16 *)reg_a0;
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
-    reg_d3.h[0] -= g_side_scroll_x[0];
+    reg_d3.h[0] -= g_ground_state.side_x;
     direction256_between();
     ENTITY(reg_a6)->move.b.dir = (u8) reg_d1.b[0];
     reg_a0 = (u8 *)stage5_midboss4_move_between_points_table;
@@ -478,7 +478,7 @@ void stage5_midboss4_move_between_points(void) {
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d2.h[0] = *(u16 *)reg_a0;
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
-    reg_d3.h[0] -= g_side_scroll_x[0];
+    reg_d3.h[0] -= g_ground_state.side_x;
     distance_between();
     if ((s16) reg_d0.h[0] < 0x81) {
         STAGE5_MIDBOSS4_MOVE(reg_a6)->point += 4;
@@ -608,7 +608,7 @@ void stage5_midboss4_move_zigzag(void) {
     if (temp_a0 == 1) {
         reg_d2.h[0] = STAGE5_MIDBOSS4_MOVE(reg_a6)->target_y;
         reg_d3.h[0] = STAGE5_MIDBOSS4_MOVE(reg_a6)->target_x;
-        reg_d3.h[0] -= g_side_scroll_x[0];
+        reg_d3.h[0] -= g_ground_state.side_x;
         reg_d0.h[0] = ENTITY(reg_a6)->y.h;
         reg_d1.h[0] = ENTITY(reg_a6)->x.h;
         direction256_between();
@@ -618,7 +618,7 @@ void stage5_midboss4_move_zigzag(void) {
         temp_a0_2 = ENTITY(reg_a6)->y.h;
         reg_d0.h[0] = temp_a0_2;
         reg_d1.h[0] = ENTITY(reg_a6)->x.h;
-        reg_d3.h[0] -= g_side_scroll_x[0];
+        reg_d3.h[0] -= g_ground_state.side_x;
         distance_between();
         if ((s16) reg_d0.h[0] < 0x81) {
             STAGE5_MIDBOSS4_MOVE(reg_a6)->step = 2U;
@@ -646,7 +646,7 @@ next_speed:
     if (temp_a0_3 == 2) {
         reg_d2.h[0] = STAGE5_MIDBOSS4_MOVE(reg_a6)->target_y;
         reg_d3.h[0] = STAGE5_MIDBOSS4_MOVE(reg_a6)->target_x;
-        reg_d3.h[0] -= g_side_scroll_x[0];
+        reg_d3.h[0] -= g_ground_state.side_x;
         reg_d0.h[0] = ENTITY(reg_a6)->y.h;
         reg_d1.h[0] = ENTITY(reg_a6)->x.h;
         direction256_between();
@@ -658,7 +658,7 @@ next_speed:
         temp_a0_4 = ENTITY(reg_a6)->y.h;
         reg_d0.h[0] = temp_a0_4;
         reg_d1.h[0] = ENTITY(reg_a6)->x.h;
-        reg_d3.h[0] -= g_side_scroll_x[0];
+        reg_d3.h[0] -= g_ground_state.side_x;
         distance_between();
         STAGE5_MIDBOSS4_MOVE(reg_a6)->wanted_speed = 4U;
         if ((ENTITY(reg_a6)->move.b.speed == 4) && ((s16) reg_d0.h[0] < 0x1001)) {
@@ -680,7 +680,7 @@ next_speed:
     if (temp_a0_5 == 3) {
         reg_d2.h[0] = STAGE5_MIDBOSS4_MOVE(reg_a6)->target_y;
         reg_d3.h[0] = STAGE5_MIDBOSS4_MOVE(reg_a6)->target_x;
-        reg_d3.h[0] -= g_side_scroll_x[0];
+        reg_d3.h[0] -= g_ground_state.side_x;
         reg_d0.h[0] = ENTITY(reg_a6)->y.h;
         reg_d1.h[0] = ENTITY(reg_a6)->x.h;
         direction256_between();
@@ -690,7 +690,7 @@ next_speed:
         temp_a0_6 = ENTITY(reg_a6)->y.h;
         reg_d0.h[0] = temp_a0_6;
         reg_d1.h[0] = ENTITY(reg_a6)->x.h;
-        reg_d3.h[0] -= g_side_scroll_x[0];
+        reg_d3.h[0] -= g_ground_state.side_x;
         distance_between();
         STAGE5_MIDBOSS4_MOVE(reg_a6)->wanted_speed = 0xAU;
         if ((s16) reg_d0.h[0] < 0x1001) {

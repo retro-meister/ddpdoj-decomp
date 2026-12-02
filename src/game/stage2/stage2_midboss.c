@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "ground_enemy_data.h"
 #include "fade.h"
@@ -182,7 +183,6 @@ extern u16 g_scroll_line;
 extern u16 g_damage_blink_counter;
 extern u16 g_rank_1_16;
 extern u16 g_rank_5_16;
-extern u16 g_side_scroll_x[];
 
 void stage2_midboss(void) {
     u32 cnt;
@@ -202,7 +202,7 @@ void stage2_midboss(void) {
     reg_d0.h[1] = ENTITY(reg_a6)->y.h;
     reg_d0.h[0] = ENTITY(reg_a6)->x.h;
     reg_d0.h[0] += 0x1A00;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp1.w = 0;
     reg_tmp1.h[0] = 0x9400;
     reg_tmp.w = 0;

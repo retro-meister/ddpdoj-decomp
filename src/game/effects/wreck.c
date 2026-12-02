@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "spare_entities.h"
 #include "effect_tables.h"
 #include "explosion.h"
@@ -635,11 +636,10 @@ void clear_bonus_unused(void) {
 }
 
 s32 entity_follow_scroll();
-extern u16 g_side_scroll_step[];
 
 void wreck_follow_scroll(void) {
     entity_follow_scroll();
-    reg_d1.h[0] = g_side_scroll_step[0];
+    reg_d1.h[0] = g_ground_state.scroll_step;
     ENTITY(reg_a6)->x.h -= reg_d1.h[0];
 }
 

@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "ground_enemy_data.h"
 #include "enemy.h"
 #include "player.h"
@@ -109,7 +110,6 @@ extern u16 g_scroll_line;
 extern u16 g_damage_blink_counter;
 extern u16 g_rank_4_16;
 extern u16 g_loop;
-extern u16 g_side_scroll_x[];
 
 void mid_test_update(void) {
     u16 swap;
@@ -126,7 +126,7 @@ void mid_test_update(void) {
         reg_d0.h[0] = ENTITY(reg_a6)->x.h;
         reg_tmp1.w = 0;
         reg_tmp.w = 0;
-        reg_d0.h[0] += g_side_scroll_x[0];
+        reg_d0.h[0] += g_ground_state.side_x;
         reg_tmp1.h[0] = 0xAC00;
         reg_d0.h[0] += 0xE00;
         reg_tmp.h[0] = reg_d0.h[0];

@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "spare_entities.h"
 #include "black_label.h"
 #include "common.h"
@@ -161,7 +162,6 @@ s32 bullet_cancel_with_flags_plain();
 s32 vibration_start_pad1();
 s32 vibration_start_pad2();
 extern u16 g_enemy_signal_4;
-extern u16 g_side_scroll_step[];
 
 void stage3_midboss_main(void) {
     u32 saved;
@@ -207,12 +207,12 @@ shift_body_trail:
     reg_a1 -= 4;
     reg_d2.h[1] = *(u16 *)(reg_a1 + 0);
     reg_d2.h[0] = *(u16 *)(reg_a1 + 2);
-    reg_d2.h[0] -= g_side_scroll_step[0];
+    reg_d2.h[0] -= g_ground_state.scroll_step;
     reg_a0 -= 4;
     *(u16 *)(reg_a0 + 0) = reg_d2.h[1];
     *(u16 *)(reg_a0 + 2) = reg_d2.h[0];
     if ((s16) --reg_d1.h[0] >= 0) goto shift_body_trail;
-    reg_d0.h[0] -= g_side_scroll_step[0];
+    reg_d0.h[0] -= g_ground_state.scroll_step;
     *(u16 *)(reg_a1 + 0) = reg_d0.h[1];
     *(u16 *)(reg_a1 + 2) = reg_d0.h[0];
     reg_d0.h[1] = *(u16 *)p;

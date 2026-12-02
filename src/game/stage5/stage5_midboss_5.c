@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "ground_enemy_data.h"
 #include "fade.h"
@@ -460,7 +461,6 @@ extern u8 stage5_midboss5_start_table_4[];
 extern u8 stage5_midboss5_start_table_5[];
 extern u16 g_enemy_signal_4;
 extern u16 g_enemy_signal_3;
-extern u16 g_side_scroll_x[];
 
 void stage5_midboss5_start(void) {
     reg_a0 = (u8 *)stage5_midboss5_start_table_5;
@@ -471,7 +471,7 @@ void stage5_midboss5_start(void) {
     reg_tmp.w = 0xF4001C00;
     ENTITY(reg_a6)->y.h = reg_tmp.h[1];
     ENTITY(reg_a6)->x.h = reg_tmp.h[0];
-    reg_d0.h[0] = g_side_scroll_x[0];
+    reg_d0.h[0] = g_ground_state.side_x;
     ENTITY(reg_a6)->x.h -= reg_d0.h[0];
     g_enemy_bullets.saved.control.limit_raised_1 = 1;
     g_enemy_signal_3 = 1;
@@ -1250,7 +1250,7 @@ s32 entity_dir_turned_toward();                            /* extern */
 s32 entity_distance_to();                            /* extern */
 
 void stage5_midboss5_move_toward(void) {
-    reg_d0.h[0] = g_side_scroll_x[0];
+    reg_d0.h[0] = g_ground_state.side_x;
     reg_d3.h[0] -= reg_d0.h[0];
     entity_distance_to();
     if (((s16) reg_d0.h[0] >= 0x200) || (ENTITY(reg_a6)->move.sb.speed = 8, (((s16) reg_d0.h[0] < 0x100) == 0)) || (ENTITY(reg_a6)->move.sb.speed = 6, (((s16) reg_d0.h[0] < 0x40) == 0))) {

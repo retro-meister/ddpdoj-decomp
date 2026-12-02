@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "spare_entities.h"
 #include "bullet_pool.h"
 #include "player.h"
@@ -94,7 +95,6 @@ call:
     }
 }
 
-extern u16 g_side_scroll_x[];
 
 void pickup_bounds_check(void) {
     reg_d0.h[1] = ENTITY(reg_a6)->y.h;
@@ -102,7 +102,7 @@ void pickup_bounds_check(void) {
     reg_tmp1.w = 0;
     reg_tmp.w = 0;
     reg_d0.h[0] += 0x1C00;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp1.h[0] = 0x9000;
     reg_tmp.h[0] = reg_d0.h[0];
     reg_tmp.w += reg_tmp1.w;
@@ -476,14 +476,13 @@ next_1:
     reg_a0 = g_pickup_spawn_registers.a0;
 }
 
-extern u16 g_side_scroll_step[];
 
 void pickups_update(void) {
     reg_d7.h[0] = g_bullet_count;
     if (reg_d7.h[0] != 0) {
         reg_a6 = (u8 *)((s32 *)ACTIVE_PICKUPS);
         reg_d7.w -= 1;
-        reg_d6.h[0] = g_side_scroll_step[0];
+        reg_d6.h[0] = g_ground_state.scroll_step;
         pickups_update_loop();
     }
 }
@@ -1061,7 +1060,7 @@ void pickup_spawn_init(void) {
     reg_tmp1.h[1] = *(u16 *) (reg_a6 + 2);
     reg_tmp1.h[0] = *(u16 *) (reg_a6 + 4);
     reg_d1.w += reg_tmp1.w;
-    reg_d1.h[0] += (s32) g_side_scroll_step[0];
+    reg_d1.h[0] += (s32) g_ground_state.scroll_step;
     *(u16 *) reg_a0 = reg_d1.h[1];
     reg_a0 += 2;
     *(u16 *) reg_a0 = reg_d1.h[0];
@@ -1069,7 +1068,7 @@ void pickup_spawn_init(void) {
     reg_tmp.w = 0;
     reg_tmp.h[0] = 0xAC00;
     reg_d1.h[0] += 0xE00;
-    reg_d1.h[0] += (s32) g_side_scroll_x[0];
+    reg_d1.h[0] += (s32) g_ground_state.side_x;
     reg_tmp1.w = 0;
     reg_tmp1.h[0] = reg_d1.h[0];
     reg_tmp1.w += reg_tmp.w;
@@ -1500,7 +1499,7 @@ void pickup_collected_begin(void) {
     ENTITY(reg_a6)->hp.sb[1] = 7;
     ENTITY(reg_a6)->hp.sb[0] = 0xF;
     ENTITY(reg_a6)->attr.sh = 0x1D;
-    reg_d0.h[0] = g_side_scroll_step[0];
+    reg_d0.h[0] = g_ground_state.scroll_step;
     reg_d0.h[0] = (s16)reg_d0.h[0] + ENTITY(reg_a6)->x.sh;
     reg_d1.w = 0x30;
     if ((s32)reg_d0.h[0] < 0x1C00) {

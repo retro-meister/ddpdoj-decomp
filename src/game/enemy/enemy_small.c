@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "black_label.h"
 #include "common.h"
 #include "arcade_gameplay.h"
@@ -373,7 +374,6 @@ extern u16 g_game_frame;
 extern u16 g_enemy_signal_0;
 extern u16 g_enemies_stopped;
 extern u16 g_rank_3_16;
-extern u16 g_side_scroll_x[];
 
 void small_tank_a(void) {
     enemy_path_step();
@@ -383,7 +383,7 @@ void small_tank_a(void) {
     reg_tmp1.w = 0;
     reg_d0.h[0] += 0x1200;
     reg_tmp.w = 0;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp1.h[0] = 0xA400;
     reg_tmp.h[0] = reg_d0.h[0];
     reg_tmp.w += reg_tmp1.w;
@@ -646,7 +646,7 @@ void small_tank_b(void) {
     reg_d0.h[1] = ENTITY(reg_a6)->y.h;
     reg_d0.h[0] = ENTITY(reg_a6)->x.h;
     reg_d0.h[0] += 0xE00;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp.w = 0;
     reg_tmp.h[0] = reg_d0.h[0];
     reg_tmp1.w = 0;

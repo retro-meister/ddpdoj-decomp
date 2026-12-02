@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "common.h"
 #include "entity.h"
 
@@ -16,9 +17,6 @@ s32 debug_print_hex8_stub();
 s32 debug_print_hex4_stub();
 s32 entity_draw_with_bullets();
 s32 entity_move_by_p2_stick();
-extern u16 g_side_scroll_x[];
-extern u16 g_ground_map_row[];
-extern u16 g_ground_map_row_offset[];
 
 void map_cell_test_first(void) {
     enemy_set_entity_count(0);
@@ -129,7 +127,7 @@ void map_cell_test_main(void) {
     b1_a5 = reg_a5;
     b1_a6 = reg_a6;
     reg_d3.w = 0;
-    reg_d3.h[0] = g_ground_map_row[0];
+    reg_d3.h[0] = g_ground_state.map_row;
     reg_d0.h[0] = 0;
     reg_d1.h[0] = 0x1F;
     reg_d2.h[0] = 0;
@@ -165,7 +163,7 @@ void map_cell_test_main(void) {
     b2_a5 = reg_a5;
     b2_a6 = reg_a6;
     reg_d3.w = 0;
-    reg_d3.h[0] = g_ground_map_row_offset[0];
+    reg_d3.h[0] = g_ground_state.map_row_offset;
     reg_d0.h[0] = 0;
     reg_d1.h[0] = 0x20;
     reg_d2.h[0] = 0;
@@ -186,7 +184,7 @@ void map_cell_test_main(void) {
     reg_a5 = b2_a5;
     reg_a6 = b2_a6;
     reg_d0.h[0] = *(u16 *) (reg_a6 + 4);
-    reg_d0.h[0] += (s16) g_side_scroll_x[0];
+    reg_d0.h[0] += (s16) g_ground_state.side_x;
     reg_d0.h[0] += 0x800;
     reg_d0.h[0] = (s16) reg_d0.h[0] >> 6;
     reg_d0.h[0] = (s16) reg_d0.h[0] >> 5;
@@ -227,11 +225,11 @@ void map_cell_test_main(void) {
     reg_a4 = b3_a4;
     reg_a5 = b3_a5;
     reg_a6 = b3_a6;
-    reg_d2.h[0] = g_ground_map_row_offset[0];
+    reg_d2.h[0] = g_ground_state.map_row_offset;
     reg_d2.h[0] += *(u16 *) (reg_a6 + 2);
     reg_d2.h[0] = (s16) reg_d2.h[0] >> 6;
     reg_d2.h[0] = (s16) reg_d2.h[0] >> 5;
-    reg_d1.h[0] = g_ground_map_row[0];
+    reg_d1.h[0] = g_ground_state.map_row;
     reg_d1.h[0] -= 15;
     reg_d1.h[0] += reg_d2.h[0];
     reg_d1.h[0] &= 0x3F;

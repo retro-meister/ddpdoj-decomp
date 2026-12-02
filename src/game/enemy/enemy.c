@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "spare_entities.h"
 #include "player.h"
 #include "common.h"
@@ -238,7 +239,6 @@ typedef void (*Fn)();
 
 extern u16 g_enemy_count_second;
 extern u16 g_enemy_count;
-extern u16 g_side_scroll_step[];
 extern u8 *reg_call_target_as_u8_p;
 
 void enemies_run(void) {
@@ -253,7 +253,7 @@ void enemies_run(void) {
         if (*(u16 *)reg_a5 != 0) {
             reg_tmp.h[1] = *(u16 *)(reg_a5 + 6);
             reg_tmp.h[0] = *(u16 *)(reg_a5 + 8);
-            reg_d0.h[0] = g_side_scroll_step[0];
+            reg_d0.h[0] = g_ground_state.scroll_step;
             reg_a6 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
             ENTITY(reg_a6)->x.h -= reg_d0.h[0];
             reg_tmp.h[1] = *(u16 *)(reg_a5 + 0x4C);
@@ -353,7 +353,6 @@ block_7:
     return ret;
 }
 
-extern u16 g_side_scroll_x[];
 
 void enemy_start(void) {
     s8 temp_s0;
@@ -415,7 +414,7 @@ void enemy_start(void) {
         if (reg_d0.b[0] & 1) {
             reg_tmp.h[1] = *(u16 *)(reg_a5 + 6);
             reg_tmp.h[0] = *(u16 *)(reg_a5 + 8);
-            reg_d0.h[0] = g_side_scroll_x[0];
+            reg_d0.h[0] = g_ground_state.side_x;
             reg_a6 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
             ENTITY(reg_a6)->x.h -= reg_d0.h[0];
         }
@@ -704,7 +703,7 @@ void enemy_path_start(void) {
     if (ENEMY_STATE(reg_a5)->flags & ENEMY_FLAG_FROM_SPAWNER) {
         ENTITY(reg_a6)->y.h = ENEMY_STATE(reg_a5)->start_y;
         ENTITY(reg_a6)->x.h = ENEMY_STATE(reg_a5)->start_x;
-        reg_d0.h[0] = g_side_scroll_x[0];
+        reg_d0.h[0] = g_ground_state.side_x;
         ENTITY(reg_a6)->x.h += reg_d0.sh[0];
     } else {
         reg_d0.b[1] = *(s8 *)reg_a0;
@@ -941,7 +940,7 @@ void enemy_path_user(void) {
 }
 
 void enemy_path_side_scroll(void) {
-    reg_d0.h[0] = g_side_scroll_x[0];
+    reg_d0.h[0] = g_ground_state.side_x;
     ENTITY(reg_a6)->x.h -= reg_d0.h[0];
     reg_a0 += 1;
 }

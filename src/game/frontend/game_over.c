@@ -1,9 +1,9 @@
+#include "ground.h"
 #include "fade.h"
 #include "common.h"
 #include "entity.h"
 #include "sdk/ps2sdk.h"
 void scroll_events_run_line(void);
-extern u16 g_side_scroll_step[];
 s32 task_stop_self();
 extern u16 g_stage;
 extern u8 g_replay_mode;

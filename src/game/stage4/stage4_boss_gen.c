@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "stage4_boss.h"
 #include "sprite_palette_data.h"
@@ -46,7 +47,6 @@ extern u8 stage4_gate_start_table[];
 extern u8 stage4_gate_start_table_2[];
 extern u8 stage4_gate_start_table_3[4];
 extern u16 g_scroll_line;
-extern u16 g_side_scroll_x[];
 extern s8 enemy_move_end_requested;
 
 void stage4_gate_start(void) {
@@ -62,7 +62,7 @@ void stage4_gate_start(void) {
         ENTITY(reg_a6)[1].x.h = (u16) ENTITY(reg_a6)->x.h;
         ENTITY(reg_a6)->x.h += 0x1600;
         ENTITY(reg_a6)[1].x.h += 0x7FFF + 0x7801;
-        reg_d0.h[0] = g_side_scroll_x[0];
+        reg_d0.h[0] = g_ground_state.side_x;
         ENTITY(reg_a6)[1].x.h -= reg_d0.h[0];
         reg_a0 = stage4_gate_start_table;
         reg_d0.h[0] = 0x16;
@@ -76,7 +76,6 @@ void stage4_gate_start(void) {
 s32 entity_draw_layer2();
 s32 score_add_no_chain();
 extern u16 g_enemies_stopped;
-extern u16 g_side_scroll_step[];
 
 void stage4_gate(void) {
     enemy_path_step();
@@ -99,7 +98,7 @@ void stage4_gate(void) {
         *(u8 *)(reg_a5 + 0x17) = 1U;
 block_5:
         ENTITY(reg_a6)[1].y.h = (u16) ENTITY(reg_a6)->y.h;
-        reg_d0.h[0] = g_side_scroll_step[0];
+        reg_d0.h[0] = g_ground_state.scroll_step;
         ENTITY(reg_a6)[1].x.h -= reg_d0.h[0];
         reg_d1.b[0] = ENTITY(reg_a6)->flags.b[1];
         reg_d1.b[0] |= ENTITY(reg_a6)[1].flags.b[1];
@@ -228,7 +227,7 @@ void stage4_lift(void) {
     reg_tmp1.w = 0;
     reg_tmp.w = 0;
     reg_d0.h[0] += 0x1C00;
-    reg_d0.h[0] += g_side_scroll_x[0];
+    reg_d0.h[0] += g_ground_state.side_x;
     reg_tmp1.h[0] = 0x9000;
     reg_tmp.h[0] = reg_d0.h[0];
     saved = reg_tmp.w;
@@ -2258,7 +2257,7 @@ void rail_turret_start(void) {
         temp_a0 = ENTITY(reg_a6)->x.h;
         reg_d0.h[0] = 0x1C00;
         reg_d7.h[0] = temp_a0;
-        reg_d0.h[0] -= g_side_scroll_x[0];
+        reg_d0.h[0] -= g_ground_state.side_x;
         ENTITY(reg_a6)->x.h = (u16) reg_d0.h[0];
         rng_next_word();
         reg_d0.h[0] = (u16) ((s16) reg_d0.h[0] >> 1);

@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "black_label.h"
 #include "common.h"
 #include "arcade_gameplay.h"
@@ -217,7 +218,6 @@ s32 velocity_from_dir256();
 extern u8 stage4_boss_enter_flash_at_18[];
 extern u8 g_boss_present_b1;
 extern u16 g_boss_hyper_wait;
-extern u16 g_side_scroll_x[];
 
 void stage4_boss_move_enter(void) {
     s32 boss_animation_start();
@@ -245,7 +245,7 @@ void stage4_boss_move_enter(void) {
         ENTITY(reg_a6)[9].offset_y.h = (u16) reg_d1.h[0];
         reg_d0.h[0] = 0x1C00;
         reg_d0.h[0] += reg_d3.h[0];
-        reg_d0.h[0] -= g_side_scroll_x[0];
+        reg_d0.h[0] -= g_ground_state.side_x;
         ENTITY(reg_a6)->x.h = (u16) reg_d0.h[0];
         reg_d0.h[0] = ENTER(reg_a4)->radius;
         ENTITY(reg_a6)->y.h += reg_d0.h[0];
@@ -377,7 +377,7 @@ void stage4_boss_move_to_form2_b(void) {
     reg_a0 = (u8 *)&stage4_form2_volley[0].target_y;
     reg_d2.h[0] = *(u16 *)reg_a0;
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
-    reg_d3.h[0] -= g_side_scroll_x[0];
+    reg_d3.h[0] -= g_ground_state.side_x;
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     direction_between();
@@ -387,7 +387,7 @@ void stage4_boss_move_to_form2_b(void) {
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d2.h[0] = *(u16 *)reg_a0;
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
-    reg_d3.h[0] -= g_side_scroll_x[0];
+    reg_d3.h[0] -= g_ground_state.side_x;
     distance_between();
     if ((s16) reg_d0.h[0] < 0x1401) {
         if (ENTER(reg_a4)->step == 0) {

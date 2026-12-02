@@ -1,3 +1,4 @@
+#include "ground.h"
 #include "bullet_pool.h"
 #include "player_bomb.h"
 #include "fade.h"
@@ -97,7 +98,6 @@ extern u16 g_enemy_signal_2;
 extern u8 g_twin_boss_bullet_speed_limit;
 extern u8 g_death_boss_form;
 #endif
-extern u16 g_side_scroll_step[];
 
 
 
@@ -213,7 +213,7 @@ void bullets_update_loop(void) {
 
     reg_a6 = (u8 *)g_enemy_bullets.saved.slots;
     reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x45, 0x15D);
-    reg_d6.h[0] = g_side_scroll_step[0];
+    reg_d6.h[0] = g_ground_state.scroll_step;
     if (g_enemy_bullets.saved.control.limit_raised_1 != 0) {
         reg_d7.h[0] = MAIN_OR_DEATH_LABEL(0x6D, 0x225);
         if (g_enemy_bullets.saved.control.limit_raised_2 != 0) {

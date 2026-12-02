@@ -1,3 +1,4 @@
+#include "player_slot.h"
 #include "entity.h"
 /* Global variables of the game unit. They lie in a block apart from the unit's own, and one object file can
    place only one block of a section in our link, so they are defined here. */
@@ -79,12 +80,11 @@ s32 g_player_panel1_task_handle;
 s32 g_player_panel2_task_handle;
 
 /* .bss (the compiler lays these out in reverse) */
-u8 g_player_slots[80];
+PlayerSlotStorage g_player_slots;
 
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"
 
-PC_DATA_ALIAS(g_player_slot2, g_player_slots, 0x24);
 
 PC_DATA_ALIAS(g_boss_present, pc_boss_present, 0x0);
 PC_DATA_ALIAS(g_boss_present_as_u16, pc_boss_present, 0x0);

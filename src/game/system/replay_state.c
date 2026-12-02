@@ -1,3 +1,4 @@
+#include "player_slot.h"
 #include "spare_entities.h"
 #include "entity.h"
 #include "score_hud.h"
@@ -1330,7 +1331,6 @@ extern s32 g_p2_afterimage_positions[], g_p2_afterimage_sprites[];
 #endif
 extern s32 g_p2_position_trail[];
 extern s32 g_p1_position_trail[];
-extern u8 g_player_slots[];
 extern u8 g_pickups[];
 #ifdef DDPDOJ_PC
 /* The replay stores the original address of the HP field in an enemy slot. */
@@ -1515,7 +1515,7 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     buf->enemy_signal_f = g_enemy_signal_f;
     buf->boss_present = (*(u16 *)&g_boss_present);
     for (i = 0; i < 0x48; i++) {
-        buf->player_slots[i] = g_player_slots[i];
+        buf->player_slots[i] = g_player_slots.bytes[i];
     }
     buf->continue_pending_count = g_continue_pending_count;
     buf->p1_score = (s32)g_p1_score;
@@ -2004,7 +2004,7 @@ void replay_snapshot_load(u8 *p) {
     g_enemy_signal_f = ((ReplaySnapshot *)p)->enemy_signal_f;
     (*(u16 *)&g_boss_present) = ((ReplaySnapshot *)p)->boss_present;
     for (i = 0; i < 0x48; i++) {
-        g_player_slots[i] = ((ReplaySnapshot *)p)->player_slots[i];
+        g_player_slots.bytes[i] = ((ReplaySnapshot *)p)->player_slots[i];
     }
     g_continue_pending_count = ((ReplaySnapshot *)p)->continue_pending_count;
     g_p1_score = ((ReplaySnapshot *)p)->p1_score;
@@ -2186,7 +2186,7 @@ void pc_player_state_capture(PcPlayerState *state) {
     memcpy(state->player_tail[1], g_player2.record.other_62, sizeof(state->player_tail[1]));
     memcpy(state->option_tail[0], g_p1_options.other_64, sizeof(state->option_tail[0]));
     memcpy(state->option_tail[1], g_p2_options.other_64, sizeof(state->option_tail[1]));
-    memcpy(state->slot_tail, g_player_slots + 0x48, sizeof(state->slot_tail));
+    memcpy(state->slot_tail, g_player_slots.pair.unused_48, sizeof(state->slot_tail));
     state->boss_hp = ARCADE_ADDRESS_ENCODE(g_boss_hp);
     state->stage_base_ranks = ARCADE_ADDRESS_ENCODE(g_stage_base_ranks);
     state->rng_cursor = rng_cursor;
@@ -2199,7 +2199,7 @@ bool pc_player_state_restore(PcPlayerState *state) {
     memcpy(g_player2.record.other_62, state->player_tail[1], sizeof(state->player_tail[1]));
     memcpy(g_p1_options.other_64, state->option_tail[0], sizeof(state->option_tail[0]));
     memcpy(g_p2_options.other_64, state->option_tail[1], sizeof(state->option_tail[1]));
-    memcpy(g_player_slots + 0x48, state->slot_tail, sizeof(state->slot_tail));
+    memcpy(g_player_slots.pair.unused_48, state->slot_tail, sizeof(state->slot_tail));
     /* A stage-start replay skips this field on stage one. A frame save needs it. */
     memcpy(&g_boss_hp_bar_move_count, state->replay + 0x3416, sizeof(g_boss_hp_bar_move_count));
     g_boss_hp = ARCADE_ADDRESS_DECODE(u8 *, state->boss_hp);
