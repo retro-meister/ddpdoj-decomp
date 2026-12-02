@@ -1,10 +1,12 @@
 #include "gallery/gallery.h"
 
-#ifdef DDPDOJ_PC
-#include "sfx.h"
 extern s32 g_se_priority;
 extern s32 g_se_volume;
 extern s32 g_se_last_result;
+
+#ifdef DDPDOJ_PC
+#include "sfx.h"
+#define gallery_play_sample pc_sfx_play
 #else
 typedef s32 GalleryRpcParam;
 
@@ -98,9 +100,6 @@ static const char *g_data_file_paths[16] = {
     0,
     0,
 };
-extern s32 g_se_priority;
-extern s32 g_se_volume;
-extern s32 g_se_last_result;
 extern u8 g_bgm_fade_active;
 extern s8 g_bgm_stop_pending;
 extern BgmFadeState g_bgm_fade_state[2];
@@ -118,6 +117,15 @@ static inline s32 send_bgm_rpc(u32 cmd, GalleryRpcParam param1, s32 param2)
         g_sound_rpc_buf[1] = param2;
         sceSifCallRpc(&g_sound_rpc_client, cmd, 0, g_sound_rpc_buf, 0x10, g_sound_rpc_buf, 0x40, 0, 0);
     }
+    return g_sound_rpc_buf[0];
+}
+
+static inline s32 gallery_play_sample(s32 index, s32 volume)
+{
+    g_sound_rpc_buf[0] = index;
+    g_sound_rpc_buf[1] = volume;
+    sceSifCallRpc(&g_sound_rpc_client, EZBGM_CMD_PLAY_SE, 0, g_sound_rpc_buf, 0x10,
+                  g_sound_rpc_buf, 0x40, 0, 0);
     return g_sound_rpc_buf[0];
 }
 
@@ -266,15 +274,7 @@ void sound_play_se(s32 selection)
             requestIndex |= 0x80;
         }
 
-#ifdef DDPDOJ_PC
-        g_se_last_result = pc_sfx_play(requestIndex, adjustedValue);
-#else
-        g_sound_rpc_buf[0] = requestIndex;
-        g_sound_rpc_buf[1] = adjustedValue;
-        sceSifCallRpc(&g_sound_rpc_client, EZBGM_CMD_PLAY_SE, 0, g_sound_rpc_buf, 0x10,
-                      g_sound_rpc_buf, 0x40, 0, 0);
-        g_se_last_result = g_sound_rpc_buf[0];
-#endif
+        g_se_last_result = gallery_play_sample(requestIndex, adjustedValue);
     }
 }
 

@@ -35,8 +35,21 @@ static inline s32 cd_read_fits(void *destination, s32 byteCount)
     g_cd_io_error = 1;
     return 0;
 }
+static inline void cd_async_read_failed(s32 error)
+{
+    (void)error;
+    g_cd_io_error = 1;
+}
 #else
 #define cd_read_fits(destination, byteCount) 1
+
+static inline void cd_async_read_failed(s32 readError)
+{
+    printf("cd3 err[%x]\n", (u32)readError);
+    g_cd_retry_timer = 0;
+    g_cd_async_state = 1;
+    sceCdBreak();
+}
 
 void cd_read_sync(void *destination, u32 byteCount, u32 startSector)
 {
@@ -111,14 +124,7 @@ void cd_read_async(void *destination, s32 byteCount, u32 startSector)
         if (sceCdSync(1) == 0) {
             readError = sceCdGetError();
             if (readError != 0) {
-#ifdef DDPDOJ_PC
-                g_cd_io_error = 1;
-#else
-                printf("cd3 err[%x]\n", (u32)readError);
-                g_cd_retry_timer = 0;
-                g_cd_async_state = 1;
-                sceCdBreak();
-#endif
+                cd_async_read_failed(readError);
             } else {
                 u32 totalBytesRead = *(const volatile u32 *)&g_cd_total_bytes_read;
                 s32 completedByteCount = *(const volatile s32 *)&g_cd_last_read_size;

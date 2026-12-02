@@ -294,6 +294,21 @@ bool game_boot_frame(void) {
 void game_run_frame(void) {
     if (update_game_frame()) replay_begin_pending();
 }
+
+s32 executable_launch(s32 mode) {
+    if (mode == 0) {
+        game_request_mode(GAME_MODE_GALLERY);
+    } else if (mode == 1) {
+        game_request_mode(GAME_MODE_DEATH_LABEL);
+#ifdef DDPDOJ_BONUS_FEATURES
+    } else if (mode == 3) {
+        game_request_mode(GAME_MODE_BLACK_LABEL);
+#endif
+    } else {
+        game_request_mode(GAME_MODE_MAIN);
+    }
+    return 0;
+}
 #else
 #ifdef DDPDOJ_BONUS_FEATURES
 void game_main(s32 argc, char **argv) {
@@ -320,24 +335,7 @@ next_game_frame:
     replay_begin_pending();
     goto next_game_frame;
 }
-#endif
 
-#ifdef DDPDOJ_PC
-s32 executable_launch(s32 mode) {
-    if (mode == 0) {
-        game_request_mode(GAME_MODE_GALLERY);
-    } else if (mode == 1) {
-        game_request_mode(GAME_MODE_DEATH_LABEL);
-#ifdef DDPDOJ_BONUS_FEATURES
-    } else if (mode == 3) {
-        game_request_mode(GAME_MODE_BLACK_LABEL);
-#endif
-    } else {
-        game_request_mode(GAME_MODE_MAIN);
-    }
-    return 0;
-}
-#else
 extern char gallery_disc_executable[];
 extern char death_label_disc_executable[];
 extern char main_disc_executable[];
