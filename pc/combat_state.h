@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_PC_COMBAT_STATE_H
 #define DDPDOJ_PC_COMBAT_STATE_H
 
+#include "enemy_tables.h"
 #include "enemy.h"
 #include "effect_tables.h"
 #include "explosion.h"
@@ -24,7 +25,7 @@ typedef struct {
     u16 wreck_counts[8];
     DebrisPool debris;
     u32 debris_spawn;
-    u8 placement[32];
+    StageEnemyCursor placement;
     SavedEnemyBullets bullets;
     u16 request_end, enemy_count, second_count, occupied;
     s16 small_enemy_flag, small_enemy_counter, unread_counter;

@@ -1,7 +1,7 @@
 #ifndef DDPDOJ_ENEMY_TABLES_H
 #define DDPDOJ_ENEMY_TABLES_H
 
-#include "types.h"
+#include "game_address.h"
 
 /*
  * One enemy of a stage. A stage's table is in the order of `line`; the enemy unit starts every enemy whose
@@ -24,6 +24,15 @@ typedef struct {
     /* 0x08 */ const u8 *paths;
     /* 0x0C */ u16 unused[2];
 } StageEnemies;
+
+typedef struct {
+    PackedGameAddress placements;
+    PackedGameAddress path_offsets;
+    PackedGameAddress paths;
+    /* 0x0C */ u8 unused_0C[20];
+} StageEnemyCursor;
+
+extern StageEnemyCursor g_stage_enemy_cursor;
 
 /* By stage: the enemies of a whole stage, and of a game that starts at the boss. */
 extern StageEnemies g_stage_enemies[5];

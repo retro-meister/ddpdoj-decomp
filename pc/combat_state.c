@@ -7,7 +7,6 @@
 #include <string.h>
 
 extern Reg32 debris_spawn_state;
-extern u8 g_stage_enemy_cursor[32];
 extern u16 g_spawn_request_end, g_enemy_count, g_enemy_count_second;
 
 void pc_combat_capture(PcCombatPools *state)
@@ -26,7 +25,7 @@ void pc_combat_capture(PcCombatPools *state)
     memcpy(state->spare_entities, g_enemy_entity_pools.spare.entities, sizeof(g_enemy_entity_pools.spare));
     memcpy(state->requests, g_spawn_requests, sizeof(g_spawn_requests));
     state->spare_request = g_spawn_request_spare;
-    memcpy(state->placement, g_stage_enemy_cursor, sizeof(g_stage_enemy_cursor));
+    state->placement = g_stage_enemy_cursor;
     state->bullets = g_enemy_bullets.saved;
     state->request_end = g_spawn_request_end;
     state->enemy_count = g_enemy_count;
@@ -56,7 +55,7 @@ bool pc_combat_restore(const PcCombatPools *state)
     memcpy(g_enemy_entity_pools.spare.entities, state->spare_entities, sizeof(g_enemy_entity_pools.spare));
     memcpy(g_spawn_requests, state->requests, sizeof(g_spawn_requests));
     g_spawn_request_spare = state->spare_request;
-    memcpy(g_stage_enemy_cursor, state->placement, sizeof(g_stage_enemy_cursor));
+    g_stage_enemy_cursor = state->placement;
     g_enemy_bullets.saved = state->bullets;
     g_spawn_request_end = state->request_end;
     g_enemy_count = state->enemy_count;

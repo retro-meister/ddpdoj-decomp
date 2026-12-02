@@ -7,10 +7,6 @@
 #include "enemy_tables.h"
 #include "enemy.h"
 
-#ifdef DDPDOJ_PC
-#include <string.h>
-#endif
-
 void stage_enemies_select(void);
 void enemies_run(void);
 void enemy_start(void);
@@ -80,42 +76,37 @@ void enemies_reset(void) {
 extern u8 g_game_mode;
 extern u8 g_simulation_boss_start;
 extern u16 g_stage_x4;
-extern u8 g_stage_enemy_cursor[];
 
 void stage_enemies_select(void) {
-    reg_a4 = g_stage_enemy_cursor;
+    reg_a4 = (u8 *)&g_stage_enemy_cursor;
     reg_a0 = (u8 *)g_stage_enemies;
-#ifdef DDPDOJ_PC
-    StageEnemies *stages = g_stage_enemies;
-    if ((g_simulation_active && g_simulation_boss_start) || g_game_mode == 2) {
-        stages = g_stage_boss_start_enemies;
-    }
-    const StageEnemies *stage = &stages[g_stage_x4 / 4];
-    STORE_ARCADE_ADDRESS((u16 *)reg_a4, stage->placements);
-    STORE_ARCADE_ADDRESS((u16 *)reg_a4 + 2, stage->path_offsets);
-    STORE_ARCADE_ADDRESS((u16 *)reg_a4 + 4, stage->paths);
-#else
     reg_d0.h[0] = g_stage_x4;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
     if (((g_simulation_active != 0) && (g_simulation_boss_start != 0)) || (g_game_mode == 2)) {
         reg_a0 = (u8 *)g_stage_boss_start_enemies;
     }
-    reg_a0 += reg_d0.h[0];
-    *(u16 *)(reg_a4 + 2) = (u16) *(u16 *)reg_a0;
+    reg_a0 += reg_d0.h[0] * (sizeof(StageEnemies) / 16);
+#ifdef DDPDOJ_PC
+    const StageEnemies *stage = (const StageEnemies *)reg_a0;
+    STORE_ARCADE_ADDRESS(g_stage_enemy_cursor.placements, stage->placements);
+    STORE_ARCADE_ADDRESS(g_stage_enemy_cursor.path_offsets, stage->path_offsets);
+    STORE_ARCADE_ADDRESS(g_stage_enemy_cursor.paths, stage->paths);
+#else
+    ((StageEnemyCursor *)reg_a4)->placements[1] = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)reg_a4 = (u16) *(u16 *)reg_a0;
+    ((StageEnemyCursor *)reg_a4)->placements[0] = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)(reg_a4 + 6) = (u16) *(u16 *)reg_a0;
+    ((StageEnemyCursor *)reg_a4)->path_offsets[1] = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)(reg_a4 + 4) = (u16) *(u16 *)reg_a0;
+    ((StageEnemyCursor *)reg_a4)->path_offsets[0] = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_d0.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_d0.h[1] = *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)(reg_a4 + 8) = (u16) reg_d0.h[1];
-    *(u16 *)(reg_a4 + 0xA) = (u16) reg_d0.h[0];
+    ((StageEnemyCursor *)reg_a4)->paths[0] = (u16) reg_d0.h[1];
+    ((StageEnemyCursor *)reg_a4)->paths[1] = (u16) reg_d0.h[0];
 #endif
     g_spawn_request_end = 0;
 }
@@ -128,9 +119,9 @@ void enemies_start_due(void) {
     u8 *save_a2;
     u8 *save_a3;
 
-    reg_a3 = (u8 *)g_stage_enemy_cursor;
-    reg_tmp.h[1] = *(u16 *) (reg_a3 + 0);
-    reg_tmp.h[0] = *(u16 *) (reg_a3 + 2);
+    reg_a3 = (u8 *)&g_stage_enemy_cursor;
+    reg_tmp.h[1] = ((StageEnemyCursor *)reg_a3)->placements[0];
+    reg_tmp.h[0] = ((StageEnemyCursor *)reg_a3)->placements[1];
     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
 next_placement:
     reg_d0.h[0] = ((EnemyPlacement *)reg_a2)->line;
@@ -146,13 +137,13 @@ next_placement:
     reg_d1.w = (u32) reg_d1.w >> reg_d7.w;
     reg_d7.h[0] = *(u16 *) (reg_a2 + 6);
     reg_d7.h[0] &= 0xFFF;
-    reg_tmp.h[1] = *(u16 *) (reg_a3 + 4);
-    reg_tmp.h[0] = *(u16 *) (reg_a3 + 6);
+    reg_tmp.h[1] = ((StageEnemyCursor *)reg_a3)->path_offsets[0];
+    reg_tmp.h[0] = ((StageEnemyCursor *)reg_a3)->path_offsets[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d7.h[0] += reg_d7.h[0];
     reg_d7.h[0] = (reg_d7.h[0] != 0) ? *(u16 *) (reg_a1 + ((s16) reg_d7.h[0] & ~1)) : *(u16 *) reg_a1;
-    reg_tmp.h[1] = *(u16 *) (reg_a3 + 8);
-    reg_tmp.h[0] = *(u16 *) (reg_a3 + 0xA);
+    reg_tmp.h[1] = ((StageEnemyCursor *)reg_a3)->paths[0];
+    reg_tmp.h[0] = ((StageEnemyCursor *)reg_a3)->paths[1];
     reg_a1 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_a1 += reg_d7.h[0];
     enemy_slot_claim();
@@ -172,8 +163,8 @@ skip_placement:
     goto next_placement;
 placements_done:
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a2);
-    *(u16 *)reg_a3 = (u16) reg_tmp.h[1];
-    *(u16 *)(reg_a3 + 2) = (u16) reg_tmp.h[0];
+    ((StageEnemyCursor *)reg_a3)->placements[0] = (u16) reg_tmp.h[1];
+    ((StageEnemyCursor *)reg_a3)->placements[1] = (u16) reg_tmp.h[0];
 next_request:
     reg_d6.h[0] = g_spawn_request_end;
     if (g_spawn_request_end != 0) {
