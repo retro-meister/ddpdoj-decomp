@@ -107,7 +107,6 @@ void bomb_palette_load(void) {
 
 s32 text_palette_load();
 extern u16 continue_palette[];
-extern u8 g_continue_panels[];
 
 void continue_panels_clear(void) {
     s32 var_a0;
@@ -115,7 +114,7 @@ void continue_panels_clear(void) {
 
     var_a0 = 0;
     do {
-        temp_a1 = g_continue_panels + var_a0;
+        temp_a1 = (u8 *)g_continue_panels + var_a0;
         (*(s8 *)((u8 *)(temp_a1) + (0))) = 0;
         var_a0 += 8;
         (*(s8 *)((u8 *)(temp_a1) + (1))) = 0;
@@ -128,7 +127,7 @@ void continue_panels_clear(void) {
     } while (var_a0 < 0x24);
     if (var_a0 < 0x2C) {
         do {
-            *(g_continue_panels + var_a0) = 0;
+            *((u8 *)g_continue_panels + var_a0) = 0;
             var_a0 += 1;
         } while (var_a0 < 0x2C);
     }
@@ -137,7 +136,6 @@ void continue_panels_clear(void) {
     text_palette_load();
 }
 
-extern u8 g_continue_panel_p2[];
 
 void continue_panel_step_set(void) {
     u32 s_d0;
@@ -173,17 +171,17 @@ void continue_panel_step_set(void) {
     s_a6 = reg_a6;
     reg_a4 = (u8 *)g_continue_panels;
     if (reg_d1.h[0] == 0) {
-        goto next_1;
+        goto panel_selected;
     }
-    reg_a4 = (u8 *)g_continue_panel_p2;
-next_1:
-    if (*(u16 *) reg_a4 == reg_d0.h[0]) {
-        goto next_2;
+    reg_a4 = (u8 *)&g_continue_panels[1];
+panel_selected:
+    if (((ContinuePanel *)reg_a4)->step == reg_d0.h[0]) {
+        goto restore_registers;
     }
-    *(u16 *) reg_a4 = reg_d0.h[0];
-    *(u16 *) (reg_a4 + 2) = 0;
-    *(u16 *) (reg_a4 + 4) = reg_d1.h[0];
-next_2:
+    ((ContinuePanel *)reg_a4)->step = reg_d0.h[0];
+    ((ContinuePanel *)reg_a4)->initialized = 0;
+    ((ContinuePanel *)reg_a4)->player = reg_d1.h[0];
+restore_registers:
     reg_d0.w = s_d0;
     reg_d1.w = s_d1;
     reg_d2.w = s_d2;
@@ -235,27 +233,27 @@ void continue_panel_close(void) {
     s_a6 = reg_a6;
     reg_a4 = (u8 *)g_continue_panels;
     if (reg_d1.h[0] == 0) {
-        goto next_1;
+        goto check_panel_step;
     }
-    if (*(u16 *) g_continue_panels == 3) {
-        goto next_2;
+    if (g_continue_panels[0].step == 3) {
+        goto erase_wide_panel;
     }
-    reg_a4 = (u8 *)g_continue_panel_p2;
-next_1:
-    if ((reg_d0.h[0] = *(u16 *) reg_a4) == 0) {
-        goto next_4;
+    reg_a4 = (u8 *)&g_continue_panels[1];
+check_panel_step:
+    if ((reg_d0.h[0] = ((ContinuePanel *)reg_a4)->step) == 0) {
+        goto restore_registers;
     }
     reg_d2.h[0] = 2;
     if (reg_d0.h[0] == 1) {
-        goto next_3;
+        goto set_erase_step;
     }
-next_2:
+erase_wide_panel:
     reg_d2.h[0] = 4;
-next_3:
-    *(u16 *) reg_a4 = reg_d2.h[0];
-    *(u16 *) (reg_a4 + 2) = 0;
-    *(u16 *) (reg_a4 + 4) = reg_d1.h[0];
-next_4:
+set_erase_step:
+    ((ContinuePanel *)reg_a4)->step = reg_d2.h[0];
+    ((ContinuePanel *)reg_a4)->initialized = 0;
+    ((ContinuePanel *)reg_a4)->player = reg_d1.h[0];
+restore_registers:
     reg_d0.w = s_d0;
     reg_d1.w = s_d1;
     reg_d2.w = s_d2;
@@ -281,15 +279,15 @@ void continue_panels_update(u16 *arg0) {
     u16 temp_v1_2;
 
     var_a0 = (u16 *)(arg0);
-    reg_a4 = (u8 *)(((u16 *)g_continue_panels));
+    reg_a4 = (u8 *)g_continue_panels;
     reg_d7.w = 1;
     do {
-        temp_v1_2 = *(u16 *)reg_a4;
+        temp_v1_2 = ((ContinuePanel *)reg_a4)->step;
         reg_d0.h[0] = temp_v1_2;
         if (temp_v1_2 != 0) {
             continue_step_routines[reg_d0.h[0]]();
         }
-        var_a0 = (u16 *)(reg_a4 + 0x16);
+        var_a0 = (u16 *)(reg_a4 + sizeof(ContinuePanel));
         reg_a4 = (u8 *)(var_a0);
     } while ((s16)(--reg_d7.h[0]) >= 0);
 }
@@ -313,7 +311,7 @@ void continue_panel_step_countdown(void) {
         continue_panel_small_text_erase();
         return;
     }
-    if (*(u16 *)(reg_a4 + 2) == 0) {
+    if (((ContinuePanel *)reg_a4)->initialized == 0) {
         reg_d0.h[0] = 1;
         reg_d1.h[0] = 0x33;
         reg_a0 = (u8 *)continue_text_blank;
@@ -334,8 +332,8 @@ void continue_panel_step_countdown(void) {
         reg_a0 = (u8 *)continue_text_blank;
         reg_d2.h[0] = 2;
         text_layer_print();
-        *(u16 *)(reg_a4 + 2) = 1U;
-        *(u8 *)(reg_a4 + 0xD) = 0U;
+        ((ContinuePanel *)reg_a4)->initialized = 1U;
+        ((ContinuePanel *)reg_a4)->last_digit = 0U;
         reg_d0.h[0] = 0x8C;
         reg_d1.h[0] = 0x400;
         reg_d2.w = 3;
@@ -348,34 +346,34 @@ void continue_panel_step_countdown(void) {
         deferred_text_clear();
         reg_d0.h[0] = 1;
         reg_d1.h[0] = 0x33;
-        if (*(u16 *)(reg_a4 + 4) != 0) {
+        if (((ContinuePanel *)reg_a4)->player != 0) {
             reg_d1.h[0] = 0x33;
             reg_d0.h[0] = 0xF;
         }
-        *(u16 *)(reg_a4 + 6) = (u16) reg_d1.h[0];
-        *(u16 *)(reg_a4 + 8) = (u16) reg_d0.h[0];
+        ((ContinuePanel *)reg_a4)->text_y = (u16) reg_d1.h[0];
+        ((ContinuePanel *)reg_a4)->text_x = (u16) reg_d0.h[0];
     }
-    reg_d1.h[0] = *(u16 *)(reg_a4 + 6);
-    temp_a0 = *(u16 *)(reg_a4 + 8);
+    reg_d1.h[0] = ((ContinuePanel *)reg_a4)->text_y;
+    temp_a0 = ((ContinuePanel *)reg_a4)->text_x;
     reg_d0.h[0] = temp_a0;
     reg_a0 = (u8 *)continue_text_continue;
     reg_d2.h[0] = 2;
     text_layer_print();
     reg_d4.w = 0;
-    reg_d4.b[0] = (u8) *(s8 *)(reg_a4 + 0xA);
-    if (*(u8 *)(reg_a4 + 0xD) != reg_d4.b[0]) {
-        *(u8 *)(reg_a4 + 0xD) = (u8) reg_d4.b[0];
+    reg_d4.b[0] = (u8) ((ContinuePanel *)reg_a4)->countdown_digit;
+    if (((ContinuePanel *)reg_a4)->last_digit != reg_d4.b[0]) {
+        ((ContinuePanel *)reg_a4)->last_digit = (u8) reg_d4.b[0];
         sfx_countdown();
     }
     reg_d4.w = 0;
-    reg_d4.b[0] = (u8) *(s8 *)(reg_a4 + 0xA);
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 8);
+    reg_d4.b[0] = (u8) ((ContinuePanel *)reg_a4)->countdown_digit;
+    reg_d0.h[0] = ((ContinuePanel *)reg_a4)->text_x;
     reg_d0.h[0] += 0xA;
-    reg_d1.h[0] = *(u16 *)(reg_a4 + 6);
+    reg_d1.h[0] = ((ContinuePanel *)reg_a4)->text_y;
     reg_d2.h[0] = 2;
     text_layer_put_hex_digit();
 #ifdef DEATH_LABEL
-    if (*(u16 *)(reg_a4 + 4) == 0) {
+    if (((ContinuePanel *)reg_a4)->player == 0) {
         reg_d0.h[0] = 1;
         reg_d1.h[0] = 0x32;
         reg_a0 = (u8 *)credit_label_p1;
@@ -407,11 +405,11 @@ void continue_panel_step_countdown(void) {
 
 
 void continue_panel_step_erase_small(void) {
-    if (*(u16 *)(reg_a4 + 2) != 0) {
+    if (((ContinuePanel *)reg_a4)->initialized != 0) {
         continue_panel_step_done();
         return;
     }
-    *(u16 *)(reg_a4 + 2) = 1U;
+    ((ContinuePanel *)reg_a4)->initialized = 1U;
     continue_panel_small_text_erase();
 }
 
@@ -419,17 +417,17 @@ void continue_panel_step_erase_small(void) {
 void continue_panel_small_text_erase() {
     reg_d0.h[0] = 1;
     reg_d1.h[0] = 0x33;
-    if (*(u16 *)(reg_a4 + 4) != 0) {
+    if (((ContinuePanel *)reg_a4)->player != 0) {
         reg_d1.h[0] = 0x33;
         reg_d0.h[0] = 0xF;
     }
-    *(u16 *)(reg_a4 + 6) = (u16) reg_d1.h[0];
-    *(u16 *)(reg_a4 + 8) = (u16) reg_d0.h[0];
+    ((ContinuePanel *)reg_a4)->text_y = (u16) reg_d1.h[0];
+    ((ContinuePanel *)reg_a4)->text_x = (u16) reg_d0.h[0];
     reg_a0 = (u8 *)continue_text_blank;
     reg_d2.h[0] = 2;
     text_layer_print();
     continue_panel_step_done();
-    if (*(u16 *)(reg_a4 + 4) == 0) {
+    if (((ContinuePanel *)reg_a4)->player == 0) {
         reg_d0.h[0] = 1;
         reg_d1.h[0] = 0x32;
         reg_a0 = (u8 *)continue_text_blank;
@@ -465,13 +463,13 @@ void continue_panel_step_countdown_wide(void) {
     u32 temp_a3_2;
     u8 temp_a0;
 
-    if (*(u16 *)(reg_a4 + 2) == 0) {
-        *(u16 *)(reg_a4 + 2) = 1U;
-        *(u8 *)(reg_a4 + 0xD) = 0U;
-        *(u16 *)(reg_a4 + 0x10) = 0U;
-        *(s16 *)(reg_a4 + 0xE) = 3;
-        *(u16 *)(reg_a4 + 0x14) = 0U;
-        *(s16 *)(reg_a4 + 0x12) = 1;
+    if (((ContinuePanel *)reg_a4)->initialized == 0) {
+        ((ContinuePanel *)reg_a4)->initialized = 1U;
+        ((ContinuePanel *)reg_a4)->last_digit = 0U;
+        ((ContinuePanel *)reg_a4)->title_frame_offset = 0U;
+        ((ContinuePanel *)reg_a4)->title_frame_delay.h = 3;
+        ((ContinuePanel *)reg_a4)->digit_frame_offset = 0U;
+        ((ContinuePanel *)reg_a4)->digit_frame_delay.h = 1;
         reg_d0.h[0] = 1;
         reg_d1.h[0] = 0x33;
         reg_a0 = (u8 *)continue_text_blank;
@@ -482,7 +480,7 @@ void continue_panel_step_countdown_wide(void) {
         reg_a0 = (u8 *)continue_text_blank;
         reg_d2.h[0] = 2;
         text_layer_print();
-        ((s16 *)g_continue_panel_p2)[0] = 0;
+        g_continue_panels[1].step = 0;
     }
 #ifdef DEATH_LABEL
     reg_d0.h[0] = 1;
@@ -510,10 +508,10 @@ void continue_panel_step_countdown_wide(void) {
     reg_d0.h[0] += 0xA;
     text_layer_put_hex_digit();
 #endif
-    *(u8 *)(reg_a4 + 0xF) -= 1;
-    if ((s8) *(u8 *)(reg_a4 + 0xF) < 0) {
-        *(u8 *)(reg_a4 + 0xF) = *(u8 *)(reg_a4 + 0xE);
-        reg_tmp.h[0] = *(u16 *)(reg_a4 + 0x10);
+    ((ContinuePanel *)reg_a4)->title_frame_delay.b[1] -= 1;
+    if ((s8) ((ContinuePanel *)reg_a4)->title_frame_delay.b[1] < 0) {
+        ((ContinuePanel *)reg_a4)->title_frame_delay.b[1] = ((ContinuePanel *)reg_a4)->title_frame_delay.b[0];
+        reg_tmp.h[0] = ((ContinuePanel *)reg_a4)->title_frame_offset;
         temp_a3 = reg_tmp.h[0] & ~3;
         temp_a2 = *(u32 *)((u8 *)continue_title_frames + temp_a3);
         reg_d4.w = temp_a2;
@@ -522,15 +520,15 @@ void continue_panel_step_countdown_wide(void) {
         reg_d2.w = 3;
         reg_d3.w = 0x13;
         deferred_text_put();
-        *(u16 *)(reg_a4 + 0x10) += 4;
-        if (*(u16 *)(reg_a4 + 0x10) == 0x44) {
-            *(u16 *)(reg_a4 + 0x10) = 0U;
+        ((ContinuePanel *)reg_a4)->title_frame_offset += 4;
+        if (((ContinuePanel *)reg_a4)->title_frame_offset == 0x44) {
+            ((ContinuePanel *)reg_a4)->title_frame_offset = 0U;
         }
     }
     reg_d4.w = 0;
-    reg_d4.b[0] = (u8) *(s8 *)(reg_a4 + 0xA);
+    reg_d4.b[0] = (u8) ((ContinuePanel *)reg_a4)->countdown_digit;
     reg_a0 = (u8 *)continue_digit_frames.sets[reg_d4.h[0]];
-    reg_a0 += *(u16 *)(reg_a4 + 0x14);
+    reg_a0 += ((ContinuePanel *)reg_a4)->digit_frame_offset;
     temp_a3_2 = *(u32 *)reg_a0;
     reg_d4.w = temp_a3_2;
     reg_d0.h[0] = 0x74;
@@ -539,26 +537,26 @@ void continue_panel_step_countdown_wide(void) {
     reg_d3.w = 3;
     reg_d5.h[0] = 0xC;
     deferred_text_put_sheet();
-    *(u8 *)(reg_a4 + 0x13) -= 1;
-    if ((s8) *(u8 *)(reg_a4 + 0x13) < 0) {
-        *(u8 *)(reg_a4 + 0x13) = *(u8 *)(reg_a4 + 0x12);
-        *(u16 *)(reg_a4 + 0x14) += 4;
-        if ((s16) *(u16 *)(reg_a4 + 0x14) >= 0xC) {
-            *(u16 *)(reg_a4 + 0x14) = 0U;
+    ((ContinuePanel *)reg_a4)->digit_frame_delay.b[1] -= 1;
+    if ((s8) ((ContinuePanel *)reg_a4)->digit_frame_delay.b[1] < 0) {
+        ((ContinuePanel *)reg_a4)->digit_frame_delay.b[1] = ((ContinuePanel *)reg_a4)->digit_frame_delay.b[0];
+        ((ContinuePanel *)reg_a4)->digit_frame_offset += 4;
+        if ((s16) ((ContinuePanel *)reg_a4)->digit_frame_offset >= 0xC) {
+            ((ContinuePanel *)reg_a4)->digit_frame_offset = 0U;
         }
     }
     reg_d4.w = 0;
-    reg_d4.b[0] = (u8) *(s8 *)(reg_a4 + 0xA);
-    temp_a0 = *(u8 *)(reg_a4 + 0xD);
+    reg_d4.b[0] = (u8) ((ContinuePanel *)reg_a4)->countdown_digit;
+    temp_a0 = ((ContinuePanel *)reg_a4)->last_digit;
     if (temp_a0 != reg_d4.b[0]) {
-        *(u8 *)(reg_a4 + 0xD) = (u8) reg_d4.b[0];
+        ((ContinuePanel *)reg_a4)->last_digit = (u8) reg_d4.b[0];
         sfx_countdown();
     }
 }
 
 void continue_panel_step_erase_wide() {
-    if (*(u16 *)(reg_a4 + 2) == 0) {
-        *(u16 *)(reg_a4 + 2) = 1U;
+    if (((ContinuePanel *)reg_a4)->initialized == 0) {
+        ((ContinuePanel *)reg_a4)->initialized = 1U;
         reg_d0.h[0] = 0x8C;
         reg_d1.h[0] = 0x400;
         reg_d2.w = 3;
@@ -580,15 +578,15 @@ void continue_panel_step_erase_wide() {
         reg_d2.h[0] = 2;
         text_layer_print();
     }
-    *(s16 *)reg_a4 = 0;
+    ((ContinuePanel *)reg_a4)->step = 0;
 }
 
 
 void continue_count_store(void)
 {
     *(u16 *)(reg_a5 + 4) = 0x93C;
-    reg_tmp.h[1] = *(u16 *)(reg_a4 + 0x10);
-    reg_tmp.h[0] = *(u16 *)(reg_a4 + 0x12);
+    reg_tmp.h[1] = ((ContinuePlayer *)reg_a4)->countdown_digit[0];
+    reg_tmp.h[0] = ((ContinuePlayer *)reg_a4)->countdown_digit[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d0.b[0] = reg_a5[5];
     *reg_a0 = reg_d0.b[0];
@@ -661,12 +659,10 @@ s32 enemies_stop();
 s32 game_both_players_out_check();
 extern u8 g_setting_continue;
 extern u8 g_simulation_active;
-extern u8 D_002BF3EA[];
 extern u8 *reg_call_target_as_u8_p;
 
 void continue_task(void) {
-#ifndef DDPDOJ_PC
-#else
+#ifdef DDPDOJ_PC
     /* A new task can inherit parameters from a prior task in the same slot. */
     if (reg_a5[3] == 0) {
         continue_task_begin();
@@ -695,138 +691,130 @@ void continue_task(void) {
         return;
     }
     if (g_loop != 0 && GAME_RULE(1, g_stage == 4)) {
-        goto next_8;
+        goto continue_expired;
     }
     if (g_setting_continue == 0) {
-        goto next_8;
+        goto continue_expired;
     }
     if (g_simulation_active != 0) {
-        goto next_8;
+        goto continue_expired;
     }
     game_both_players_out_check();
     if (cond_flag == 0) {
-        goto next_2;
+        goto check_small_panel;
     }
     if (reg_a5[2] != 0) {
-        goto next_1;
+        goto show_wide_panel;
     }
     reg_a5[2] = 1;
     bee_counts_reset();
     continue_count_store();
-next_1:
+show_wide_panel:
     reg_d0.w = 3;
     reg_d1.w = 0;
     continue_panel_step_set();
     enemies_stop();
-    goto next_4;
-next_2:
+    goto poll_continue_input;
+check_small_panel:
     if (reg_a5[2] == 0) {
-        goto next_3;
+        goto show_small_panel;
     }
     reg_a5[2] = 0;
     reg_d1.w = 0;
     reg_d1.b[0] = reg_a5[6];
     continue_panel_close();
     continue_count_store();
-next_3:
+show_small_panel:
     reg_d0.w = 1;
     reg_d1.w = 0;
     reg_d1.b[0] = reg_a5[6];
     continue_panel_step_set();
-next_4:
+poll_continue_input:
     stage_clear_running_check();
     if (cond_flag != 0) {
         return;
     }
-    reg_tmp.h[1] = *(u16 *) (reg_a4 + 0xC);
-    reg_tmp.h[0] = *(u16 *) (reg_a4 + 0xE);
+    reg_tmp.h[1] = ((ContinuePlayer *)reg_a4)->pressed[0];
+    reg_tmp.h[0] = ((ContinuePlayer *)reg_a4)->pressed[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_call_target_as_u8_p = reg_a0;
     ((Fn) reg_call_target_as_u8_p)();
     if (((reg_d0.h[0] &= 0x70) & 0xFFFF) == 0) {
-        goto next_6;
+        goto tick_countdown;
     }
     game_both_players_out_check();
     if (cond_flag == 0) {
-        goto next_5;
+        goto advance_countdown;
     }
     reg_d0.w = 0;
     reg_d0.b[0] = reg_a5[6];
     reg_d1.h[0] = 8;
     player_slot_request();
-    goto next_6;
-next_5:
+    goto tick_countdown;
+advance_countdown:
     reg_a5[4] = 0;
-next_6:
+tick_countdown:
     reg_a5[4] -= 1;
     if ((s8) reg_a5[4] >= 0) {
-        goto next_10;
+        goto refresh_credits;
     }
     reg_a5[4] = 60;
     reg_a5[5] -= 1;
     if ((s8) reg_a5[5] >= 0) {
-        goto next_10;
+        goto refresh_credits;
     }
-next_8:
-    reg_tmp.h[1] = *(u16 *) (reg_a4 + 4);
-    reg_tmp.h[0] = *(u16 *) (reg_a4 + 6);
+continue_expired:
+    reg_tmp.h[1] = ((ContinuePlayer *)reg_a4)->reset_discount[0];
+    reg_tmp.h[0] = ((ContinuePlayer *)reg_a4)->reset_discount[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_call_target_as_u8_p = reg_a0;
     ((Fn) reg_call_target_as_u8_p)();
     if (g_simulation_active != 0) {
-        goto next_9;
+        goto start_game_over;
     }
     if (GAME_RULE(g_loop != 0, 0)) {
-        goto next_9;
+        goto start_game_over;
     }
     game_both_players_out_check();
     if (cond_flag == 0) {
-        goto next_11;
+        goto finish_player_continue;
     }
-next_9:
+start_game_over:
     reg_a5[3] = 4;
     continue_to_game_over();
     return;
-next_11:
+finish_player_continue:
     reg_a5[3] = 3;
     continue_task_finish();
     return;
-next_10:
+refresh_credits:
     reg_d0.w = 0;
     reg_d0.b[0] = reg_a5[6];
     credit_display_changed_check();
     if (cond_flag == 0) {
-        goto next_12;
+        goto select_digit_panel;
     }
     continue_count_store();
-next_12:
+select_digit_panel:
     game_both_players_out_check();
     if (cond_flag == 0) {
-        goto next_13;
+        goto store_player_digit;
     }
     reg_d0.b[0] = reg_a5[5];
-    D_002BF3EA[0] = reg_d0.b[0];
+    g_continue_panels[0].countdown_digit = reg_d0.b[0];
     return;
-next_13:
-    reg_tmp.h[1] = *(u16 *) (reg_a4 + 0x10);
-    reg_tmp.h[0] = *(u16 *) (reg_a4 + 0x12);
+store_player_digit:
+    reg_tmp.h[1] = ((ContinuePlayer *)reg_a4)->countdown_digit[0];
+    reg_tmp.h[0] = ((ContinuePlayer *)reg_a4)->countdown_digit[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d0.b[0] = reg_a5[5];
     *reg_a0 = reg_d0.b[0];
 }
 
-/* .bss (the compiler lays these out in reverse) */
-#ifdef DDPDOJ_PC
-/* The second panel extends into the following 16 bytes on PS2. */
-_Alignas(4) u8 g_continue_panels[48];
-#else
-u8 g_continue_panels[32];
-#endif
+ContinuePanel g_continue_panels[2];
 
 #ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_002BF3EA, g_continue_panels, 0xa);
-PC_DATA_ALIAS(g_continue_panel_p2, g_continue_panels, 0x16);
-PC_DATA_ALIAS(D_002BF400, g_continue_panels, 0x20);
+#include <stddef.h>
+_Static_assert(sizeof(ContinuePanel) == 0x16, "continue panel stride");
+_Static_assert(offsetof(ContinuePanel, countdown_digit) == 0xa, "continue digit address");
 #endif

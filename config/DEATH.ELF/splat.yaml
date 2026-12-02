@@ -550,7 +550,7 @@ segments:
       - {type: .bss, vram: 0x691ec0, name: game/debug_state}
       - {type: .bss, vram: 0x691f00, name: game/play/game_state}
       - {type: .bss, vram: 0x691f50, name: game/frontend/continue_screen}
-      - {type: .bss, vram: 0x691f70, name: game/stage/stage_clear_state}
+      - {type: .bss, vram: 0x691f80, name: game/stage/stage_clear_state}
       - {type: .bss, vram: 0x692060, name: game/play/pickup_state}
       - {type: bss, vram: 0x692c68, name: bss_692c68}
   - name: elf_tail

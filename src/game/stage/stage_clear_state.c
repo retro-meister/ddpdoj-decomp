@@ -14,9 +14,6 @@ s16 g_game_task_handle __attribute__((aligned(4)));
 
 /* .bss (the compiler lays these out in reverse) */
 StageClearStorage g_stage_clear;
-#ifndef DDPDOJ_PC
-u16 D_002BF400[8];
-#endif
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"

@@ -527,7 +527,7 @@ segments:
       - {type: .bss, vram: 0x2bf350, name: game/debug_state}
       - {type: .bss, vram: 0x2bf390, name: game/play/game_state}
       - {type: .bss, vram: 0x2bf3e0, name: game/frontend/continue_screen}
-      - {type: .bss, vram: 0x2bf400, name: game/stage/stage_clear_state}
+      - {type: .bss, vram: 0x2bf410, name: game/stage/stage_clear_state}
       - {type: .bss, vram: 0x2bf4f0, name: game/play/pickup_state}
       - {type: .bss, vram: 0x2c0100, name: game/system/text}
       - {type: .bss, vram: 0x2c4f00, name: game/system/system}

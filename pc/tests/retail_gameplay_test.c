@@ -1,4 +1,5 @@
 #include "coin_slot.h"
+#include "continue_screen.h"
 #include "direction_vector.h"
 #include "cdvd.h"
 #include "enemy.h"
@@ -163,6 +164,9 @@ static void check_startup_addresses(void)
     require(relocated_address(battleship_start_data.shot_routines[0]) == (uintptr_t)ground_shot_random_b &&
             relocated_address(battleship_start_data.shot_routines[1]) == (uintptr_t)ground_shot_random_a,
             "Relocate both ground shot routines");
+    require(relocated_address(continue_player1.countdown_digit) == (uintptr_t)&g_continue_panels[0].countdown_digit &&
+            relocated_address(continue_player2.countdown_digit) == (uintptr_t)&g_continue_panels[1].countdown_digit,
+            "Relocate both continue countdown digits");
     require(relocated_address(g_startup_palette_fade.runs[0].palette) == (uintptr_t)startup_fade_colors &&
             relocated_address(g_startup_palette_fade.runs[1].palette) == (uintptr_t)palette_white,
             "Relocate both startup fade palettes");
