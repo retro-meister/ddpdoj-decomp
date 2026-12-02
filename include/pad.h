@@ -46,6 +46,7 @@ extern u8 g_pad_vib_state_p1, g_pad_vib_state_p2;
 void pad_init_system(void);
 void pad_poll_hardware(void);
 void pad_update(void);
+void input_read(void);
 void pad_mask_game_inputs(void);
 
 #endif

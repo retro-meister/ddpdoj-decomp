@@ -1,3 +1,5 @@
+#include "screen_settings.h"
+#include "memcard_watch.h"
 #include "sprite_palette_data.h"
 #include "palette.h"
 #include "pad_vibration.h"
@@ -2023,7 +2025,6 @@ void menu_game_option_page(void);
 void menu_game_option_step0();
 void menu_game_option_step1();
 void menu_game_option_step2();
-void screen_setting_apply(void);
 void menu_game_option_adjust(void);
 void menu_game_option_commit(void);
 void menu_values_from_settings(void);
@@ -3044,7 +3045,6 @@ void menu_save_load_step1()
 }
 #pragma pop
 
-s32 streams_stop();
 s32 sfx_play_on_channel();
 s32 music_play();
 extern s32 g_se_priority;
@@ -5862,7 +5862,6 @@ void pause_update(void) {
     }
 }
 
-extern void streams_pause(void);
 extern u16 g_pause_loop_choice;
 extern u16 g_pause_stage_choice;
 extern u16 g_loop;
@@ -5908,7 +5907,6 @@ extern u8 g_stage_jump_state;
 extern u8 g_death_label_round;
 #endif
 extern s8 g_pause_menu_cursor;
-s32 streams_resume();
 extern u8 g_pause_lock_timer;
 s32 replay_start_run();
 s32 replay_start_result();
@@ -7510,7 +7508,6 @@ void replay_slots_start(void) {
     replay_slots_card_scan_begin();
 }
 
-s32 memcard_watch_update();                                /* extern */
 extern s8 g_menu_fade_state;
 extern s32 g_menu_alpha;
 
@@ -7523,7 +7520,6 @@ void replay_slots_card_scan_wait(void) {
     }
 }
 
-s32 memcard_watch_update();                                /* extern */
 
 void replay_slots_card_ready(void) {
     if (memcard_watch_update() == 0) {
@@ -7533,7 +7529,6 @@ void replay_slots_card_ready(void) {
     g_replay_slots_state = 4;
 }
 
-s32 memcard_watch_update();
 extern u8 g_replay_slots_pad;
 void replay_slots_card_select(void) {
     s32 temp_a0;
@@ -7578,7 +7573,6 @@ void replay_slots_card_select(void) {
 }
 
 s32 mc_replay_save_begin();
-s32 memcard_watch_recheck();
 s32 replay_slot_info_fill();
 extern s32 replay_slots_card_save_state;
 extern u8 g_replay_slots_step;
@@ -7619,7 +7613,6 @@ s32 replay_slots_card_save(void) {
 }
 
 s32 mc_replay_load_begin(s32);                         /* extern */
-s32 memcard_watch_recheck();                            /* extern */
 extern s8 g_replay_slot_loaded;
 extern s32 g_mc_load_succeeded;
 

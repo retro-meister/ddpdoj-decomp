@@ -1,6 +1,7 @@
 #ifndef DDPDOJ_ARCADE_FRONTEND_H
 #define DDPDOJ_ARCADE_FRONTEND_H
 
+#include "glyph_cache.h"
 #include "palette.h"
 #include "menu_sound.h"
 
@@ -24,6 +25,5 @@ void stage_clear_running_check(void);
 void start_buttons_take_credits(void);
 void text_flush(void);
 void text_layer_print(void);
-void text_queue_clear(void);
 
 #endif

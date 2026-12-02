@@ -1,3 +1,4 @@
+#include "memcard_watch.h"
 #include "layout_check.h"
 #include "ranking_board.h"
 #include "menu_wallpaper.h"

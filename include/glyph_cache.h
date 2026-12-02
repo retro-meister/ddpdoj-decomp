@@ -37,6 +37,7 @@ extern SmallGlyphCacheStorage g_glyph_cache_sub_storage;
 #define g_glyph_cache (&g_glyph_cache_storage.nodes[2])
 #define g_glyph_cache_sub (&g_glyph_cache_sub_storage.nodes[2])
 
+void text_queue_clear(void);
 void text_queue_glyph(s16 x, s16 y, u16 texture, u16 page, u16 width, u16 height, u16 alpha, u16 depth);
 void glyph_cache_init(void);
 s32 glyph_cache_lookup(u16 key);

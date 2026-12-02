@@ -1,3 +1,4 @@
+#include "screen_settings.h"
 #include "pad.h"
 #include "replay.h"
 #include "common.h"
@@ -6,7 +7,6 @@
 s32 text_layer_put(void);
 s32 stage_map_reset();
 s32 menu_item_values_clear();
-s32 screen_setting_apply();
 s32 menu_game_option_defaults();
 s32 menu_system_option_defaults();
 s32 save_snapshot_take();

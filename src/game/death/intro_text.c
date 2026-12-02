@@ -1,3 +1,4 @@
+#include "glyph_cache.h"
 #include "palette.h"
 #include "gfx.h"
 #include "arcade_sprite.h"
@@ -32,7 +33,6 @@ s32 rand(void);
 s32 text_layer_clear();
 s32 sprite_lists_build();
 s32 sprite_draw_keep();
-s32 text_queue_clear();
 void text_queue_sjis_vertical(s16 x, s16 y, const char *text, u16 texturePage, u16 glyphWidth, u16 glyphHeight, u16 alpha, u16 depth);
 s32 text_flush();
 void gfx_draw_color_box(s32 x, s32 y, s32 w, s32 h, s32 depth, s32 alpha, s32 r, s32 g, s32 b);

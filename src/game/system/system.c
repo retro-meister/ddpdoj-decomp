@@ -1,3 +1,5 @@
+#include "screen_settings.h"
+#include "glyph_cache.h"
 #include "player.h"
 #include "replay_recording.h"
 #include "common.h"
@@ -124,9 +126,6 @@ void sys_init(void) {
     mc_init();
 }
 
-s32 input_read();                            /* extern */
-s32 text_queue_clear();                            /* extern */
-s32 screen_setting_apply();                            /* extern */
 
 void sys_begin_frame(void) {
 #ifndef DDPDOJ_PC
