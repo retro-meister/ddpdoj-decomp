@@ -244,11 +244,7 @@ void cd_load_file(void *destination, const char *path);
 /* sprite.c */
 void sprite_build_quad_packet(Qword *pkt, s32 startIndex, s32 count);
 void sprite_flush_quads(void);
-#ifdef DDPDOJ_PC
-void sprite_queue_glyph(s16 x, s16 y, u16 textureId, u16 attributes, u16 scale);
-#else
-void sprite_queue_glyph(); /* (s16 x, s16 y, u16 textureId, u16 attributes, u16 scale) */
-#endif
+void sprite_queue_glyph(s32 x, s32 y, u16 textureId, s32 attributes, u16 scale);
 void sprite_build_rect_packet(Qword *packet, s32 firstEntry, s32 entryCount);
 void sprite_flush_rects(void);
 void sprite_queue_sjis_text(s32 x, s16 y, const char *text, u16 texturePage, u16 glyphWidth, u16 glyphHeight, u16 alpha, u16 depth);

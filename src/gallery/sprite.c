@@ -160,16 +160,7 @@ void sprite_flush_quads(void)
     }
 }
 
-#ifdef DDPDOJ_PC
-void sprite_queue_glyph(s16 x, s16 y, u16 textureId, u16 attributes, u16 scale)
-#else
-void sprite_queue_glyph(x, y, textureId, attributes, scale)
-    s16 x;
-    s16 y;
-    u16 textureId;
-    u16 attributes;
-    u16 scale;
-#endif
+void sprite_queue_glyph(s32 x, s32 y, u16 textureId, s32 attributes, u16 scale)
 {
     s32 id = textureId;
     s32 textureIndex;
