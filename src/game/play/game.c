@@ -178,8 +178,8 @@ void game_both_players_out_check(void) {
 }
 
 PlayerStart player_starts[2] = {
-    { { 0x1000, 0x0E00 }, { 0x1000, 0x0E00 }, 2, 0, { 6, 7 } },
-    { { 0x1000, 0x2A00 }, { 0x1000, 0x2A00 }, 3, 1, { 6, 7 } },
+    { { 0x1000, 0x0E00 }, { 0x1000, 0x0E00 }, TASK_PLAYER1, 0, { 6, 7 } },
+    { { 0x1000, 0x2A00 }, { 0x1000, 0x2A00 }, TASK_PLAYER2, 1, { 6, 7 } },
 };
 
 void player_slot_next_ship();
@@ -218,10 +218,10 @@ void player_slots_init(void) {
     reg_a6 = (u8 *)g_player_slots.pair.players;
     reg_d7.w = 1;
     do {
-        PLAYER_SLOT(reg_a6)->other_0C[0] = ((PlayerStart *)reg_a0)->other_00[0];
-        PLAYER_SLOT(reg_a6)->other_0C[1] = ((PlayerStart *)reg_a0)->other_00[1];
-        PLAYER_SLOT(reg_a6)->other_10[0] = ((PlayerStart *)reg_a0)->other_04[0];
-        PLAYER_SLOT(reg_a6)->other_10[1] = ((PlayerStart *)reg_a0)->other_04[1];
+        PLAYER_SLOT(reg_a6)->respawn_position.y = ((PlayerStart *)reg_a0)->respawn_position.y;
+        PLAYER_SLOT(reg_a6)->respawn_position.x = ((PlayerStart *)reg_a0)->respawn_position.x;
+        PLAYER_SLOT(reg_a6)->start_position.y = ((PlayerStart *)reg_a0)->start_position.y;
+        PLAYER_SLOT(reg_a6)->start_position.x = ((PlayerStart *)reg_a0)->start_position.x;
         PLAYER_SLOT(reg_a6)->task = ((PlayerStart *)reg_a0)->task;
         *(u16 *)&PLAYER_SLOT(reg_a6)->player = ((PlayerStart *)reg_a0)->player;
         PLAYER_SLOT(reg_a6)->lives[0] = ((PlayerStart *)reg_a0)->lives[0];
@@ -235,7 +235,7 @@ void player_slots_init(void) {
         PLAYER_SLOT(reg_a6)->continue_task[0] = 0;
         PLAYER_SLOT(reg_a6)->continue_task[1] = 0;
         reg_a0 = (u8 *)&player_starts[1];
-        reg_a6 += 0x24;
+        reg_a6 += sizeof(PlayerSlot);
     } while ((s16)(--reg_d7.h[0]) >= 0);
     reg_d0.h[0] = TASK_SCORE;
     task_start();
@@ -346,10 +346,10 @@ void player_slot_next_ship(void) {
         task_start();
         PLAYER_SLOT(reg_a6)->ship_task[0] = (u16) reg_d0.h[1];
         PLAYER_SLOT(reg_a6)->ship_task[1] = (u16) reg_d0.h[0];
-        *(s8 *)(reg_a0 + 7) = 0;
-        *(u8 *)(reg_a0 + 6) = (u8) PLAYER_SLOT(reg_a6)->player;
-        *(u16 *)(reg_a0 + 8) = (u16) PLAYER_SLOT(reg_a6)->other_0C[0];
-        *(u16 *)(reg_a0 + 0xA) = (u16) PLAYER_SLOT(reg_a6)->other_0C[1];
+        PLAYER_SHIP_TASK(reg_a0)->loop = 0;
+        PLAYER_SHIP_TASK(reg_a0)->player = (u8) PLAYER_SLOT(reg_a6)->player;
+        PLAYER_SHIP_TASK(reg_a0)->position.y = (u16) PLAYER_SLOT(reg_a6)->respawn_position.y;
+        PLAYER_SHIP_TASK(reg_a0)->position.x = (u16) PLAYER_SLOT(reg_a6)->respawn_position.x;
         PLAYER_SLOT(reg_a6)->step = 0;
     }
     PLAYER_SLOT(reg_a6)->other_02 = 0;
@@ -495,10 +495,10 @@ void player_slot_join(void) {
     task_start();
     PLAYER_SLOT(reg_a6)->ship_task[0] = (u16) reg_d0.h[1];
     PLAYER_SLOT(reg_a6)->ship_task[1] = (u16) reg_d0.h[0];
-    *(s8 *)(reg_a0 + 7) = 0;
-    *(u8 *)(reg_a0 + 6) = (u8) PLAYER_SLOT(reg_a6)->player;
-    *(u16 *)(reg_a0 + 8) = (u16) PLAYER_SLOT(reg_a6)->other_10[0];
-    *(u16 *)(reg_a0 + 0xA) = (u16) PLAYER_SLOT(reg_a6)->other_10[1];
+    PLAYER_SHIP_TASK(reg_a0)->loop = 0;
+    PLAYER_SHIP_TASK(reg_a0)->player = (u8) PLAYER_SLOT(reg_a6)->player;
+    PLAYER_SHIP_TASK(reg_a0)->position.y = (u16) PLAYER_SLOT(reg_a6)->start_position.y;
+    PLAYER_SHIP_TASK(reg_a0)->position.x = (u16) PLAYER_SLOT(reg_a6)->start_position.x;
     reg_d0.w = 0;
     reg_d0.b[0] = PLAYER_SLOT(reg_a6)->player;
     if (reg_d0.h[0] == 0) {
@@ -571,10 +571,10 @@ void player_slot_start(void) {
     task_start();
     PLAYER_SLOT(reg_a6)->ship_task[0] = (u16) reg_d0.h[1];
     PLAYER_SLOT(reg_a6)->ship_task[1] = (u16) reg_d0.h[0];
-    *(u8 *)(reg_a0 + 7) = (u8) g_loop;
-    *(u8 *)(reg_a0 + 6) = (u8) PLAYER_SLOT(reg_a6)->player;
-    *(u16 *)(reg_a0 + 8) = (u16) PLAYER_SLOT(reg_a6)->other_10[0];
-    *(u16 *)(reg_a0 + 0xA) = (u16) PLAYER_SLOT(reg_a6)->other_10[1];
+    PLAYER_SHIP_TASK(reg_a0)->loop = (u8) g_loop;
+    PLAYER_SHIP_TASK(reg_a0)->player = (u8) PLAYER_SLOT(reg_a6)->player;
+    PLAYER_SHIP_TASK(reg_a0)->position.y = (u16) PLAYER_SLOT(reg_a6)->start_position.y;
+    PLAYER_SHIP_TASK(reg_a0)->position.x = (u16) PLAYER_SLOT(reg_a6)->start_position.x;
     reg_d0.w = 0;
     reg_d0.b[0] = PLAYER_SLOT(reg_a6)->player;
     if (reg_d0.h[0] == 0) {
@@ -820,12 +820,12 @@ void game_ships_start(void) {
     save_d5 = reg_d5.w;
     save_d6 = reg_d6.w;
     if ((s32) save_d0 >= 0) {
-        PLAYER_SLOT(reg_a2)->other_10[0] = (u16) reg_d0.h[1];
-        PLAYER_SLOT(reg_a2)->other_10[1] = (u16) reg_d0.h[0];
+        PLAYER_SLOT(reg_a2)->start_position.y = (u16) reg_d0.h[1];
+        PLAYER_SLOT(reg_a2)->start_position.x = (u16) reg_d0.h[0];
     }
     if ((s32) reg_d1.w >= 0) {
-        PLAYER_SLOT(reg_a3)->other_10[0] = (u16) reg_d1.h[1];
-        PLAYER_SLOT(reg_a3)->other_10[1] = (u16) reg_d1.h[0];
+        PLAYER_SLOT(reg_a3)->start_position.y = (u16) reg_d1.h[1];
+        PLAYER_SLOT(reg_a3)->start_position.x = (u16) reg_d1.h[0];
     }
     reg_d0.h[0] = g_p1_ship_type;
     if (reg_d0.h[0] != 0xFF) {

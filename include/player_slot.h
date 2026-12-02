@@ -4,10 +4,26 @@
 #include "layout_check.h"
 #include "types.h"
 
+typedef struct {
+    u16 y, x;
+} ShipSpawnPosition;
+
+typedef struct {
+    u16 state;
+    u8 flags;
+    /* 0x03 */ u8 other_03[3];
+    u8 player;
+    u8 loop;
+    ShipSpawnPosition position;
+} PlayerShipTask;
+
+#define PLAYER_SHIP_TASK(pointer) ((PlayerShipTask *)(pointer))
+LAYOUT_ASSERT(LAYOUT_OFFSET(PlayerShipTask, position) == 8, "ship task spawn position offset");
+
 /* What a player's slot starts from. The start-up fill puts the address of the lives count in. */
 typedef struct {
-    /* 0x00 */ u16 other_00[2];
-    /* 0x04 */ u16 other_04[2];
+    /* 0x00 */ ShipSpawnPosition respawn_position;
+    /* 0x04 */ ShipSpawnPosition start_position;
     /* 0x08 */ u16 task;
     /* 0x0A */ u16 player;
     /* 0x0C */ u16 lives[2];
@@ -20,8 +36,8 @@ typedef struct {
     /* 0x04 */ u16 other_04;
     /* 0x06 */ u16 other_06;
     /* 0x08 */ u16 lives[2];
-    /* 0x0C */ u16 other_0C[2];
-    /* 0x10 */ u16 other_10[2];
+    /* 0x0C */ ShipSpawnPosition respawn_position;
+    /* 0x10 */ ShipSpawnPosition start_position;
     /* 0x14 */ u16 task;
     /* 0x16 */ u8 player;
     /* 0x17 */ u8 unused_17;

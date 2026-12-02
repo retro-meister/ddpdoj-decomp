@@ -1,3 +1,4 @@
+#include "player_slot.h"
 #include "pad_vibration.h"
 #include "layout_check.h"
 #include "score_addition.h"
@@ -646,8 +647,8 @@ void player1_task() {
     reg_a6 = g_player1.bytes;
     reg_a2 = g_p1_options.active.bytes;
     g_two_player_seen |= 1;
-    reg_tmp.b[0] = *(u8 *)(reg_a5 + 2);
-    *(u8 *)(reg_a5 + 2) |= 1;
+    reg_tmp.b[0] = PLAYER_SHIP_TASK(reg_a5)->flags;
+    PLAYER_SHIP_TASK(reg_a5)->flags |= 1;
     if (reg_tmp.b[0] & 1) {
         player_update();
         return;
@@ -672,7 +673,7 @@ void player1_task() {
         g_p1_max_hits = max_hits;
     }
 #endif
-    if (*(u8 *)(reg_a5 + 7) != 0) {
+    if (PLAYER_SHIP_TASK(reg_a5)->loop != 0) {
         player_spawn();
         return;
     }
@@ -696,8 +697,8 @@ void player2_task() {
     reg_a6 = g_player2.bytes;
     reg_a2 = g_p2_options.active.bytes;
     g_two_player_seen |= 2;
-    reg_tmp.b[0] = *(u8 *)(reg_a5 + 2);
-    *(u8 *)(reg_a5 + 2) |= 1;
+    reg_tmp.b[0] = PLAYER_SHIP_TASK(reg_a5)->flags;
+    PLAYER_SHIP_TASK(reg_a5)->flags |= 1;
     if (reg_tmp.b[0] & 1) {
         player_update();
         return;
@@ -722,7 +723,7 @@ void player2_task() {
         g_p2_max_hits = max_hits;
     }
 #endif
-    if (*(u8 *)(reg_a5 + 7) != 0) {
+    if (PLAYER_SHIP_TASK(reg_a5)->loop != 0) {
         player_spawn();
         return;
     }
@@ -803,7 +804,7 @@ void player_spawn(void) {
     reg_d1.h[1] = PLAYER(reg_a6)->shot_power.h;
     reg_d1.h[0] = PLAYER(reg_a6)->laser_power.h;
     reg_d2.b[0] = reg_a6[0x24];
-    if (reg_a5[7] != 0) goto skip_1;
+    if (PLAYER_SHIP_TASK(reg_a5)->loop != 0) goto skip_1;
     reg_d5.w = 0x2F;
     do {
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
@@ -813,8 +814,8 @@ void player_spawn(void) {
 skip_1:
     PLAYER(reg_a6)->ship_type.h = reg_d0.h[1];
     PLAYER(reg_a6)->power_style.h = reg_d0.h[0];
-    reg_a6[0x56] = reg_a5[6];
-    if (reg_a5[7] != 0) goto next_30;
+    reg_a6[0x56] = PLAYER_SHIP_TASK(reg_a5)->player;
+    if (PLAYER_SHIP_TASK(reg_a5)->loop != 0) goto next_30;
     reg_d0.w = 0;
     ((MaximumBonus *)reg_a3)->value = reg_d0.h[0];
     ((MaximumBonus *)reg_a3)->value_digit_words[0] = reg_d0.h[1];
@@ -855,7 +856,7 @@ next_25:
     *(u16 *)(reg_a4 + 6) = ((reg_d0.h[0] + 6) != 0) ? *(u16 *)((u8 *)reg_a2 + ((s16)(reg_d0.h[0] + 6) & ~1)) : *(u16 *)reg_a2;
 next_30:
     reg_d0.w = 0;
-    reg_d0.b[0] = reg_a5[6];
+    reg_d0.b[0] = PLAYER_SHIP_TASK(reg_a5)->player;
     if (g_simulation_active != 0) {
         player_spawn_power_setup();
     }
@@ -1087,7 +1088,7 @@ next_76:
     reg_a6[0x3F] = 0;
 next_85:
     reg_a0 = (u8 *)player_spawn_table_5;
-    if (reg_a5[6] != 0) {
+    if (PLAYER_SHIP_TASK(reg_a5)->player != 0) {
         reg_a0 = (u8 *)player_spawn_table_6;
     }
     PLAYER(reg_a6)->y.h = *(u16 *)reg_a0;
@@ -1101,8 +1102,8 @@ next_85:
     reg_a0 += 2;
     reg_a6[0x3A] = PLAYER(reg_a6)->attr.b.palette;
     reg_a6[0x57] = reg_a6[0x55];
-    PLAYER(reg_a6)->y.h = *(u16 *)(reg_a5 + 8);
-    PLAYER(reg_a6)->x.h = *(u16 *)(reg_a5 + 0xA);
+    PLAYER(reg_a6)->y.h = PLAYER_SHIP_TASK(reg_a5)->position.y;
+    PLAYER(reg_a6)->x.h = PLAYER_SHIP_TASK(reg_a5)->position.x;
     reg_d0.h[0] = PLAYER(reg_a6)->ship_type.h;
     reg_a0 = (u8 *)GAME_RULE(player_spawn_table, black_label_ship_bounds);
     reg_d0.h[0] <<= 2;
