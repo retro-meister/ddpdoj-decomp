@@ -17,7 +17,6 @@ g_p1_option_level_data_as_u8_a = 0x28e084; // alias of g_p1_option_level_data
 reg_save4_a6_as_void_p = 0x28e554; // alias of reg_save4_a6
 g_p2_score_pending_as_u8 = 0x28e718; // alias of g_p2_score_pending
 g_p1_score_pending_as_u8 = 0x28e71c; // alias of g_p1_score_pending
-D_0028E784_as_u16 = 0x28e784; // alias of D_0028E784
 g_boss_present_as_u16 = 0x28e854; // alias of g_boss_present
 g_enemy_signal_6_as_u8 = 0x28e87c; // alias of g_enemy_signal_6
 g_loaded_replay_id_0_as_u8_a8 = 0x28ed30; // alias of g_loaded_replay_id_0
