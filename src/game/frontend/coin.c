@@ -18,25 +18,21 @@ void free_play_text_print_at(void);
 
 extern u8 coin_init_table[];
 extern u8 coin_init_table_2[];
-extern u8 D_0028E1D0;
-extern u8 D_0028E1D4;
-extern u8 g_coin_counts[];
-extern u8 D_0028E1DA[];
-extern u8 D_0028E1DC;
-extern u8 D_0028E1E0;
-extern u8 g_credit_display_last[];
-extern u8 g_credit_display_last_coins[];
-extern u8 D_0028E1E8;
-extern u8 D_0028E1EC;
-extern u16 D_0028E1F0;
-extern u16 D_0028E1F4;
-extern u16 D_0028E1F8;
-extern s8 D_0028E1FC;
-extern s8 D_0028E200;
-extern u8 D_0028E204;
-extern u8 D_0028E208;
-extern u8 D_0028E20C;
-extern u8 D_0028E210;
+extern u8 g_p2_displayed_credits;
+extern u8 g_p2_displayed_coins;
+extern u8 g_p1_displayed_credits;
+extern u8 g_p1_displayed_coins;
+extern u8 g_credits_per_coin;
+extern u8 g_coins_per_credit;
+extern u16 g_coin_port_pressed;
+extern u16 g_coin_port_previous;
+extern u16 g_coin_port_active_bits;
+extern s8 g_coin_meter_pending_4;
+extern s8 g_coin_meter_pending_3;
+extern u8 g_coin_meter_pending_2;
+extern u8 g_coin_meter_pending_1;
+extern u8 g_coin_meter_frames_left;
+extern u8 g_coin_meter_phase;
 extern s16 coin_init_state;
 extern u8 g_setting_coin_mode;
 
@@ -45,120 +41,115 @@ void coin_init(void) {
 
     reg_a0 = coin_init_table;
     reg_d0.w = 0;
-    ((s8 *)g_credit_display_last)[0] = 0;
-    ((s8 *)g_credit_display_last_coins)[0] = 0;
+    g_p1_coin_balance->coins = 0;
+    g_p1_coin_balance->credits = 0;
     reg_d0.b[0] = g_setting_coin_mode;
-    ((s8 *)g_coin_counts)[0] = 0;
+    g_p2_coin_balance->coins = 0;
     coin_init_state = 0;
-    D_0028E210 = 0;
-    D_0028E20C = 0;
-    D_0028E208 = 0;
-    D_0028E204 = 0;
-    D_0028E200 = 0;
-    D_0028E1FC = 0;
-    D_0028E1F8 = 0;
-    D_0028E1F4 = 0;
-    D_0028E1F0 = 0;
-    D_0028E1E0 = 0;
-    D_0028E1DC = 0;
-    ((s8 *)D_0028E1DA)[0] = 0;
-    D_0028E1D4 = 0;
-    D_0028E1D0 = 0;
+    g_coin_meter_phase = 0;
+    g_coin_meter_frames_left = 0;
+    g_coin_meter_pending_1 = 0;
+    g_coin_meter_pending_2 = 0;
+    g_coin_meter_pending_3 = 0;
+    g_coin_meter_pending_4 = 0;
+    g_coin_port_active_bits = 0;
+    g_coin_port_previous = 0;
+    g_coin_port_pressed = 0;
+    g_p1_displayed_coins = 0;
+    g_p1_displayed_credits = 0;
+    g_p2_coin_balance->credits = 0;
+    g_p2_displayed_coins = 0;
+    g_p2_displayed_credits = 0;
     temp_v1 = *(s8 *)(reg_a0 + reg_d0.h[0]);
     reg_a0 = coin_init_table_2;
-    D_0028E1EC = temp_v1;
-    D_0028E1E8 = *(s8 *)(reg_a0 + reg_d0.h[0]);
+    g_coins_per_credit = temp_v1;
+    g_credits_per_coin = *(s8 *)(reg_a0 + reg_d0.h[0]);
     p1_continue_discount_reset();
     p2_continue_discount_reset();
     coin_slots_clear();
 }
 
-extern u8 D_0028E1E0;
-extern u8 g_credit_display_last[];
+extern u8 g_p1_displayed_coins;
 
 void credit_display_changed_check(void) {
     if (reg_d0.h[0] != 0) {
         credit_display_changed_check_side();
         return;
     }
-    reg_d0.b[0] = g_credit_display_last[0];
-    reg_d1.b[0] = D_0028E1E0;
+    reg_d0.b[0] = g_p1_coin_balance->coins;
+    reg_d1.b[0] = g_p1_displayed_coins;
     if (reg_d0.h[0] == reg_d1.h[0]) {
         credit_display_changed_check_coins();
         return;
     }
-    D_0028E1E0 = reg_d0.b[0];
+    g_p1_displayed_coins = reg_d0.b[0];
     credit_display_changed();
 }
 
-extern u8 D_0028E1DC;
-extern u8 g_credit_display_last_coins[];
+extern u8 g_p1_displayed_credits;
 
 void credit_display_changed_check_coins(void) {
-    reg_d0.b[0] = g_credit_display_last_coins[0];
-    reg_d1.b[0] = D_0028E1DC;
+    reg_d0.b[0] = g_p1_coin_balance->credits;
+    reg_d1.b[0] = g_p1_displayed_credits;
     if (reg_d0.h[0] == reg_d1.h[0]) {
         credit_display_unchanged();
         return;
     }
-    D_0028E1DC = reg_d0.b[0];
+    g_p1_displayed_credits = reg_d0.b[0];
     credit_display_changed();
 }
 
-extern u8 D_0028E1D4;
-extern u8 g_coin_counts[];
+extern u8 g_p2_displayed_coins;
 extern u8 g_setting_chute_type;
 
 void credit_display_changed_check_side(void) {
 #ifndef DDPDOJ_PC
     extern void credit_display_changed(u8);
 #endif
-    reg_d0.b[0] = g_credit_display_last[0];
+    reg_d0.b[0] = g_p1_coin_balance->coins;
     if (g_setting_chute_type == 1) {
-        reg_d0.b[0] = g_coin_counts[0];
+        reg_d0.b[0] = g_p2_coin_balance->coins;
     }
-    reg_d1.b[0] = D_0028E1D4;
+    reg_d1.b[0] = g_p2_displayed_coins;
     if (reg_d0.h[0] == reg_d1.h[0]) {
-        credit_display_changed_check_side_coins(g_credit_display_last[0]);
+        credit_display_changed_check_side_coins(g_p1_coin_balance->coins);
         return;
     }
-    D_0028E1D4 = reg_d0.b[0];
+    g_p2_displayed_coins = reg_d0.b[0];
 #ifdef DDPDOJ_PC
     credit_display_changed();
 #else
-    credit_display_changed(g_credit_display_last[0]);
+    credit_display_changed(g_p1_coin_balance->coins);
 #endif
 }
 
-extern u8 D_0028E1D0;
-extern u8 D_0028E1DA[];
+extern u8 g_p2_displayed_credits;
 
 void credit_display_changed_check_side_coins(u8 arg0) {
 #ifndef DDPDOJ_PC
     extern void credit_display_unchanged(u8);
     extern void credit_display_changed(u8);
 #endif
-    reg_d0.b[0] = g_credit_display_last_coins[0];
+    reg_d0.b[0] = g_p1_coin_balance->credits;
     if (g_setting_chute_type == 1) {
-        reg_d0.b[0] = D_0028E1DA[0];
+        reg_d0.b[0] = g_p2_coin_balance->credits;
     }
-    reg_d1.b[0] = D_0028E1D0;
+    reg_d1.b[0] = g_p2_displayed_credits;
     if (reg_d0.h[0] == reg_d1.h[0]) {
 #ifdef DDPDOJ_PC
         credit_display_unchanged();
 #else
-        credit_display_unchanged(g_credit_display_last_coins[0]);
+        credit_display_unchanged(g_p1_coin_balance->credits);
 #endif
         return;
     }
-    D_0028E1D0 = reg_d0.b[0];
+    g_p2_displayed_credits = reg_d0.b[0];
 #ifdef DDPDOJ_PC
     credit_display_changed();
 #else
-    credit_display_changed(g_credit_display_last_coins[0]);
+    credit_display_changed(g_p1_coin_balance->credits);
 #endif
 }
-
 
 void credit_display_changed() {
     (*(u8 *)&cond_flag) = 1;
@@ -168,7 +159,7 @@ void credit_display_unchanged() {
     (*(u8 *)&cond_flag) = 0;
 }
 
-extern u8 D_0028E1EC;
+extern u8 g_coins_per_credit;
 
 void credits_get(void) {
     reg_d0.b[0] = g_setting_coin_mode;
@@ -178,17 +169,16 @@ void credits_get(void) {
     } else if (reg_d0.b[0] == 0x11) {
         reg_d0.w = 0;
         reg_d1.w = 0;
-        reg_d0.b[0] = g_credit_display_last[1];
-        reg_d1.b[0] = g_credit_display_last[0];
+        reg_d0.b[0] = g_p1_coin_balance->start_price;
+        reg_d1.b[0] = g_p1_coin_balance->coins;
     } else {
         reg_d0.w = 0;
         reg_d1.w = 0;
-        reg_d0.b[0] = D_0028E1EC;
-        reg_d1.b[0] = g_credit_display_last[0];
+        reg_d0.b[0] = g_coins_per_credit;
+        reg_d1.b[0] = g_p1_coin_balance->coins;
     }
 }
 
-extern u8 D_0028E1D9[];
 
 void coins_get(void) {
     reg_d0.b[0] = g_setting_coin_mode;
@@ -201,44 +191,44 @@ void coins_get(void) {
         reg_d0.w = 0;
         reg_d1.w = 0;
         if (g_setting_chute_type != 1) {
-            reg_d0.b[0] = D_0028E1D9[0];
-            reg_d1.b[0] = g_credit_display_last[0];
+            reg_d0.b[0] = g_p2_coin_balance->start_price;
+            reg_d1.b[0] = g_p1_coin_balance->coins;
             return;
         }
-        reg_d0.b[0] = D_0028E1D9[0];
-        reg_d1.b[0] = g_coin_counts[0];
+        reg_d0.b[0] = g_p2_coin_balance->start_price;
+        reg_d1.b[0] = g_p2_coin_balance->coins;
         return;
     }
     reg_d0.w = 0;
     reg_d1.w = 0;
     if (g_setting_chute_type != 1) {
-        reg_d0.b[0] = D_0028E1EC;
-        reg_d1.b[0] = g_credit_display_last[0];
+        reg_d0.b[0] = g_coins_per_credit;
+        reg_d1.b[0] = g_p1_coin_balance->coins;
         return;
     }
-    reg_d0.b[0] = D_0028E1EC;
-    reg_d1.b[0] = g_coin_counts[0];
+    reg_d0.b[0] = g_coins_per_credit;
+    reg_d1.b[0] = g_p2_coin_balance->coins;
 }
 
-extern u8 D_0028E204;
-extern u8 D_0028E208;
+extern u8 g_coin_meter_pending_2;
+extern u8 g_coin_meter_pending_1;
 
 void coin_counter_pulses_take(void) {
     reg_d0.w = 0;
-    if (D_0028E208 != 0) {
-        D_0028E208 -= 1;
+    if (g_coin_meter_pending_1 != 0) {
+        g_coin_meter_pending_1 -= 1;
         reg_d0.h[0] |= 1;
     }
-    if (D_0028E204 != 0) {
-        D_0028E204 -= 1;
+    if (g_coin_meter_pending_2 != 0) {
+        g_coin_meter_pending_2 -= 1;
         reg_d0.h[0] |= 2;
     }
-    if ((u8)D_0028E200 != 0) {
-        (*(u8 *)&D_0028E200) -= 1;
+    if ((u8)g_coin_meter_pending_3 != 0) {
+        (*(u8 *)&g_coin_meter_pending_3) -= 1;
         reg_d0.h[0] |= 4;
     }
-    if ((u8)D_0028E1FC != 0) {
-        (*(u8 *)&D_0028E1FC) -= 1;
+    if ((u8)g_coin_meter_pending_4 != 0) {
+        (*(u8 *)&g_coin_meter_pending_4) -= 1;
         reg_d0.h[0] |= 8;
     }
     if (reg_d0.h[0] != 0) {
@@ -257,8 +247,8 @@ void p1_credits_get(void) {
     }
     reg_d0.w = 0;
     reg_d1.w = 0;
-    reg_d0.b[0] = g_credit_display_last_coins[0];
-    reg_d1.b[0] = D_0028E1DA[0];
+    reg_d0.b[0] = g_p1_coin_balance->credits;
+    reg_d1.b[0] = g_p2_coin_balance->credits;
 }
 
 void p2_credits_get(void) {
@@ -270,18 +260,17 @@ void p2_credits_get(void) {
     }
     reg_d0.w = 0;
     reg_d1.w = 0;
-    reg_d0.b[0] = g_credit_display_last[0];
-    reg_d1.b[0] = g_coin_counts[0];
+    reg_d0.b[0] = g_p1_coin_balance->coins;
+    reg_d1.b[0] = g_p2_coin_balance->coins;
 }
 
-extern u8 D_0028E1E5[];
 
 void p1_continue_discount_reset(void) {
-    D_0028E1E5[0] = 2;
+    g_p1_coin_balance->start_price = 2;
 }
 
 void p2_continue_discount_reset(void) {
-    D_0028E1D9[0] = 2;
+    g_p2_coin_balance->start_price = 2;
 }
 
 
@@ -302,7 +291,7 @@ void p1_credit_spend(void) {
     if (reg_d0.b[0] == 0x11) {
         p2_credits_get();
         reg_d2.w = 0;
-        reg_d2.b[0] = D_0028E1E5[0];
+        reg_d2.b[0] = g_p1_coin_balance->start_price;
         if ((s16)(reg_d2.h[0]) > (s16) reg_d0.h[0]) {
             credit_spend_refuse();
             return;
@@ -312,7 +301,7 @@ void p1_credit_spend(void) {
             return;
         }
         reg_d0.h[0] = reg_d2.h[0];
-        D_0028E1E5[0] = 1;
+        g_p1_coin_balance->start_price = 1;
         p1_credits_subtract();
         credit_spend_accept();
         return;
@@ -350,7 +339,7 @@ void p2_credit_spend(void) {
         if (reg_d0.b[0] == 0x11) {
             p2_credits_get();
             reg_d2.w = 0;
-            reg_d2.b[0] = D_0028E1D9[0];
+            reg_d2.b[0] = g_p2_coin_balance->start_price;
             if ((s16)(reg_d2.h[0]) > (s16) reg_d0.h[0]) {
                 credit_spend_refuse();
                 return;
@@ -360,7 +349,7 @@ void p2_credit_spend(void) {
                 return;
             }
             reg_d0.h[0] = reg_d2.h[0];
-            D_0028E1D9[0] = 1;
+            g_p2_coin_balance->start_price = 1;
             p1_credits_subtract();
             credit_spend_accept();
             return;
@@ -381,7 +370,7 @@ void p2_credit_spend(void) {
     if (reg_d0.b[0] == 0x11) {
         p2_credits_get();
         reg_d2.w = 0;
-        reg_d2.b[0] = D_0028E1D9[0];
+        reg_d2.b[0] = g_p2_coin_balance->start_price;
         if ((s16)(reg_d2.h[0]) > (s16) reg_d1.h[0]) {
             credit_spend_refuse();
             return;
@@ -391,7 +380,7 @@ void p2_credit_spend(void) {
             return;
         }
         reg_d0.h[0] = reg_d2.h[0];
-        D_0028E1D9[0] = 1;
+        g_p2_coin_balance->start_price = 1;
         p2_credits_subtract();
         credit_spend_accept();
         return;
@@ -417,7 +406,7 @@ void credit_spend_refuse(void) {
     (*(u8 *)&cond_flag) = 1;
 }
 
-extern u8 D_0028E1E8;
+extern u8 g_credits_per_coin;
 
 void coin_to_credit(void) {
     u32 s0;
@@ -425,35 +414,35 @@ void coin_to_credit(void) {
 
     s0 = reg_d0.w;
     s1 = reg_d1.w;
-    reg_d0.b[0] = *(s8 *)(reg_a0 + 2);
-    if (reg_d0.b[0] == 9) goto block_end;
+    reg_d0.b[0] = ((CoinBalance *)reg_a0)->signed_credits;
+    if (reg_d0.b[0] == 9) goto finish_coin_conversion;
     reg_d0.b[0] = g_setting_coin_mode;
-    if (reg_d0.b[0] == 0x12) goto block_end;
+    if (reg_d0.b[0] == 0x12) goto finish_coin_conversion;
     if (reg_d0.b[0] == 0x11) {
-        *(s8 *)(reg_a0 + 0) += 1;
-        if (*(s8 *)(reg_a0 + 0) > 9) {
-            *(s8 *)(reg_a0 + 0) = 9;
+        ((CoinBalance *)reg_a0)->signed_coins += 1;
+        if (((CoinBalance *)reg_a0)->signed_coins > 9) {
+            ((CoinBalance *)reg_a0)->signed_coins = 9;
         }
     }
     if ((s8)reg_d0.b[0] >= 9 && (s8)reg_d0.b[0] < 0x11) {
-        *(s8 *)(reg_a0 + 0) += 1;
-        reg_d1.b[0] = D_0028E1EC;
-        if (*(s8 *)(reg_a0 + 0) == reg_d1.b[0]) {
-            *(s8 *)(reg_a0 + 0) = 0;
-            *(s8 *)(reg_a0 + 2) += 1;
-            if (*(s8 *)(reg_a0 + 2) > 9) {
-                *(s8 *)(reg_a0 + 2) = 9;
+        ((CoinBalance *)reg_a0)->signed_coins += 1;
+        reg_d1.b[0] = g_coins_per_credit;
+        if (((CoinBalance *)reg_a0)->signed_coins == reg_d1.b[0]) {
+            ((CoinBalance *)reg_a0)->signed_coins = 0;
+            ((CoinBalance *)reg_a0)->signed_credits += 1;
+            if (((CoinBalance *)reg_a0)->signed_credits > 9) {
+                ((CoinBalance *)reg_a0)->signed_credits = 9;
             }
         }
     }
     if (0 <= (s8)reg_d0.b[0] && (s8)reg_d0.b[0] < 9) {
-        reg_d1.b[0] = D_0028E1E8;
-        *(s8 *)(reg_a0 + 2) += (s8)reg_d1.b[0];
-        if (*(s8 *)(reg_a0 + 2) > 9) {
-            *(s8 *)(reg_a0 + 2) = 9;
+        reg_d1.b[0] = g_credits_per_coin;
+        ((CoinBalance *)reg_a0)->signed_credits += (s8)reg_d1.b[0];
+        if (((CoinBalance *)reg_a0)->signed_credits > 9) {
+            ((CoinBalance *)reg_a0)->signed_credits = 9;
         }
     }
-block_end:
+finish_coin_conversion:
     reg_d1.w = s1;
     reg_d0.w = s0;
 }
@@ -577,11 +566,11 @@ void coin_slots_take(void) {
 }
 
 void sfx_coin(void);
-extern u16 D_0028E1F0;
-extern u16 D_0028E1F4;
-extern u16 D_0028E1F8;
-extern u8 D_0028E20C;
-extern u8 D_0028E210;
+extern u16 g_coin_port_pressed;
+extern u16 g_coin_port_previous;
+extern u16 g_coin_port_active_bits;
+extern u8 g_coin_meter_frames_left;
+extern u8 g_coin_meter_phase;
 extern u16 coin_inputs_update_state;
 
 void coin_inputs_update(void) {
@@ -589,45 +578,45 @@ void coin_inputs_update(void) {
     if (g_setting_coin_mode == 0x12) return;
     reg_a0 = (u8 *)&(*(u16 *)&g_arcade_coin_port);
     reg_d0.h[0] = *(u16 *)reg_a0;
-    reg_d1.h[0] = D_0028E1F4;
-    D_0028E1F4 = reg_d0.h[0];
+    reg_d1.h[0] = g_coin_port_previous;
+    g_coin_port_previous = reg_d0.h[0];
     reg_d0.h[0] = ~(s16)reg_d0.h[0];
-    D_0028E1F8 = reg_d0.h[0];
+    g_coin_port_active_bits = reg_d0.h[0];
     reg_d1.h[0] &= reg_d0.h[0];
     reg_d1.h[0] &= 0xE0;
-    D_0028E1F0 = reg_d1.h[0];
+    g_coin_port_pressed = reg_d1.h[0];
     coin_slots_take();
-    reg_d1.h[0] |= D_0028E1F0;
+    reg_d1.h[0] |= g_coin_port_pressed;
     if (reg_d1.h[0] & 0x20) {
         sfx_coin();
-        reg_a0 = (u8 *)((u16 *)g_credit_display_last);
+        reg_a0 = (u8 *)g_p1_coin_balance;
         coin_to_credit();
         return;
     }
     if (reg_d1.w & 1) {
         sfx_coin();
-        reg_a0 = (u8 *)((u16 *)g_credit_display_last);
+        reg_a0 = (u8 *)g_p1_coin_balance;
         coin_to_credit();
         reg_d0.b[0] = g_setting_coin_mode;
         if (reg_d0.b[0] != 0x12) {
-            D_0028E208 += 1;
+            g_coin_meter_pending_1 += 1;
         }
     }
     if (reg_d1.w & 2) {
         sfx_coin();
-        reg_a0 = (u8 *)((u16 *)g_coin_counts);
+        reg_a0 = (u8 *)g_p2_coin_balance;
         reg_d0.b[0] = g_setting_chute_type;
         if (reg_d0.b[0] != 1) {
-            reg_a0 = (u8 *)((u16 *)g_credit_display_last);
+            reg_a0 = (u8 *)g_p1_coin_balance;
         }
         coin_to_credit();
         reg_d0.b[0] = g_setting_coin_mode;
         if (reg_d0.b[0] != 0x12) {
-            D_0028E204 += 1;
+            g_coin_meter_pending_2 += 1;
         }
     }
     reg_a0 = (u8 *)&coin_inputs_update_state;
-    if (D_0028E210 == 0) {
+    if (g_coin_meter_phase == 0) {
         coin_counter_pulses_take();
         if (cond_flag != 0) {
             reg_d1.b[0] = g_setting_chute_type;
@@ -636,20 +625,20 @@ void coin_inputs_update(void) {
             } else {
                 *(u16 *)reg_a0 = 0xF;
             }
-            D_0028E20C = 6;
-            D_0028E210 = 1;
+            g_coin_meter_frames_left = 6;
+            g_coin_meter_phase = 1;
         }
-    } else if (D_0028E210 == 1) {
-        D_0028E20C -= 1;
-        if (D_0028E20C == 0) {
+    } else if (g_coin_meter_phase == 1) {
+        g_coin_meter_frames_left -= 1;
+        if (g_coin_meter_frames_left == 0) {
             *(u16 *)reg_a0 = 0;
-            D_0028E20C = 6;
-            D_0028E210 = 2;
+            g_coin_meter_frames_left = 6;
+            g_coin_meter_phase = 2;
         }
-    } else if (D_0028E210 == 2) {
-        D_0028E20C -= 1;
-        if (D_0028E20C == 0) {
-            D_0028E210 = 0;
+    } else if (g_coin_meter_phase == 2) {
+        g_coin_meter_frames_left -= 1;
+        if (g_coin_meter_frames_left == 0) {
+            g_coin_meter_phase = 0;
         }
     }
 }
@@ -734,8 +723,8 @@ void coins_text_print(void) {
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_d0.h[0] += 6;
-    reg_d4.b[0] = g_credit_display_last[0];
-    reg_d4.b[0] += g_coin_counts[0];
+    reg_d4.b[0] = g_p1_coin_balance->coins;
+    reg_d4.b[0] += g_p2_coin_balance->coins;
     text_layer_put_hex_digit();
 }
 #endif
@@ -750,7 +739,7 @@ void coins_text_print_p1(void) {
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_d0.h[0] += 6;
-    reg_d4.b[0] = g_credit_display_last[0];
+    reg_d4.b[0] = g_p1_coin_balance->coins;
     text_layer_put_hex_digit();
 }
 #endif
@@ -763,7 +752,7 @@ void coins_text_print_p2(void) {
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_d0.h[0] += 6;
-    reg_d4.b[0] = g_coin_counts[0];
+    reg_d4.b[0] = g_p2_coin_balance->coins;
     text_layer_put_hex_digit();
 }
 #endif
@@ -778,14 +767,14 @@ void credits_with_coins_text_print(void) {
     reg_a0 = (u8 *)coin_text_credits_with_coins;
     text_layer_print();
     reg_d0.h[0] += 0xC;
-    reg_d4.b[0] = D_0028E1EC;
+    reg_d4.b[0] = g_coins_per_credit;
     text_layer_put_hex_digit();
     reg_d0.h[0] -= 2;
-    reg_d4.b[0] = g_credit_display_last[0];
-    reg_d4.b[0] += g_coin_counts[0];
+    reg_d4.b[0] = g_p1_coin_balance->coins;
+    reg_d4.b[0] += g_p2_coin_balance->coins;
     text_layer_put_hex_digit();
     reg_d0.h[0] -= 2;
-    reg_d4.b[0] = g_credit_display_last_coins[0];
+    reg_d4.b[0] = g_p1_coin_balance->credits;
     text_layer_put_hex_digit();
 }
 #endif
@@ -804,13 +793,13 @@ void credits_with_coins_text_print_p1(void) {
     reg_d1.h[0] = 3;
     text_layer_print();
     reg_d0.h[0] += 5;
-    reg_d4.b[0] = D_0028E1EC;
+    reg_d4.b[0] = g_coins_per_credit;
     text_layer_put_hex_digit();
     reg_d0.h[0] -= 2;
-    reg_d4.b[0] = g_credit_display_last[0];
+    reg_d4.b[0] = g_p1_coin_balance->coins;
     text_layer_put_hex_digit();
     reg_d0.h[0] -= 2;
-    reg_d4.b[0] = g_credit_display_last_coins[0];
+    reg_d4.b[0] = g_p1_coin_balance->credits;
     text_layer_put_hex_digit();
 }
 #endif
@@ -826,13 +815,13 @@ void credits_with_coins_text_print_p2(void) {
     reg_d1.h[0] = 3;
     text_layer_print();
     reg_d0.h[0] += 5;
-    reg_d4.b[0] = D_0028E1EC;
+    reg_d4.b[0] = g_coins_per_credit;
     text_layer_put_hex_digit();
     reg_d0.h[0] -= 2;
-    reg_d4.b[0] = g_coin_counts[0];
+    reg_d4.b[0] = g_p2_coin_balance->coins;
     text_layer_put_hex_digit();
     reg_d0.h[0] -= 2;
-    reg_d4.b[0] = D_0028E1DA[0];
+    reg_d4.b[0] = g_p2_coin_balance->credits;
     text_layer_put_hex_digit();
 }
 #endif
@@ -847,7 +836,7 @@ void credits_text_print(void) {
     reg_a0 = (u8 *)coin_text_credits;
     text_layer_print();
     reg_d0.h[0] += 8;
-    reg_d4.b[0] = g_credit_display_last_coins[0];
+    reg_d4.b[0] = g_p1_coin_balance->credits;
     text_layer_put_hex_digit();
 }
 #endif
@@ -860,7 +849,7 @@ void credits_text_print_p1(void) {
     reg_d2.h[0] = 0;
     text_layer_print();
     reg_d0.h[0] += 8;
-    reg_d4.b[0] = g_credit_display_last_coins[0];
+    reg_d4.b[0] = g_p1_coin_balance->credits;
     text_layer_put_hex_digit();
 }
 #endif
@@ -873,7 +862,7 @@ void credits_text_print_p2(void) {
     reg_a0 = (u8 *)coin_text_credits;
     text_layer_print();
     reg_d0.h[0] += 8;
-    reg_d4.b[0] = D_0028E1DA[0];
+    reg_d4.b[0] = g_p2_coin_balance->credits;
     text_layer_put_hex_digit();
 }
 #endif

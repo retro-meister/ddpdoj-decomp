@@ -1,4 +1,5 @@
 #include "common.h"
+#include "coin_slot.h"
 #include "simulation.h"
 #include "task.h"
 #include "black_label.h"
@@ -853,7 +854,6 @@ void attract_step_autosave(void) {
 
 #ifndef DEATH_LABEL
 s32 sfx_confirm();                            /* extern */
-extern u8 g_credit_display_last_coins[];
 extern s8 g_menu_task_phase;
 
 void attract_start_button_check(void) {
@@ -865,7 +865,7 @@ void attract_start_button_check(void) {
             sfx_confirm();
             return;
         }
-        if (g_credit_display_last_coins[0] != 0) {
+        if (g_p1_coin_balance->credits != 0) {
             g_menu_task_phase = 0;
             reg_d0.h[0] = 0xF;
             attract_step_set();

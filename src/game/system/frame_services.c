@@ -1,4 +1,5 @@
 #include "common.h"
+#include "coin_slot.h"
 #include "task.h"
 #include "entity.h"
 #include "sdk/ps2sdk.h"
@@ -62,56 +63,48 @@ void credit_status_draw(void) {
 }
 #endif
 
-extern u8 g_credit_display_last_coins[];
-
 void p1_coins_decrement(void) {
-    reg_d0.b[0] = g_credit_display_last_coins[0];
+    reg_d0.b[0] = g_p1_coin_balance->credits;
     if (reg_d0.b[0] != 0) {
-        g_credit_display_last_coins[0] -= 1;
+        g_p1_coin_balance->credits -= 1;
     }
 }
-
-extern u8 D_0028E1DA[];
 
 void p2_coins_decrement(void) {
-    reg_d0.b[0] = D_0028E1DA[0];
+    reg_d0.b[0] = g_p2_coin_balance->credits;
     if (reg_d0.b[0] != 0) {
-        D_0028E1DA[0] -= 1;
+        g_p2_coin_balance->credits -= 1;
     }
 }
-
-extern u8 g_credit_display_last[];
 
 void p1_credits_subtract(void) {
-    reg_d1.b[0] = g_credit_display_last[0];
+    reg_d1.b[0] = g_p1_coin_balance->coins;
     reg_d1.b[0] -= reg_d0.b[0];
     if ((s8) reg_d1.b[0] < 0) {
         reg_d1.w = 0;
     }
-    g_credit_display_last[0] = reg_d1.b[0];
+    g_p1_coin_balance->coins = reg_d1.b[0];
 }
-
-extern u8 g_coin_counts[];
 
 void p2_credits_subtract(void) {
-    reg_d1.b[0] = g_coin_counts[0];
+    reg_d1.b[0] = g_p2_coin_balance->coins;
     reg_d1.b[0] -= reg_d0.b[0];
     if ((s8) reg_d1.b[0] < 0) {
         reg_d1.w = 0;
     }
-    g_coin_counts[0] = reg_d1.b[0];
+    g_p2_coin_balance->coins = reg_d1.b[0];
 }
 
-extern s8 D_0028E1FC;
-extern s8 D_0028E200;
-extern u8 D_0028E204;
-extern u8 D_0028E208;
+extern s8 g_coin_meter_pending_4;
+extern s8 g_coin_meter_pending_3;
+extern u8 g_coin_meter_pending_2;
+extern u8 g_coin_meter_pending_1;
 
 void coin_counters_pulse(void) {
-    D_0028E208 = 1;
-    D_0028E204 = 1;
-    D_0028E200 = 1;
-    D_0028E1FC = 1;
+    g_coin_meter_pending_1 = 1;
+    g_coin_meter_pending_2 = 1;
+    g_coin_meter_pending_3 = 1;
+    g_coin_meter_pending_4 = 1;
 }
 
 extern u16 g_frame_mod16;

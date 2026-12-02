@@ -189,23 +189,23 @@ u16 g_display_control __attribute__((aligned(4)));
 u8 g_slowdown_frame_state __attribute__((aligned(4)));
 u8 slowdown_init_state __attribute__((aligned(4)));
 s16 coin_init_state __attribute__((aligned(4)));
-u8 D_0028E210 __attribute__((aligned(4)));
-u8 D_0028E20C __attribute__((aligned(4)));
-u8 D_0028E208 __attribute__((aligned(4)));
-u8 D_0028E204 __attribute__((aligned(4)));
-s8 D_0028E200 __attribute__((aligned(4)));
-s8 D_0028E1FC __attribute__((aligned(4)));
-u16 D_0028E1F8 __attribute__((aligned(4)));
-u16 D_0028E1F4 __attribute__((aligned(4)));
-u16 D_0028E1F0 __attribute__((aligned(4)));
-u8 D_0028E1EC __attribute__((aligned(4)));
-u8 D_0028E1E8;
-u8 g_credit_display_last[4];
-u8 D_0028E1E0 __attribute__((aligned(4)));
-u8 D_0028E1DC;
-u8 g_coin_counts[4];
-u8 D_0028E1D4 __attribute__((aligned(4)));
-u8 D_0028E1D0;
+u8 g_coin_meter_phase __attribute__((aligned(4)));
+u8 g_coin_meter_frames_left __attribute__((aligned(4)));
+u8 g_coin_meter_pending_1 __attribute__((aligned(4)));
+u8 g_coin_meter_pending_2 __attribute__((aligned(4)));
+s8 g_coin_meter_pending_3 __attribute__((aligned(4)));
+s8 g_coin_meter_pending_4 __attribute__((aligned(4)));
+u16 g_coin_port_active_bits __attribute__((aligned(4)));
+u16 g_coin_port_previous __attribute__((aligned(4)));
+u16 g_coin_port_pressed __attribute__((aligned(4)));
+u8 g_coins_per_credit __attribute__((aligned(4)));
+u8 g_credits_per_coin;
+CoinBalance g_p1_coin_balance[1] __attribute__((aligned(4)));
+u8 g_p1_displayed_coins __attribute__((aligned(4)));
+u8 g_p1_displayed_credits;
+CoinBalance g_p2_coin_balance[1] __attribute__((aligned(4)));
+u8 g_p2_displayed_coins __attribute__((aligned(4)));
+u8 g_p2_displayed_credits;
 CoinSlot g_coin_slot_1[1];
 CoinSlot g_coin_slot_2[1];
 s32 D_0028E1BC;
@@ -221,13 +221,6 @@ PC_DATA_ALIAS(g_p2_btn_map_a, pc_button_mappings, 4);
 PC_DATA_ALIAS(g_p2_btn_map_b, pc_button_mappings, 5);
 PC_DATA_ALIAS(g_p2_btn_map_c, pc_button_mappings, 6);
 PC_DATA_ALIAS(g_p2_btn_map_d, pc_button_mappings, 7);
-
-PC_DATA_ALIAS(D_0028E1D9, g_coin_counts, 0x1);
-PC_DATA_ALIAS(D_0028E1DA, g_coin_counts, 0x2);
-
-PC_DATA_ALIAS(D_0028E1E5, g_credit_display_last, 0x1);
-PC_DATA_ALIAS(g_credit_display_last_coins, g_credit_display_last, 0x2);
-
 
 PC_DATA_ALIAS(g_session_date_1, g_session_date, 0x1);
 PC_DATA_ALIAS(g_session_date_2, g_session_date, 0x2);
@@ -407,23 +400,23 @@ const PcFrameRegion pc_system_regions[] = {
     PC_FRAME_REGION(g_slowdown_frame_state),
     PC_FRAME_REGION(slowdown_init_state),
     PC_FRAME_REGION(coin_init_state),
-    PC_FRAME_REGION(D_0028E210),
-    PC_FRAME_REGION(D_0028E20C),
-    PC_FRAME_REGION(D_0028E208),
-    PC_FRAME_REGION(D_0028E204),
-    PC_FRAME_REGION(D_0028E200),
-    PC_FRAME_REGION(D_0028E1FC),
-    PC_FRAME_REGION(D_0028E1F8),
-    PC_FRAME_REGION(D_0028E1F4),
-    PC_FRAME_REGION(D_0028E1F0),
-    PC_FRAME_REGION(D_0028E1EC),
-    PC_FRAME_REGION(D_0028E1E8),
-    PC_FRAME_REGION(g_credit_display_last),
-    PC_FRAME_REGION(D_0028E1E0),
-    PC_FRAME_REGION(D_0028E1DC),
-    PC_FRAME_REGION(g_coin_counts),
-    PC_FRAME_REGION(D_0028E1D4),
-    PC_FRAME_REGION(D_0028E1D0),
+    PC_FRAME_REGION(g_coin_meter_phase),
+    PC_FRAME_REGION(g_coin_meter_frames_left),
+    PC_FRAME_REGION(g_coin_meter_pending_1),
+    PC_FRAME_REGION(g_coin_meter_pending_2),
+    PC_FRAME_REGION(g_coin_meter_pending_3),
+    PC_FRAME_REGION(g_coin_meter_pending_4),
+    PC_FRAME_REGION(g_coin_port_active_bits),
+    PC_FRAME_REGION(g_coin_port_previous),
+    PC_FRAME_REGION(g_coin_port_pressed),
+    PC_FRAME_REGION(g_coins_per_credit),
+    PC_FRAME_REGION(g_credits_per_coin),
+    PC_FRAME_REGION(g_p1_coin_balance),
+    PC_FRAME_REGION(g_p1_displayed_coins),
+    PC_FRAME_REGION(g_p1_displayed_credits),
+    PC_FRAME_REGION(g_p2_coin_balance),
+    PC_FRAME_REGION(g_p2_displayed_coins),
+    PC_FRAME_REGION(g_p2_displayed_credits),
     PC_FRAME_REGION(g_coin_slot_1[0].result),
     PC_FRAME_REGION(g_coin_slot_1[0].pulse),
     PC_FRAME_REGION(g_coin_slot_2[0].result),

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "coin_slot.h"
 #include "simulation.h"
 #include "black_label.h"
 #ifdef DDPDOJ_BONUS_FEATURES
@@ -6692,8 +6693,6 @@ s32 fades_reset();
 s32 sound_stop_effects();
 s32 stage_map_reset();
 s32 replay_header_clear();
-extern u8 D_0028E1DA[];
-extern u8 g_credit_display_last_coins[];
 extern u8 g_replay_save_asked;
 extern u8 g_replay_file_finalized;
 extern s16 g_slowdown_loop2_allowed;
@@ -6733,9 +6732,9 @@ void game_screen_teardown(void) {
     fades_reset();
     stage_map_reset();
     g_loop = 0;
-    D_0028E1DA[0] = 0;
+    g_p2_coin_balance->credits = 0;
     g_pause_loop_choice = 0;
-    g_credit_display_last_coins[0] = 0;
+    g_p1_coin_balance->credits = 0;
     g_slowdown_loop2_allowed = 0;
 }
 

@@ -1,3 +1,4 @@
+#include "coin_slot.h"
 #include "direction_vector.h"
 #include "cdvd.h"
 #include "enemy.h"
@@ -71,6 +72,8 @@ static void require(bool condition, const char *message)
     }
 }
 
+_Static_assert(sizeof(CoinBalance) == 4, "coin balance savestate size");
+_Static_assert(offsetof(CoinBalance, credits) == 2, "coin balance credit offset");
 _Static_assert(sizeof(DirectionVector) == 4, "direction vector size");
 _Static_assert(offsetof(DirectionVector, x) == 2, "horizontal velocity offset");
 _Static_assert(sizeof(StagePaletteEntry) == 8, "stage palette entry size");
