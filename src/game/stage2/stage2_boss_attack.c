@@ -4,7 +4,7 @@
 #include "entity.h"
 #include "stage2_boss.h"
 
-extern void (*stage2_boss_fire_shoulder_spread_table_2[])();
+extern void (*stage2_shoulder_spread_by_speed[])(void);
 
 void stage2_boss_fire_shoulder_spread_start(void);
 void stage2_boss_fire_shoulder_spread(void);
@@ -162,13 +162,14 @@ next_1:
     reg_d2.h[1] = ENTITY(reg_a6)[5].y.h;
     reg_d2.h[0] = ENTITY(reg_a6)[5].x.h;
 next_2:
-    reg_a0 = (u8 *)(((u16 *)stage2_boss_fire_shoulder_spread_table_2));
+    reg_a0 = (u8 *)stage2_shoulder_spread_by_speed;
     reg_d0.h[0] = SHOULDER_SPREAD(reg_a4)->speed;
     reg_d0.h[0] += reg_d0.h[0];
     reg_d0.h[0] += reg_d0.h[0];
 #ifdef DDPDOJ_PC
-    reg_call_target = stage2_boss_fire_shoulder_spread_table_2[reg_d0.h[0] / 4];
+    reg_call_target = ARCADE_POINTER_TABLE_AT(Fn, stage2_shoulder_spread_by_speed, reg_d0.h[0]);
 #else
+    /* Retail loads the target through the selected table entry a second time. */
     reg_tmp.w = *(u32 *)(reg_a0 + reg_d0.h[0]);
     reg_call_target = *(Fn *)reg_tmp.w;
 #endif
@@ -1899,7 +1900,7 @@ Stage2CannonMuzzle stage2_right_shoulder_muzzles[4] = {
     { { 0xF740 }, { 0x0F00 } },
 };
 
-void (*stage2_boss_fire_shoulder_spread_table_2[2])() = {
+void (*stage2_shoulder_spread_by_speed[2])(void) = {
     stage2_boss_rage_fan_a,
     stage2_boss_rage_fan_b,
 };
