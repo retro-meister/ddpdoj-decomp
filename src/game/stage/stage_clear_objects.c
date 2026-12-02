@@ -1,6 +1,6 @@
 #include "common.h"
 #include "fade.h"
-#include "entity.h"
+#include "stage_doors.h"
 
 void stage_doors_close_update(void);
 void stage_doors_open_update(void);
@@ -32,49 +32,49 @@ void stage_door_words_copy(void) {
 s32 velocity_from_direction();
 
 void stage_door_move_a(void) {
-    reg_d0.h[0] = ENTITY(reg_a6)->hp.h;
+    reg_d0.h[0] = ((StageDoorPanelEntity *)reg_a6)->speed;
     reg_d1.w = 0;
     reg_d1.b[0] = ENTITY(reg_a6)->move.b.speed;
     velocity_from_direction();
     ENTITY(reg_a6)->y.h += reg_d2.h[0];
-    reg_d2.h[0] = ENTITY(reg_a6)->hit_x_plus.h;
+    reg_d2.h[0] = ((StageDoorPanelEntity *)reg_a6)->target_y;
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_d0.h[0] -= reg_d2.h[0];
     if ((s16)(reg_d0.h[0]) < 0) {
         reg_d0.h[0] *= 0xFFFF;
     }
-    if ((s32) ENTITY(reg_a6)->hit_y_plus.h > (s32) reg_d0.h[0]) {
-        ENTITY(reg_a6)->hp.h >>= 1;
-        ENTITY(reg_a6)->hit_y_plus.h >>= 1;
-        reg_d0.h[0] = ENTITY(reg_a6)->hit_y_plus.h;
-        if (ENTITY(reg_a6)->misc.sh > (s16) reg_d0.h[0]) {
+    if ((s32) ((StageDoorPanelEntity *)reg_a6)->braking_distance > (s32) reg_d0.h[0]) {
+        ((StageDoorPanelEntity *)reg_a6)->speed >>= 1;
+        ((StageDoorPanelEntity *)reg_a6)->braking_distance >>= 1;
+        reg_d0.h[0] = ((StageDoorPanelEntity *)reg_a6)->braking_distance;
+        if (((StageDoorPanelEntity *)reg_a6)->stop_distance > (s16) reg_d0.h[0]) {
             ENTITY(reg_a6)->y.h = 0x3800U;
-            ENTITY(reg_a6)->hit_y_plus.h = 0U;
-            *(u16 *)reg_a4 -= 1;
+            ((StageDoorPanelEntity *)reg_a6)->braking_distance = 0U;
+            ((StageDoorMotion *)reg_a4)->moving_panels -= 1;
         }
     }
 }
 
 void stage_door_move_b(void) {
-    reg_d0.h[0] = ENTITY(reg_a6)->hp.h;
+    reg_d0.h[0] = ((StageDoorPanelEntity *)reg_a6)->speed;
     reg_d1.w = 0;
     reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
     velocity_from_direction();
     ENTITY(reg_a6)->x.h += reg_d3.h[0];
-    reg_d2.h[0] = ENTITY(reg_a6)->hit_x_minus.h;
+    reg_d2.h[0] = ((StageDoorPanelEntity *)reg_a6)->target_x;
     reg_d0.h[0] = ENTITY(reg_a6)->x.h;
     reg_d0.h[0] -= reg_d2.h[0];
     if ((s16)(reg_d0.h[0]) < 0) {
         reg_d0.h[0] *= 0xFFFF;
     }
-    if ((s32) ENTITY(reg_a6)->hit_y_plus.h > (s32) reg_d0.h[0]) {
-        ENTITY(reg_a6)->hp.h >>= 1;
-        ENTITY(reg_a6)->hit_y_plus.h >>= 1;
-        reg_d0.h[0] = ENTITY(reg_a6)->hit_y_plus.h;
-        if (ENTITY(reg_a6)->misc.sh > (s16) reg_d0.h[0]) {
-            ENTITY(reg_a6)->x.h = (u16) ENTITY(reg_a6)->hit_x_minus.h;
-            ENTITY(reg_a6)->hit_y_plus.h = 0U;
-            *(u16 *)reg_a4 -= 1;
+    if ((s32) ((StageDoorPanelEntity *)reg_a6)->braking_distance > (s32) reg_d0.h[0]) {
+        ((StageDoorPanelEntity *)reg_a6)->speed >>= 1;
+        ((StageDoorPanelEntity *)reg_a6)->braking_distance >>= 1;
+        reg_d0.h[0] = ((StageDoorPanelEntity *)reg_a6)->braking_distance;
+        if (((StageDoorPanelEntity *)reg_a6)->stop_distance > (s16) reg_d0.h[0]) {
+            ENTITY(reg_a6)->x.h = (u16) ((StageDoorPanelEntity *)reg_a6)->target_x;
+            ((StageDoorPanelEntity *)reg_a6)->braking_distance = 0U;
+            ((StageDoorMotion *)reg_a4)->moving_panels -= 1;
         }
     }
 }
@@ -122,22 +122,17 @@ void stage_door_draw_b(void) {
     sprite_draw_with_bullets_keep();
 }
 
-extern s16 D_0028E798;
-extern s16 D_0028E79C;
-extern s16 D_0028E7A0;
-extern s32 D_002BB458[];
-extern s16 D_002BB45A[];
-extern s16 D_002BB45C[];
-extern s16 D_002BB45E[];
+extern s16 g_stage_door_close_requested;
+extern s16 g_stage_door_closing;
+extern s16 g_stage_door_open_requested;
 extern s16 stage_doors_clear_buffer[];
-extern u8 D_002BB470[];
 void stage_doors_clear(void) {
     s32 var_a1;
     u8 *temp_a2;
 
     var_a1 = 0;
     do {
-        temp_a2 = D_002BB470 + var_a1;
+        temp_a2 = (u8 *)g_stage_door_panels + var_a1;
         (*(s8 *)((u8 *)(temp_a2) + (0))) = 0;
         var_a1 += 8;
         (*(s8 *)((u8 *)(temp_a2) + (1))) = 0;
@@ -147,84 +142,80 @@ void stage_doors_clear(void) {
         (*(s8 *)((u8 *)(temp_a2) + (5))) = 0;
         (*(s8 *)((u8 *)(temp_a2) + (6))) = 0;
         (*(s8 *)((u8 *)(temp_a2) + (7))) = 0;
-    } while (var_a1 < 0x40);
-    D_0028E798 = 0;
-    ((s16 *)D_002BB458)[0] = 0;
-    D_0028E79C = 0;
-    D_002BB45A[0] = 0;
-    D_0028E7A0 = 0;
-    D_002BB45C[0] = 0;
-    D_002BB45E[0] = 0;
+    } while (var_a1 < (s32)sizeof(g_stage_door_panels));
+    g_stage_door_close_requested = 0;
+    g_stage_transition.doors.moving_panels = 0;
+    g_stage_door_closing = 0;
+    g_stage_transition.doors.finished = 0;
+    g_stage_door_open_requested = 0;
+    g_stage_transition.doors.unread_04 = 0;
+    g_stage_transition.doors.unread_06 = 0;
     stage_doors_clear_buffer[0] = 0;
 }
 
 void stage_doors_close_request(void) {
-    D_0028E798 = 1;
+    g_stage_door_close_requested = 1;
 }
 
 void stage_doors_open_request(void) {
-    D_0028E7A0 = 1;
+    g_stage_door_open_requested = 1;
 }
 
 
 void stage_doors_open_requested_check(void) {
-    if ((u16)D_0028E7A0 != 0) {
+    if ((u16)g_stage_door_open_requested != 0) {
         cond_flag = 1;
         return;
     }
     cond_flag = 0;
 }
 
-extern s32 D_002BB458[];
 
 void stage_doors_update(void) {
-    reg_a6 = (u8 *)((s32 *)D_002BB470);
-    reg_a4 = (u8 *)D_002BB458;
-    if ((u16)D_0028E79C != 0) {
+    reg_a6 = (u8 *)g_stage_door_panels;
+    reg_a4 = (u8 *)&g_stage_transition.doors;
+    if ((u16)g_stage_door_closing != 0) {
         stage_doors_close_update();
         return;
     }
-    if ((u16)D_0028E7A0 != 0) {
+    if ((u16)g_stage_door_open_requested != 0) {
         stage_doors_open_update();
     }
 }
 
 s32 sprite_palette_load();
-extern u8 stage_doors_close_update_table[];
-extern u8 stage_doors_close_update_table_2[];
-extern u8 stage_doors_close_update_table_3[];
-extern s32 stage_doors_close_update_table_4;
+extern u16 close_door_palette_slots[];
+extern StageDoorPanelEntity close_door_panels[];
+extern StageDoorMotion close_door_motion[];
 extern u16 g_stage_x2;
 
 void stage_doors_close_update(void) {
-    s32 temp_a1;
     s32 var_v0;
     u16 temp_a2;
 
     if (ENTITY(reg_a6)->flags.sh >= 0) {
-        reg_a0 = (u8 *)stage_doors_close_update_table_2;
+        reg_a0 = (u8 *)close_door_panels;
         stage_door_record_copy();
-        reg_a0 = (u8 *)stage_doors_close_update_table_3;
-        var_v0 = (s32) stage_doors_close_update_table_4 >> 1;
-        if (stage_doors_close_update_table_4 < 0) {
-            var_v0 = (s32) (stage_doors_close_update_table_4 + 1) >> 1;
+        reg_a0 = (u8 *)close_door_motion;
+        var_v0 = (s32) closing_motion_size.byte_count >> 1;
+        if (closing_motion_size.byte_count < 0) {
+            var_v0 = (s32) (closing_motion_size.byte_count + 1) >> 1;
         }
         reg_d0.w = var_v0 - 1;
         stage_door_words_copy();
         reg_d0.h[0] = g_stage_x2;
         temp_a2 = reg_d0.h[0];
-        temp_a1 = temp_a2 & ~1;
-        reg_d0.h[0] = *(u16 *)(stage_doors_close_update_table + temp_a1);
+        reg_d0.h[0] = *(u16 *)((u8 *)close_door_palette_slots + (temp_a2 & ~1));
         ENTITY(reg_a6)->attr.b.palette = (u8) reg_d0.b[0];
-        *(u8 *)(reg_a6 + 0x3C) = (u8) reg_d0.b[0];
+        ENTITY(reg_a6 + sizeof(StageDoorPanelEntity))->attr.b.palette = (u8) reg_d0.b[0];
         reg_a0 = (u8 *)palette_white;
         sprite_palette_load();
         return;
     }
-    if (*(u16 *)reg_a4 == 0) {
-        if ((u16)D_0028E798 != 0) {
-            *(s16 *)(reg_a4 + 2) = 1;
-            D_0028E79C = 0;
+    if (((StageDoorMotion *)reg_a4)->moving_panels == 0) {
+        if ((u16)g_stage_door_close_requested != 0) {
+            ((StageDoorMotion *)reg_a4)->finished = 1;
+            g_stage_door_closing = 0;
             ENTITY(reg_a6)->flags.sh = 0;
             return;
         }
@@ -235,12 +226,12 @@ void stage_doors_close_update(void) {
         sprite_draw_with_bullets_keep();
         return;
     }
-    if (ENTITY(reg_a6)->hit_y_plus.h != 0) {
+    if (((StageDoorPanelEntity *)reg_a6)->braking_distance != 0) {
         stage_door_move_a();
     }
     stage_door_draw_a();
-    reg_a6 += 0x20;
-    if (ENTITY(reg_a6)->hit_y_plus.h != 0) {
+    reg_a6 += sizeof(StageDoorPanelEntity);
+    if (((StageDoorPanelEntity *)reg_a6)->braking_distance != 0) {
         stage_door_move_b();
     }
     stage_door_draw_b();
@@ -248,9 +239,9 @@ void stage_doors_close_update(void) {
 
 s32 p1_hyper_items_update();
 s32 p2_hyper_items_update();
-extern u8 stage_doors_open_update_table[];
-extern u8 stage_doors_open_update_table_2[];
-extern u8 stage_doors_open_update_table_3[];
+extern u16 open_door_palette_slots[];
+extern StageDoorPanelEntity open_door_panels[];
+extern StageDoorMotion open_door_motion[];
 extern u8 g_game_frame_ran;
 extern u16 g_boss_hyper_wait;
 extern u16 g_p2_hyper_active;
@@ -263,7 +254,6 @@ extern s16 g_player2[];
 extern s16 g_player1[];
 
 void stage_doors_open_update(void) {
-    s32 temp_a1;
     u16 temp_a0;
     u16 temp_a2;
     u16 temp_v1;
@@ -272,23 +262,22 @@ void stage_doors_open_update(void) {
     u8 *var_a0_2;
 
     if (ENTITY(reg_a6)->flags.sh >= 0) {
-        reg_a0 = (u8 *)stage_doors_open_update_table_2;
+        reg_a0 = (u8 *)open_door_panels;
         stage_door_record_copy();
-        reg_a0 = (u8 *)stage_doors_open_update_table_3;
+        reg_a0 = (u8 *)open_door_motion;
         reg_d0.w = 1;
         stage_door_words_copy();
         reg_d0.h[0] = g_stage_x2;
         temp_a2 = reg_d0.h[0];
-        temp_a1 = temp_a2 & ~1;
-        reg_d0.h[0] = *(u16 *)(stage_doors_open_update_table + temp_a1);
+        reg_d0.h[0] = *(u16 *)((u8 *)open_door_palette_slots + (temp_a2 & ~1));
         ENTITY(reg_a6)->attr.b.palette = (u8) reg_d0.b[0];
-        *(u8 *)(reg_a6 + 0x3C) = (u8) reg_d0.b[0];
+        ENTITY(reg_a6 + sizeof(StageDoorPanelEntity))->attr.b.palette = (u8) reg_d0.b[0];
         reg_a0 = (u8 *)palette_white;
         sprite_palette_load();
     }
     var_a0 = 1;
-    if (*(u16 *)reg_a4 == 0) {
-        *(s16 *)(reg_a4 + 2) = 1;
+    if (((StageDoorMotion *)reg_a4)->moving_panels == 0) {
+        ((StageDoorMotion *)reg_a4)->finished = 1;
         g_boss_hyper_wait = 0;
         if ((g_replay_mode != 2) || (g_stage != 0)) {
             if ((g_player1[0] < 0) && (g_p1_hyper_active == 0)) {
@@ -298,17 +287,17 @@ void stage_doors_open_update(void) {
                 p2_hyper_items_update();
             }
         }
-        D_0028E7A0 = 0;
+        g_stage_door_open_requested = 0;
         ENTITY(reg_a6)->flags.sh = 0;
         return;
     }
     if ((g_game_frame_ran != 0) && ((var_a0 = g_replay_mode, (var_a0 != 2)) || (g_replay_start_pending == 0)) && ((g_simulation_active == 0) || (g_replay_start_pending == 0))) {
-        var_a0 = ENTITY(reg_a6)->hit_y_plus.h;
+        var_a0 = ((StageDoorPanelEntity *)reg_a6)->braking_distance;
         if (var_a0 != 0) {
-            temp_v1 = ENTITY(reg_a6)->hit_y_minus.h;
+            temp_v1 = ((StageDoorPanelEntity *)reg_a6)->delay_frames;
             if (temp_v1 != 0) {
-                ENTITY(reg_a6)->hit_y_minus.h = (u16) (temp_v1 - 1);
-                goto block_25;
+                ((StageDoorPanelEntity *)reg_a6)->delay_frames = (u16) (temp_v1 - 1);
+                goto draw_vertical_panel;
             }
             if (var_a0 != 0) {
                 reg_d1.w = 0;
@@ -316,102 +305,110 @@ void stage_doors_open_update(void) {
                 reg_d1.b[0] = ENTITY(reg_a6)->move.b.speed;
                 velocity_from_direction();
                 ENTITY(reg_a6)->y.h += reg_d2.h[0];
-                reg_d2.h[0] = ENTITY(reg_a6)->hit_x_plus.h;
+                reg_d2.h[0] = ((StageDoorPanelEntity *)reg_a6)->target_y;
                 reg_d0.h[0] = ENTITY(reg_a6)->y.h;
                 reg_d0.h[0] -= reg_d2.h[0];
                 if ((s16)(reg_d0.h[0]) < 0) {
                     reg_d0.h[0] *= 0xFFFF;
                 }
                 if ((s32) reg_d0.h[0] < 0x400) {
-                    ENTITY(reg_a6)->hit_y_plus.sh = 0;
-                    *(u16 *)reg_a4 -= 1;
+                    ((StageDoorPanelEntity *)reg_a6)->braking_distance = 0;
+                    ((StageDoorMotion *)reg_a4)->moving_panels -= 1;
                 }
-                goto block_25;
+                goto draw_vertical_panel;
             }
         }
     } else {
-block_25:
+draw_vertical_panel:
         stage_door_draw_a();
     }
-    var_a0_2 = (u8 *)(reg_a6 + 0x20);
+    var_a0_2 = reg_a6 + sizeof(StageDoorPanelEntity);
     reg_a6 = var_a0_2;
     if ((g_game_frame_ran != 0) && ((var_a0_2 = (void *) g_replay_mode, (var_a0_2 != (void *)2)) || (g_replay_start_pending == 0)) && ((g_simulation_active == 0) || (g_replay_start_pending == 0))) {
-        temp_a0 = ENTITY(reg_a6)->hit_y_plus.h;
+        temp_a0 = ((StageDoorPanelEntity *)reg_a6)->braking_distance;
         if (temp_a0 != 0) {
-            temp_v1_2 = ENTITY(reg_a6)->hit_y_minus.h;
+            temp_v1_2 = ((StageDoorPanelEntity *)reg_a6)->delay_frames;
             if (temp_v1_2 != 0) {
-                ENTITY(reg_a6)->hit_y_minus.h = (u16) (temp_v1_2 - 1);
-                goto block_35;
+                ((StageDoorPanelEntity *)reg_a6)->delay_frames = (u16) (temp_v1_2 - 1);
+                goto move_horizontal_panel;
             }
             if (temp_a0 != 0) {
-block_35:
+move_horizontal_panel:
                 reg_d1.w = 0;
                 reg_d0.w = 0x30;
                 reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
                 velocity_from_direction();
                 ENTITY(reg_a6)->x.h += reg_d3.h[0];
                 var_a0_2 = (u8 *)(reg_a6);
-                reg_d2.h[0] = (*(u16 *)((u8 *)(var_a0_2) + (0x16)));
-                reg_d0.h[0] = (*(u16 *)((u8 *)(var_a0_2) + (4)));
+                reg_d2.h[0] = ((StageDoorPanelEntity *)var_a0_2)->target_x;
+                reg_d0.h[0] = ((StageDoorPanelEntity *)var_a0_2)->x;
                 reg_d0.h[0] -= reg_d2.h[0];
                 if ((s16)(reg_d0.h[0]) < 0) {
                     reg_d0.h[0] *= 0xFFFF;
                 }
                 if ((s32) reg_d0.h[0] < 0x400) {
-                    (*(u16 *)((u8 *)(var_a0_2) + (0x10))) = 0U;
-                    *(u16 *)reg_a4 -= 1;
+                    ((StageDoorPanelEntity *)var_a0_2)->braking_distance = 0U;
+                    ((StageDoorMotion *)reg_a4)->moving_panels -= 1;
                 }
-                goto block_39;
+                goto draw_horizontal_panel;
             }
         }
     } else {
-block_39:
+draw_horizontal_panel:
         stage_door_draw_b();
     }
 }
 
-u8 stage_doors_close_update_table[16] = {
-    0x17, 0x00, 0x17, 0x00, 0x17, 0x00, 0x17, 0x00, 0x17, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+u16 close_door_palette_slots[8] = {
+    23, 23, 23, 23, 23, 0, 0, 0,
 };
 
-u8 stage_doors_close_update_table_2[64] = {
-    0x00, 0x80, 0x00, 0xA8, 0x00, 0x1C, 0x00, 0xC8, 0x00, 0xE4, 0x00, 0x00, 0xC5, 0x11, 0xE0, 0x38,
-    0x00, 0x20, 0x00, 0x00, 0x00, 0x30, 0x40, 0x14, 0x40, 0x00, 0x30, 0x20, 0x00, 0x00, 0x00, 0x08,
-    0x00, 0x80, 0x00, 0x00, 0x40, 0x54, 0x00, 0xC8, 0x00, 0xE4, 0x00, 0x00, 0xC3, 0x11, 0xE0, 0x38,
-    0x00, 0x20, 0x00, 0x00, 0x00, 0x30, 0x40, 0x14, 0x40, 0x00, 0x30, 0x20, 0x00, 0x00, 0x00, 0x08,
+StageDoorPanelEntity close_door_panels[2] = {
+    {
+        0x8000, 0xA800, 0x1C00, 0xC800, 0xE400, 0x0000, 0x11C5, 0x38E0,
+        0x2000, 0x0000, 0x3000, 0x1440, 0x0040, 0x2030, 0x0000, 0x0800,
+    },
+    {
+        0x8000, 0x0000, 0x5440, 0xC800, 0xE400, 0x0000, 0x11C3, 0x38E0,
+        0x2000, 0x0000, 0x3000, 0x1440, 0x0040, 0x2030, 0x0000, 0x0800,
+    },
 };
 
-u8 stage_doors_open_update_table[16] = {
-    0x17, 0x00, 0x17, 0x00, 0x17, 0x00, 0x17, 0x00, 0x17, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+u16 open_door_palette_slots[8] = {
+    23, 23, 23, 23, 23, 0, 0, 0,
 };
 
-u8 stage_doors_open_update_table_2[64] = {
-    0x00, 0x80, 0x00, 0x38, 0x00, 0x1C, 0x00, 0xC8, 0x00, 0xE4, 0x00, 0x00, 0xC5, 0x11, 0xE0, 0x38,
-    0x00, 0x20, 0x10, 0x00, 0x00, 0xB0, 0x00, 0x5C, 0x40, 0x00, 0x10, 0x00, 0x01, 0x00, 0x00, 0x04,
-    0x00, 0x80, 0x00, 0x38, 0x40, 0x1C, 0x00, 0xC8, 0x00, 0xE4, 0x00, 0x00, 0xC3, 0x11, 0xE0, 0x38,
-    0x00, 0x20, 0x08, 0x00, 0x00, 0xB0, 0x00, 0x5C, 0x40, 0x00, 0x10, 0x00, 0x01, 0x00, 0x00, 0x04,
+StageDoorPanelEntity open_door_panels[2] = {
+    {
+        0x8000, 0x3800, 0x1C00, 0xC800, 0xE400, 0x0000, 0x11C5, 0x38E0,
+        0x2000, 0x0010, 0xB000, 0x5C00, 0x0040, 0x0010, 0x0001, 0x0400,
+    },
+    {
+        0x8000, 0x3800, 0x1C40, 0xC800, 0xE400, 0x0000, 0x11C3, 0x38E0,
+        0x2000, 0x0008, 0xB000, 0x5C00, 0x0040, 0x0010, 0x0001, 0x0400,
+    },
 };
 
-u8 stage_doors_close_update_table_3[8] = {
-    0x02, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+StageDoorMotion close_door_motion[1] = {
+    { 2, 0, 4, 0 },
 };
 
-u8 stage_doors_open_update_table_3[8] = {
-    0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+StageDoorMotion open_door_motion[1] = {
+    { 2, 0, 0, 0 },
 };
 
 /* .sbss (the compiler lays these out in reverse) */
-s16 D_0028E7A0 __attribute__((aligned(4)));
-s16 D_0028E79C __attribute__((aligned(4)));
-s16 D_0028E798 __attribute__((aligned(4)));
+s16 g_stage_door_open_requested __attribute__((aligned(4)));
+s16 g_stage_door_closing __attribute__((aligned(4)));
+s16 g_stage_door_close_requested __attribute__((aligned(4)));
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
 const PcFrameRegion pc_clear_door_regions[] = {
-    PC_FRAME_REGION(D_0028E7A0),
-    PC_FRAME_REGION(D_0028E79C),
-    PC_FRAME_REGION(D_0028E798),
+    PC_FRAME_REGION(g_stage_door_open_requested),
+    PC_FRAME_REGION(g_stage_door_closing),
+    PC_FRAME_REGION(g_stage_door_close_requested),
     { NULL, 0 },
 };
 #endif

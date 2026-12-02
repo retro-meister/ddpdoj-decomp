@@ -1,6 +1,7 @@
 #include "common.h"
+#include "stage_doors.h"
 
-extern void *stage_clear_color_table_get_table[8];
+extern StageColorOrder *stage_color_order_by_stage[8];
 typedef struct {
     u32 sprite;
     u8 *palette;
@@ -16,18 +17,17 @@ extern struct StageClearArtTable stage_clear_backgrounds;
 #define STAGE_COLOR_WORD(index) ((u8 *)&stage_clear_backgrounds + (index) * (sizeof(StageClearColor) / 2))
 
 s32 rng_next_unsigned();
-extern s8 stage_clear_color_orders_shuffle_table[];
+extern s8 stage_color_draw_bag[];
 extern u16 g_game_frame;
-extern s8 D_002BB430[];
 
 void stage_clear_color_orders_shuffle(void) {
     reg_d6.w = 0;
-    (*(s8 **)&reg_a4) = (s8 *)D_002BB430;
+    (*(s8 **)&reg_a4) = (s8 *)g_stage_transition.orders;
     reg_d7.w = 4;
     do {
 choose_unassigned_color:
         rng_next_unsigned();
-        (*(s8 **)&reg_a0) = (s8 *)stage_clear_color_orders_shuffle_table;
+        (*(s8 **)&reg_a0) = (s8 *)stage_color_draw_bag;
         reg_d0.h[0] += g_game_frame;
         reg_d0.h[0] &= 0x1F;
         (*(s8 **)&reg_a0) = &(*(s8 **)&reg_a0)[reg_d0.h[0]];
@@ -35,14 +35,14 @@ choose_unassigned_color:
         reg_d0.b[0] = *((s8 *)reg_a0);
         if ((1 << reg_d0.b[0]) & reg_d6.w) goto choose_unassigned_color;
         reg_d6.w = reg_d6.w | (1 << reg_d0.w);
-        ((s8 *)reg_a4)[7] = reg_d0.b[0];
-        (*(s8 **)&reg_a4) += 8;
+        ((StageColorOrder *)reg_a4)->colors[5] = reg_d0.b[0];
+        reg_a4 += sizeof(StageColorOrder);
     } while ((s16)(--reg_d7.h[0]) >= 0);
     reg_d7.w = 4;
-    (*(s8 **)&reg_a4) = (s8 *)D_002BB430;
+    (*(s8 **)&reg_a4) = (s8 *)g_stage_transition.orders;
     do {
-        (*(s8 **)&reg_a3) = ((s8 *)reg_a4);
-        (*(s8 **)&reg_a3) += 7;
+        reg_a3 = reg_a4;
+        reg_a3 = (u8 *)&((StageColorOrder *)reg_a3)->colors[5];
         reg_d5.b[0] = *((s8 *)reg_a3);
         reg_d6.w = 4;
         do {
@@ -53,7 +53,7 @@ choose_unassigned_color:
             }
             *(*(s8 **)&reg_a3) = reg_d5.b[0];
         } while ((s16)(--reg_d6.h[0]) >= 0);
-        (*(s8 **)&reg_a4) += 8;
+        reg_a4 += sizeof(StageColorOrder);
     } while ((s16)(--reg_d7.h[0]) >= 0);
 }
 
@@ -86,8 +86,8 @@ void stage_clear_colors_reset(void) {
 void stage_clear_color_table_get(void)
 {
     reg_d0.w = 0;
-    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, stage_clear_color_table_get_table, g_stage_clear_color_index & ~3);
-    reg_a0 += 7;
+    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, stage_color_order_by_stage, g_stage_clear_color_index & ~3);
+    reg_a0 = (u8 *)&((StageColorOrder *)reg_a0)->colors[5];
     reg_a0 -= g_stage_colors_remaining;
     reg_d0.b[0] = (u8)*(s8 *)reg_a0;
 }
@@ -168,27 +168,23 @@ void stage_clear_colors_apply(void) {
     }
 }
 
-extern u8 D_002BB438[];
-extern u8 D_002BB440[];
-extern u8 D_002BB448[];
-extern u8 D_002BB450[];
 extern u8 g_menu_wallpapers_1[];
 extern u8 g_menu_wallpapers_3[];
 extern u8 g_menu_wallpapers_5[];
 extern u8 g_menu_wallpapers_7[];
 extern u8 g_menu_wallpapers_9[];
 
-s8 stage_clear_color_orders_shuffle_table[32] = {
+s8 stage_color_draw_bag[32] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00,
     0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03, 0x04, 0x00, 0x01,
 };
 
-void *stage_clear_color_table_get_table[8] = {
-    D_002BB430,
-    D_002BB438,
-    D_002BB440,
-    D_002BB448,
-    D_002BB450,
+StageColorOrder *stage_color_order_by_stage[8] = {
+    &g_stage_transition.orders[0],
+    &g_stage_transition.orders[1],
+    &g_stage_transition.orders[2],
+    &g_stage_transition.orders[3],
+    &g_stage_transition.orders[4],
     0,
     0,
     0,
@@ -218,27 +214,19 @@ u16 g_stage_colors_remaining __attribute__((aligned(4)));
 s16 g_stage_background_draw_mode __attribute__((aligned(4)));
 
 /* .bss (the compiler lays these out in reverse) */
-u8 D_002BB470[64];
+StageDoorPanelEntity g_stage_door_panels[2];
 s16 stage_doors_clear_buffer[8];
-s8 D_002BB430[48];
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(D_002BB438, D_002BB430, 0x8);
-PC_DATA_ALIAS(D_002BB440, D_002BB430, 0x10);
-PC_DATA_ALIAS(D_002BB448, D_002BB430, 0x18);
-PC_DATA_ALIAS(D_002BB450, D_002BB430, 0x20);
-PC_DATA_ALIAS(D_002BB458, D_002BB430, 0x28);
-PC_DATA_ALIAS(D_002BB45A, D_002BB430, 0x2a);
-PC_DATA_ALIAS(D_002BB45C, D_002BB430, 0x2c);
-PC_DATA_ALIAS(D_002BB45E, D_002BB430, 0x2e);
-
-#endif
+StageTransitionState g_stage_transition;
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
 
+_Static_assert(sizeof(StageColorOrder) == 8, "stage color order stride");
+_Static_assert(offsetof(StageTransitionState, doors) == 0x28, "stage door state offset");
+_Static_assert(sizeof(StageTransitionState) == 0x30, "stage transition savestate size");
+_Static_assert(sizeof(StageDoorPanelEntity) == sizeof(Entity), "stage door entity stride");
+_Static_assert(offsetof(StageDoorPanelEntity, target_y) == 0x14, "stage door target offset");
+_Static_assert(sizeof(g_stage_door_panels) == 0x40, "stage door entity pair size");
 _Static_assert(offsetof(StageClearColor, palette) == sizeof(StageClearColor) / 2, "stage art palette word");
 _Static_assert(sizeof(StageColorClock) == 2, "stage color countdown size");
 _Static_assert(offsetof(StageColorClock, frames.remaining) == 1, "stage color countdown offset");
@@ -250,9 +238,9 @@ const PcFrameRegion pc_clear_color_regions[] = {
     PC_FRAME_REGION(g_stage_zoom_index),
     PC_FRAME_REGION(g_stage_colors_remaining),
     PC_FRAME_REGION(g_stage_background_draw_mode),
-    PC_FRAME_REGION(D_002BB470),
+    PC_FRAME_REGION(g_stage_door_panels),
     PC_FRAME_REGION(stage_doors_clear_buffer),
-    PC_FRAME_REGION(D_002BB430),
+    PC_FRAME_REGION(g_stage_transition),
     { NULL, 0 },
 };
 #endif

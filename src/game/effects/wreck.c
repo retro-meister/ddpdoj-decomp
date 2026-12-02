@@ -7,6 +7,7 @@
 #include "enemy.h"
 #include "player.h"
 #include "entity.h"
+#include "stage_doors.h"
 #include "sdk/ps2sdk.h"
 #include "continue_screen.h"
 #include "debug_views.h"
@@ -116,7 +117,6 @@ extern s16 g_player1[];
 extern u32 g_deferred_text[];
 extern u16 g_p1_score_cells[];
 extern u16 g_p2_score_cells[];
-extern u8 D_002BB470[64];
 extern u8 D_002BF3EA[];
 extern u16 D_002BF400[];
 extern u8 g_pickups[3080];
@@ -211,7 +211,7 @@ void startup_pointers_store_a(void) {
     STORE_POINTER(debug_list_views[26].entries, &g_extra_score_cells.pair.players[0]);
     STORE_POINTER(debug_list_views[27].entries, &g_extra_score_cells.pair.players[1]);
     STORE_POINTER(debug_list_views[28].entries, ((u16 *)g_bullets));
-    STORE_POINTER(debug_list_views[29].entries, ((u16 *)D_002BB470));
+    STORE_POINTER(debug_list_views[29].entries, g_stage_door_panels);
     STORE_POINTER(debug_list_views[30].entries, g_debris);
     STORE_POINTER(debug_list_views[31].entries, g_bullet_cancel);
     STORE_POINTER(debug_list_views[32].entries, ((u16 *)g_explosions));
