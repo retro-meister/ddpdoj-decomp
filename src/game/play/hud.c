@@ -1345,12 +1345,8 @@ loop_1:
     goto loop_1;
 next_4:
     reg_d6.w = save_d6;
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)hud_hit_digit_sets[reg_d5.h[0] / 4];
-#else
     reg_a0 = (u8 *)hud_hit_digit_sets;
-    reg_a0 = *(u8 **)(reg_a0 + reg_d5.h[0]);
-#endif
+    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, (u32 **)reg_a0, reg_d5.h[0]);
     reg_d2.h[0] += reg_d2.h[0];
     reg_d2.h[0] += reg_d2.h[0];
     reg_tmp2.w = reg_d2.w;
@@ -1429,11 +1425,7 @@ loop_1:
 next_2:
     reg_d6.w = save_d6;
     reg_a0 = (u8 *)hud_boss_hit_digit_sets;
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)hud_boss_hit_digit_sets[reg_d5.h[0] / 4];
-#else
-    reg_a0 = *(u8 **)(((u8 *)hud_boss_hit_digit_sets) + (reg_d5.h[0] & ~3));
-#endif
+    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, hud_boss_hit_digit_sets, reg_d5.h[0] & ~3);
     reg_d2.h[0] *= 4;
     reg_a0 += reg_d2.h[0];
     reg_d2.w = *(u32 *)reg_a0;
@@ -1506,11 +1498,7 @@ void hud_combo_gauge_draw(void) {
     reg_a0 = (u8 *) combo_gauge_levels_by_loop;
     reg_d2.h[0] += reg_d2.h[0];
     reg_d2.h[0] += reg_d2.h[0];
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)combo_gauge_levels_by_loop[reg_d2.h[0] / 4];
-#else
-    reg_a0 = *(u8 **) (reg_a0 + reg_d2.h[0]);
-#endif
+    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, (u16 **)reg_a0, reg_d2.h[0]);
     reg_d6.h[0] += reg_d6.h[0];
     reg_d2.w = 0;
     reg_d2.h[0] = (reg_d6.h[0]) ? *(u16 *) (reg_a0 + ((s16) reg_d6.h[0] & ~1)) : *(u16 *) reg_a0;

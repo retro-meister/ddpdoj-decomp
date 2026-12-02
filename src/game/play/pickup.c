@@ -506,11 +506,7 @@ loop_1:
         pickup_collected_update();
         return;
     }
-#ifdef DDPDOJ_PC
-    pickups_update_loop_table[reg_d0.h[0] / 4]();
-#else
-    ((Fn)*(u32 *)((u8 *)((u8 *)pickups_update_loop_table) + (reg_d0.h[0] & ~3)))();
-#endif
+    ARCADE_POINTER_TABLE_AT(Fn, pickups_update_loop_table, reg_d0.h[0] & ~3)();
     reg_a6 += 0x2C;
     t1 = reg_d7.h[0] - 1;
     reg_d7.h[0] = t1;
@@ -1706,12 +1702,7 @@ void bullet_fire_loop2_double_from_task(void) {
     bullet_fire_loop2_double();
 }
 
-#ifdef DDPDOJ_PC
-typedef uintptr_t BulletSavedAddress;
-#else
-typedef s32 BulletSavedAddress;
-#endif
-extern BulletSavedAddress g_bullet_fire_saved_a0;
+extern ArcadeSavedAddress g_bullet_fire_saved_a0;
 extern u32 g_bullet_fire_saved_d1;
 extern u32 g_bullet_fire_saved_d0;
 
@@ -1729,7 +1720,7 @@ extern u8 *g_bullet_fire_saved_a0_as_u8_p;
 void bullet_fire_loop2(void) {
     g_bullet_fire_saved_d0 = reg_d0.w;
     g_bullet_fire_saved_d1 = reg_d1.w;
-    g_bullet_fire_saved_a0 = (BulletSavedAddress)reg_a0;
+    g_bullet_fire_saved_a0 = (ArcadeSavedAddress)reg_a0;
     reg_tmp1.w = reg_d1.w;
     reg_d1.h[0] = 0x81;
     reg_d1.h[1] = reg_tmp1.h[0];
@@ -1805,7 +1796,7 @@ void bullet_fire_double(void) {
     }
     g_bullet_fire_saved_d0 = reg_d0.w;
     g_bullet_fire_saved_d1 = reg_d1.w;
-    g_bullet_fire_saved_a0 = (BulletSavedAddress)reg_a0;
+    g_bullet_fire_saved_a0 = (ArcadeSavedAddress)reg_a0;
     bullet_fire_loop2_double(reg_d0.w);
 }
 
@@ -1817,7 +1808,7 @@ void bullet_fire_2way(void) {
     }
     g_bullet_fire_saved_d0 = reg_d0.w;
     g_bullet_fire_saved_d1 = reg_d1.w;
-    g_bullet_fire_saved_a0 = (BulletSavedAddress)reg_a0;
+    g_bullet_fire_saved_a0 = (ArcadeSavedAddress)reg_a0;
     bullet_fire_loop2_2way(reg_d0.w);
 }
 
@@ -1829,7 +1820,7 @@ void bullet_fire_3way(void) {
     }
     g_bullet_fire_saved_d0 = reg_d0.w;
     g_bullet_fire_saved_d1 = reg_d1.w;
-    g_bullet_fire_saved_a0 = (BulletSavedAddress)reg_a0;
+    g_bullet_fire_saved_a0 = (ArcadeSavedAddress)reg_a0;
     bullet_fire_loop2_3way(reg_d0.w);
 }
 
@@ -1849,7 +1840,7 @@ void bullet_fire_direct(void) {
 
 extern u32 g_bullet_spawn_saved_d7;
 extern u32 g_bullet_spawn_saved_d0;
-extern BulletSavedAddress g_bullet_spawn_saved_a1;
+extern ArcadeSavedAddress g_bullet_spawn_saved_a1;
 extern void *g_bullet_spawn_saved_a0;
 extern u16 g_hyper_bullet_speed;
 extern u8 g_no_enemy_bullets;
@@ -2062,7 +2053,7 @@ void bullet_fire256_loop2_double() {
 void bullet_fire256_loop2(void) {
     g_bullet_fire_saved_d0 = reg_d0.w;
     g_bullet_fire_saved_d1 = reg_d1.w;
-    g_bullet_fire_saved_a0 = (BulletSavedAddress)reg_a0;
+    g_bullet_fire_saved_a0 = (ArcadeSavedAddress)reg_a0;
     reg_tmp1.w = reg_d1.w;
     reg_d1.h[0] = 0x81;
     reg_d1.h[1] = reg_tmp1.h[0];
@@ -2131,7 +2122,7 @@ void bullet_fire256_double(void) {
     }
     g_bullet_fire_saved_d0 = reg_d0.w;
     g_bullet_fire_saved_d1 = reg_d1.w;
-    g_bullet_fire_saved_a0 = (BulletSavedAddress)reg_a0;
+    g_bullet_fire_saved_a0 = (ArcadeSavedAddress)reg_a0;
     bullet_fire256_loop2_double(reg_d0.w);
 }
 
@@ -2143,7 +2134,7 @@ void bullet_fire256_2way(void) {
     }
     g_bullet_fire_saved_d0 = reg_d0.w;
     g_bullet_fire_saved_d1 = reg_d1.w;
-    g_bullet_fire_saved_a0 = (BulletSavedAddress)reg_a0;
+    g_bullet_fire_saved_a0 = (ArcadeSavedAddress)reg_a0;
     bullet_fire256_loop2_2way(reg_d0.w);
 }
 
@@ -2155,7 +2146,7 @@ void bullet_fire256_3way(void) {
     }
     g_bullet_fire_saved_d0 = reg_d0.w;
     g_bullet_fire_saved_d1 = reg_d1.w;
-    g_bullet_fire_saved_a0 = (BulletSavedAddress)reg_a0;
+    g_bullet_fire_saved_a0 = (ArcadeSavedAddress)reg_a0;
     bullet_fire256_loop2_3way(reg_d0.w);
 }
 
@@ -2347,7 +2338,7 @@ next_5:
     bullet_position_offset_add();
 }
 
-extern BulletSavedAddress g_bullet_spawn_saved_a1;
+extern ArcadeSavedAddress g_bullet_spawn_saved_a1;
 extern void *g_bullet_spawn_saved_a0;
 
 void bullet_type_setup_00(void) {
@@ -2756,13 +2747,13 @@ u32 pickup_draw_value_table[8] = {
 
 /* .sbss (the compiler lays these out in reverse) */
 void *g_bullet_spawn_saved_a0;
-BulletSavedAddress g_bullet_spawn_saved_a1;
+ArcadeSavedAddress g_bullet_spawn_saved_a1;
 u8 *bullets_update_state;
 u32 g_bullet_spawn_saved_d0;
 u32 g_bullet_spawn_saved_d7;
 u32 g_bullet_fire_saved_d0;
 u32 g_bullet_fire_saved_d1;
-BulletSavedAddress g_bullet_fire_saved_a0;
+ArcadeSavedAddress g_bullet_fire_saved_a0;
 #ifdef DEATH_LABEL
 s32 g_twin_boss_second_bullets;
 s32 g_twin_boss_first_bullets;

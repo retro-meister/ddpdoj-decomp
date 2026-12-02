@@ -11,9 +11,9 @@ void stage1_boss_draw_turrets(void);
 void stage1_boss_draw_entrance_part(void);
 s32 sprite_draw_layer3_keep();
 s32 sprite_draw_layer5_keep();
-s32 sprite_draw_layer2_zoom_keep();
-s32 sprite_draw_layer3_zoom_keep();
-s32 sprite_draw_layer4_zoom_keep();
+void sprite_draw_layer2_zoom_keep(void);
+void sprite_draw_layer3_zoom_keep(void);
+void sprite_draw_layer4_zoom_keep(void);
 
 /* The draw routine of every part of the boss, by part number. */
 void (*stage1_boss_draw_routines[])(void) = {
@@ -28,7 +28,7 @@ void (*stage1_boss_draw_routines[])(void) = {
 };
 
 /* The draw routine of a side part by the angle of its rotor, in steps of 32. */
-s32 (*stage1_boss_rotor_draw_routines[])() = {
+void (*stage1_boss_rotor_draw_routines[])(void) = {
     sprite_draw_layer4_zoom_keep,
     sprite_draw_layer4_zoom_keep,
     sprite_draw_layer3_zoom_keep,
@@ -172,7 +172,7 @@ void stage1_boss_draw_body(void)
     sprite_draw_layer3_keep();
 }
 
-typedef void (*Fn)();
+typedef void (*Fn)(void);
 
 
 void stage1_boss_draw_right_side(void) {
@@ -207,11 +207,7 @@ void stage1_boss_draw_right_side(void) {
         reg_d0.h[0] = (u16) reg_d0.b[0];
         reg_d0.h[0] += reg_d0.h[0];
         reg_d0.h[0] += reg_d0.h[0];
-#ifdef DDPDOJ_PC
-        stage1_boss_rotor_draw_routines[reg_d0.h[0] / 4]();
-#else
-        ((Fn)*(u32 *)((u8 *)stage1_boss_rotor_draw_routines + (reg_d0.h[0] & ~3)))();
-#endif
+        ARCADE_POINTER_TABLE_AT(Fn, stage1_boss_rotor_draw_routines, reg_d0.h[0] & ~3)();
         return;
     }
     sprite_draw_layer3_zoom_keep();
@@ -251,11 +247,7 @@ void stage1_boss_draw_left_side(void) {
         reg_d0.h[0] = (u16) reg_d0.b[0];
         reg_d0.h[0] += reg_d0.h[0];
         reg_d0.h[0] += reg_d0.h[0];
-#ifdef DDPDOJ_PC
-        stage1_boss_rotor_draw_routines[reg_d0.h[0] / 4]();
-#else
-        ((Fn)*(u32 *)((u8 *)stage1_boss_rotor_draw_routines + (reg_d0.h[0] & ~3)))();
-#endif
+        ARCADE_POINTER_TABLE_AT(Fn, stage1_boss_rotor_draw_routines, reg_d0.h[0] & ~3)();
     }
     sprite_draw_layer3_zoom_keep();
 }

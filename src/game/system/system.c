@@ -770,12 +770,12 @@ void vram_clear_all(void)
 #include "screen_fade.inc.h"
 
 
+extern u8 g_pad_vib_state_p1, g_pad_vib_state_p2;
+extern u16 g_pad_vib_power_p1, g_pad_vib_power_p2;
+extern u16 g_pad_vib_timer_p1, g_pad_vib_timer_p2;
+
 void vibration_stop_all(void)
 {
-#ifndef DDPDOJ_PC
-    extern s8 g_pad_vib_state_p2;
-    extern s8 g_pad_vib_state_p1;
-#endif
     s32 zero;
 
     g_pad_vib_state_p1 = 0;
@@ -787,9 +787,6 @@ void vibration_stop_all(void)
 
 
 void vibration_stop_pad1(void) {
-#ifndef DDPDOJ_PC
-    extern s8 g_pad_vib_state_p1;
-#endif
     s32 zero;
 
     g_pad_vib_state_p1 = 0;
@@ -799,9 +796,6 @@ void vibration_stop_pad1(void) {
 
 
 void vibration_stop_pad2(void) {
-#ifndef DDPDOJ_PC
-    extern s8 g_pad_vib_state_p2;
-#endif
     g_pad_vib_state_p2 = 0;
     g_pad_act_direct[1] = 0;
     scePadSetActDirect(1, 0, g_pad_act_direct);
@@ -809,11 +803,6 @@ void vibration_stop_pad2(void) {
 
 extern u8 g_pad_vib_enabled;
 void vibration_start_pad1(s16 arg0, s16 arg1) {
-#ifndef DDPDOJ_PC
-    extern s16 g_pad_vib_power_p1;
-    extern s16 g_pad_vib_timer_p1;
-    extern s8 g_pad_vib_state_p1;
-#endif
     if ((g_attract_demo == 0) && (g_pad_vib_enabled != 0)) {
         if (g_replay_mode == 2) {
             if (g_replay_taken_over != 0) {
@@ -828,11 +817,6 @@ void vibration_start_pad1(s16 arg0, s16 arg1) {
 }
 
 void vibration_start_pad2(s16 arg0, s16 arg1) {
-#ifndef DDPDOJ_PC
-    extern s16 g_pad_vib_power_p2;
-    extern s16 g_pad_vib_timer_p2;
-    extern s8 g_pad_vib_state_p2;
-#endif
     if ((g_attract_demo == 0) && (g_pad_vib_enabled != 0)) {
         if (g_replay_mode == 2) {
             if (g_replay_taken_over != 0) {
@@ -847,14 +831,6 @@ void vibration_start_pad2(s16 arg0, s16 arg1) {
 }
 
 void vibration_start_active_pad(s16 arg0, s16 arg1) {
-#ifndef DDPDOJ_PC
-    extern s16 g_pad_vib_power_p2;
-    extern s16 g_pad_vib_power_p1;
-    extern s16 g_pad_vib_timer_p2;
-    extern s16 g_pad_vib_timer_p1;
-    extern s8 g_pad_vib_state_p2;
-    extern s8 g_pad_vib_state_p1;
-#endif
     if (g_menu_pad == 0) {
         g_pad_vib_power_p1 = arg0;
         g_pad_vib_state_p1 = 1;
@@ -872,12 +848,6 @@ extern u16 g_pad_vib_saved_timer_p2;
 extern u16 g_pad_vib_saved_timer_p1;
 
 void vibration_suspend(void) {
-    extern u16 g_pad_vib_power_p2;
-    extern u16 g_pad_vib_power_p1;
-    extern u16 g_pad_vib_timer_p2;
-    extern u16 g_pad_vib_timer_p1;
-    extern u8 g_pad_vib_state_p2;
-    extern u8 g_pad_vib_state_p1;
     g_pad_vib_saved_power_p1 = 0;
     g_pad_vib_saved_timer_p1 = 0;
     g_pad_vib_saved_power_p2 = 0;
@@ -894,14 +864,6 @@ void vibration_suspend(void) {
 
 void vibration_resume(void)
 {
-#ifndef DDPDOJ_PC
-    extern u16 g_pad_vib_power_p2;
-    extern u16 g_pad_vib_power_p1;
-    extern u16 g_pad_vib_timer_p2;
-    extern u16 g_pad_vib_timer_p1;
-    extern s8 g_pad_vib_state_p2;
-    extern s8 g_pad_vib_state_p1;
-#endif
     if (g_pad_vib_enabled != 0) {
         if (g_pad_vib_saved_timer_p1 > 0x3C) {
             g_pad_vib_timer_p1 = g_pad_vib_saved_timer_p1;
@@ -921,14 +883,6 @@ void vibration_resume(void)
 #pragma opt_propagation off
 
 void vibration_update(void) {
-#ifndef DDPDOJ_PC
-    extern u8 g_pad_vib_power_p2;
-    extern u8 g_pad_vib_power_p1;
-    extern u16 g_pad_vib_timer_p2;
-    extern u16 g_pad_vib_timer_p1;
-    extern u8 g_pad_vib_state_p2;
-    extern u8 g_pad_vib_state_p1;
-#endif
     s32 slot;
 
     if (g_attract_demo != 0) {
@@ -939,7 +893,7 @@ void vibration_update(void) {
     case 0:
         break;
     case 1:
-        g_pad_act_direct[1] = g_pad_vib_power_p1;
+        g_pad_act_direct[1] = *(u8 *)&g_pad_vib_power_p1;
         scePadSetActDirect(0, slot, g_pad_act_direct);
         g_pad_vib_state_p1 += 1;
         break;
@@ -959,7 +913,7 @@ void vibration_update(void) {
     case 0:
         break;
     case 1:
-        g_pad_act_direct[1] = g_pad_vib_power_p2;
+        g_pad_act_direct[1] = *(u8 *)&g_pad_vib_power_p2;
         scePadSetActDirect(1, 0, g_pad_act_direct);
         g_pad_vib_state_p2 += 1;
         break;

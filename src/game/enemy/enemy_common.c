@@ -572,11 +572,7 @@ void settings_notice_print_rank(void)
     reg_d0.b[0] = g_setting_difficulty;
     reg_d0.w += reg_d0.w;
     reg_d0.w += reg_d0.w;
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)settings_notice_rank_texts[reg_d0.h[0] / 4];
-#else
-    reg_a0 = *(u8 **)(reg_a0 + reg_d0.h[0]);
-#endif
+    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, (char **)reg_a0, reg_d0.h[0]);
     reg_d1.h[0] = 0xD;
     reg_d0.h[0] = 0;
     reg_d2.h[0] = 0;
@@ -594,11 +590,7 @@ void settings_notice_print_extend(void) {
     reg_d0.w += reg_d0.w;
     reg_d0.w += reg_d0.w;
     temp_a0 = reg_d0.h[0];
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)settings_notice_extend_texts[temp_a0 / 4];
-#else
-    reg_a0 = *(u8 **)((u8 *)reg_a0 + temp_a0);
-#endif
+    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, (char **)reg_a0, temp_a0);
     reg_d1.h[0] = GAME_RULE(15, 16);
     reg_d0.h[0] = 0;
     reg_d2.h[0] = 0;
@@ -620,11 +612,7 @@ void settings_notice_print_rapid_fire(void) {
     reg_d0.b[0] = g_setting_rapid_fire;
     reg_d0.w += reg_d0.w;
     reg_d0.w += reg_d0.w;
-#ifdef DDPDOJ_PC
-    reg_a0 = (u8 *)settings_notice_rapid_fire_texts[reg_d0.h[0] / 4];
-#else
-    reg_a0 = *(u8 **)(reg_a0 + reg_d0.h[0]);
-#endif
+    reg_a0 = ARCADE_POINTER_TABLE_AT(u8 *, (char **)reg_a0, reg_d0.h[0]);
     reg_d1.h[0] = 0xC;
     reg_d0.h[0] = 0;
     reg_d2.h[0] = 0;

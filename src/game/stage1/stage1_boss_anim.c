@@ -168,10 +168,10 @@ void (*stage1_boss_anim_routines[])(void) = {
     stage1_boss_gatling_fast_spin,
 };
 
-s32 sfx_explosion_air_small();
-s32 sfx_explosion_air_medium();
-s32 sfx_explosion_ground_small();
-s32 sfx_explosion_ground_medium();
+void sfx_explosion_air_small(void);
+void sfx_explosion_air_medium(void);
+void sfx_explosion_ground_small(void);
+void sfx_explosion_ground_medium(void);
 
 u16 stage1_boss_right_wreck_debris[] = {
     0x0000, 0x000D, 0x0000, 0x0200, 0x0000, 0x0000, 0x0007, 0x0005,
@@ -208,7 +208,7 @@ u16 stage1_boss_left_wreck_blasts[] = {
 };
 
 /* The explosion sounds played in turn while the body blows up. */
-s32 (*stage1_boss_blast_sounds[])() = {
+void (*stage1_boss_blast_sounds[])(void) = {
     sfx_explosion_air_small,
     sfx_explosion_air_medium,
     sfx_explosion_air_small,
@@ -484,8 +484,8 @@ void stage1_boss_right_wreck_start(void) {
 }
 
 s32 boss_part_hide();
-s32 sfx_explosion_ground_small();
-s32 sfx_explosion_ground_medium();
+void sfx_explosion_ground_small(void);
+void sfx_explosion_ground_medium(void);
 
 void stage1_boss_right_wreck(void) {
     u32 temp_a1;
@@ -673,7 +673,7 @@ void stage1_boss_body_explode_start(void) {
     EXPLODE(reg_a4)->sound_position = 0;
 }
 
-typedef void (*Fn)();
+typedef void (*Fn)(void);
 
 s32 boss_slots_end();
 s32 boss_flash_start();
@@ -840,11 +840,7 @@ finish_boss_burst:
             temp_a0_6 = EXPLODE(reg_a4)->sound_position;
             reg_a0 += temp_a0_6;
             reg_tmp.h[0] = EXPLODE(reg_a4)->sound_position;
-#ifdef DDPDOJ_PC
-            stage1_boss_blast_sounds[reg_tmp.h[0] / 4]();
-#else
-            ((Fn)*(u32 *)((u8 *)stage1_boss_blast_sounds + (reg_tmp.h[0] & ~3)))();
-#endif
+            ARCADE_POINTER_TABLE_AT(Fn, stage1_boss_blast_sounds, reg_tmp.h[0] & ~3)();
             EXPLODE(reg_a4)->sound_position += 4;
             EXPLODE(reg_a4)->sound_position &= 0x1F;
         }
@@ -895,11 +891,7 @@ finish_boss_burst:
                 temp_a0_7 = EXPLODE(reg_a4)->sound_position;
                 reg_a0 += temp_a0_7;
                 reg_tmp.h[0] = EXPLODE(reg_a4)->sound_position;
-#ifdef DDPDOJ_PC
-                stage1_boss_blast_sounds[reg_tmp.h[0] / 4]();
-#else
-                ((Fn)*(u32 *)((u8 *)stage1_boss_blast_sounds + (reg_tmp.h[0] & ~3)))();
-#endif
+                ARCADE_POINTER_TABLE_AT(Fn, stage1_boss_blast_sounds, reg_tmp.h[0] & ~3)();
                 EXPLODE(reg_a4)->sound_position += 4;
                 EXPLODE(reg_a4)->sound_position &= 0x1F;
             }
