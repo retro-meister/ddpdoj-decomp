@@ -2,6 +2,9 @@
 #include "player_palette.h"
 #include "black_label.h"
 #include "entity.h"
+#ifdef DDPDOJ_PC
+#include <stddef.h>
+#endif
 #include "sdk/ps2sdk.h"
 
 #include "arcade_frontend.h"
@@ -653,20 +656,45 @@ block_54:
     text_layer_print();
 }
 
+typedef struct {
+    Field16 flags;
+    u16 start_delay;
+    u16 y;
+    u16 x;
+    Field16 background_timer;
+    u16 background_frame;
+    u16 portrait_time;
+    u16 palette_slot;
+    Field16 portrait_timer;
+    u16 portrait_frame;
+    u16 strip_size[4];
+    PackedGameAddress palette;
+    PackedGameAddress frames;
+} JoinSelectPortrait;
+
+extern JoinSelectPortrait join_select_portraits[2];
+
+#ifdef DDPDOJ_PC
+_Static_assert(sizeof(JoinSelectPortrait) == 0x24, "join portrait size");
+_Static_assert(offsetof(JoinSelectPortrait, frames) == 0x20, "join portrait frame address");
+#endif
+
+#define JOIN_PORTRAIT(pointer) ((JoinSelectPortrait *)(pointer))
+
 extern u16 join_select_object_defaults_set_table[];
 
 void join_select_object_defaults_set(void) {
     reg_a0 = (u8 *)join_select_object_defaults_set_table;
-    *(u16 *)(reg_a1 + 2) = (u16) *(u16 *)reg_a0;
+    JOIN_PORTRAIT(reg_a1)->start_delay = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)(reg_a1 + 0x10) = (u16) *(u16 *)reg_a0;
+    JOIN_PORTRAIT(reg_a1)->portrait_timer.h = (u16) *(u16 *)reg_a0;
     reg_a0 += 2;
     reg_d0.h[0] = *(u16 *)reg_a0;
     reg_a0 += 2;
-    *(u16 *)(reg_a1 + 0x14) = (u16) reg_d0.h[0];
-    *(u16 *)(reg_a1 + 0x16) = (u16) reg_d0.h[0];
-    *(u16 *)(reg_a1 + 0x18) = (u16) reg_d0.h[0];
-    *(u16 *)(reg_a1 + 0x1A) = (u16) reg_d0.h[0];
+    JOIN_PORTRAIT(reg_a1)->strip_size[0] = (u16) reg_d0.h[0];
+    JOIN_PORTRAIT(reg_a1)->strip_size[1] = (u16) reg_d0.h[0];
+    JOIN_PORTRAIT(reg_a1)->strip_size[2] = (u16) reg_d0.h[0];
+    JOIN_PORTRAIT(reg_a1)->strip_size[3] = (u16) reg_d0.h[0];
 }
 
 s32 sprite_draw_layer5();                            /* extern */
@@ -680,32 +708,11 @@ void sprite_draw_layer5_blinking(void) {
     sprite_draw_layer5_zoom_keep();
 }
 
-extern u8 D_0029BEE0[];
-
-
 void join_select_objects_clear(void) {
-    memset(((s32 *)D_0029BEE0), 0, 0x48);
+    memset(join_select_portraits, 0, sizeof(join_select_portraits));
 }
 
 extern u16 D_00251CC0[];
-extern u8 D_0029BEE0[];
-extern u8 D_0029BEE1[];
-extern s16 D_0029BEE4[];
-extern s16 D_0029BEE6[];
-extern s16 D_0029BEEE[];
-extern u16 D_0029BEFC[];
-extern u16 D_0029BEFE[];
-extern u16 join_select_object_spawn_buffer[];
-extern u16 D_0029BF02[];
-extern u8 D_0029BF04[];
-extern u8 D_0029BF05[];
-extern s16 D_0029BF08[];
-extern s16 D_0029BF0A[];
-extern s16 D_0029BF12[];
-extern u16 join_select_object_spawn_buffer_2[];
-extern u16 D_0029BF22[];
-extern u16 D_0029BF24[];
-extern u16 D_0029BF26[];
 
 void join_select_object_spawn(void) {
     u8 *save_a0;
@@ -747,19 +754,19 @@ void join_select_object_spawn(void) {
         reg_d0.h[0] += reg_d0.h[0];
         reg_d0.h[0] += reg_d0.h[0];
         reg_a0 += reg_d0.h[0];
-        join_select_object_spawn_buffer[0] = *(u16 *)reg_a0;
+        join_select_portraits[0].frames[0] = *(u16 *)reg_a0;
         reg_a0 += 2;
-        D_0029BF02[0] = *(u16 *)reg_a0;
+        join_select_portraits[0].frames[1] = *(u16 *)reg_a0;
         reg_a0 += 2;
-        D_0029BEFC[0] = *(u16 *)reg_a0;
+        join_select_portraits[0].palette[0] = *(u16 *)reg_a0;
         reg_a0 += 2;
-        D_0029BEFE[0] = *(u16 *)reg_a0;
+        join_select_portraits[0].palette[1] = *(u16 *)reg_a0;
         reg_a0 += 2;
-        D_0029BEE1[0] |= 1;
-        D_0029BEEE[0] = 0x17;
-        D_0029BEE4[0] = 0x5E00;
-        D_0029BEE6[0] = 0x1C00;
-        reg_a1 = (u8 *)D_0029BEE0;
+        join_select_portraits[0].flags.b[1] |= 1;
+        join_select_portraits[0].palette_slot = 0x17;
+        join_select_portraits[0].y = 0x5E00;
+        join_select_portraits[0].x = 0x1C00;
+        reg_a1 = (u8 *)&join_select_portraits[0];
         join_select_object_defaults_set();
     }
     reg_d0.w = 0;
@@ -770,19 +777,19 @@ void join_select_object_spawn(void) {
         reg_d0.h[0] += reg_d0.h[0];
         reg_d0.h[0] += reg_d0.h[0];
         reg_a0 += reg_d0.h[0];
-        D_0029BF24[0] = *(u16 *)reg_a0;
+        join_select_portraits[1].frames[0] = *(u16 *)reg_a0;
         reg_a0 += 2;
-        D_0029BF26[0] = *(u16 *)reg_a0;
+        join_select_portraits[1].frames[1] = *(u16 *)reg_a0;
         reg_a0 += 2;
-        join_select_object_spawn_buffer_2[0] = *(u16 *)reg_a0;
+        join_select_portraits[1].palette[0] = *(u16 *)reg_a0;
         reg_a0 += 2;
-        D_0029BF22[0] = *(u16 *)reg_a0;
+        join_select_portraits[1].palette[1] = *(u16 *)reg_a0;
         reg_a0 += 2;
-        D_0029BF05[0] |= 1;
-        D_0029BF12[0] = 0x18;
-        D_0029BF08[0] = 0x1200;
-        D_0029BF0A[0] = 0x1C00;
-        reg_a1 = (u8 *)D_0029BF04;
+        join_select_portraits[1].flags.b[1] |= 1;
+        join_select_portraits[1].palette_slot = 0x18;
+        join_select_portraits[1].y = 0x1200;
+        join_select_portraits[1].x = 0x1C00;
+        reg_a1 = (u8 *)&join_select_portraits[1];
         join_select_object_defaults_set();
     }
     reg_d0.w = save_d0;
@@ -835,16 +842,16 @@ void join_select_objects_update(void) {
     save_a4 = reg_a4;
     save_a5 = reg_a5;
     save_a6 = reg_a6;
-    if ((reg_d7.h[0] != 0) && (D_0029BEE1[0] & 1) && !(D_0029BEE1[0] & 4)) {
-        reg_a6 = (u8 *)D_0029BEE0;
+    if ((reg_d7.h[0] != 0) && (join_select_portraits[0].flags.b[1] & 1) && !(join_select_portraits[0].flags.b[1] & 4)) {
+        reg_a6 = (u8 *)&join_select_portraits[0];
         join_select_object_update();
-    } else if ((D_0029BF05[0] & 1) && !(D_0029BF05[0] & 4)) {
-        reg_a6 = (u8 *)D_0029BF04;
+    } else if ((join_select_portraits[1].flags.b[1] & 1) && !(join_select_portraits[1].flags.b[1] & 4)) {
+        reg_a6 = (u8 *)&join_select_portraits[1];
         join_select_object_update();
     }
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active && g_loop == 0) {
-        black_label_round_select((D_0029BEE1[0] | D_0029BF05[0]) & 4);
+        black_label_round_select((join_select_portraits[0].flags.b[1] | join_select_portraits[1].flags.b[1]) & 4);
     }
 #endif
     reg_d0.w = save_d0;
@@ -876,26 +883,26 @@ extern u16 g_frame_mod2;
 void join_select_object_update(void) {
     u8 flag;
 
-    if (ENTITY(reg_a6)->y.h != 0) {
-        ENTITY(reg_a6)->y.h -= 1;
+    if (JOIN_PORTRAIT(reg_a6)->start_delay != 0) {
+        JOIN_PORTRAIT(reg_a6)->start_delay -= 1;
         return;
     }
-    flag = ENTITY(reg_a6)->flags.b[1];
+    flag = JOIN_PORTRAIT(reg_a6)->flags.b[1];
     if (!(flag & 2)) {
-        ENTITY(reg_a6)->flags.b[1] = flag | 2;
+        JOIN_PORTRAIT(reg_a6)->flags.b[1] = flag | 2;
         reg_a0 = (u8 *)join_select_object_update_table_4;
         reg_d0.w = 0x16;
         sprite_palette_load();
-        reg_tmp.h[1] = (*(u16 *)(reg_a6 + (0x1C)));
-        reg_tmp.h[0] = (*(u16 *)(reg_a6 + (0x1E)));
+        reg_tmp.h[1] = JOIN_PORTRAIT(reg_a6)->palette[0];
+        reg_tmp.h[0] = JOIN_PORTRAIT(reg_a6)->palette[1];
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-        reg_d0.h[0] = (*(u16 *)(reg_a6 + (0xE)));
+        reg_d0.h[0] = JOIN_PORTRAIT(reg_a6)->palette_slot;
         sprite_palette_load();
     }
-    reg_d1.h[1] = (*(u16 *)(reg_a6 + (4)));
-    reg_d1.h[0] = (*(u16 *)(reg_a6 + (6)));
+    reg_d1.h[1] = JOIN_PORTRAIT(reg_a6)->y;
+    reg_d1.h[0] = JOIN_PORTRAIT(reg_a6)->x;
     reg_d1.w += 0xF400E400;
-    reg_d0.h[0] = (*(u16 *)(reg_a6 + (0xA)));
+    reg_d0.h[0] = JOIN_PORTRAIT(reg_a6)->background_frame;
     reg_a0 = (u8 *)join_select_object_update_table;
     reg_a0 += reg_d0.h[0];
     reg_d2.h[1] = (*(u16 *)(reg_a0 + (0)));
@@ -903,23 +910,23 @@ void join_select_object_update(void) {
     reg_d3.h[0] = 0xCE0;
     reg_d4.h[0] = 0x16;
     sprite_draw_layer5();
-    if (ENTITY(reg_a6)->sprite.h != 0) {
-        ENTITY(reg_a6)->sprite.h -= 1;
-        reg_tmp.h[1] = (*(u16 *)(reg_a6 + (0x20)));
-        reg_tmp.h[0] = (*(u16 *)(reg_a6 + (0x22)));
+    if (JOIN_PORTRAIT(reg_a6)->portrait_time != 0) {
+        JOIN_PORTRAIT(reg_a6)->portrait_time -= 1;
+        reg_tmp.h[1] = JOIN_PORTRAIT(reg_a6)->frames[0];
+        reg_tmp.h[0] = JOIN_PORTRAIT(reg_a6)->frames[1];
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-        reg_d0.h[0] = (*(u16 *)(reg_a6 + (0x12)));
+        reg_d0.h[0] = JOIN_PORTRAIT(reg_a6)->portrait_frame;
         reg_a0 += reg_d0.h[0];
         reg_d2.h[1] = (*(u16 *)(reg_a0 + (0)));
         reg_a0 += 2;
         reg_d2.h[0] = (*(u16 *)(reg_a0 + (0)));
         reg_a0 += 2;
-        reg_d1.h[1] = (*(u16 *)(reg_a6 + (4)));
-        reg_d1.h[0] = (*(u16 *)(reg_a6 + (6)));
+        reg_d1.h[1] = JOIN_PORTRAIT(reg_a6)->y;
+        reg_d1.h[0] = JOIN_PORTRAIT(reg_a6)->x;
         reg_d1.w += 0xF600F800;
         reg_d3.h[0] = 0xA40;
         reg_d1.h[0] += 0x7FFF + 0x6E01;
-        reg_d4.h[0] = (*(u16 *)(reg_a6 + (0xE)));
+        reg_d4.h[0] = JOIN_PORTRAIT(reg_a6)->palette_slot;
         reg_d6.w = 0x80008000;
         sprite_draw_layer5_zoom_keep();
         if (g_frame_mod8 != 0) {
@@ -935,21 +942,21 @@ void join_select_object_update(void) {
         reg_a0 += 2;
         reg_d2.h[0] = (*(u16 *)(reg_a0 + (0)));
         reg_a0 += 2;
-        if (ENTITY(reg_a6)->hit_x_plus.h == 0x280) goto skip_1;
-        ENTITY(reg_a6)->hit_x_plus.h += 8;
-        goto skip_4;
-skip_1:
-        if (ENTITY(reg_a6)->hit_x_minus.h == 0x280) goto skip_2;
-        ENTITY(reg_a6)->hit_x_minus.h += 8;
-        goto skip_4;
-skip_2:
-        if (ENTITY(reg_a6)->hp.h == 0x280) goto skip_3;
-        ENTITY(reg_a6)->hp.h += 8;
-        goto skip_4;
-skip_3:
-        if (ENTITY(reg_a6)->move.h == 0x280) goto skip_4;
-        ENTITY(reg_a6)->move.h += 8;
-skip_4:
+        if (JOIN_PORTRAIT(reg_a6)->strip_size[0] == 0x280) goto grow_second_strip;
+        JOIN_PORTRAIT(reg_a6)->strip_size[0] += 8;
+        goto draw_strips;
+grow_second_strip:
+        if (JOIN_PORTRAIT(reg_a6)->strip_size[1] == 0x280) goto grow_third_strip;
+        JOIN_PORTRAIT(reg_a6)->strip_size[1] += 8;
+        goto draw_strips;
+grow_third_strip:
+        if (JOIN_PORTRAIT(reg_a6)->strip_size[2] == 0x280) goto grow_fourth_strip;
+        JOIN_PORTRAIT(reg_a6)->strip_size[2] += 8;
+        goto draw_strips;
+grow_fourth_strip:
+        if (JOIN_PORTRAIT(reg_a6)->strip_size[3] == 0x280) goto draw_strips;
+        JOIN_PORTRAIT(reg_a6)->strip_size[3] += 8;
+draw_strips:
         if (g_frame_mod2 != 0) {
             reg_a0 = (u8 *)join_select_object_update_table_2;
             reg_d0.h[0] = 0x1E;
@@ -958,8 +965,8 @@ skip_4:
             reg_a0 += reg_d0.h[0];
             reg_d6.h[1] = (*(u16 *)(reg_a0 + (0)));
             reg_d6.h[0] = (*(u16 *)(reg_a0 + (2)));
-            reg_d1.h[1] = (*(u16 *)(reg_a6 + (4)));
-            reg_d1.h[0] = (*(u16 *)(reg_a6 + (6)));
+            reg_d1.h[1] = JOIN_PORTRAIT(reg_a6)->y;
+            reg_d1.h[0] = JOIN_PORTRAIT(reg_a6)->x;
             reg_d1.w += 0xFE00F000;
             reg_d1.h[0] += 0x900;
             reg_tmp.w = reg_d1.w;
@@ -969,49 +976,49 @@ skip_4:
             reg_tmp.w = reg_d1.w;
             reg_d1.h[1] = reg_tmp.h[0];
             reg_d1.h[0] = reg_tmp.h[1];
-            reg_d3.h[0] = (*(u16 *)(reg_a6 + (0x14)));
-            reg_d4.h[0] = (*(u16 *)(reg_a6 + (0xE)));
+            reg_d3.h[0] = JOIN_PORTRAIT(reg_a6)->strip_size[0];
+            reg_d4.h[0] = JOIN_PORTRAIT(reg_a6)->palette_slot;
             sprite_draw_layer5_blinking();
-            reg_d3.h[0] = (*(u16 *)(reg_a6 + (0x16)));
+            reg_d3.h[0] = JOIN_PORTRAIT(reg_a6)->strip_size[1];
             if (reg_d3.h[0] != 0x200) {
                 reg_d1.w += 0xFC000000;
                 reg_d2.w += 1;
                 sprite_draw_layer5_blinking();
             }
-            reg_d3.h[0] = (*(u16 *)(reg_a6 + (0x18)));
+            reg_d3.h[0] = JOIN_PORTRAIT(reg_a6)->strip_size[2];
             if (reg_d3.h[0] != 0x200) {
                 reg_d1.w += 0xFC000000;
                 reg_d2.w += 1;
                 sprite_draw_layer5_blinking();
             }
-            reg_d3.h[0] = (*(u16 *)(reg_a6 + (0x1A)));
+            reg_d3.h[0] = JOIN_PORTRAIT(reg_a6)->strip_size[3];
             if (reg_d3.h[0] != 0x200) {
                 reg_d1.w += 0xFC000000;
                 reg_d2.w += 1;
                 sprite_draw_layer5_blinking();
             }
         }
-        reg_tmp.b[0] = (*(u8 *)(reg_a6 + (0x11)));
-        (*(u8 *)(reg_a6 + (0x11))) -= 1;
+        reg_tmp.b[0] = JOIN_PORTRAIT(reg_a6)->portrait_timer.b[1];
+        JOIN_PORTRAIT(reg_a6)->portrait_timer.b[1] -= 1;
         if ((s32) reg_tmp.b[0] <= 0) {
-            (*(u8 *)(reg_a6 + (0x11))) = (u8) (*(u8 *)(reg_a6 + (0x10)));
-            (*(u16 *)(reg_a6 + (0x12))) += 8;
-            if ((*(u16 *)(reg_a6 + (0x12))) == 0x28) {
-                (*(u16 *)(reg_a6 + (0x12))) = 0U;
+            JOIN_PORTRAIT(reg_a6)->portrait_timer.b[1] = (u8) JOIN_PORTRAIT(reg_a6)->portrait_timer.b[0];
+            JOIN_PORTRAIT(reg_a6)->portrait_frame += 8;
+            if (JOIN_PORTRAIT(reg_a6)->portrait_frame == 0x28) {
+                JOIN_PORTRAIT(reg_a6)->portrait_frame = 0U;
             }
         }
     } else {
-        reg_tmp.b[0] = (*(u8 *)(reg_a6 + (9)));
-        (*(u8 *)(reg_a6 + (9))) -= 1;
+        reg_tmp.b[0] = JOIN_PORTRAIT(reg_a6)->background_timer.b[1];
+        JOIN_PORTRAIT(reg_a6)->background_timer.b[1] -= 1;
         if ((s32) reg_tmp.b[0] <= 0) {
-            (*(u8 *)(reg_a6 + (9))) = (u8) (*(u8 *)(reg_a6 + (8)));
-            (*(u16 *)(reg_a6 + (0xA))) += 4;
-            if (ENTITY(reg_a6)->draw.h != 0x5C) goto skip_5;
-            ENTITY(reg_a6)->sprite.h = 0x90;
+            JOIN_PORTRAIT(reg_a6)->background_timer.b[1] = (u8) JOIN_PORTRAIT(reg_a6)->background_timer.b[0];
+            JOIN_PORTRAIT(reg_a6)->background_frame += 4;
+            if (JOIN_PORTRAIT(reg_a6)->background_frame != 0x5C) goto check_final_frame;
+            JOIN_PORTRAIT(reg_a6)->portrait_time = 0x90;
             return;
-skip_5:
-            if (ENTITY(reg_a6)->draw.h != 0x9C) return;
-            ENTITY(reg_a6)->flags.b[1] |= 4;
+check_final_frame:
+            if (JOIN_PORTRAIT(reg_a6)->background_frame != 0x9C) return;
+            JOIN_PORTRAIT(reg_a6)->flags.b[1] |= 4;
         }
     }
 }
@@ -1150,36 +1157,12 @@ u16 join_select_object_defaults_set_table[4] = {
 /* .bss (the compiler lays these out in reverse) */
 u8 join_select_p1_table_at_8[16];
 u8 join_select_p2_table_at_8[16];
-#ifdef DDPDOJ_PC
-/* The join-select reset spans this state and the adjacent spawn buffers. */
-_Alignas(16) u8 D_0029BEE0[0x50];
-#else
-u16 join_select_object_spawn_buffer_2[8];
-u16 join_select_object_spawn_buffer[16];
-u8 D_0029BEE0[32];
-#endif
+JoinSelectPortrait join_select_portraits[2];
 
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"
 
-PC_DATA_ALIAS(D_0029BEE1, D_0029BEE0, 0x1);
-PC_DATA_ALIAS(D_0029BEE4, D_0029BEE0, 0x4);
-PC_DATA_ALIAS(D_0029BEE6, D_0029BEE0, 0x6);
-PC_DATA_ALIAS(D_0029BEEE, D_0029BEE0, 0xe);
-PC_DATA_ALIAS(D_0029BEFC, D_0029BEE0, 0x1c);
-PC_DATA_ALIAS(D_0029BEFE, D_0029BEE0, 0x1e);
 
-PC_DATA_ALIAS(join_select_object_spawn_buffer, D_0029BEE0, 0x20);
-PC_DATA_ALIAS(D_0029BF02, D_0029BEE0, 0x22);
-PC_DATA_ALIAS(D_0029BF04, D_0029BEE0, 0x24);
-PC_DATA_ALIAS(D_0029BF05, D_0029BEE0, 0x25);
-PC_DATA_ALIAS(D_0029BF08, D_0029BEE0, 0x28);
-PC_DATA_ALIAS(D_0029BF0A, D_0029BEE0, 0x2a);
-PC_DATA_ALIAS(D_0029BF12, D_0029BEE0, 0x32);
-PC_DATA_ALIAS(join_select_object_spawn_buffer_2, D_0029BEE0, 0x40);
-PC_DATA_ALIAS(D_0029BF22, D_0029BEE0, 0x42);
-PC_DATA_ALIAS(D_0029BF24, D_0029BEE0, 0x44);
-PC_DATA_ALIAS(D_0029BF26, D_0029BEE0, 0x46);
 PC_DATA_ALIAS(D_0029BF41, join_select_p1_table_at_8, 0x1);
 PC_DATA_ALIAS(D_0029BF31, join_select_p2_table_at_8, 0x1);
 #endif
