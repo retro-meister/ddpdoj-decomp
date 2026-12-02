@@ -1,4 +1,5 @@
 #include "common.h"
+#include "join_portrait.h"
 #include "fade.h"
 #include "explosion_scripts.h"
 #include "task.h"
@@ -182,9 +183,6 @@ extern u16 wreck_frames_08[];
 extern u16 wreck_frames_09[];
 extern u16 wreck_frames_10[];
 extern u16 wreck_frames_11[];
-extern u16 D_00251CE0[];
-extern u16 D_00251D10[];
-extern u16 D_00251D40[];
 extern u16 D_00252020[];
 extern u16 D_00252030[];
 extern u16 D_00252040[];
@@ -293,9 +291,6 @@ extern u16 stage4_scroll_palettes_at_39[];
 extern u16 stage4_scroll_palettes_at_57[];
 extern u16 stage3_palette_16[];
 extern u16 stage3_scroll_palettes_at_48[];
-extern u16 D_00260EB0[];
-extern u16 D_00260EF0[];
-extern u16 D_00260F30[];
 extern u16 stage1_palette_13[];
 extern u16 D_00260FF0[];
 extern u16 stage1_palette_18[];
@@ -433,7 +428,6 @@ extern u16 D_00251AB0_as_u16_a[];
 extern u16 D_00251AB4[];
 extern u16 D_00251AC0_as_u16_a[];
 extern u16 D_00251AC4[];
-extern u16 D_00251CC0[];
 extern u16 D_00252010[];
 extern u16 D_00252050[];
 extern u16 D_00252210[];
@@ -2402,30 +2396,30 @@ void checked_pointers_store(void) {
         printf("error! sel_game_tbl_2p[8]\n");
     }
     STORE_ARCADE_ADDRESS(join_select_p2_table + 8, ((u16 *)join_select_p2_table_at_8));
-    if (D_00251CC0[0] != 0x0) {
+    if (join_portrait_art[0].frames[0] != 0x0) {
         printf("error! sel_win_kyok_tbl[0]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251CC0, D_00251CE0);
-    if (D_00251CC0[2] != 0x2) {
+    STORE_ARCADE_ADDRESS(join_portrait_art[0].frames, join_portrait_sequences[0].frames);
+    if (join_portrait_art[0].palette[0] != 0x2) {
         printf("error! sel_win_kyok_tbl[2]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251CC0 + 2, D_00260F30);
-    if (D_00251CC0[4] != 0x4) {
+    STORE_ARCADE_ADDRESS(join_portrait_art[0].palette, join_portrait_palettes[2]);
+    if (join_portrait_art[1].frames[0] != 0x4) {
         printf("error! sel_win_kyok_tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251CC0 + 4, D_00251D10);
-    if (D_00251CC0[6] != 0x6) {
+    STORE_ARCADE_ADDRESS(join_portrait_art[1].frames, join_portrait_sequences[1].frames);
+    if (join_portrait_art[1].palette[0] != 0x6) {
         printf("error! sel_win_kyok_tbl[6]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251CC0 + 6, D_00260EF0);
-    if (D_00251CC0[8] != 0x8) {
+    STORE_ARCADE_ADDRESS(join_portrait_art[1].palette, join_portrait_palettes[1]);
+    if (join_portrait_art[2].frames[0] != 0x8) {
         printf("error! sel_win_kyok_tbl[8]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251CC0 + 8, D_00251D40);
-    if (D_00251CC0[10] != 0xa) {
+    STORE_ARCADE_ADDRESS(join_portrait_art[2].frames, join_portrait_sequences[2].frames);
+    if (join_portrait_art[2].palette[0] != 0xa) {
         printf("error! sel_win_kyok_tbl[10]\n");
     }
-    STORE_ARCADE_ADDRESS(D_00251CC0 + 10, D_00260EB0);
+    STORE_ARCADE_ADDRESS(join_portrait_art[2].palette, join_portrait_palettes[0]);
     if (select_panel_piece_2_draw_table_as_u16_a[0] != 0x0) {
         printf("error! subsel_fig_barner[0]\n");
     }
