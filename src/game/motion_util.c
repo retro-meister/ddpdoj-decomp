@@ -1,3 +1,4 @@
+#include "shot_limits.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "black_label.h"
@@ -833,10 +834,6 @@ void entity_x_distance(void) {
     cond_flag = 0;
 }
 
-extern u8 shot_limits_y[];
-extern u8 shot_limits_x[];
-extern u8 shot_limits_y_second_loop[];
-extern u8 shot_limits_x_second_loop[];
 extern u16 g_loop;
 extern u16 g_stage_x4;
 
@@ -854,8 +851,8 @@ void entity_in_shot_limits(void) {
     if (g_loop == 0) goto next_1;
     reg_a0 = (u8 *)shot_limits_y_second_loop;
 next_1:
-    reg_d0.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    reg_d0.h[0] = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16) (reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    reg_d0.h[1] = SHOT_LIMIT_WORD(reg_a0, reg_d0.h[0]);
+    reg_d0.h[0] = SHOT_LIMIT_WORD(reg_a0, reg_d0.h[0] + (s32)LAYOUT_OFFSET(ShotLimitAxis, origin));
     reg_d1.h[0] = ENTITY(reg_a6)->y.h;
     reg_tmp.w = 0;
     reg_tmp1.w = 0;
@@ -870,8 +867,8 @@ next_1:
     if (g_loop == 0) goto next_2;
     reg_a0 = (u8 *)shot_limits_x_second_loop;
 next_2:
-    reg_d0.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    reg_d0.h[0] = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16) (reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    reg_d0.h[1] = SHOT_LIMIT_WORD(reg_a0, reg_d0.h[0]);
+    reg_d0.h[0] = SHOT_LIMIT_WORD(reg_a0, reg_d0.h[0] + (s32)LAYOUT_OFFSET(ShotLimitAxis, origin));
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_tmp.w = 0;
     reg_tmp1.w = 0;
@@ -900,8 +897,8 @@ void entity_in_shot_limits_y(void) {
     save_a0 = reg_a0;
     reg_d0.h[0] = g_stage_x4;
     reg_a0 = (u8 *)shot_limits_y;
-    reg_d0.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16) reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    reg_d0.h[0] = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)(reg_a0 + ((s16) (reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    reg_d0.h[1] = SHOT_LIMIT_WORD(reg_a0, reg_d0.h[0]);
+    reg_d0.h[0] = SHOT_LIMIT_WORD(reg_a0, reg_d0.h[0] + (s32)LAYOUT_OFFSET(ShotLimitAxis, origin));
     reg_d1.h[0] = ENTITY(reg_a6)->y.h;
     reg_tmp.w = 0;
     reg_tmp1.w = 0;

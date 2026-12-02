@@ -1,3 +1,4 @@
+#include "shot_limits.h"
 #include "palette.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
@@ -165,10 +166,6 @@ void small_tank_smoke(void) {
 }
 
 
-extern u8 shot_limits_y[];
-extern u8 shot_limits_x[];
-extern u8 shot_limits_y_second_loop[];
-extern u8 shot_limits_x_second_loop[];
 extern u16 g_loop;
 extern u16 g_stage_x4;
 
@@ -180,14 +177,14 @@ void enemy_fire_zone_check(void) {
     if (g_loop != 0) {
         reg_a0 = (u8 *)shot_limits_x_second_loop;
     }
-    reg_d2.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    reg_d2.h[0] = (((reg_d0.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((reg_d0.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
+    reg_d2.h[1] = SHOT_LIMIT_WORD(reg_a0, reg_d0.h[0]);
+    reg_d2.h[0] = SHOT_LIMIT_WORD(reg_a0, (reg_d0.h[0] & 0xffff) + (s32)LAYOUT_OFFSET(ShotLimitAxis, origin));
     reg_a0 = (u8 *)shot_limits_y;
     if (g_loop != 0) {
         reg_a0 = (u8 *)shot_limits_y_second_loop;
     }
-    reg_d3.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    reg_d3.h[0] = (((reg_d0.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)(reg_a0 + ((s16)((reg_d0.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
+    reg_d3.h[1] = SHOT_LIMIT_WORD(reg_a0, reg_d0.h[0]);
+    reg_d3.h[0] = SHOT_LIMIT_WORD(reg_a0, (reg_d0.h[0] & 0xffff) + (s32)LAYOUT_OFFSET(ShotLimitAxis, origin));
     reg_a0 = reg_a6 + 2;
     reg_d1.h[1] = *(u16 *)(reg_a0 + 0);
     reg_d1.h[0] = *(u16 *)(reg_a0 + 2);
