@@ -167,48 +167,29 @@ extern u32 reg_save_d4;
 extern u32 reg_save_d3;
 extern u32 reg_save_d2;
 extern u32 reg_save_d1;
-#ifdef DDPDOJ_PC
-static u8 *fade_saved_addresses[5];
-#else
-extern s32 reg_save_a4;
-extern s32 reg_save_a3;
+extern ArcadeSavedAddress reg_save_a4;
+extern ArcadeSavedAddress reg_save_a3;
 extern u8 *reg_save_a2;
 extern u8 *reg_save_a1;
-extern s32 reg_save_a0;
-#endif
+extern ArcadeSavedAddress reg_save_a0;
 
+static inline void fade_save_addresses(void)
+{
+    reg_save_a0 = (ArcadeSavedAddress)reg_a0;
+    reg_save_a1 = reg_a1;
+    reg_save_a2 = reg_a2;
+    reg_save_a3 = (ArcadeSavedAddress)reg_a3;
+    reg_save_a4 = (ArcadeSavedAddress)reg_a4;
+}
 
-#ifdef DDPDOJ_PC
-#define FADE_SAVE_ADDRESSES() { \
-    fade_saved_addresses[0] = reg_a0; \
-    fade_saved_addresses[1] = reg_a1; \
-    fade_saved_addresses[2] = reg_a2; \
-    fade_saved_addresses[3] = reg_a3; \
-    fade_saved_addresses[4] = reg_a4; \
+static inline void fade_restore_addresses(void)
+{
+    reg_a0 = (u8 *)reg_save_a0;
+    reg_a1 = reg_save_a1;
+    reg_a2 = reg_save_a2;
+    reg_a3 = (u8 *)reg_save_a3;
+    reg_a4 = (u8 *)reg_save_a4;
 }
-#define FADE_RESTORE_ADDRESSES() { \
-    reg_a0 = fade_saved_addresses[0]; \
-    reg_a1 = fade_saved_addresses[1]; \
-    reg_a2 = fade_saved_addresses[2]; \
-    reg_a3 = fade_saved_addresses[3]; \
-    reg_a4 = fade_saved_addresses[4]; \
-}
-#else
-#define FADE_SAVE_ADDRESSES() { \
-    reg_save_a0 = (s32)reg_a0; \
-    (*(s32 *)&reg_save_a1) = (s32)reg_a1; \
-    (*(s32 *)&reg_save_a2) = (s32)reg_a2; \
-    reg_save_a3 = (s32)reg_a3; \
-    reg_save_a4 = (s32)reg_a4; \
-}
-#define FADE_RESTORE_ADDRESSES() { \
-    reg_a0 = (u8 *) (*(u16 **)&reg_save_a0); \
-    reg_a1 = (u8 *)reg_save_a1; \
-    reg_a2 = (u8 *)reg_save_a2; \
-    reg_a3 = (u8 *) (u32)reg_save_a3; \
-    reg_a4 = (u8 *) (*(u16 **)&reg_save_a4); \
-}
-#endif
 
 void fade_in_and_release(void)
 {
@@ -219,7 +200,7 @@ void fade_in_and_release(void)
     reg_save_d5 = reg_d5.w;
     reg_save_d6 = reg_d6.w;
     reg_save_d7 = reg_d7.w;
-    FADE_SAVE_ADDRESSES();
+    fade_save_addresses();
 
     reg_d6.h[0] = 1;
     fade_in_start();
@@ -234,7 +215,7 @@ void fade_in(void)
     reg_save_d5 = reg_d5.w;
     reg_save_d6 = reg_d6.w;
     reg_save_d7 = reg_d7.w;
-    FADE_SAVE_ADDRESSES();
+    fade_save_addresses();
     reg_d6.h[0] = 0;
     fade_in_start();
 }
@@ -246,8 +227,6 @@ static inline const FadeArea *fade_area_at(u16 byte_offset)
 {
     return (const FadeArea *)((u8 *)fade_areas + (byte_offset & ~3) * (sizeof(FadeArea) / 8));
 }
-extern u8 *reg_save_a2;
-extern u8 *reg_save_a1;
 
 void fade_in_start(void) {
     u8 *saved_a0;
@@ -361,7 +340,7 @@ return_chain:
     reg_d5.w = reg_save_d5;
     reg_d6.w = reg_save_d6;
     reg_d7.w = reg_save_d7;
-    FADE_RESTORE_ADDRESSES();
+    fade_restore_addresses();
     return;
 advance_chain:
     reg_a1 += sizeof(FadeChainEntry);
@@ -377,7 +356,7 @@ return_failure:
     reg_d5.w = reg_save_d5;
     reg_d6.w = reg_save_d6;
     reg_d7.w = reg_save_d7;
-    FADE_RESTORE_ADDRESSES();
+    fade_restore_addresses();
 }
 
 
@@ -393,7 +372,7 @@ void fade_out_and_release(void)
     reg_save_d6 = reg_d6.w;
     reg_d6.h[0] = 1;
     reg_save_d7 = reg_d7.w;
-    FADE_SAVE_ADDRESSES();
+    fade_save_addresses();
     fade_out_start();
 }
 
@@ -406,7 +385,7 @@ void fade_out(void)
     reg_save_d5 = reg_d5.w;
     reg_save_d6 = reg_d6.w;
     reg_save_d7 = reg_d7.w;
-    FADE_SAVE_ADDRESSES();
+    fade_save_addresses();
     reg_d6.h[0] = 0;
     fade_out_start();
 }
@@ -508,7 +487,7 @@ return_chain:
     reg_d5.w = reg_save_d5;
     reg_d6.w = reg_save_d6;
     reg_d7.w = reg_save_d7;
-    FADE_RESTORE_ADDRESSES();
+    fade_restore_addresses();
     return;
 advance_chain:
     reg_a1 += sizeof(FadeChainEntry);
@@ -524,7 +503,7 @@ return_failure:
     reg_d5.w = reg_save_d5;
     reg_d6.w = reg_save_d6;
     reg_d7.w = reg_save_d7;
-    FADE_RESTORE_ADDRESSES();
+    fade_restore_addresses();
 }
 
 
@@ -539,7 +518,7 @@ void fade_to_black_and_release(void)
     reg_save_d5 = reg_d5.w;
     reg_save_d6 = reg_d6.w;
     reg_save_d7 = reg_d7.w;
-    FADE_SAVE_ADDRESSES();
+    fade_save_addresses();
     reg_d6.h[0] = 1;
     fade_to_black_start();
 }
@@ -553,7 +532,7 @@ void fade_to_black(void)
     reg_save_d5 = reg_d5.w;
     reg_save_d6 = reg_d6.w;
     reg_save_d7 = reg_d7.w;
-    FADE_SAVE_ADDRESSES();
+    fade_save_addresses();
     reg_d6.h[0] = 0;
     fade_to_black_start();
 }
@@ -655,7 +634,7 @@ return_chain:
     reg_d5.w = reg_save_d5;
     reg_d6.w = reg_save_d6;
     reg_d7.w = reg_save_d7;
-    FADE_RESTORE_ADDRESSES();
+    fade_restore_addresses();
     return;
 advance_chain:
     reg_a1 += sizeof(FadeChainEntry);
@@ -671,7 +650,7 @@ return_failure:
     reg_d5.w = reg_save_d5;
     reg_d6.w = reg_save_d6;
     reg_d7.w = reg_save_d7;
-    FADE_RESTORE_ADDRESSES();
+    fade_restore_addresses();
 }
 
 
