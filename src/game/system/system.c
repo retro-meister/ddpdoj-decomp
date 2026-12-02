@@ -171,10 +171,25 @@ extern u8 g_stage_jump_state;
 extern u8 g_slowdown_setting;
 extern u16 g_game_frame;
 extern u16 g_scroll_line;
-void sys_end_frame(void) {
+static inline void display_set_field_offset(s32 half)
+{
 #ifndef DDPDOJ_PC
-    s32 half;
+    if ((g_screen_mode != 2) && (g_screen_mode != 3)) {
+        if (g_frame_counter & 1) {
+            sceGsSetHalfOffset(&g_gs_dbuff.draw11, 0x800, 0x800, half);
+            sceGsSetHalfOffset2(&g_gs_dbuff.draw12, 0x800, 0x800, half);
+        } else {
+            sceGsSetHalfOffset(&g_gs_dbuff.draw01, 0x800, 0x800, half);
+            sceGsSetHalfOffset2(&g_gs_dbuff.draw02, 0x800, 0x800, half);
+        }
+    }
+#else
+    (void)half;
 #endif
+}
+
+void sys_end_frame(void) {
+    s32 half;
 
     bg_layer_draw();
 #ifndef DEATH_LABEL
@@ -210,11 +225,7 @@ void sys_end_frame(void) {
     sceGsSyncPath(0, 0);
     g_frame_counter += 1;
     g_slowdown_setting = 1;
-#ifdef DDPDOJ_PC
-    sceGsSyncV(0);
-#else
     half = (sceGsSyncV(0) != 0) ^ 1;
-#endif
     if (g_stage_jump_state == 1) {
         g_stage_jump_state = 0;
     } else if (g_slowdown_setting != 0) {
@@ -240,17 +251,7 @@ void sys_end_frame(void) {
         g_slowdown_setting &= 1;
     }
     g_slowdown_frame_state = 0;
-#ifndef DDPDOJ_PC
-    if ((g_screen_mode != 2) && (g_screen_mode != 3)) {
-        if (g_frame_counter & 1) {
-            sceGsSetHalfOffset(&g_gs_dbuff.draw11, 0x800, 0x800, half);
-            sceGsSetHalfOffset2(&g_gs_dbuff.draw12, 0x800, 0x800, half);
-        } else {
-            sceGsSetHalfOffset(&g_gs_dbuff.draw01, 0x800, 0x800, half);
-            sceGsSetHalfOffset2(&g_gs_dbuff.draw02, 0x800, 0x800, half);
-        }
-    }
-#endif
+    display_set_field_offset(half);
     if (g_scroll_line > g_stage_map_progress) {
         g_stage_map_progress = g_scroll_line;
     }
