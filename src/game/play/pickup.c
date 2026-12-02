@@ -1376,7 +1376,6 @@ void pickup_init_scatter_2(void) {
 
 void rng_next(void);
 void pickup_collected_begin(void) {
-    void velocity_from_direction(void);
     reg_d0.h[1] = ENTITY(reg_a6)->hit_y_plus.h;
     reg_d0.h[0] = ENTITY(reg_a6)->hit_y_minus.h;
     reg_a0 = (u8 *)pickup_award_setup.variants;
@@ -1550,7 +1549,6 @@ extern u16 g_loop;
 extern u16 g_stage;
 
 void pickup_draw_value_large(void) {
-    void sprite_draw_with_special_items(void);
     u32 sd6;
     u32 sd7;
 

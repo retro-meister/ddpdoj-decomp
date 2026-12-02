@@ -4188,7 +4188,6 @@ void menu_draw(void) {
 }
 
 void menu_main_draw(void) {
-    extern void glyph_queue_add(s32 x, s32 y, s32 z, s32 page, s32 bright, s32 alpha, s32 wide);
     s32 i;
     s32 count;
     MenuItem *label;
@@ -6321,7 +6320,6 @@ void menu_help_item_draw(s32 x, s32 y) {
 }
 
 void pause_menu_draw(void) {
-    extern void glyph_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
     u8 *save_a0;
     u8 *save_a1;
     u8 *save_a2;
@@ -6708,7 +6706,6 @@ extern void frame_draw_wide_left_panel(s32 alpha);
 extern u8 g_gif_buf[2][0x10000];
 
 void menu_screen_adjust_draw(void) {
-    extern void glyph_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
     char buf[16];
 
     u8 *save_a0;
@@ -6808,7 +6805,6 @@ extern s16 disc_notice_draw_state;
 extern s8 disc_notice_draw_state_2;
 
 void disc_notice_draw(void) {
-    extern void glyph_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
     u8 *save_a0;
     u8 *save_a1;
     u8 *save_a2;
@@ -7136,7 +7132,6 @@ void result_menu_box_draw(void) {
 }
 
 void result_menu_items_draw(void) {
-    extern void glyph_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
     u8 *save_a0;
     u8 *save_a1;
     u8 *save_a2;
@@ -7791,7 +7786,6 @@ s32 replay_slots_disc_load(void) {
 extern void frame_draw_column(s32 x, s32 y, s32 alpha);
 
 void replay_slot_draw(s32 slot, s32 x, s32 y, s32 alpha, s32 selected, ReplayHeader *info) {
-    extern void glyph_queue_add(s32 x, s32 y, s32 z, s32 page, s32 alpha, s32 attr, s32 wide);
     u8 *save_a0;
     u8 *save_a1;
     u8 *save_a2;
@@ -9698,7 +9692,6 @@ void result_notice_finish() {
 
 
 void menu_ranking_draw(void) {
-    extern void glyph_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
     s32 count;
     u8 *save;
     s32 page;

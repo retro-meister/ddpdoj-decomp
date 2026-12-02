@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "palette.h"
 #include "black_label.h"
 #include "common.h"
@@ -250,7 +251,6 @@ void stage2_boss_speed_approach(void)
 }
 
 void stage2_boss_move_hover_high_start(void) {
-    s32 direction_between(void *);
     PATH(reg_a4)->waypoint = 0;
     ENTITY(reg_a6)->move.sb.speed = 4;
     reg_a0 = ((u8 *)stage2_boss_hover_waypoints);
@@ -259,7 +259,7 @@ void stage2_boss_move_hover_high_start(void) {
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
-    direction_between(reg_a6);
+    direction_between();
     ENTITY(reg_a6)->move.b.dir = (u8) reg_d1.b[0];
     stage2_boss_move_hover_high();
 }
@@ -270,7 +270,6 @@ s32 direction_turn_toward();
 s32 entity_distance_to();
 
 void stage2_boss_move_hover_high() {
-    s32 direction_between();
     reg_a0 = ((u8 *)stage2_boss_hover_waypoints);
     reg_a0 += PATH(reg_a4)->waypoint;
     reg_d2.h[0] = *(u16 *)reg_a0;
@@ -310,7 +309,6 @@ void stage2_boss_move_dive_start(void) {
 s32 stage2_boss_shield_off();
 
 void stage2_boss_move_dive(void) {
-    s32 direction_between();
     reg_d2.h[0] = GOAL(reg_a4)->goal_y;
     reg_d3.h[0] = GOAL(reg_a4)->goal_x;
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
@@ -349,7 +347,6 @@ void stage2_boss_move_rise_start(void) {
 }
 
 void stage2_boss_move_rise(void) {
-    s32 direction_between();
     reg_d2.h[0] = GOAL(reg_a4)->goal_y;
     reg_d3.h[0] = GOAL(reg_a4)->goal_x;
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
@@ -403,7 +400,6 @@ void stage2_boss_move_wander_start(void) {
 }
 
 void stage2_boss_move_wander() {
-    s32 direction_between();
     reg_d2.h[0] = WANDER(reg_a4)->goal_y;
     reg_d3.h[0] = WANDER(reg_a4)->goal_x;
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
@@ -446,7 +442,6 @@ void stage2_boss_move_rise_sway_start(void) {
 }
 
 void stage2_boss_move_rise_sway(void) {
-    s32 direction_between();
     if (GOAL(reg_a4)->near == 0) {
         reg_d2.h[0] = GOAL(reg_a4)->goal_y;
         reg_d3.h[0] = GOAL(reg_a4)->goal_x;
@@ -493,14 +488,13 @@ void stage2_boss_move_dash_sideways_start(void) {
 }
 
 void stage2_boss_move_dash_sideways(void) {
-    s32 direction_between(void *);
     reg_a0 = ((u8 *)stage2_boss_dash_waypoints);
     reg_a0 += PATH(reg_a4)->waypoint;
     reg_d2.h[0] = *(u16 *)reg_a0;
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
-    direction_between(reg_a6);
+    direction_between();
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.dir;
     direction_turn_toward();
     ENTITY(reg_a6)->move.b.dir = (u8) reg_d1.b[0];

@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "palette.h"
 #include "ground.h"
 #include "black_label.h"
@@ -316,7 +317,6 @@ void stage4_boss_move_wander_high_start(void) {
 s32 direction_turn_toward();
 
 void stage4_boss_move_wander_high(void) {
-    s32 direction_between(void *);
     u16 temp_a0;
 
     reg_a0 = ((u8 *)stage4_boss_wander_waypoints);
@@ -325,7 +325,7 @@ void stage4_boss_move_wander_high(void) {
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
-    direction_between(reg_a6);
+    direction_between();
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.dir;
     direction_turn_toward();
     ENTITY(reg_a6)->move.b.dir = (u8) reg_d1.b[0];
@@ -372,7 +372,6 @@ void stage4_boss_move_to_form2_b_start(void) {
 s32 boss_movement_stop();
 
 void stage4_boss_move_to_form2_b(void) {
-    s32 direction_between();
     reg_a0 = (u8 *)&stage4_form2_volley[0].target_y;
     reg_d2.h[0] = *(u16 *)reg_a0;
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
@@ -422,7 +421,6 @@ void stage4_boss_move_wander_high_b_start(void) {
 
 
 void stage4_boss_move_wander_high_b(void) {
-    s32 direction_between();
     reg_a0 = (u8 *)stage4_boss_wander_b_waypoints;
     reg_a0 += PATH(reg_a4)->waypoint;
     reg_d2.h[0] = *(u16 *)reg_a0;
@@ -495,7 +493,6 @@ void stage4_boss_move_hover_high_start(void) {
 }
 
 void stage4_boss_move_hover_high(void) {
-    s32 direction_between();
     u8 temp_v0;
 
     reg_tmp.b[0] = PATH(reg_a4)->hover.t.count;
@@ -557,7 +554,6 @@ void stage4_boss_move_rage_start(void) {
 }
 
 void stage4_boss_move_rage(void) {
-    s32 direction_between();
     reg_a0 = (u8 *)stage4_boss_rage_waypoints;
     reg_a0 += PATH(reg_a4)->waypoint;
     reg_d2.h[0] = *(u16 *)reg_a0;

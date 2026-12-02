@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "palette.h"
 #include "enemy_routines.h"
 #include "ground_enemy_data.h"
@@ -408,7 +409,6 @@ s32 sfx_explosion_ground_large();
 s32 entity_draw_layer5();
 s32 score_add_no_chain();
 s32 score_add();
-s32 direction_between();
 s32 direction_turn_toward();
 s32 direction256_between();
 extern u16 g_direction_offsets_600[];

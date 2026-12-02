@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "player.h"
 #include "common.h"
 #include "entity.h"
@@ -104,7 +105,6 @@ void stage5_boss_arm_guns_track_start(void) {
 }
 
 s32 enemy_switch_target_player();
-s32 direction_between();
 s32 direction_turn_toward();
 
 void stage5_boss_arm_guns_track(void) {

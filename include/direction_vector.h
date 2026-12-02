@@ -9,6 +9,7 @@ typedef struct {
 } DirectionVector;
 
 extern DirectionVector quadrant_velocity[];
+void direction_between(void);
 
 #ifdef DDPDOJ_PC
 #define QUADRANT_VELOCITY_X(offset) (((DirectionVector *)((u8 *)quadrant_velocity + (offset)))->x)

@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "player.h"
 #include "black_label.h"
 #include "common.h"
@@ -119,7 +120,6 @@ void stage3_boss_side_turrets_track_start(void) {
     stage3_boss_side_turrets_track();
 }
 
-s32 direction_between();
 s32 direction_turn_toward();
 
 void stage3_boss_side_turrets_track(void) {

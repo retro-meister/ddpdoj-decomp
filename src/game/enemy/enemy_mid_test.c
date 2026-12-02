@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "enemy_routines.h"
 #include "ground.h"
 #include "ground_enemy_data.h"
@@ -92,7 +93,6 @@ s32 entity_draw_layer5();
 s32 sprite_draw_layer4();
 s32 score_add_no_chain();
 s32 score_add();
-s32 direction_between();
 s32 direction_turn_toward();
 s32 direction256_to_target_player();
 extern GroundShotOffset mid_test_muzzle_offsets[];

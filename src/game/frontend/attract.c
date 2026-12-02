@@ -8,6 +8,12 @@
 #include "sdk/ps2sdk.h"
 #include "pad.h"
 
+void text_layer_clear(void);
+void fades_reset(void);
+void settings_notice_begin(void);
+void settings_notice_draw_static(void);
+void slowdown_init(void);
+
 void attract_step_begin(void);
 void attract_start_button_check(void);
 void attract_prompt_draw(void);
@@ -63,9 +69,6 @@ extern u8 g_replay_mode;
 extern u8 g_simulation_active;
 
 void attract_task(void) {
-    void text_layer_clear(void);
-    void fades_reset(void);
-    void replay_header_clear(void);
 #ifndef DEATH_LABEL
     u32 t;
 #endif
@@ -167,8 +170,6 @@ extern u16 g_p2_continue_count;
 extern u16 g_p1_continue_count;
 
 void attract_step_settings_notice(void) {
-    void text_layer_clear(void);
-    void settings_notice_begin(void);
     if (*(u8 *)(reg_a5 + 2) == 0) {
         *(u8 *)(reg_a5 + 2) = 1U;
         text_layer_clear();
@@ -200,8 +201,6 @@ extern u16 g_stage;
 extern s8 g_cd_async_busy;
 
 void attract_step_stage_preload(void) {
-    void text_layer_clear(void);
-    void slowdown_init(void);
     if (*(u8 *)(reg_a5 + 2) == 0) {
         *(u8 *)(reg_a5 + 2) = 1U;
         text_layer_clear();
@@ -251,10 +250,6 @@ extern u8 g_no_enemy_bullets;
 extern u8 g_splash_visible;
 
 void attract_step_settings_notice_timed(void) {
-    void text_layer_clear(void);
-    void fades_reset(void);
-    void settings_notice_begin(void);
-    void settings_notice_draw_static(void);
     if (reg_a5[2] == 0) {
         reg_a5[2] = 1U;
         text_layer_clear();
@@ -323,8 +318,6 @@ extern s8 g_cd_async_busy;
 extern s8 g_menu_task_phase;
 
 void attract_step_death_label_notice(void) {
-    void text_layer_clear(void);
-    void fades_reset(void);
     if (reg_a5[2] == 0) {
         reg_a5[2] = 1U;
         bg_layer_clear();
@@ -378,11 +371,6 @@ extern s8 g_menu_exit_code;
 extern s32 g_menu_alpha_b;
 
 void attract_step_menu(void) {
-    void text_layer_clear(void);
-    void fades_reset(void);
-    void settings_notice_begin(void);
-    void settings_notice_draw_static(void);
-    void slowdown_init(void);
     if (*(u8 *)(reg_a5 + 2) == 0) {
         *(u8 *)(reg_a5 + 2) = 1;
         fades_reset();
@@ -492,8 +480,6 @@ s32 stage_map_reset();                            /* extern */
 extern u8 g_default_text_palette[];
 
 void attract_step_demo_start(void) {
-    void text_layer_clear(void);
-    void fades_reset(void);
     if (*(u8 *)(reg_a5 + 2) == 0) {
         *(u8 *)(reg_a5 + 2) = 1U;
         attract_demo_begin();
@@ -579,7 +565,6 @@ extern u8 g_default_text_palette[];
 extern u8 attract_caution_lines[14][32];
 
 void attract_step_caution_text() {
-    void text_layer_clear(void);
     u16 temp_v1;
     u16 temp_v1_2;
 
@@ -641,8 +626,6 @@ extern s8 g_menu_pad;
 extern u8 g_replay_mode;
 
 void attract_step_game_start(void) {
-    void text_layer_clear(void);
-    void replay_header_clear(void);
     s32 a;
     s32 b;
 
@@ -699,7 +682,6 @@ extern u8 g_death_label_round;
 #endif
 
 void attract_step_mode2_start(void) {
-    void text_layer_clear(void);
     g_game_mode = 2;
 #ifdef DEATH_LABEL
     g_death_label_round = 0;
@@ -773,7 +755,6 @@ extern s32 g_autosave_unread_flag;
 extern s32 g_autosave_step;
 
 void attract_step_autosave(void) {
-    void text_layer_clear(void);
     u8 temp_a0;
 
     temp_a0 = *(u8 *)(reg_a5 + 2);

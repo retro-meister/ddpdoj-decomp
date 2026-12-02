@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "palette.h"
 #include "pad_vibration.h"
 #include "enemy_routines.h"
@@ -537,7 +538,6 @@ void stage3_midboss_next_mode(void) {
 }
 
 s32 entity_velocity();
-s32 direction_between();
 s32 direction_turn_toward();
 s32 entity_distance_to();
 extern u8 stage3_midboss2_state_routines_0[];

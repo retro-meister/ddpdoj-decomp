@@ -19,7 +19,6 @@ void entity_advance256_apply(u8 direction, u8 *entity);
 void entity_advance_scaled_apply(void);
 void velocity_from_dir_scaled(void);
 void direction_to_entity(void);
-void direction_between(void);
 void entity_turn_toward(void);
 void entity_dir_turned_toward(void);
 void direction_turn_toward(void);

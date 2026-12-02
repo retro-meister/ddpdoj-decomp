@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "shot_limits.h"
 #include "palette.h"
 #include "enemy_routines.h"
@@ -821,7 +822,6 @@ void large_tank_first(void) {
     enemy_set_entity_count(1);
 }
 
-s32 direction_between();
 extern u16 g_direction_sprites_a[];
 extern u16 large_tank_palettes[];
 extern u16 large_tank_state[];

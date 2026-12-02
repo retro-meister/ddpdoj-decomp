@@ -1,3 +1,4 @@
+#include "direction_vector.h"
 #include "ground.h"
 #include "spare_entities.h"
 #include "black_label.h"
@@ -94,7 +95,6 @@ typedef struct {
 
 
 s32 velocity_from_dir256();
-s32 direction_between();
 
 /* The last five positions of the body, oldest last; the side parts follow the body with this delay. */
 
@@ -348,7 +348,7 @@ void stage1_boss_move_wander(void) {
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
-    direction_between(reg_a6);
+    direction_between();
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.dir;
     direction_turn_toward();
     ENTITY(reg_a6)->move.b.dir = (u8) reg_d1.b[0];
@@ -406,7 +406,7 @@ void stage1_boss_move_sway(void) {
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
-    direction_between(reg_a6);
+    direction_between();
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.dir;
     direction_turn_toward();
     ENTITY(reg_a6)->move.b.dir = (u8) reg_d1.b[0];
@@ -498,7 +498,7 @@ void stage1_boss_move_sway_b(void) {
     reg_d3.h[0] = *(u16 *)(reg_a0 + 2);
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
-    direction_between(reg_a6);
+    direction_between();
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.dir;
     direction_turn_toward();
     ENTITY(reg_a6)->move.b.dir = (u8) reg_d1.b[0];
