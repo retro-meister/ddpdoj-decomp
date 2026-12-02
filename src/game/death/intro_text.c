@@ -1,5 +1,5 @@
 #include "common.h"
-#include "entity.h"
+#include "ending_data.h"
 
 #pragma divbyzerocheck on
 
@@ -69,7 +69,6 @@ extern u16 ending_fade_in_05[];
 extern u16 ending_fade_in_09[];
 extern s32 g_tex_upload_tbp;
 extern s32 g_quad_count;
-extern u16 D_00295E40[];
 extern TextScript intro_text_update_state;
 extern u8 g_arcade_sprites[12000];
 extern u8 g_splash_file_buf[];
@@ -177,7 +176,7 @@ void intro_picture_update(TextScript *script) {
             reg_d2.w = intro_picture_update_table[script->picture];
             reg_d3.h[0] = 0x1CE0;
             reg_d4.h[0] = 1;
-            reg_d4.h[0] += D_00295E40[0];
+            reg_d4.h[0] += g_ending.sequence.picture_frame;
             sprite_draw_keep();
             reg_a0 = ((script->frame >> 1) & 1) ? (u8 *) ending_fade_in_05 : (u8 *) ending_fade_in_09;
             reg_d0.h[0] = 1;
@@ -308,11 +307,11 @@ s32 intro_text_step(TextScript *script) {
 }
 
 void intro_text_update(void) {
-    switch (ENTITY(reg_a6)->offset_y.h) {
+    switch (((EndingSequence *)reg_a6)->phase) {
     case 0:
-        ENTITY(reg_a6)->offset_y.h = 1;
+        ((EndingSequence *)reg_a6)->phase = 1;
         text_layer_clear();
-        ENTITY(reg_a6)->sprite.h = 0;
+        ((EndingSequence *)reg_a6)->page_offset = 0;
         memset(&intro_text_update_state, 0, sizeof(TextScript));
         intro_text_update_state.cursor = intro_text_update_table;
         intro_text_update_state.alpha = 0x80;
