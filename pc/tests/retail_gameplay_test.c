@@ -3,6 +3,7 @@
 #include "fade.h"
 #include "shot_placement.h"
 #include "stage3_boss.h"
+#include "player_palette.h"
 #include "simulation.h"
 #include "combat_state.h"
 #include "pc_player_state.h"
@@ -69,6 +70,8 @@ static void require(bool condition, const char *message)
     }
 }
 
+_Static_assert(sizeof(StagePaletteEntry) == 8, "stage palette entry size");
+_Static_assert(offsetof(OptionOffsetsRecord, stage_colors) == 0x30, "stage palette list offset");
 _Static_assert(sizeof(Stage3DroneSettings) == 8, "drone settings size");
 _Static_assert(offsetof(Stage3DroneSettings, bullet_speed) == 4, "drone bullet speed offset");
 _Static_assert(offsetof(Stage3DroneSettings, hp) == 6, "drone hit points offset");

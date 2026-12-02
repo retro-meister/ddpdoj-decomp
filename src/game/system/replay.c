@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player_palette.h"
 #include "pickups.h"
 #ifndef DDPDOJ_PC
 s32 enemies_resume();
@@ -932,8 +933,6 @@ extern u16 g_score_panel_intro;
 extern s32 g_play_time;
 extern u16 g_p2_lives;
 extern u16 g_p1_lives;
-extern s32 D_0028E998;
-extern s32 D_0028E99C;
 extern s8 g_stage_load_finished;
 extern s16 g_player2[56];
 extern s16 g_player1[56];
@@ -989,8 +988,8 @@ void replay_playback_start(void) {
     if (*(u8 *)(reg_a5 + 3) == 0) {
         replay_playback_begin();
         gfx_draw_color_box(0, 0, 0x1C2, 0xE0, 0x50, 0x80, 0xFF, 0xFF, 0xFF);
-        D_0028E998 = -1;
-        D_0028E99C = -1;
+        g_p2_ship_palette_override = -1;
+        g_p1_ship_palette_override = -1;
         reg_d0.h[0] = 0;
         reg_d1.h[0] = D_006C58A2[0];
         ship_palettes_load();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player_palette.h"
 #include "player_tables.h"
 
 extern BombDisplayTable bomb_display_data;
@@ -260,7 +261,6 @@ extern u16 small_tank_a_state[];
 extern u16 small_tank_b_state[];
 extern u16 large_tank_entities[];
 extern u16 hatch_gunner_entities[];
-extern u16 option_offsets[];
 extern u16 stage1_midboss_entities[];
 extern u16 stage1_midboss_fade_script[];
 extern u16 D_00263030[];
@@ -369,10 +369,10 @@ extern u16 hit_count_high_palette[32];
 
 
 void option_offsets_init(void) {
-    STORE_ARCADE_ADDRESS(option_offsets + 26, option_offset_13);
-    STORE_ARCADE_ADDRESS(option_offsets + 30, hit_count_high_palette);
-    STORE_ARCADE_ADDRESS(option_offsets + 34, hit_count_high_palette);
-    STORE_ARCADE_ADDRESS(option_offsets + 38, option_offset_19);
+    STORE_ARCADE_ADDRESS(option_offsets.stage_colors[0].colors, option_offset_13);
+    STORE_ARCADE_ADDRESS(option_offsets.stage_colors[1].colors, hit_count_high_palette);
+    STORE_ARCADE_ADDRESS(option_offsets.stage_colors[2].colors, hit_count_high_palette);
+    STORE_ARCADE_ADDRESS(option_offsets.stage_colors[3].colors, option_offset_19);
 }
 
 extern u16 spread_bomb_a_phase1_frames[];

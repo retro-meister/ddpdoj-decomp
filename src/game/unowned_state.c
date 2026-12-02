@@ -4,5 +4,5 @@
 
 /* .sbss (the compiler lays these out in reverse) */
 u32 D_0028E9A0;
-s32 D_0028E99C;
-s32 D_0028E998;
+s32 g_p1_ship_palette_override;
+s32 g_p2_ship_palette_override;

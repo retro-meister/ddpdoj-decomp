@@ -1,5 +1,6 @@
 #include "black_label.h"
 #include "common.h"
+#include "player_palette.h"
 #ifdef DDPDOJ_PC
 #include "arcade_gameplay.h"
 #endif
@@ -293,8 +294,6 @@ s32 select_panel_piece_5_draw();
 s32 select_panel_piece_6_draw();
 s32 select_other_side_piece_draw();
 s32 select_panel_piece_9_draw();
-extern s32 D_0028E998;
-extern s32 D_0028E99C;
 extern u8 *reg_call_target_as_u8_p;
 
 void ship_select_ship_update(void) {
@@ -335,9 +334,9 @@ void ship_select_ship_update(void) {
         sfx_confirm();
         ENTITY(reg_a6)->flags.sb[0] = 2;
         if (reg_d7.h[0] != 0) {
-            D_0028E99C = (s32) ENTITY(reg_a6)->y.h;
+            g_p1_ship_palette_override = (s32) ENTITY(reg_a6)->y.h;
         } else {
-            D_0028E998 = ENTITY(reg_a6)->y.h + 2;
+            g_p2_ship_palette_override = ENTITY(reg_a6)->y.h + 2;
         }
     }
     temp_v1 = *(u8 *)(reg_a5 + 2);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player_palette.h"
 #include "simulation.h"
 #include "black_label.h"
 #include "player_slot.h"
@@ -1035,8 +1036,6 @@ void game_task_begin(void) {
 }
 
 s32 join_select_choices_init();
-extern s32 D_0028E998;
-extern s32 D_0028E99C;
 extern u8 g_replay_mode;
 
 void ship_select_apply(void) {
@@ -1075,8 +1074,8 @@ void ship_select_apply(void) {
     save_a6 = reg_a6;
     if (g_game_flow_paused != 0) {
         temp_a2 = reg_d0.h[0];
-        D_0028E99C = -1;
-        D_0028E998 = -1;
+        g_p1_ship_palette_override = -1;
+        g_p2_ship_palette_override = -1;
         g_p1_ship_type = temp_a2;
         g_game_flow_paused = 0;
         g_p1_power_style = reg_d1.h[0];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player_palette.h"
 #include "black_label.h"
 #include "player.h"
 #include "entity.h"
@@ -1292,7 +1293,6 @@ next_sen10:
 s32 velocity_from_dir_unless_stopped();
 s32 velocity_from_direction();
 extern u16 D_0025F5A8[];
-extern u16 option_offsets[];
 
 void option_move(void) {
     u32 temp_a0;
@@ -1328,7 +1328,7 @@ void option_move(void) {
         }
         reg_d0.h[0] = *(u16 *)(reg_a6 + 0x38);
         switch (reg_d0.h[0]) { case 0: break; default:
-            reg_a0 = (u8 *)(option_offsets);
+            reg_a0 = (u8 *)&option_offsets;
             reg_d0.h[0] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
             ENTITY(reg_a6)->y.h -= reg_d0.h[0];
             *(u16 *)(reg_a6 + 0x38) -= 2;

@@ -95,21 +95,17 @@ void palette_bank_a_load_run(void) {
 }
 
 s32 sprite_palette_load();
-#ifdef DDPDOJ_PC
-#include "pc_player_palette.h"
-#else
-extern u32 stage_palettes_load_value[];
-#endif
+#include "player_palette.h"
 extern u16 g_stage_x4;
 
 void stage_palettes_load(void) {
 #ifdef DDPDOJ_PC
     reg_d0.h[0] = g_stage_x4;
-    u16 *entry = stage_palettes_load_value.stage_palettes[reg_d0.h[0] / 4];
-    for (; entry[0] != 0xffff; entry += 4) {
-        reg_d0.h[0] = entry[0];
-        reg_tmp.h[1] = entry[2];
-        reg_tmp.h[0] = entry[3];
+    StagePaletteEntry *entry = player_palette_table.stage_lists[reg_d0.h[0] / 4][0];
+    for (; entry->slot != 0xffff; ++entry) {
+        reg_d0.h[0] = entry->slot;
+        reg_tmp.h[1] = entry->colors[0];
+        reg_tmp.h[0] = entry->colors[1];
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
         sprite_palette_load();
     }
@@ -117,7 +113,7 @@ void stage_palettes_load(void) {
     s64 temp_a0;
     u16 temp_a1;
 
-    reg_a2 = (u8 *)(stage_palettes_load_value);
+    reg_a2 = (u8 *)&player_palette_table;
     reg_d0.h[0] = g_stage_x4;
     reg_tmp.w = *(u32 *)(reg_a2 + reg_d0.h[0]);
     reg_a2 = (u8 *) reg_tmp.w;
@@ -144,30 +140,8 @@ loop_3:
 }
 
 s32 text_palette_load();
-#ifndef DDPDOJ_PC
-extern u8 D_0025F640[];
-extern u8 D_0025F650[];
-#endif
-extern s32 D_0028E998;
-extern s32 D_0028E99C;
 
 void ship_palettes_load(void) {
-#ifdef DDPDOJ_PC
-    unsigned player = reg_d0.h[0];
-    s32 override = player == 0 ? D_0028E99C : D_0028E998;
-    unsigned group = override >= 0 ? (unsigned)override : player * 2 + (reg_d1.h[0] != 0);
-    const u16 *slots = stage_palettes_load_value.ship_slots[player];
-    void **palettes = stage_palettes_load_value.ship_palettes[group];
-
-    for (unsigned i = 0; i < 3; ++i) {
-        reg_a0 = palettes[i];
-        reg_d0.h[0] = slots[i];
-        sprite_palette_load();
-    }
-    reg_a0 = palettes[3];
-    reg_d0.w = slots[3];
-    text_palette_load();
-#else
     u8 *temp_s0;
     u8 *var_s1;
     s32 var_s2;
@@ -175,17 +149,17 @@ void ship_palettes_load(void) {
     s32 var_s4;
     s32 var_v0;
 
-    temp_s0 = (u8 *)(D_0025F640 + (reg_d0.h[0] * 8));
-    var_s1 = (u8 *)(D_0025F650 + (((reg_d1.h[0] != 0) + (reg_d0.h[0] * 2)) * 0x10));
+    temp_s0 = (u8 *)player_palette_table.ship_slots + reg_d0.h[0] * 8;
+    var_s1 = (u8 *)player_palette_table.ship_palettes + (((reg_d1.h[0] != 0) + (reg_d0.h[0] * 2)) * (s32)sizeof(player_palette_table.ship_palettes[0]));
     if (reg_d0.h[0] == 0) {
-        if (D_0028E99C >= 0) {
-            var_v0 = D_0028E99C * 0x10;
-            var_s1 = (u8 *)(D_0025F650 + var_v0);
+        if (g_p1_ship_palette_override >= 0) {
+            var_v0 = g_p1_ship_palette_override * (s32)sizeof(player_palette_table.ship_palettes[0]);
+            var_s1 = (u8 *)player_palette_table.ship_palettes + var_v0;
         }
     } else {
-        if (D_0028E998 >= 0) {
-            var_v0 = D_0028E998 * 0x10;
-            var_s1 = (u8 *)(D_0025F650 + var_v0);
+        if (g_p2_ship_palette_override >= 0) {
+            var_v0 = g_p2_ship_palette_override * (s32)sizeof(player_palette_table.ship_palettes[0]);
+            var_s1 = (u8 *)player_palette_table.ship_palettes + var_v0;
         }
     }
     var_s2 = 0;
@@ -196,13 +170,12 @@ void ship_palettes_load(void) {
         reg_d0.h[0] = *(u16 *)(temp_s0 + var_s4);
         sprite_palette_load();
         var_s2 += 1;
-        var_s3 += 4;
+        var_s3 += sizeof(void *);
         var_s4 += 2;
     } while (var_s2 < 3);
-    reg_a0 = *(u8 **)((u8 *)var_s1 + (var_s2 * 4));
+    reg_a0 = *(u8 **)((u8 *)var_s1 + (var_s2 * (s32)sizeof(void *)));
     reg_d0.w = (u32) *(u16 *)(temp_s0 + (var_s2 * 2));
     text_palette_load();
-#endif
 }
 
 extern s32 g_player_panel_p2;

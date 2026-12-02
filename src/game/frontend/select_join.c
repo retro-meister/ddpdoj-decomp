@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player_palette.h"
 #include "entity.h"
 extern u16 g_loop;
 
@@ -65,8 +66,6 @@ extern u16 g_pad_vib_timer_p2;
 extern u16 g_pad_vib_timer_p1;
 extern u8 g_pad_vib_state_p2;
 extern u8 g_pad_vib_state_p1;
-extern s32 D_0028E998;
-extern s32 D_0028E99C;
 
 #define W(o) (*(u16 *)(reg_a6 + (o)))
 
@@ -138,11 +137,11 @@ next_31:
     reg_d1.b[0] = reg_a5[5];
     reg_d2.b[0] = reg_a5[8];
     reg_d3.b[0] = reg_a5[4];
-    keep_9c = D_0028E99C;
-    keep_98 = D_0028E998;
+    keep_9c = g_p1_ship_palette_override;
+    keep_98 = g_p2_ship_palette_override;
     ship_select_apply();
-    D_0028E99C = keep_9c;
-    D_0028E998 = keep_98;
+    g_p1_ship_palette_override = keep_9c;
+    g_p2_ship_palette_override = keep_98;
     join_select_object_spawn();
     reg_a0 = stack_a0;
 next_40:

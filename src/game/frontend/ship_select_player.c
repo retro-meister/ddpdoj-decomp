@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player_palette.h"
 #include "black_label.h"
 #include "entity.h"
 #include "sdk/ps2sdk.h"
@@ -300,8 +301,6 @@ extern u16 D_00251B20[];
 extern u16 D_00251B30[];
 extern u16 join_select_ship_step_table[];
 extern u16 g_game_frame;
-extern s32 D_0028E998;
-extern s32 D_0028E99C;
 
 void join_select_ship_step(void) {
     u32 temp_a1_3;
@@ -334,9 +333,9 @@ void join_select_ship_step(void) {
         sfx_confirm();
         *(u16 *)(reg_a5 + 0x12) = 0x4B0U;
         if (reg_a0 == join_select_p1_table_at_8) {
-            D_0028E99C = (s32) *(u8 *)(reg_a0 + 1);
+            g_p1_ship_palette_override = (s32) *(u8 *)(reg_a0 + 1);
         } else {
-            D_0028E998 = *(u8 *)(reg_a0 + 1) + 2;
+            g_p2_ship_palette_override = *(u8 *)(reg_a0 + 1) + 2;
         }
         cond_flag = 1;
         return;
