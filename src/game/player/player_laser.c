@@ -230,7 +230,6 @@ void ship_select_ship_begin(void) {
     g_input_p2_pressed = 0;
 }
 
-s32 ship_palettes_load();
 extern u16 ship_select_ship_confirm_table[];
 extern u16 ship_select_ship_confirm_table_2[];
 

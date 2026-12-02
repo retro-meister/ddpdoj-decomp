@@ -30,4 +30,11 @@ extern PlayerPaletteTable player_palette_table;
 extern s32 g_p1_ship_palette_override;
 extern s32 g_p2_ship_palette_override;
 
+void palette_bank_b_load_half(void);
+void palette_bank_load_for_maximum(void);
+void palette_bank_a_load(void);
+void palette_bank_a_load_run(void);
+void stage_palettes_load(void);
+void ship_palettes_load(void);
+
 #endif

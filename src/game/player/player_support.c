@@ -1,3 +1,4 @@
+#include "player_palette.h"
 #include "bullet_pool.h"
 #include "player_bomb.h"
 #include "common.h"
@@ -907,7 +908,6 @@ void p2_next_stage_setup(void) {
     }
 }
 
-s32 palette_bank_load_for_maximum();
 
 void p1_maximum_level_show() {
     reg_a1 = (u8 *)p1_maximum_level_colors;

@@ -1,3 +1,4 @@
+#include "player_palette.h"
 #include "common.h"
 #include "black_label.h"
 
@@ -94,8 +95,7 @@ void palette_bank_a_load_run(void) {
     reg_a1 = save_a1;
 }
 
-s32 sprite_palette_load();
-#include "player_palette.h"
+void sprite_palette_load(void);
 extern u16 g_stage_x4;
 
 void stage_palettes_load(void) {

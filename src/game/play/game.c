@@ -459,7 +459,6 @@ void player_slot_join_step(void) {
     player_slot_join();
 }
 
-s32 ship_palettes_load();
 s32 player_panel_show_step_8();
 s32 hud_p1_hyper_count_put();
 s32 hud_p2_hyper_count_put();
@@ -904,7 +903,6 @@ void game_tasks_stop(void) {
 
 s32 difficulty_apply();
 s32 text_palette_load();
-s32 stage_palettes_load();
 extern u8 g_default_text_palette[];
 extern u16 g_game_flow_scroll_line;
 

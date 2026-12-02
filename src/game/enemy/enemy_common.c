@@ -1,3 +1,4 @@
+#include "player_palette.h"
 #include "enemy_routines.h"
 #include "entity.h"
 #include "game_address.h"
@@ -357,7 +358,6 @@ void settings_notice_update_with_fade_in(void) {
     settings_notice_update_until_fade_out();
 }
 
-s32 palette_bank_a_load();
 extern u16 settings_notice_fade_palettes_at_4[32];
 extern u16 settings_notice_fade_palettes_at_11[32];
 

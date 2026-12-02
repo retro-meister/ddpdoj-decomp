@@ -1,3 +1,4 @@
+#include "player_palette.h"
 #include "menu_sound.h"
 #include "doll_select.h"
 #include "replay_recording.h"
@@ -571,7 +572,6 @@ void ship_select_task(void) {
     ship_select_palette_pulse();
 }
 
-s32 ship_palettes_load();
 s32 player_panel_show_unless_step_4();
 extern u16 g_select_screen_active;
 extern u16 g_p2_ship_type;

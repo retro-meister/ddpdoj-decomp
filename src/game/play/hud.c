@@ -1,3 +1,4 @@
+#include "player_palette.h"
 #include "score_addition.h"
 #include "entity.h"
 #include "score_hud.h"
@@ -1288,7 +1289,6 @@ void boss_hits_take_on_button(void) {
     reg_d7.w -= 1;
 }
 
-s32 palette_bank_b_load_half();
 extern u16 g_frame_mod2;
 
 void hud_hits_draw(void) {
