@@ -64,10 +64,16 @@ u16 player_laser_levels_4[8] = {
     0x0004, 0x0005, 0x0005, 0x0006, 0x0006, 0x0000, 0x0000, 0x0000,
 };
 
-u16 player_laser_levels_5[16] = {
-    0x0003, 0x0004, 0x0005, 0x0005, 0x0006, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007,
+LaserLevelsWithAlternates player_laser_levels_5 = {
+    { 0x0003, 0x0004, 0x0005, 0x0005, 0x0006, 0x0000, 0x0000, 0x0000 },
+    {
+        { { POINTER_SLOT(0) }, { POINTER_SLOT(2) } },
+        { { POINTER_SLOT(4) }, { POINTER_SLOT(6) } },
+    },
 };
+
+LAYOUT_ASSERT(sizeof(LaserLevelsWithAlternates) == 0x20, "Laser level table size");
+LAYOUT_ASSERT(LAYOUT_OFFSET(LaserLevelsWithAlternates, alternate) == 0x10, "Alternate weapon addresses");
 
 u16 player_spawn_table_3[16] = {
     0x0302, 0x0302, 0x0302, 0x0302, 0x0301, 0x0301, 0x0301, 0x0401,

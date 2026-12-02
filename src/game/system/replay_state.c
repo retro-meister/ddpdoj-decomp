@@ -474,18 +474,6 @@ extern u8 laser_bomb_b_beam_row_10[];
 extern u8 laser_bomb_b_beam_row_11[];
 extern u8 laser_bomb_template[];
 extern u8 laser_bomb_segment_template[];
-extern u8 player_shot_levels_0[];
-extern u8 player_laser_levels_0[];
-extern u8 player_shot_levels_1[];
-extern u8 player_laser_levels_1[];
-extern u8 player_shot_levels_2[];
-extern u8 player_laser_levels_2[];
-extern u8 player_shot_levels_3[];
-extern u8 player_laser_levels_3[];
-extern u8 player_shot_levels_4[];
-extern u8 player_laser_levels_4[];
-extern u8 player_shot_levels_5[];
-extern u8 player_laser_levels_5[];
 
 void *replay_targets_option_style_a[] = {
     option_style_param_00_04,
@@ -1040,7 +1028,7 @@ void *replay_blocks_weapon_levels[] = {
     player_shot_levels_4,
     player_laser_levels_4,
     player_shot_levels_5,
-    player_laser_levels_5,
+    player_laser_levels_5.levels,
 };
 
 s32 replay_block_sizes_weapon_levels[] = {

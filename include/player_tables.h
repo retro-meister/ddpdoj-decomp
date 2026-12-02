@@ -3,6 +3,28 @@
 
 #include "game_address.h"
 
+typedef struct {
+    PackedGameAddress shot, laser;
+} WeaponLevelPointers;
+
+typedef struct {
+    u16 levels[8];
+    WeaponLevelPointers alternate[2];
+} LaserLevelsWithAlternates;
+
+extern u16 player_shot_levels_0[8];
+extern u16 player_shot_levels_1[8];
+extern u16 player_shot_levels_2[8];
+extern u16 player_shot_levels_3[8];
+extern u16 player_shot_levels_4[8];
+extern u16 player_shot_levels_5[8];
+extern u16 player_laser_levels_0[8];
+extern u16 player_laser_levels_1[8];
+extern u16 player_laser_levels_2[8];
+extern u16 player_laser_levels_3[8];
+extern u16 player_laser_levels_4[8];
+extern LaserLevelsWithAlternates player_laser_levels_5;
+
 typedef struct { u8 capacity, count; } ShipBombStock;
 typedef struct { u16 speed, direction; } OptionShadowMotion;
 extern OptionShadowMotion option_shadow_motion[6];

@@ -2592,18 +2592,6 @@ extern u16 ship0_shot_list_3_05_01[];
 extern u16 ship0_shot_list_3_05_02[];
 extern u16 ship0_shot_list_3_05_03[];
 extern u16 ship0_shot_list_3_05_04[];
-extern u16 player_shot_levels_0[];
-extern u16 player_shot_levels_1[];
-extern u16 player_shot_levels_2[];
-extern u16 player_shot_levels_3[];
-extern u16 player_shot_levels_4[];
-extern u16 player_shot_levels_5[];
-extern u16 player_laser_levels_0[];
-extern u16 player_laser_levels_1[];
-extern u16 player_laser_levels_2[];
-extern u16 player_laser_levels_3[];
-extern u16 player_laser_levels_4[];
-extern u16 player_laser_levels_5[];
 extern u16 ship0_shot_list_1_00[];
 extern u16 ship0_shot_list_2_00[];
 extern u16 ship0_shot_list_3_00[];
@@ -2635,18 +2623,11 @@ void player_tables_init(void) {
     STORE_ARCADE_ADDRESS(player_weapon_tables + 16, player_shot_levels_4);
     STORE_ARCADE_ADDRESS(player_weapon_tables + 18, player_laser_levels_4);
     STORE_ARCADE_ADDRESS(player_weapon_tables + 20, player_shot_levels_5);
-    STORE_ARCADE_ADDRESS(player_weapon_tables + 22, player_laser_levels_5);
-#ifdef DDPDOJ_PC
-    STORE_ARCADE_ADDRESS(player_laser_levels_5 + 8, player_shot_levels_2 + 4);
-    STORE_ARCADE_ADDRESS(player_laser_levels_5 + 10, player_laser_levels_2 + 4);
-    STORE_ARCADE_ADDRESS(player_laser_levels_5 + 12, player_shot_levels_3 + 4);
-    STORE_ARCADE_ADDRESS(player_laser_levels_5 + 14, player_laser_levels_3 + 4);
-#else
-    STORE_ARCADE_ADDRESS(player_laser_levels_5 + 8, (u32)player_shot_levels_2 + 8);
-    STORE_ARCADE_ADDRESS(player_laser_levels_5 + 10, (u32)player_laser_levels_2 + 8);
-    STORE_ARCADE_ADDRESS(player_laser_levels_5 + 12, (u32)player_shot_levels_3 + 8);
-    STORE_ARCADE_ADDRESS(player_laser_levels_5 + 14, (u32)player_laser_levels_3 + 8);
-#endif
+    STORE_ARCADE_ADDRESS(player_weapon_tables + 22, player_laser_levels_5.levels);
+    STORE_LONG(player_laser_levels_5.alternate[0].shot, ARCADE_ADDRESS_ENCODE(player_shot_levels_2) + 8);
+    STORE_LONG(player_laser_levels_5.alternate[0].laser, ARCADE_ADDRESS_ENCODE(player_laser_levels_2) + 8);
+    STORE_LONG(player_laser_levels_5.alternate[1].shot, ARCADE_ADDRESS_ENCODE(player_shot_levels_3) + 8);
+    STORE_LONG(player_laser_levels_5.alternate[1].laser, ARCADE_ADDRESS_ENCODE(player_laser_levels_3) + 8);
     /* Roll offsets range from -0x20 to +0x20 around the neutral entry. */
     STORE_ARCADE_ADDRESS(player_ship_sprite_tables[0], &player_ship_sprites_00[SHIP_LEVEL_ROLL]);
     STORE_ARCADE_ADDRESS(player_ship_sprite_tables[1], &player_ship_sprites_01[SHIP_LEVEL_ROLL]);
