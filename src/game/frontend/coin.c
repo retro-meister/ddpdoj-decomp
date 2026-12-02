@@ -103,9 +103,6 @@ extern u8 g_p2_displayed_coins;
 extern u8 g_setting_chute_type;
 
 void credit_display_changed_check_side(void) {
-#ifndef DDPDOJ_PC
-    extern void credit_display_changed(u8);
-#endif
     reg_d0.b[0] = g_p1_coin_balance->coins;
     if (g_setting_chute_type == 1) {
         reg_d0.b[0] = g_p2_coin_balance->coins;
@@ -116,39 +113,23 @@ void credit_display_changed_check_side(void) {
         return;
     }
     g_p2_displayed_coins = reg_d0.b[0];
-#ifdef DDPDOJ_PC
     credit_display_changed();
-#else
-    credit_display_changed(g_p1_coin_balance->coins);
-#endif
 }
 
 extern u8 g_p2_displayed_credits;
 
 void credit_display_changed_check_side_coins(u8 arg0) {
-#ifndef DDPDOJ_PC
-    extern void credit_display_unchanged(u8);
-    extern void credit_display_changed(u8);
-#endif
     reg_d0.b[0] = g_p1_coin_balance->credits;
     if (g_setting_chute_type == 1) {
         reg_d0.b[0] = g_p2_coin_balance->credits;
     }
     reg_d1.b[0] = g_p2_displayed_credits;
     if (reg_d0.h[0] == reg_d1.h[0]) {
-#ifdef DDPDOJ_PC
         credit_display_unchanged();
-#else
-        credit_display_unchanged(g_p1_coin_balance->credits);
-#endif
         return;
     }
     g_p2_displayed_credits = reg_d0.b[0];
-#ifdef DDPDOJ_PC
     credit_display_changed();
-#else
-    credit_display_changed(g_p1_coin_balance->credits);
-#endif
 }
 
 void credit_display_changed() {
