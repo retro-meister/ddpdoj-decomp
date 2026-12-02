@@ -118,19 +118,10 @@ s32 sound_rpc_call3(s32 command, s32 firstWord, s32 secondWord, s32 thirdWord)
 
 #endif
 
-extern u8 g_se_vag_path_1[];
-extern u8 g_se_vag_path_2[];
-extern u8 g_se_vag_path_3[];
-extern u8 g_se_vag_path_4[];
-extern u8 g_se_vag_path_5[];
-extern u8 g_se_vag_path_6[];
-extern u8 g_se_vag_path_7[];
 extern s32 g_se_last_result;
 
-void sound_start_up(void) {
-#ifndef DDPDOJ_PC
-    sound_rpc_bind();
-#endif
+static inline void sound_reset_channels(void)
+{
     g_bgm_fade_state[0].fadeMode = 0;
     g_bgm_fade_state[0].isStopped = 1;
     g_se_last_result = 0;
@@ -140,24 +131,47 @@ void sound_start_up(void) {
     g_bgm_fade_state[1].fadeMode = 0;
     g_bgm_fade_state[0].activeTrack = 0;
     g_bgm_fade_state[1].activeTrack = 0;
-#ifndef DDPDOJ_PC
-    sound_rpc_call(EZBGM_CMD_SDINIT, 0, 0);
-#endif
+}
+
+static inline void sound_reset_levels(void)
+{
     sound_rpc_call(EZBGM_CMD_RESET_SE, 0, 0);
     sound_rpc_call(EZBGM_CMD_SET_MASTERVOL, 0x3FFF3FFF, 0);
     sound_rpc_call(EZBGM_CMD_SET_MASTERVOL | 1, 0x3FFF3FFF, 0);
     sound_rpc_call(EZBGM_CMD_SET_VOL, 0x3FFF3FFF, 0);
     sound_rpc_call(EZBGM_CMD_SET_VOL | 1, 0x3FFF3FFF, 0);
-#ifndef DDPDOJ_PC
-    sound_rpc_call(EZBGM_CMD_LOAD_SE_INIT, (s32)((s32) g_se_vag_path_1), 0);
-    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)((s32) g_se_vag_path_2), 0);
-    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)((s32) g_se_vag_path_3), 0);
-    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)((s32) g_se_vag_path_4), 0);
-    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)((s32) g_se_vag_path_5), 0);
-    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)((s32) g_se_vag_path_6), 0);
-    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)((s32) g_se_vag_path_7), 0);
-#endif
 }
+
+#ifdef DDPDOJ_PC
+void sound_start_up(void)
+{
+    sound_reset_channels();
+    sound_reset_levels();
+}
+#else
+extern u8 g_se_vag_path_1[];
+extern u8 g_se_vag_path_2[];
+extern u8 g_se_vag_path_3[];
+extern u8 g_se_vag_path_4[];
+extern u8 g_se_vag_path_5[];
+extern u8 g_se_vag_path_6[];
+extern u8 g_se_vag_path_7[];
+
+void sound_start_up(void)
+{
+    sound_rpc_bind();
+    sound_reset_channels();
+    sound_rpc_call(EZBGM_CMD_SDINIT, 0, 0);
+    sound_reset_levels();
+    sound_rpc_call(EZBGM_CMD_LOAD_SE_INIT, (s32)g_se_vag_path_1, 0);
+    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)g_se_vag_path_2, 0);
+    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)g_se_vag_path_3, 0);
+    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)g_se_vag_path_4, 0);
+    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)g_se_vag_path_5, 0);
+    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)g_se_vag_path_6, 0);
+    sound_rpc_call(EZBGM_CMD_LOAD_SE, (s32)g_se_vag_path_7, 0);
+}
+#endif
 
 void music_start_when_ready(void);
 void sound_update_bgm_fade(void);
