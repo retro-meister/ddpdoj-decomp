@@ -8,6 +8,45 @@
 #include "fade.h"
 
 typedef struct {
+    GroundSpriteFrame first, end;
+} TachyonSpriteRange;
+
+typedef struct {
+    GroundSpriteFrame end;
+    FrameTimer frame_timer;
+    s16 y, x, offset_x;
+    /* 0x0C */ u16 other_0C;
+    /* 0x0E */ u16 unused_0E[5];
+} TachyonParticleInitialState;
+
+extern GroundSpriteFrame heavy_cannon_casing_frames[32];
+extern PackedGameAddress stage4_spread_choices[4];
+
+typedef struct {
+    s16 offset_y, offset_x;
+    u16 last_direction;
+    u16 directions[14];
+    /* 0x22 */ u16 unused_22[7];
+} Stage4Spread14;
+extern Stage4Spread14 stage4_spread_14_directions;
+
+typedef struct {
+    s16 offset_y, offset_x;
+    u16 last_direction;
+    u16 directions[10];
+    /* 0x1A */ u16 unused_1A[3];
+} Stage4Spread10;
+extern Stage4Spread10 stage4_spread_10_directions;
+
+typedef struct {
+    s16 offset_y, offset_x;
+    u16 last_direction;
+    u16 directions[6];
+    /* 0x12 */ u16 unused_12[7];
+} Stage4Spread6;
+extern Stage4Spread6 stage4_spread_6_directions;
+
+typedef struct {
     GroundEntityInit entities[3];
     EnemyDamageTrigger damage[4];
     u16 end_hp;

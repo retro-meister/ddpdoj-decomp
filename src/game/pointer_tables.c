@@ -238,7 +238,6 @@ extern u16 large_tank_entities[];
 extern u16 hatch_gunner_entities[];
 extern u16 stage1_midboss_entities[];
 extern u16 stage1_midboss_fade_script[];
-extern u16 D_00263A50[];
 
 
 void task_table_init(void);
@@ -3900,9 +3899,6 @@ extern u8 stage4_wave_cannon_start_table[];
 extern u8 stage4_gate_start_table[];
 extern u16 stage4_scroll_palettes_at_54[];
 extern u16 stage4_scroll_palettes_at_63[];
-extern u16 D_00263AE0[];
-extern u16 D_00263B10[];
-extern u16 D_00263B30[];
 
 
 void pointers_store_part_9(void) {
@@ -3918,9 +3914,9 @@ void pointers_store_part_9(void) {
     STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[5].palette, stage4_scroll_palettes_at_54);
     STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[6].palette, stage4_cannon_map_colors_03);
     STORE_ARCADE_ADDRESS(heavy_cannon_defeat_flash.runs[7].palette, stage4_cannon_map_colors_04);
-    STORE_POINTER(D_00263A50 + 64, D_00263AE0);
-    STORE_POINTER(D_00263A50 + 66, D_00263B10);
-    STORE_POINTER(D_00263A50 + 68, D_00263B30);
+    STORE_POINTER(stage4_spread_choices[0], &stage4_spread_14_directions);
+    STORE_POINTER(stage4_spread_choices[1], &stage4_spread_10_directions);
+    STORE_POINTER(stage4_spread_choices[2], &stage4_spread_6_directions);
     STORE_ARCADE_ADDRESS(wave_cannon_damage_setup.damage[0].script, tank_damage_small_medium_large);
     STORE_ARCADE_ADDRESS(wave_cannon_damage_setup.damage[1].script, tank_damage_small_medium_large);
     STORE_ARCADE_ADDRESS(wave_cannon_damage_setup.damage[2].script, tank_damage_small_medium);

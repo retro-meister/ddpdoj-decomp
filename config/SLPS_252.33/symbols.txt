@@ -4179,7 +4179,6 @@ D_006C0066 = 0x6c0066; // ignore:true
 D_006C0072 = 0x6c0072; // ignore:true
 stage3_midboss_attack_mode_routines = 0x2635c2;
 stage3_midboss_shot_routines = 0x263612;
-D_00263EB8 = 0x263eb8;
 D_0024D628 = 0x24d628;
 rng_pair_values_large_second = 0x2666d2;
 rng_pair_values_medium_second = 0x2667d2;
