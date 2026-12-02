@@ -22,6 +22,7 @@ enum {
     TASK_SCORE = 0,
     TASK_PLAYER1 = 2,
     TASK_PLAYER2 = 3,
+    TASK_PLAYER_PANEL = 4,
     TASK_ENDING = 7,
     TASK_ATTRACT = 8,
     TASK_SHIP_SELECT = 9,

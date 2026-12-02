@@ -1,3 +1,5 @@
+#include "player_panel.h"
+#include "score_cell.h"
 #include "arcade_gameplay.h"
 #include "palette.h"
 #include "player_palette.h"
@@ -161,8 +163,15 @@ void ship_palettes_load(void) {
     text_palette_load();
 }
 
-extern s32 g_player_panel_p2;
-extern s32 g_player_panel_p1;
+typedef struct {
+    u16 pending;
+    u16 step_offset;
+} PlayerPanelRequest;
+
+LAYOUT_ASSERT(sizeof(PlayerPanelRequest) == 4, "player panel request size");
+
+extern PlayerPanelRequest g_player_panel_p2;
+extern PlayerPanelRequest g_player_panel_p1;
 
 void player_panel_state_get(void) {
     reg_a4 = (u8 *)(&g_player_panel_p1);
@@ -190,7 +199,7 @@ void player_panel_step_get(void) {
 
     temp_s0 = reg_a4;
     player_panel_state_get();
-    reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
+    reg_d0.h[0] = ((PlayerPanelRequest *)reg_a4)->step_offset;
     reg_a4 = temp_s0;
 }
 
@@ -199,8 +208,8 @@ void player_panel_show(void) {
 
     temp_s0 = reg_a4;
     player_panel_state_get();
-    *(s16 *)reg_a4 = 1;
-    *(s16 *)(reg_a4 + 2) = 0;
+    ((PlayerPanelRequest *)reg_a4)->pending = 1;
+    ((PlayerPanelRequest *)reg_a4)->step_offset = 0;
     reg_a4 = temp_s0;
 }
 
@@ -209,9 +218,9 @@ void player_panel_show_unless_step_4(void) {
 
     temp_s0 = reg_a4;
     player_panel_state_get();
-    if (*(u16 *)(reg_a4 + 2) != 4) {
-        *(s16 *)reg_a4 = 1;
-        *(u16 *)(reg_a4 + 2) = 4U;
+    if (((PlayerPanelRequest *)reg_a4)->step_offset != 4) {
+        ((PlayerPanelRequest *)reg_a4)->pending = 1;
+        ((PlayerPanelRequest *)reg_a4)->step_offset = 4U;
     }
     reg_a4 = temp_s0;
 }
@@ -221,8 +230,8 @@ void player_panel_show_step_8(void) {
 
     temp_s0 = reg_a4;
     player_panel_state_get();
-    *(s16 *)reg_a4 = 1;
-    *(s16 *)(reg_a4 + 2) = 8;
+    ((PlayerPanelRequest *)reg_a4)->pending = 1;
+    ((PlayerPanelRequest *)reg_a4)->step_offset = 8;
     reg_a4 = temp_s0;
 }
 
@@ -248,32 +257,32 @@ void player_panel_show_by_coin_mode(void) {
     }
     temp_s0 = reg_a4;
     player_panel_state_get();
-    if (*(u16 *)(reg_a4 + 2) != 0xC) {
-        *(s16 *)reg_a4 = 1;
-        *(u16 *)(reg_a4 + 2) = 0xCU;
+    if (((PlayerPanelRequest *)reg_a4)->step_offset != 0xC) {
+        ((PlayerPanelRequest *)reg_a4)->pending = 1;
+        ((PlayerPanelRequest *)reg_a4)->step_offset = 0xCU;
     }
     reg_a4 = temp_s0;
 }
 
 
 void player_panel_task_begin(void) {
-    *(s8 *)(reg_a5 + 3) = 1;
-    *(s8 *)(reg_a5 + 2) = 0;
-    *(s16 *)(reg_a5 + 4) = 0;
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    PLAYER_PANEL_TASK(reg_a5)->initialized = 1;
+    PLAYER_PANEL_TASK(reg_a5)->step_initialized = 0;
+    PLAYER_PANEL_TASK(reg_a5)->step_offset = 0;
+    reg_d0.b[0] = PLAYER_PANEL_TASK(reg_a5)->player;
     player_panel_state_get();
-    *(s16 *)reg_a4 = 0;
-    *(s16 *)(reg_a4 + 2) = 0;
+    ((PlayerPanelRequest *)reg_a4)->pending = 0;
+    ((PlayerPanelRequest *)reg_a4)->step_offset = 0;
 }
 
-typedef void (*Fn)();
+typedef void (*PlayerPanelStep)(void);
 
-void player_panel_step_0();
-void player_panel_step_1();
-void player_panel_step_2();
-void player_panel_step_3();
+void player_panel_step_0(void);
+void player_panel_step_1(void);
+void player_panel_step_2(void);
+void player_panel_step_3(void);
 
-void (*player_panel_steps[4])() = {
+PlayerPanelStep player_panel_steps[4] = {
     player_panel_step_0,
     player_panel_step_1,
     player_panel_step_2,
@@ -307,75 +316,72 @@ u32 player_panel_step3_frames[16] = {
 
 
 void player_panel_task(void) {
-    if (*(u8 *)(reg_a5 + 3) == 0) {
+    if (PLAYER_PANEL_TASK(reg_a5)->initialized == 0) {
         player_panel_task_begin();
         return;
     }
-    reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
+    reg_d0.b[0] = PLAYER_PANEL_TASK(reg_a5)->player;
     player_panel_state_get();
-    if (*(u16 *)reg_a4 != 0) {
-        *(u16 *)reg_a4 = 0U;
-        reg_d0.h[0] = *(u16 *)(reg_a4 + 2);
-        if (*(u16 *)(reg_a5 + 4) != reg_d0.h[0]) {
-            *(s8 *)(reg_a5 + 2) = 0;
-            *(u16 *)(reg_a5 + 4) = (u16) reg_d0.h[0];
+    if (((PlayerPanelRequest *)reg_a4)->pending != 0) {
+        ((PlayerPanelRequest *)reg_a4)->pending = 0U;
+        reg_d0.h[0] = ((PlayerPanelRequest *)reg_a4)->step_offset;
+        if (PLAYER_PANEL_TASK(reg_a5)->step_offset != reg_d0.h[0]) {
+            PLAYER_PANEL_TASK(reg_a5)->step_initialized = 0;
+            PLAYER_PANEL_TASK(reg_a5)->step_offset = (u16) reg_d0.h[0];
         }
     }
     reg_a0 = (u8 *)player_panel_steps;
-    reg_a0 += ARCADE_POINTER_OFFSET(*(u16 *)(reg_a5 + 4));
-    reg_call_target = *(Fn *)reg_a0;
+    reg_a0 += ARCADE_POINTER_OFFSET(PLAYER_PANEL_TASK(reg_a5)->step_offset);
+    reg_call_target = *(PlayerPanelStep *)reg_a0;
     reg_call_target();
 }
 
 
-void player_panel_step_0() {
-    if (*(u8 *)(reg_a5 + 2) == 0) {
-        *(u8 *)(reg_a5 + 2) = 1U;
-        reg_d2.b[0] = *(u8 *)(reg_a5 + 6);
+void player_panel_step_0(void) {
+    if (PLAYER_PANEL_TASK(reg_a5)->step_initialized == 0) {
+        PLAYER_PANEL_TASK(reg_a5)->step_initialized = 1U;
+        reg_d2.b[0] = PLAYER_PANEL_TASK(reg_a5)->player;
         player_panel_text_clear();
     }
 }
 
-void player_panel_step_1(s32 arg3) {
-    s32 var_a3;
+void player_panel_step_1(void) {
     u16 temp_a0;
     u16 temp_a1;
 
-    var_a3 = arg3;
-    if (*(u8 *)(reg_a5 + 2) == 0) {
-        *(u8 *)(reg_a5 + 2) = 1U;
-        reg_d2.b[0] = *(u8 *)(reg_a5 + 6);
+    if (PLAYER_PANEL_TASK(reg_a5)->step_initialized == 0) {
+        PLAYER_PANEL_TASK(reg_a5)->step_initialized = 1U;
+        reg_d2.b[0] = PLAYER_PANEL_TASK(reg_a5)->player;
         player_panel_text_clear();
-        var_a3 = 1;
-        *(u8 *)(reg_a5 + 7) = 1U;
-        *(u16 *)(reg_a5 + 0xC) = 0U;
-        *(s16 *)(reg_a5 + 0xE) = 0x202;
+        PLAYER_PANEL_TASK(reg_a5)->redraw = 1U;
+        PLAYER_PANEL_TASK(reg_a5)->frame_offset = 0U;
+        PLAYER_PANEL_TASK(reg_a5)->frame_timer.both = 0x202;
         reg_tmp.w = 0xDC0100;
-        *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a5 + 0xA) = (u16) reg_tmp.h[0];
-        switch (*(u8 *)(reg_a5 + 6)) { case 0: break; default:
+        PLAYER_PANEL_TASK(reg_a5)->column_offset = (u16) reg_tmp.h[1];
+        PLAYER_PANEL_TASK(reg_a5)->row_offset = (u16) reg_tmp.h[0];
+        switch (PLAYER_PANEL_TASK(reg_a5)->player) { case 0: break; default:
             reg_tmp.w = 0xDC0F00;
-            *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[1];
-            *(u16 *)(reg_a5 + 0xA) = (u16) reg_tmp.h[0];
+            PLAYER_PANEL_TASK(reg_a5)->column_offset = (u16) reg_tmp.h[1];
+            PLAYER_PANEL_TASK(reg_a5)->row_offset = (u16) reg_tmp.h[0];
         }
     }
-    *(u8 *)(reg_a5 + 0xF) -= 1;
-    if ((s8) *(u8 *)(reg_a5 + 0xF) < 0) {
-        *(u8 *)(reg_a5 + 0xF) = *(u8 *)(reg_a5 + 0xE);
-        *(u8 *)(reg_a5 + 7) = 1U;
-        *(u16 *)(reg_a5 + 0xC) += 4;
-        if ((s16) *(u16 *)(reg_a5 + 0xC) >= 0x40) {
-            *(u16 *)(reg_a5 + 0xC) = 0U;
+    PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.countdown -= 1;
+    if ((s8) PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.countdown < 0) {
+        PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.countdown = PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.interval;
+        PLAYER_PANEL_TASK(reg_a5)->redraw = 1U;
+        PLAYER_PANEL_TASK(reg_a5)->frame_offset += 4;
+        if ((s16) PLAYER_PANEL_TASK(reg_a5)->frame_offset >= 0x40) {
+            PLAYER_PANEL_TASK(reg_a5)->frame_offset = 0U;
         }
     }
-    if (*(u8 *)(reg_a5 + 7) != 0) {
-        *(u8 *)(reg_a5 + 7) = 0U;
+    if (PLAYER_PANEL_TASK(reg_a5)->redraw != 0) {
+        PLAYER_PANEL_TASK(reg_a5)->redraw = 0U;
         reg_a0 = (u8 *)(player_panel_step1_frames);
-        temp_a1 = *(u16 *)(reg_a5 + 0xC);
+        temp_a1 = PLAYER_PANEL_TASK(reg_a5)->frame_offset;
         reg_a0 += temp_a1;
         reg_d4.w = *(u32 *)reg_a0;
-        reg_d0.h[0] = *(u16 *)(reg_a5 + 8);
-        temp_a0 = *(u16 *)(reg_a5 + 0xA);
+        reg_d0.h[0] = PLAYER_PANEL_TASK(reg_a5)->column_offset;
+        temp_a0 = PLAYER_PANEL_TASK(reg_a5)->row_offset;
         reg_d1.h[0] = temp_a0;
         reg_d2.w = 1;
         reg_d3.w = 0xB;
@@ -383,66 +389,55 @@ void player_panel_step_1(s32 arg3) {
     }
 }
 
-s32 p1_score_cells_mark();
-s32 p2_score_cells_mark();
-
-void player_panel_step_2(s32 arg2, s32 arg3) {
-    s32 var_a2;
-    s32 var_a3;
+void player_panel_step_2(void) {
     u16 temp_a0_2;
-    u8 *temp_a0;
 
-    var_a2 = arg2;
-    var_a3 = arg3;
-    temp_a0 = (u8 *)(reg_a5 + 2);
-    if (*(u8 *)(reg_a5 + 2) == 0) {
-        *(u8 *)(reg_a5 + 2) = 1U;
-        if (*(u8 *)(reg_a5 + 6) == 0) {
+    if (PLAYER_PANEL_TASK(reg_a5)->step_initialized == 0) {
+        PLAYER_PANEL_TASK(reg_a5)->step_initialized = 1U;
+        if (PLAYER_PANEL_TASK(reg_a5)->player == 0) {
             p1_score_cells_mark();
         } else {
             p2_score_cells_mark();
         }
-        reg_d2.b[0] = *(u8 *)(reg_a5 + 6);
+        reg_d2.b[0] = PLAYER_PANEL_TASK(reg_a5)->player;
         player_panel_text_clear();
-        var_a2 = 0xDC0000;
-        var_a3 = 0x101;
-        *(u8 *)(reg_a5 + 7) = 1U;
-        *(u16 *)(reg_a5 + 0xC) = 0U;
-        *(s16 *)(reg_a5 + 0xE) = 0x101;
+        PLAYER_PANEL_TASK(reg_a5)->redraw = 1U;
+        PLAYER_PANEL_TASK(reg_a5)->frame_offset = 0U;
+        PLAYER_PANEL_TASK(reg_a5)->frame_timer.both = 0x101;
         reg_tmp.w = 0xDC0100;
-        *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a5 + 0xA) = (u16) reg_tmp.h[0];
+        PLAYER_PANEL_TASK(reg_a5)->column_offset = (u16) reg_tmp.h[1];
+        PLAYER_PANEL_TASK(reg_a5)->row_offset = (u16) reg_tmp.h[0];
         reg_tmp.w = ARCADE_ADDRESS_ENCODE(player_panel_step2_frames_p1);
-        *(u16 *)(reg_a5 + 0x10) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a5 + 0x12) = (u16) reg_tmp.h[0];
-        switch (*(u8 *)(reg_a5 + 6)) { case 0: break; default:
+        PLAYER_PANEL_TASK(reg_a5)->frames[0] = (u16) reg_tmp.h[1];
+        PLAYER_PANEL_TASK(reg_a5)->frames[1] = (u16) reg_tmp.h[0];
+        switch (PLAYER_PANEL_TASK(reg_a5)->player) { case 0: break; default:
             reg_tmp.w = 0xDC1200;
-            *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[1];
-            *(u16 *)(reg_a5 + 0xA) = (u16) reg_tmp.h[0];
+            PLAYER_PANEL_TASK(reg_a5)->column_offset = (u16) reg_tmp.h[1];
+            PLAYER_PANEL_TASK(reg_a5)->row_offset = (u16) reg_tmp.h[0];
             reg_tmp.w = ARCADE_ADDRESS_ENCODE(player_panel_step2_frames_p2);
-            *(u16 *)(reg_a5 + 0x10) = (u16) reg_tmp.h[1];
-            *(u16 *)(reg_a5 + 0x12) = (u16) reg_tmp.h[0];
+            PLAYER_PANEL_TASK(reg_a5)->frames[0] = (u16) reg_tmp.h[1];
+            PLAYER_PANEL_TASK(reg_a5)->frames[1] = (u16) reg_tmp.h[0];
         }
     }
-    *(u8 *)(reg_a5 + 0xF) -= 1;
-    if ((s8) *(u8 *)(reg_a5 + 0xF) < 0) {
-        *(u8 *)(reg_a5 + 0xF) = *(u8 *)(reg_a5 + 0xE);
-        *(u8 *)(reg_a5 + 7) = 1U;
-        *(u16 *)(reg_a5 + 0xC) += 4;
-        if ((s16) *(u16 *)(reg_a5 + 0xC) >= 0x20) {
-            *(u16 *)(reg_a5 + 0xC) = 0U;
+    PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.countdown -= 1;
+    if ((s8) PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.countdown < 0) {
+        PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.countdown = PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.interval;
+        PLAYER_PANEL_TASK(reg_a5)->redraw = 1U;
+        PLAYER_PANEL_TASK(reg_a5)->frame_offset += 4;
+        if ((s16) PLAYER_PANEL_TASK(reg_a5)->frame_offset >= 0x20) {
+            PLAYER_PANEL_TASK(reg_a5)->frame_offset = 0U;
         }
     }
-    if (*(u8 *)(reg_a5 + 7) != 0) {
-        *(u8 *)(reg_a5 + 7) = 0U;
-        reg_tmp.h[1] = *(u16 *)(reg_a5 + 0x10);
-        reg_tmp.h[0] = *(u16 *)(reg_a5 + 0x12);
+    if (PLAYER_PANEL_TASK(reg_a5)->redraw != 0) {
+        PLAYER_PANEL_TASK(reg_a5)->redraw = 0U;
+        reg_tmp.h[1] = PLAYER_PANEL_TASK(reg_a5)->frames[0];
+        reg_tmp.h[0] = PLAYER_PANEL_TASK(reg_a5)->frames[1];
         reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-        temp_a0_2 = *(u16 *)(reg_a5 + 0xC);
+        temp_a0_2 = PLAYER_PANEL_TASK(reg_a5)->frame_offset;
         reg_a0 += temp_a0_2;
         reg_d4.w = *(u32 *)reg_a0;
-        reg_d0.h[0] = *(u16 *)(reg_a5 + 8);
-        reg_d1.h[0] = *(u16 *)(reg_a5 + 0xA);
+        reg_d0.h[0] = PLAYER_PANEL_TASK(reg_a5)->column_offset;
+        reg_d1.h[0] = PLAYER_PANEL_TASK(reg_a5)->row_offset;
         reg_d3.w = 6;
         reg_d2.w = 0;
         deferred_text_put();
@@ -450,46 +445,43 @@ void player_panel_step_2(s32 arg2, s32 arg3) {
 }
 
 
-void player_panel_step_3(s32 arg3) {
-    s32 var_a3;
+void player_panel_step_3(void) {
     u16 temp_a0;
     u16 temp_a1;
 
-    var_a3 = arg3;
-    if (*(u8 *)(reg_a5 + 2) == 0) {
-        *(u8 *)(reg_a5 + 2) = 1U;
-        reg_d2.b[0] = *(u8 *)(reg_a5 + 6);
+    if (PLAYER_PANEL_TASK(reg_a5)->step_initialized == 0) {
+        PLAYER_PANEL_TASK(reg_a5)->step_initialized = 1U;
+        reg_d2.b[0] = PLAYER_PANEL_TASK(reg_a5)->player;
         player_panel_text_clear();
-        var_a3 = 1;
-        *(u8 *)(reg_a5 + 7) = 1U;
-        *(u16 *)(reg_a5 + 0xC) = 0U;
-        *(s16 *)(reg_a5 + 0xE) = 0x202;
+        PLAYER_PANEL_TASK(reg_a5)->redraw = 1U;
+        PLAYER_PANEL_TASK(reg_a5)->frame_offset = 0U;
+        PLAYER_PANEL_TASK(reg_a5)->frame_timer.both = 0x202;
         reg_tmp.w = 0xDC0200;
-        *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a5 + 0xA) = (u16) reg_tmp.h[0];
-        switch (*(u8 *)(reg_a5 + 6)) { case 0: break; default:
+        PLAYER_PANEL_TASK(reg_a5)->column_offset = (u16) reg_tmp.h[1];
+        PLAYER_PANEL_TASK(reg_a5)->row_offset = (u16) reg_tmp.h[0];
+        switch (PLAYER_PANEL_TASK(reg_a5)->player) { case 0: break; default:
             reg_tmp.w = 0xDC1000;
-            *(u16 *)(reg_a5 + 8) = (u16) reg_tmp.h[1];
-            *(u16 *)(reg_a5 + 0xA) = (u16) reg_tmp.h[0];
+            PLAYER_PANEL_TASK(reg_a5)->column_offset = (u16) reg_tmp.h[1];
+            PLAYER_PANEL_TASK(reg_a5)->row_offset = (u16) reg_tmp.h[0];
         }
     }
-    *(u8 *)(reg_a5 + 0xF) -= 1;
-    if ((s8) *(u8 *)(reg_a5 + 0xF) < 0) {
-        *(u8 *)(reg_a5 + 0xF) = *(u8 *)(reg_a5 + 0xE);
-        *(u8 *)(reg_a5 + 7) = 1U;
-        *(u16 *)(reg_a5 + 0xC) += 4;
-        if ((s16) *(u16 *)(reg_a5 + 0xC) >= 0x40) {
-            *(u16 *)(reg_a5 + 0xC) = 0U;
+    PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.countdown -= 1;
+    if ((s8) PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.countdown < 0) {
+        PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.countdown = PLAYER_PANEL_TASK(reg_a5)->frame_timer.b.interval;
+        PLAYER_PANEL_TASK(reg_a5)->redraw = 1U;
+        PLAYER_PANEL_TASK(reg_a5)->frame_offset += 4;
+        if ((s16) PLAYER_PANEL_TASK(reg_a5)->frame_offset >= 0x40) {
+            PLAYER_PANEL_TASK(reg_a5)->frame_offset = 0U;
         }
     }
-    if (*(u8 *)(reg_a5 + 7) != 0) {
-        *(u8 *)(reg_a5 + 7) = 0U;
+    if (PLAYER_PANEL_TASK(reg_a5)->redraw != 0) {
+        PLAYER_PANEL_TASK(reg_a5)->redraw = 0U;
         reg_a0 = (u8 *)(player_panel_step3_frames);
-        temp_a1 = *(u16 *)(reg_a5 + 0xC);
+        temp_a1 = PLAYER_PANEL_TASK(reg_a5)->frame_offset;
         reg_a0 += temp_a1;
         reg_d4.w = *(u32 *)reg_a0;
-        reg_d0.h[0] = *(u16 *)(reg_a5 + 8);
-        temp_a0 = *(u16 *)(reg_a5 + 0xA);
+        reg_d0.h[0] = PLAYER_PANEL_TASK(reg_a5)->column_offset;
+        temp_a0 = PLAYER_PANEL_TASK(reg_a5)->row_offset;
         reg_d1.h[0] = temp_a0;
         reg_d2.w = 1;
         reg_d3.w = 9;
@@ -498,5 +490,5 @@ void player_panel_step_3(s32 arg3) {
 }
 
 /* .sbss (the compiler lays these out in reverse) */
-s32 g_player_panel_p1;
-s32 g_player_panel_p2;
+PlayerPanelRequest g_player_panel_p1 __attribute__((aligned(4)));
+PlayerPanelRequest g_player_panel_p2 __attribute__((aligned(4)));

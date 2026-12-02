@@ -10,6 +10,7 @@
 #include "simulation.h"
 #include "black_label.h"
 #include "player_slot.h"
+#include "player_panel.h"
 
 #include "enemy.h"
 #include "task.h"
@@ -241,21 +242,21 @@ void player_slots_init(void) {
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = reg_tmp.h[0];
     g_gauge_task_handle = reg_d0.w;
-    reg_d0.h[0] = 4;
+    reg_d0.h[0] = TASK_PLAYER_PANEL;
     task_start();
     temp_a1 = reg_d0.h[1];
     reg_tmp.h[0] = temp_a1;
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = reg_tmp.h[0];
     g_player_panel1_task_handle = reg_d0.w;
-    *(u8 *)(reg_a0 + 6) = 0;
-    reg_d0.h[0] = 4;
+    PLAYER_PANEL_TASK(reg_a0)->player = 0;
+    reg_d0.h[0] = TASK_PLAYER_PANEL;
     task_start();
     reg_tmp.h[0] = reg_d0.h[1];
     reg_d0.h[1] = reg_d0.h[0];
     reg_d0.h[0] = reg_tmp.h[0];
     g_player_panel2_task_handle = reg_d0.w;
-    *(u8 *)(reg_a0 + 6) = 1;
+    PLAYER_PANEL_TASK(reg_a0)->player = 1;
 }
 
 void player_slot_request(void) {

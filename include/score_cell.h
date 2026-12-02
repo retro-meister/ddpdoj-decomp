@@ -39,6 +39,9 @@ typedef struct {
 
 extern ScoreDisplay g_score_display;
 
+void p1_score_cells_mark(void);
+void p2_score_cells_mark(void);
+
 typedef struct {
     union {
         ScoreCell players[2];
