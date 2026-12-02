@@ -375,14 +375,6 @@ extern u8 g_p1_stage_start_timer;
 extern u8 g_pad_input_locked;
 extern u8 g_replay_save_asked;
 extern u8 g_stage_clear_wait_timer;
-extern u8 g_session_date[8];
-extern u8 g_session_date_1;
-extern u8 g_session_date_2;
-extern u8 g_session_date_3;
-extern u8 g_session_date_4;
-extern u8 g_session_date_5;
-extern s8 g_session_date_6;
-extern s8 g_session_date_7;
 extern u16 g_unlocked_options_shown;
 extern u16 g_unlocked_options;
 extern u8 g_game_frame_ran;
@@ -434,26 +426,26 @@ void attract_step_menu(void) {
             attract_step_set();
         } else if (g_menu_exit_code == 40) {
 #ifdef DEATH_LABEL
-            (*(u8 *)g_session_date) = 0;
-            g_session_date_1 = 0;
-            g_session_date_2 = 0;
-            g_session_date_3 = 0;
-            g_session_date_4 = 0;
-            g_session_date_5 = 0;
-            g_session_date_6 = 0;
-            g_session_date_7 = 0;
-            reg_a0 = &(*(u8 *)g_session_date);
+            g_session_date.month = 0;
+            g_session_date.day = 0;
+            g_session_date.hour = 0;
+            g_session_date.minute = 0;
+            g_session_date.second = 0;
+            g_session_date.stage_reached = 0;
+            g_session_date.other_06[0] = 0;
+            g_session_date.other_06[1] = 0;
+            reg_a0 = (u8 *)&g_session_date;
             if (clock_read(reg_a0) != 0) {
                 sceGsSyncV(0);
                 if (clock_read(reg_a0) != 0) {
-                    (*(u8 *)g_session_date) = 0;
-                    g_session_date_1 = 0;
-                    g_session_date_2 = 0;
-                    g_session_date_3 = 0;
-                    g_session_date_4 = 0;
+                    g_session_date.month = 0;
+                    g_session_date.day = 0;
+                    g_session_date.hour = 0;
+                    g_session_date.minute = 0;
+                    g_session_date.second = 0;
                 }
             }
-            printf((const char *)"--date [%d][%d][%d][%d][%d]\n", (*(u8 *)g_session_date), g_session_date_1, g_session_date_2, g_session_date_3, g_session_date_4);
+            printf((const char *)"--date [%d][%d][%d][%d][%d]\n", g_session_date.month, g_session_date.day, g_session_date.hour, g_session_date.minute, g_session_date.second);
 #endif
             D_0028DF84 = 0;
             reg_d0.h[0] = 0x13;
@@ -465,26 +457,26 @@ void attract_step_menu(void) {
             g_p2_continue_count = 9;
             g_unlocked_options_shown = g_unlocked_options;
             g_session_stage_reached = 0;
-            (*(u8 *)g_session_date) = 0;
-            g_session_date_1 = 0;
-            g_session_date_2 = 0;
-            g_session_date_3 = 0;
-            g_session_date_4 = 0;
-            g_session_date_5 = 0;
-            g_session_date_6 = 0;
-            g_session_date_7 = 0;
-            reg_a0 = &(*(u8 *)g_session_date);
+            g_session_date.month = 0;
+            g_session_date.day = 0;
+            g_session_date.hour = 0;
+            g_session_date.minute = 0;
+            g_session_date.second = 0;
+            g_session_date.stage_reached = 0;
+            g_session_date.other_06[0] = 0;
+            g_session_date.other_06[1] = 0;
+            reg_a0 = (u8 *)&g_session_date;
             if (clock_read(reg_a0) != 0) {
                 sceGsSyncV(0);
                 if (clock_read(reg_a0) != 0) {
-                    (*(u8 *)g_session_date) = 0;
-                    g_session_date_1 = 0;
-                    g_session_date_2 = 0;
-                    g_session_date_3 = 0;
-                    g_session_date_4 = 0;
+                    g_session_date.month = 0;
+                    g_session_date.day = 0;
+                    g_session_date.hour = 0;
+                    g_session_date.minute = 0;
+                    g_session_date.second = 0;
                 }
             }
-            printf((const char *)"--date [%d][%d][%d][%d][%d]\n", (*(u8 *)g_session_date), g_session_date_1, g_session_date_2, g_session_date_3, g_session_date_4);
+            printf((const char *)"--date [%d][%d][%d][%d][%d]\n", g_session_date.month, g_session_date.day, g_session_date.hour, g_session_date.minute, g_session_date.second);
             reg_d0.h[0] = 0xE;
             attract_step_set();
         }

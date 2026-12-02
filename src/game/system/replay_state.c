@@ -1109,6 +1109,8 @@ typedef struct {
 
 #ifdef DDPDOJ_PC
 _Static_assert(sizeof(ReplaySnapshot) == 0x5534, "recorded snapshot size");
+_Static_assert(sizeof(ReplaySession) == 8, "replay session size");
+_Static_assert(offsetof(ReplayHeader, session) == 0x38, "replay session offset");
 _Static_assert(offsetof(ReplayRecording, snapshot) == 0x400, "recorded snapshot offset");
 _Static_assert(offsetof(ReplayRecording, stage_start) == 0x5934, "stage start snapshot offset");
 _Static_assert(offsetof(ReplayRecording, pads) == 0x5CD8, "recorded controller state offset");

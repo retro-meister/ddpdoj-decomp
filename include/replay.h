@@ -3,6 +3,20 @@
 
 #include "types.h"
 
+typedef struct {
+    u8 month, day, hour, minute, second;
+    u8 stage_reached;
+    /* 0x06 */ u8 other_06[2];
+} ReplaySession;
+
+extern ReplaySession g_session_date;
+typedef union {
+    ReplaySession session;
+    u8 bytes[sizeof(ReplaySession)];
+} ReplaySessionId;
+
+extern ReplaySessionId g_loaded_replay_id;
+
 /* What a replay starts from: ships, difficulty and the state of the run at the recorded stage. 0x42 bytes. */
 typedef struct {
     /* 0x00 */ u16 status;
@@ -33,11 +47,7 @@ typedef struct {
     /* 0x32 */ u16 hyper_uses;
     /* 0x34 */ u16 dropped_powerups;
     /* 0x36 */ u16 format_version;
-    /* 0x38 */ struct {
-        u8 month, day, hour, minute, second;
-        u8 stage_reached;
-        /* 0x06 */ u8 other_06[2];
-    } session;
+    /* 0x38 */ ReplaySession session;
     /* 0x40 */ u16 other_40;
 } ReplayHeader;
 

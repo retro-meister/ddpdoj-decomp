@@ -220,7 +220,6 @@ s32 password_bits_unpack(void) {
 s64 atoi();
 s32 sprintf();
 #endif
-extern u8 g_session_date_4;
 extern u8 D_002BADD0[];
 extern u8 g_stored_ranking_texts[160];
 extern u8 g_death_label_ranking_texts[272];
@@ -278,7 +277,7 @@ void password_make(void) {
     v3 = ((u16 *)((u8 *)g_ranking_loops))[g_ranking_entry_index];
     val_fe = ((u16 *)((u8 *)g_ranking_hits))[g_ranking_entry_index];
     v4 = ((u16 *)((u8 *)g_ranking_continues))[g_ranking_entry_index];
-    shift = (u32)g_session_date_4 & 3;
+    shift = (u32)g_session_date.second & 3;
     if (shift == 0) {
         shift = (u8)(shift + 1);
     }

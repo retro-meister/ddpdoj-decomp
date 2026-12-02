@@ -650,8 +650,6 @@ extern u16 g_input_p2_held;
 extern u16 g_input_p1_previous;
 extern u16 g_input_p1_pressed;
 extern u16 g_input_p1_held;
-extern u8 g_session_date_3;
-extern u8 g_session_date_4;
 extern u8 g_no_enemy_bullets;
 extern u8 g_setting_difficulty;
 extern u16 g_scroll_line;
@@ -688,7 +686,7 @@ void replay_record_begin() {
     if (g_stage != 0 || g_loop == 0) {
         memset(g_recorded_replay.stage_start, 0, 0x3A4);
     }
-    srand(g_session_date_4 * g_session_date_3);
+    srand(g_session_date.second * g_session_date.minute);
     for (i = 0; i < 0x20; i++) {
         g_recorded_replay.input_mask[i] = rand();
     }

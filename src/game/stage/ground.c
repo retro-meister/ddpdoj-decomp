@@ -1,3 +1,4 @@
+#include "replay.h"
 #include "common.h"
 #include "black_label.h"
 #include "ground.h"
@@ -485,7 +486,6 @@ s32 stage_map_show();
 s32 disc_notice_end();
 extern u8 g_session_stage_reached;
 extern u8 g_stage_select_choice;
-extern u8 g_session_date_5;
 extern u8 g_setting_start_round;
 extern u8 g_replay_file_finalized;
 extern u8 g_stage_jump_state;
@@ -571,7 +571,7 @@ void ground_wait_stage_load(void) {
                     g_session_stage_reached = g_stage + 5;
                 }
             }
-            g_session_date_5 = g_session_stage_reached;
+            g_session_date.stage_reached = g_session_stage_reached;
         }
     }
 }

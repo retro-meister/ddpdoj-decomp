@@ -7861,14 +7861,6 @@ s32 memcard_watch_recheck();                            /* extern */
 #endif
 extern s8 g_replay_slot_loaded;
 extern s32 g_mc_load_succeeded;
-extern u8 g_loaded_replay_id_0;
-extern u8 g_loaded_replay_id_1;
-extern u8 g_loaded_replay_id_2;
-extern u8 g_loaded_replay_id_3;
-extern u8 g_loaded_replay_id_4;
-extern u8 g_loaded_replay_id_5;
-extern u8 g_loaded_replay_id_6;
-extern u8 g_loaded_replay_id_7;
 #ifndef DDPDOJ_PC
 extern u8 g_replay_file_loaded[];
 #endif
@@ -7893,14 +7885,14 @@ s32 replay_slots_card_load(void) {
                 memcpy(&g_recorded_replay, g_replay_file_loaded, 0x202E8);
                 delta_encode((u8 *)&g_recorded_replay.snapshot);
                 replay_file_pointers_decode(&g_recorded_replay);
-                g_loaded_replay_id_0 = g_recorded_replay.header.session.month;
-                g_loaded_replay_id_1 = g_recorded_replay.header.session.day;
-                g_loaded_replay_id_2 = g_recorded_replay.header.session.hour;
-                g_loaded_replay_id_3 = g_recorded_replay.header.session.minute;
-                g_loaded_replay_id_4 = g_recorded_replay.header.session.second;
-                g_loaded_replay_id_5 = g_recorded_replay.header.session.stage_reached;
-                g_loaded_replay_id_6 = g_recorded_replay.header.session.other_06[0];
-                g_loaded_replay_id_7 = g_recorded_replay.header.session.other_06[1];
+                g_loaded_replay_id.session.month = g_recorded_replay.header.session.month;
+                g_loaded_replay_id.session.day = g_recorded_replay.header.session.day;
+                g_loaded_replay_id.session.hour = g_recorded_replay.header.session.hour;
+                g_loaded_replay_id.session.minute = g_recorded_replay.header.session.minute;
+                g_loaded_replay_id.session.second = g_recorded_replay.header.session.second;
+                g_loaded_replay_id.session.stage_reached = g_recorded_replay.header.session.stage_reached;
+                g_loaded_replay_id.session.other_06[0] = g_recorded_replay.header.session.other_06[0];
+                g_loaded_replay_id.session.other_06[1] = g_recorded_replay.header.session.other_06[1];
                 return 3;
             }
         }
@@ -8014,14 +8006,6 @@ void replay_slots_disc_select(void) {
 }
 
 extern s8 g_replay_slot_loaded;
-extern u8 g_loaded_replay_id_0;
-extern u8 g_loaded_replay_id_1;
-extern u8 g_loaded_replay_id_2;
-extern u8 g_loaded_replay_id_3;
-extern u8 g_loaded_replay_id_4;
-extern u8 g_loaded_replay_id_5;
-extern u8 g_loaded_replay_id_6;
-extern u8 g_loaded_replay_id_7;
 #ifndef DDPDOJ_PC
 extern u8 g_replay_file_loaded[];
 #endif
@@ -8035,14 +8019,14 @@ s32 replay_slots_disc_load(void) {
         memcpy(&g_recorded_replay, g_replay_file_loaded, 0x202E8);
         delta_encode(((u8 *)&g_recorded_replay.snapshot));
         replay_file_pointers_decode(&g_recorded_replay);
-        g_loaded_replay_id_0 = g_recorded_replay.header.session.month;
-        g_loaded_replay_id_1 = g_recorded_replay.header.session.day;
-        g_loaded_replay_id_2 = g_recorded_replay.header.session.hour;
-        g_loaded_replay_id_3 = g_recorded_replay.header.session.minute;
-        g_loaded_replay_id_4 = g_recorded_replay.header.session.second;
-        g_loaded_replay_id_5 = g_recorded_replay.header.session.stage_reached;
-        g_loaded_replay_id_6 = g_recorded_replay.header.session.other_06[0];
-        g_loaded_replay_id_7 = g_recorded_replay.header.session.other_06[1];
+        g_loaded_replay_id.session.month = g_recorded_replay.header.session.month;
+        g_loaded_replay_id.session.day = g_recorded_replay.header.session.day;
+        g_loaded_replay_id.session.hour = g_recorded_replay.header.session.hour;
+        g_loaded_replay_id.session.minute = g_recorded_replay.header.session.minute;
+        g_loaded_replay_id.session.second = g_recorded_replay.header.session.second;
+        g_loaded_replay_id.session.stage_reached = g_recorded_replay.header.session.stage_reached;
+        g_loaded_replay_id.session.other_06[0] = g_recorded_replay.header.session.other_06[0];
+        g_loaded_replay_id.session.other_06[1] = g_recorded_replay.header.session.other_06[1];
         return 3;
     }
     return 1;
@@ -10182,7 +10166,6 @@ void replay_save_prompt_update(void) {
     replay_save_prompt_update_disc();
 }
 
-extern u8 g_loaded_replay_id_0_as_u8_a8[8];
 extern u16 g_replay_start_p2_score_billions;
 extern s32 g_replay_start_p2_score;
 extern u16 g_replay_start_p2_score_digits;
@@ -10202,7 +10185,7 @@ void replay_loaded_file_adopt(void) {
 
     count = 0;
     for (i = 0; i < 6; i++) {
-        if (g_loaded_replay_id_0_as_u8_a8[i] == g_replay_file_loaded[0x38 + i]) {
+        if (g_loaded_replay_id.bytes[i] == g_replay_file_loaded[0x38 + i]) {
             count++;
         }
     }
@@ -10308,12 +10291,11 @@ void replay_scores_snapshot(void) {
 }
 
 extern void replay_file_pointers_encode(void *data);
-extern u8 g_session_date[8];
 extern u8 g_replay_file_finalized;
 extern s32 g_menu_left_panel_alpha;
 
 s32 replay_file_finalize(void) {
-    u8 *save = ((u8 *)&g_recorded_replay);
+    ReplayRecording *save = &g_recorded_replay;
     s32 state;
 
     switch (state = g_replay_save_prompt_step) {
@@ -10321,14 +10303,14 @@ s32 replay_file_finalize(void) {
         g_replay_save_prompt_step = state + 1;
         break;
     case 0:
-        save[0x38] = g_session_date[0];
-        save[0x39] = g_session_date[1];
-        save[0x3A] = g_session_date[2];
-        save[0x3B] = g_session_date[3];
-        save[0x3C] = g_session_date[4];
-        save[0x3D] = g_session_date[5];
-        save[0x3E] = g_session_date[6];
-        save[0x3F] = g_session_date[7];
+        save->header.session.month = g_session_date.month;
+        save->header.session.day = g_session_date.day;
+        save->header.session.hour = g_session_date.hour;
+        save->header.session.minute = g_session_date.minute;
+        save->header.session.second = g_session_date.second;
+        save->header.session.stage_reached = g_session_date.stage_reached;
+        save->header.session.other_06[0] = g_session_date.other_06[0];
+        save->header.session.other_06[1] = g_session_date.other_06[1];
         g_stage_jump_state = 0xFF;
         g_replay_save_prompt_active = 1;
         g_replay_file_finalized = 0;

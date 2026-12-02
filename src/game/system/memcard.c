@@ -3252,8 +3252,6 @@ void mc_task_replay_list(void) {
     }
 }
 
-extern u8 g_loaded_replay_id_0;
-extern u8 g_loaded_replay_id_5;
 
 #ifdef DDPDOJ_PC
 #define SLOT_SESSION_BYTE(field, index) (g_card_replay_slots[index].header.session.field)
@@ -3270,16 +3268,16 @@ s32 replay_slot_infos_next(void) {
     s32 j;
     s32 count;
 
-    g_loaded_replay_id_5 += 1;
-    if (g_loaded_replay_id_5 < 11) {
-        printf("--next no[%d]\n", g_loaded_replay_id_5);
+    g_loaded_replay_id.session.stage_reached += 1;
+    if (g_loaded_replay_id.session.stage_reached < 11) {
+        printf("--next no[%d]\n", g_loaded_replay_id.session.stage_reached);
         for (i = 0, offset = 0; i < 10; i++, offset += sizeof(ReplayCardSlot)) {
             save = (ReplayHeader *)((u8 *)g_card_replay_slots + offset);
             printf("[%d][%d][%d][%d][%d]-[%d] no[%d]\n", save->session.month, save->session.day, save->session.hour, save->session.minute, save->session.second, save->session.stage_reached, i);
             count = 0;
             if (save->status == 1) {
                 for (j = 0; j < 6; j++) {
-                    if ((&g_loaded_replay_id_0)[j] == ((u8 *)save)[j + REPLAY_SESSION_OFFSET]) {
+                    if (g_loaded_replay_id.bytes[j] == ((u8 *)save)[j + REPLAY_SESSION_OFFSET]) {
                         count++;
                     }
                 }
@@ -5575,18 +5573,7 @@ void replay_slot_info_fill(s32 slot) {
 
 /* .sbss (the compiler lays these out in reverse) */
 s8 mc_state_reset_state;
-#ifdef DDPDOJ_PC
-_Alignas(8) u8 pc_loaded_replay_id[8];
-#else
-u8 g_loaded_replay_id_7;
-u8 g_loaded_replay_id_6;
-u8 g_loaded_replay_id_5;
-u8 g_loaded_replay_id_4;
-u8 g_loaded_replay_id_3;
-u8 g_loaded_replay_id_2;
-u8 g_loaded_replay_id_1;
-u8 g_loaded_replay_id_0 __attribute__((aligned(8)));
-#endif
+ReplaySessionId g_loaded_replay_id __attribute__((aligned(8)));
 s32 g_mc_game_icon_size;
 s32 g_mc_replay_icon_size;
 s32 g_mc_operation;
@@ -5659,17 +5646,6 @@ CardIcon g_mc_icon __attribute__((aligned(16)));
 #ifdef DDPDOJ_PC
 #include "pc_data_alias.h"
 
-
-
 PC_DATA_ALIAS(D_006C5494, g_mc_save_buf, 0x5a4);
 
-PC_DATA_ALIAS(g_loaded_replay_id_0, pc_loaded_replay_id, 0);
-PC_DATA_ALIAS(g_loaded_replay_id_1, pc_loaded_replay_id, 1);
-PC_DATA_ALIAS(g_loaded_replay_id_2, pc_loaded_replay_id, 2);
-PC_DATA_ALIAS(g_loaded_replay_id_3, pc_loaded_replay_id, 3);
-PC_DATA_ALIAS(g_loaded_replay_id_4, pc_loaded_replay_id, 4);
-PC_DATA_ALIAS(g_loaded_replay_id_5, pc_loaded_replay_id, 5);
-PC_DATA_ALIAS(g_loaded_replay_id_6, pc_loaded_replay_id, 6);
-PC_DATA_ALIAS(g_loaded_replay_id_7, pc_loaded_replay_id, 7);
-PC_DATA_ALIAS(g_loaded_replay_id_0_as_u8_a8, pc_loaded_replay_id, 0);
 #endif

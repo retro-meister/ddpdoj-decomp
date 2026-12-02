@@ -1,3 +1,4 @@
+#include "replay.h"
 /* State every unit shares: the registers the arcade-derived code computes in, the frame counters, the build,
    test and option settings. Both executables keep it as one block, and its order follows no order of the
    code, so it is one object file's variables and not a run per unit; no unit of code owns it. */
@@ -132,7 +133,7 @@ u8 settings_reset_state_3 __attribute__((aligned(4)));
 u8 g_simulation_boss_start __attribute__((aligned(4)));
 u8 g_start_rule_death __attribute__((aligned(4)));
 u8 g_ground_no_draw;
-u8 g_session_date[8];
+ReplaySession g_session_date;
 u8 g_start_with_hyper_active __attribute__((aligned(4)));
 u16 g_start_hyper_gauge __attribute__((aligned(4)));
 u8 g_start_hyper_time_percent __attribute__((aligned(4)));
@@ -222,13 +223,6 @@ PC_DATA_ALIAS(g_p2_btn_map_b, pc_button_mappings, 5);
 PC_DATA_ALIAS(g_p2_btn_map_c, pc_button_mappings, 6);
 PC_DATA_ALIAS(g_p2_btn_map_d, pc_button_mappings, 7);
 
-PC_DATA_ALIAS(g_session_date_1, g_session_date, 0x1);
-PC_DATA_ALIAS(g_session_date_2, g_session_date, 0x2);
-PC_DATA_ALIAS(g_session_date_3, g_session_date, 0x3);
-PC_DATA_ALIAS(g_session_date_4, g_session_date, 0x4);
-PC_DATA_ALIAS(g_session_date_5, g_session_date, 0x5);
-PC_DATA_ALIAS(g_session_date_6, g_session_date, 0x6);
-PC_DATA_ALIAS(g_session_date_7, g_session_date, 0x7);
 
 PC_DATA_ALIAS(D_0028E249, g_arcade_input_port, 0x1);
 PC_DATA_ALIAS(D_0028E24A, g_arcade_input_port, 0x2);

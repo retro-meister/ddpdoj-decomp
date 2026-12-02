@@ -1,3 +1,4 @@
+#include "replay.h"
 #include "common.h"
 #include "test_mode.h"
 
@@ -76,14 +77,6 @@ extern s32 g_menu_notice_step;
 extern s32 g_ranking_entry_index;
 extern u8 settings_reset_state_5;
 extern s32 g_autosave_unread_flag;
-extern u8 g_loaded_replay_id_0;
-extern u8 g_loaded_replay_id_1;
-extern u8 g_loaded_replay_id_2;
-extern u8 g_loaded_replay_id_3;
-extern u8 g_loaded_replay_id_4;
-extern u8 g_loaded_replay_id_5;
-extern u8 g_loaded_replay_id_6;
-extern u8 g_loaded_replay_id_7;
 
 void test_print_lines(void) {
     u32 saved_d0;
@@ -245,22 +238,22 @@ void settings_reset(void) {
     save_snapshot_take(5, 6, 7);
     stage_map_reset();
     menu_item_values_clear();
-    g_loaded_replay_id_0 = 0;
+    g_loaded_replay_id.session.month = 0;
     g_stage_select_unlocked = 0xA;
-    g_loaded_replay_id_1 = 0;
+    g_loaded_replay_id.session.day = 0;
     g_ranking_entry_index = 0xFF;
-    g_loaded_replay_id_2 = 0;
+    g_loaded_replay_id.session.hour = 0;
 #ifdef DEATH_LABEL
     g_twin_boss_bullet_speed_limit = 0x2A;
 #endif
-    g_loaded_replay_id_3 = 0;
+    g_loaded_replay_id.session.minute = 0;
 #ifdef DEATH_LABEL
     g_twin_boss_bullets_halved = 1;
 #endif
-    g_loaded_replay_id_4 = 0;
-    g_loaded_replay_id_5 = 0;
-    g_loaded_replay_id_6 = 0;
-    g_loaded_replay_id_7 = 0;
+    g_loaded_replay_id.session.second = 0;
+    g_loaded_replay_id.session.stage_reached = 0;
+    g_loaded_replay_id.session.other_06[0] = 0;
+    g_loaded_replay_id.session.other_06[1] = 0;
     g_pad_input_locked = 0;
     g_ranking_opened_from_menu = 0;
     g_p1_stage_start_timer = 0;
