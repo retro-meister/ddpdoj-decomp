@@ -7485,7 +7485,6 @@ g_explosions = 0x2aa2f0;
 explosion_spawn_buffer = 0x2ab470;
 g_explosion_count = 0x2ab4a8;
 g_enemy_anims = 0x2ab4b0;
-g_enemy_anim_count = 0x2ab62c;
 ship_select_palette_pulse_buffer = 0x2ab630;
 D_0029BDC0 = 0x2ab670;
 g_ship_select_state = 0x2ab6b0;

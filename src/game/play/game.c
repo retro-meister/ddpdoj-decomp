@@ -1154,13 +1154,34 @@ block_end1:
     task_stop_self();
 }
 
-extern u8 g_enemy_anims[];
+typedef struct {
+    Field16 flags;
+    u16 y, x;
+    u16 offset_y, offset_x;
+    u16 draw, sprite, look;
+    PackedGameAddress parent;
+    u16 parent_offset_y, parent_offset_x;
+    u16 draw_table_offset;
+    u16 draw_attributes;
+    u16 frame_attributes;
+    PackedGameAddress restart_script;
+    u16 restart_delay;
+    Field16 frame_offset;
+} EnemyAnimationEntity;
 
+typedef struct {
+    EnemyAnimationEntity slots[10];
+    u16 active_count;
+    Field16 next_frame_offset;
+} EnemyAnimationPool;
+
+extern EnemyAnimationPool g_enemy_anims;
+
+#define ANIMATION_ENTITY(pointer) ((EnemyAnimationEntity *)(pointer))
 
 void enemy_anims_clear(void) {
-    memset(&((s32 *)g_enemy_anims)[0], 0, 0x180);
+    memset(&g_enemy_anims, 0, sizeof(g_enemy_anims));
 }
-
 
 void enemy_anims_spawn_listed(void) {
 loop_1:
@@ -1211,15 +1232,14 @@ void enemy_anims_spawn_done(void) {
     (*(u8 *)&cond_flag) = 0;
 }
 
-extern u16 g_enemy_anim_count[];
 
 void enemy_anim_spawn(void) {
-    reg_a0 = (u8 *)((u16 *)g_enemy_anims);
+    reg_a0 = (u8 *)g_enemy_anims.slots;
     reg_d0.w = 9;
-loop_0:
-    if (*(u16 *)reg_a0 == 0) goto next_0;
-    reg_a0 += 0x26;
-    if ((s16)(reg_d0.h[0] -= 1) >= 0) goto loop_0;
+find_free_slot:
+    if (ANIMATION_ENTITY(reg_a0)->flags.h == 0) goto initialize_slot;
+    reg_a0 += sizeof(EnemyAnimationEntity);
+    if ((s16)(reg_d0.h[0] -= 1) >= 0) goto find_free_slot;
     reg_a1 += 0xC;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a1);
     *(u16 *)(reg_a5 + 0x44) = reg_tmp.h[1];
@@ -1228,7 +1248,7 @@ loop_0:
     reg_d0.w = 0;
     reg_d0.h[0] -= 1;
     return;
-next_0:
+initialize_slot:
     reg_d1.h[1] = *(u16 *)(reg_a5 + 6);
     reg_d1.h[0] = *(u16 *)(reg_a5 + 8);
     reg_d2.h[1] = *(u16 *)reg_a1;
@@ -1247,13 +1267,12 @@ next_0:
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a1);
     *(u16 *)(reg_a5 + 0x44) = reg_tmp.h[1];
     *(u16 *)(reg_a5 + 0x46) = reg_tmp.h[0];
-    g_enemy_anim_count[0] += 1;
+    g_enemy_anims.active_count += 1;
     enemy_anim_init();
 }
 
 s32 rng_next_bit();
 extern u16 enemy_anim_definitions[];
-extern u8 g_enemy_anim_count_as_u8_a[];
 
 void enemy_anim_init(void) {
     u8 *save;
@@ -1326,14 +1345,14 @@ next_2:
     reg_a3 += 2;
     reg_d3.h[0] = *(u16 *)reg_a3;
     reg_a3 += 2;
-    reg_d3.h[0] -= *(u16 *)(g_enemy_anim_count_as_u8_a + 2);
+    reg_d3.h[0] -= g_enemy_anims.next_frame_offset.h;
     *(u16 *)reg_a0 = reg_d3.h[1];
     reg_a0 += 2;
     *(u16 *)reg_a0 = reg_d3.h[0];
     reg_a0 += 2;
-    *(u16 *)(g_enemy_anim_count_as_u8_a + 2) -= 4;
-    if (0 <= (s64)*(s16 *)(g_enemy_anim_count_as_u8_a + 2)) goto next_3;
-    *(u16 *)(g_enemy_anim_count_as_u8_a + 2) = 0xC;
+    g_enemy_anims.next_frame_offset.h -= 4;
+    if (0 <= (s64)g_enemy_anims.next_frame_offset.sh) goto next_3;
+    g_enemy_anims.next_frame_offset.h = 0xC;
 next_3:
     reg_a0 = save;
     cond_flag = 0;
@@ -1348,7 +1367,6 @@ extern u8 D_0024F480[];
 extern u8 D_0024F4A0[];
 extern u16 g_frame_mod2;
 extern u8 g_boss_present_b1;
-extern u8 g_enemy_anims[];
 
 void enemy_anims_update(void) {
     u32 count;
@@ -1357,42 +1375,42 @@ void enemy_anims_update(void) {
     reg_d0.h[0] = 0x95;
     reg_d1.w = 0;
     reg_a0 = (u8 *)g_enemy_entities;
-loop_10:
+clear_inactive_enemy:
     bits = *(u8 *)(reg_a0 + 1);
-    if (bits == 0) goto next_20;
-    if (0 > (s8)bits) goto next_20;
+    if (bits == 0) goto advance_enemy;
+    if (0 > (s8)bits) goto advance_enemy;
     *(u16 *)reg_a0 = reg_d1.h[0];
-next_20:
+advance_enemy:
     reg_a0 += 0x20;
     count = reg_d0.h[0] - 1;
     reg_d0.h[0] = count;
-    if (((s64)((s64)(u16)count << 0x30) >> 0x30) >= 0) goto loop_10;
-    reg_d7.h[0] = g_enemy_anim_count[0];
+    if (((s64)((s64)(u16)count << 0x30) >> 0x30) >= 0) goto clear_inactive_enemy;
+    reg_d7.h[0] = g_enemy_anims.active_count;
     if (reg_d7.h[0] == 0) return;
     reg_d7.h[0] -= 1;
-    reg_a6 = (u8 *)g_enemy_anims;
-    goto loop_40;
-loop_30:
-    reg_a6 += 0x26;
-loop_40:
-    reg_d2.h[0] = ENTITY(reg_a6)->flags.h;
-    if (reg_d2.h[0] == 0) goto loop_30;
-    if (reg_d2.w & 0x200) goto next_50;
-    reg_tmp.h[1] = ENTITY(reg_a6)->hit_y_plus.h;
-    reg_tmp.h[0] = ENTITY(reg_a6)->hit_y_minus.h;
+    reg_a6 = (u8 *)g_enemy_anims.slots;
+    goto visit_animation;
+advance_empty_slot:
+    reg_a6 += sizeof(EnemyAnimationEntity);
+visit_animation:
+    reg_d2.h[0] = ANIMATION_ENTITY(reg_a6)->flags.h;
+    if (reg_d2.h[0] == 0) goto advance_empty_slot;
+    if (reg_d2.w & 0x200) goto check_animation_tick;
+    reg_tmp.h[1] = ANIMATION_ENTITY(reg_a6)->parent[0];
+    reg_tmp.h[0] = ANIMATION_ENTITY(reg_a6)->parent[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d1.h[0] = *(u16 *)reg_a0;
-    if (!(0 > (s16)reg_d1.h[0])) goto block_clr;
-    if (0 > (s8)reg_d1.b[0]) goto block_clr;
-    if (0 > (s8)g_boss_present_b1) goto block_clr;
-next_50:
-    if (g_frame_mod2 == 0) goto next_90;
-    if (0 > (s8)reg_d2.b[0]) goto next_60;
-    *(u16 *)(reg_a6 + 0x22) -= 1;
-    if (*(u16 *)(reg_a6 + 0x22) != 0) goto next_60;
+    if (!(0 > (s16)reg_d1.h[0])) goto release_animation;
+    if (0 > (s8)reg_d1.b[0]) goto release_animation;
+    if (0 > (s8)g_boss_present_b1) goto release_animation;
+check_animation_tick:
+    if (g_frame_mod2 == 0) goto advance_animation;
+    if (0 > (s8)reg_d2.b[0]) goto select_frames;
+    ANIMATION_ENTITY(reg_a6)->restart_delay -= 1;
+    if (ANIMATION_ENTITY(reg_a6)->restart_delay != 0) goto select_frames;
     enemy_anim_restart();
-    reg_d2.h[0] = ENTITY(reg_a6)->flags.h;
-next_60:
+    reg_d2.h[0] = ANIMATION_ENTITY(reg_a6)->flags.h;
+select_frames:
     reg_d0.w = 0x7C;
     reg_d0.h[0] &= reg_d2.h[0];
     switch (reg_d0.h[0]) {
@@ -1402,104 +1420,104 @@ next_60:
     case 0x0C: goto block_a3;
     case 0x10: goto block_a4;
     case 0x14: goto block_a5;
-    case 0x18: goto block_objset;
-    case 0x1C: goto block_objset;
-    case 0x20: goto block_objset;
-    case 0x24: goto block_objset;
+    case 0x18: goto draw_at_parent;
+    case 0x1C: goto draw_at_parent;
+    case 0x20: goto draw_at_parent;
+    case 0x24: goto draw_at_parent;
     case 0x28: goto block_a0;
     case 0x2C: goto block_a1;
     case 0x30: goto block_a2;
     case 0x34: goto block_a3;
     case 0x38: goto block_a4;
     case 0x3C: goto block_a5;
-    case 0x40: goto block_objset;
-    case 0x44: goto block_objset;
-    case 0x48: goto block_objset;
-    case 0x4C: goto block_objset;
+    case 0x40: goto draw_at_parent;
+    case 0x44: goto draw_at_parent;
+    case 0x48: goto draw_at_parent;
+    case 0x4C: goto draw_at_parent;
     }
-next_90:
-    reg_a6 += 0x26;
+advance_animation:
+    reg_a6 += sizeof(EnemyAnimationEntity);
     count = reg_d7.h[0] - 1;
     reg_d7.h[0] = count;
-    if (((s64)((s64)(count & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_40;
+    if (((s64)((s64)(count & 0xFFFF) << 0x30) >> 0x30) >= 0) goto visit_animation;
     return;
-block_clr:
-    ENTITY(reg_a6)->flags.h = 0;
-    g_enemy_anim_count[0] -= 1;
-    reg_a6 += 0x26;
+release_animation:
+    ANIMATION_ENTITY(reg_a6)->flags.h = 0;
+    g_enemy_anims.active_count -= 1;
+    reg_a6 += sizeof(EnemyAnimationEntity);
     count = reg_d7.h[0] - 1;
     reg_d7.h[0] = count;
-    if (((s64)((s64)(count & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_40;
+    if (((s64)((s64)(count & 0xFFFF) << 0x30) >> 0x30) >= 0) goto visit_animation;
     return;
 block_a0:
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
     reg_a0 = (u8 *)D_0024F3F0;
-    ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    *(u16 *)(reg_a6 + 0x24) -= 4;
-    if (!(0 > *(s16 *)(reg_a6 + 0x24))) goto block_objset;
-    *(u16 *)(reg_a6 + 0x24) = 0xC;
-    goto block_objset;
+    ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
+    if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0xC;
+    goto draw_at_parent;
 block_a1:
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
     reg_a0 = (u8 *)D_0024F410;
-    ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    *(u16 *)(reg_a6 + 0x24) -= 4;
-    if (!(0 > *(s16 *)(reg_a6 + 0x24))) goto block_objset;
-    *(u16 *)(reg_a6 + 0x24) = 0xC;
-    goto block_objset;
+    ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
+    if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0xC;
+    goto draw_at_parent;
 block_a2:
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
     reg_a0 = (u8 *)D_0024F430;
-    ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    *(u16 *)(reg_a6 + 0x24) -= 4;
-    if (!(0 > *(s16 *)(reg_a6 + 0x24))) goto block_objset;
-    *(u16 *)(reg_a6 + 0x24) = 0x1C;
-    goto block_objset;
+    ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
+    if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0x1C;
+    goto draw_at_parent;
 block_a3:
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
     reg_a0 = (u8 *)D_0024F460;
-    ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    *(u16 *)(reg_a6 + 0x24) -= 4;
-    if (!(0 > *(s16 *)(reg_a6 + 0x24))) goto block_objset;
-    *(u16 *)(reg_a6 + 0x24) = 0xC;
-    goto block_objset;
+    ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
+    if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0xC;
+    goto draw_at_parent;
 block_a4:
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
     reg_a0 = (u8 *)D_0024F480;
-    ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    *(u16 *)(reg_a6 + 0x24) -= 4;
-    if (!(0 > *(s16 *)(reg_a6 + 0x24))) goto block_objset;
-    *(u16 *)(reg_a6 + 0x24) = 0xC;
-    goto block_objset;
+    ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
+    if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0xC;
+    goto draw_at_parent;
 block_a5:
-    reg_d0.h[0] = *(u16 *)(reg_a6 + 0x24);
+    reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->frame_offset.h;
     reg_a0 = (u8 *)D_0024F4A0;
-    ENTITY(reg_a6)->draw.h = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
-    ENTITY(reg_a6)->sprite.h = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-    *(u16 *)(reg_a6 + 0x24) -= 4;
-    if (!(0 > *(s16 *)(reg_a6 + 0x24))) goto block_objset;
-    *(u16 *)(reg_a6 + 0x24) = 0x1C;
-block_objset:
-    reg_tmp.h[1] = ENTITY(reg_a6)->hit_y_plus.h;
-    reg_tmp.h[0] = ENTITY(reg_a6)->hit_y_minus.h;
+    ANIMATION_ENTITY(reg_a6)->draw = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->sprite = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h -= 4;
+    if (!(0 > ANIMATION_ENTITY(reg_a6)->frame_offset.sh)) goto draw_at_parent;
+    ANIMATION_ENTITY(reg_a6)->frame_offset.h = 0x1C;
+draw_at_parent:
+    reg_tmp.h[1] = ANIMATION_ENTITY(reg_a6)->parent[0];
+    reg_tmp.h[0] = ANIMATION_ENTITY(reg_a6)->parent[1];
     reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
     reg_d0.h[1] = *(u16 *)(reg_a0 + 2);
     reg_d0.h[0] = *(u16 *)(reg_a0 + 4);
-    reg_tmp.h[1] = ENTITY(reg_a6)->hit_x_plus.h;
-    reg_tmp.h[0] = ENTITY(reg_a6)->hit_x_minus.h;
+    reg_tmp.h[1] = ANIMATION_ENTITY(reg_a6)->parent_offset_y;
+    reg_tmp.h[0] = ANIMATION_ENTITY(reg_a6)->parent_offset_x;
     reg_d0.w += reg_tmp.w;
-    ENTITY(reg_a6)->y.h = reg_d0.h[1];
-    ENTITY(reg_a6)->x.h = reg_d0.h[0];
-    reg_d0.h[0] = ENTITY(reg_a6)->hp.h;
-    if (!(ENTITY(reg_a6)->flags.b[1] & 1)) goto next_obj10;
+    ANIMATION_ENTITY(reg_a6)->y = reg_d0.h[1];
+    ANIMATION_ENTITY(reg_a6)->x = reg_d0.h[0];
+    reg_d0.h[0] = ANIMATION_ENTITY(reg_a6)->draw_table_offset;
+    if (!(ANIMATION_ENTITY(reg_a6)->flags.b[1] & 1)) goto draw_animation;
     reg_d0.b[0] = *(u8 *)(reg_a0 + 0x1F);
     reg_d0.h[0] <<= 2;
-next_obj10:
+draw_animation:
 #ifdef DDPDOJ_PC
     reg_call_target = pc_enemy_animation_draw(reg_d0.h[0]);
     reg_a0 = (u8 *)reg_call_target;
@@ -1510,26 +1528,26 @@ next_obj10:
     reg_call_target = (Fn)(reg_a0);
 #endif
     reg_call_target();
-    reg_a6 += 0x26;
+    reg_a6 += sizeof(EnemyAnimationEntity);
     count = reg_d7.h[0] - 1;
     reg_d7.h[0] = count;
-    if (((s64)((s64)(count & 0xFFFF) << 0x30) >> 0x30) >= 0) goto loop_40;
+    if (((s64)((s64)(count & 0xFFFF) << 0x30) >> 0x30) >= 0) goto visit_animation;
 }
 
 
 void enemy_anim_restart(void) {
     u32 temp_s0;
 
-    reg_d1.h[1] = ENTITY(reg_a6)->hit_y_plus.h;
-    reg_d1.h[0] = ENTITY(reg_a6)->hit_y_minus.h;
-    reg_d2.h[1] = ENTITY(reg_a6)->hit_x_plus.h;
-    reg_d2.h[0] = ENTITY(reg_a6)->hit_x_minus.h;
-    reg_d3.h[1] = ENTITY(reg_a6)->hp.h;
-    reg_d3.h[0] = ENTITY(reg_a6)->move.h;
-    reg_tmp.h[1] = ENTITY(reg_a6)->misc.h;
-    reg_tmp.h[0] = *(u16 *)(reg_a6 + 0x20);
+    reg_d1.h[1] = ANIMATION_ENTITY(reg_a6)->parent[0];
+    reg_d1.h[0] = ANIMATION_ENTITY(reg_a6)->parent[1];
+    reg_d2.h[1] = ANIMATION_ENTITY(reg_a6)->parent_offset_y;
+    reg_d2.h[0] = ANIMATION_ENTITY(reg_a6)->parent_offset_x;
+    reg_d3.h[1] = ANIMATION_ENTITY(reg_a6)->draw_table_offset;
+    reg_d3.h[0] = ANIMATION_ENTITY(reg_a6)->draw_attributes;
+    reg_tmp.h[1] = ANIMATION_ENTITY(reg_a6)->restart_script[0];
+    reg_tmp.h[0] = ANIMATION_ENTITY(reg_a6)->restart_script[1];
     reg_a2 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
-    if (ENTITY(reg_a6)->flags.b[1] & 2) {
+    if (ANIMATION_ENTITY(reg_a6)->flags.b[1] & 2) {
         temp_s0 = reg_d1.w;
         reg_a0 = reg_a6;
         enemy_anim_init();
@@ -1538,8 +1556,8 @@ void enemy_anim_restart(void) {
         *(u16 *)(reg_a0 + 2) = (u16) (*(u16 *)(reg_a1 + 2));
         *(u16 *)(reg_a0 + 4) = (u16) (*(u16 *)(reg_a1 + 4));
         reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a1);
-        *(u16 *)(reg_a0 + 0x10) = (u16) reg_tmp.h[1];
-        *(u16 *)(reg_a0 + 0x12) = (u16) reg_tmp.h[0];
+        ANIMATION_ENTITY(reg_a0)->parent[0] = reg_tmp.h[1];
+        ANIMATION_ENTITY(reg_a0)->parent[1] = reg_tmp.h[0];
         return;
     }
     reg_a0 = reg_a6;
@@ -1564,17 +1582,16 @@ u8 *g_player_join_saved_a5;
 u8 *g_player_join_saved_a6;
 
 /* .bss (the compiler lays these out in reverse) */
-u8 g_enemy_anims[384];
-
-#ifdef DDPDOJ_PC
-#include "pc_data_alias.h"
-
-PC_DATA_ALIAS(g_enemy_anim_count, g_enemy_anims, 0x17c);
-PC_DATA_ALIAS(g_enemy_anim_count_as_u8_a, g_enemy_anims, 0x17c);
-#endif
+EnemyAnimationPool g_enemy_anims;
 
 #ifdef DDPDOJ_PC
 #include "pc_frame_regions.h"
+
+_Static_assert(sizeof(EnemyAnimationEntity) == 0x26, "enemy animation slot size");
+_Static_assert(offsetof(EnemyAnimationEntity, parent) == 0x10, "enemy animation parent offset");
+_Static_assert(offsetof(EnemyAnimationEntity, restart_script) == 0x1E, "enemy animation script offset");
+_Static_assert(offsetof(EnemyAnimationPool, active_count) == 0x17C, "enemy animation count offset");
+_Static_assert(sizeof(EnemyAnimationPool) == 0x180, "enemy animation savestate region size");
 
 const PcFrameRegion pc_enemy_anim_regions[] = {
     PC_FRAME_REGION(g_enemy_anims),
