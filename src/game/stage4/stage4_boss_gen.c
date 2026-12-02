@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "stage4_boss.h"
@@ -44,14 +45,14 @@ void stage4_gate_first(void) {
 
 s32 sprite_palette_load();
 extern u8 stage4_gate_start_table[];
-extern u8 stage4_gate_start_table_2[];
+extern GroundTwoEntityInit stage4_gate_entities;
 extern u8 stage4_gate_start_table_3[4];
 extern u16 g_scroll_line;
 extern s8 enemy_move_end_requested;
 
 void stage4_gate_start(void) {
 
-    reg_a0 = stage4_gate_start_table_2;
+    reg_a0 = (u8 *)&stage4_gate_entities;
     enemy_init_entities();
     reg_a0 = stage4_gate_start_table_3;
     reg_d0.w = 1;
@@ -1231,13 +1232,13 @@ void stage4_heavy_cannon_casing_first(void) {
 }
 
 s32 rng_next();
-extern u8 stage4_heavy_cannon_casing_start_table[];
+extern GroundSingleEntityInit stage4_heavy_cannon_casing_entities;
 extern u8 stage4_heavy_cannon_casing_start_table_2[];
 
 void stage4_heavy_cannon_casing_start(void) {
     u16 temp_a1;
 
-    reg_a0 = stage4_heavy_cannon_casing_start_table;
+    reg_a0 = (u8 *)&stage4_heavy_cannon_casing_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) *(u16 *)(reg_a5 + 0x16);
     temp_a1 = *(u16 *)(reg_a5 + 0x18);
@@ -1881,11 +1882,11 @@ void stage4_reactor_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 stage4_reactor_start_table[];
+extern GroundSingleEntityInit stage4_reactor_entities;
 extern u8 stage4_reactor_start_table_2[8];
 
 void stage4_reactor_start(void) {
-    reg_a0 = stage4_reactor_start_table;
+    reg_a0 = (u8 *)&stage4_reactor_entities;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     *(u16 *)(reg_a5 + 0x44) = reg_tmp.h[1];
@@ -1946,13 +1947,13 @@ void crane_turret_first(void) {
 
 extern s8 crane_turret_start_table[];
 extern s8 crane_turret_start_table_2[];
-extern s8 crane_turret_start_table_3[];
+extern GroundSingleEntityInit crane_turret_entities;
 extern u16 g_rank_3_16;
 extern u16 g_rank_4_16;
 extern u16 g_stage_x2;
 
 void crane_turret_start(void) {
-    (*(s8 **)&reg_a0) = crane_turret_start_table_3;
+    reg_a0 = (u8 *)&crane_turret_entities;
     enemy_init_entities();
     (*(s8 **)&reg_a0) = crane_turret_start_table_2;
     reg_d0.w = 0xE;
@@ -2242,12 +2243,12 @@ void rail_turret_first(void) {
 }
 
 extern u8 rail_turret_start_table[];
-extern u8 rail_turret_start_table_2[];
+extern GroundTwoEntityInit rail_turret_entities;
 
 void rail_turret_start(void) {
     u16 temp_a0;
 
-    reg_a0 = rail_turret_start_table_2;
+    reg_a0 = (u8 *)&rail_turret_entities;
     enemy_init_entities();
     reg_a0 = rail_turret_start_table;
     reg_d0.w = 0x13;
@@ -2687,10 +2688,10 @@ s32 rng_next_0_to_2();
 s32 rng_next_pair_large_d1();
 extern TachyonSpriteRange tachyon_sprite_ranges[3];
 extern TachyonParticleInitialState tachyon_particle_initial_state;
-extern u16 stage4_tachyon_particle_start_table_2[];
+extern GroundSingleEntityInit stage4_tachyon_particle_entities;
 
 void stage4_tachyon_particle_start(void) {
-    reg_a0 = (u8 *)(stage4_tachyon_particle_start_table_2);
+    reg_a0 = (u8 *)&stage4_tachyon_particle_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(&tachyon_particle_initial_state);
     reg_d0.w = 6;
@@ -2861,11 +2862,11 @@ void heavy_cannon_part2_remove(void) {
 }
 
 
-u8 stage4_gate_start_table_2[64] = {
-    0x00, 0xA0, 0x00, 0xE0, 0x00, 0xEA, 0x00, 0x00, 0x83, 0x1D, 0xB0, 0x20, 0x00, 0x20, 0x00, 0x1C,
-    0x00, 0x16, 0x00, 0x10, 0xFF, 0x7F, 0x00, 0x10, 0x16, 0x00, 0x00, 0x00, 0x00, 0xA0, 0x00, 0xE0,
-    0x00, 0xEC, 0x00, 0x00, 0x82, 0x1D, 0xA0, 0x20, 0x00, 0x20, 0x00, 0x1C, 0x00, 0x0E, 0x00, 0x14,
-    0xFF, 0x7F, 0x00, 0x10, 0x16, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundTwoEntityInit stage4_gate_entities = {
+    {
+        {0xA000, -8192, -5632, 0, 0x1D83, 0x20B0, 0x2000, 0x1C00, 0x1600, 0x1000, 0x7FFF, 0x1000, 0x0016, 0},
+        {0xA000, -8192, -5120, 0, 0x1D82, 0x20A0, 0x2000, 0x1C00, 0x0E00, 0x1400, 0x7FFF, 0x1000, 0x0016, 0},
+    },
 };
 
 struct D002637f0Record stage4_lift_start_value = {
@@ -2945,9 +2946,10 @@ HeavyCannonDefeatFlash heavy_cannon_defeat_flash = {
     {0},
 };
 
-u8 stage4_heavy_cannon_casing_start_table[32] = {
-    0x01, 0xA0, 0x00, 0xF2, 0x00, 0xF6, 0x00, 0x00, 0x9D, 0x1D, 0x50, 0x0E, 0x00, 0x0E, 0x00, 0x0E,
-    0x00, 0x06, 0x00, 0x06, 0x00, 0x04, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage4_heavy_cannon_casing_entities = {
+    {
+        {0xA001, -3584, -2560, 0, 0x1D9D, 0x0E50, 0x0E00, 0x0E00, 0x0600, 0x0600, 0x0400, 0, 0x0010, 0},
+    },
 };
 
 GroundSpriteFrame heavy_cannon_casing_frames[32] = {
@@ -3047,9 +3049,10 @@ SinglePaletteFade wave_cannon_discharge_flash = {
     },
 };
 
-u8 stage4_reactor_start_table[32] = {
-    0x00, 0x80, 0x00, 0xC6, 0x00, 0xDE, 0x00, 0x00, 0x00, 0x00, 0x10, 0x3B, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage4_reactor_entities = {
+    {
+        {0x8000, -14848, -8704, 0, 0, 0x3B10, 0, 0, 0, 0, 0, 0x1000, 0x0012, 0},
+    },
 };
 
 u16 stage4_reactor_table[32] = {
@@ -3068,9 +3071,10 @@ s8 crane_turret_start_table_2[32] = {
     0x16, 0x00, 0x00, 0x03, 0xC0, 0x04, 0xC0, 0x03, 0x10, 0x00, 0x0B, 0x00, 0x1F, 0x1F, 0x00, 0x00,
 };
 
-s8 crane_turret_start_table_3[32] = {
-    0x00, 0xA0, 0x00, 0xE4, 0x00, 0xF5, 0x00, 0x00, 0xFC, 0x18, 0x58, 0x1C, 0x00, 0x14, 0x00, 0x1A,
-    0x00, 0x08, 0x00, 0x08, 0x00, 0x16, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit crane_turret_entities = {
+    {
+        {0xA000, -7168, -2816, 0, 0x18FC, 0x1C58, 0x1400, 0x1A00, 0x0800, 0x0800, 0x1600, 0x1000, 0, 0},
+    },
 };
 
 u8 crane_turret_table[96] = {
@@ -3088,11 +3092,11 @@ u8 rail_turret_start_table[48] = {
     0x00, 0x00, 0x10, 0x10, 0x06, 0x06, 0x06, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-u8 rail_turret_start_table_2[64] = {
-    0x00, 0x80, 0x00, 0xF8, 0x00, 0xDC, 0x00, 0x00, 0x1C, 0x19, 0x20, 0x09, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x0A, 0x00, 0x00, 0x00, 0x00, 0xA0, 0x00, 0xF2,
-    0x00, 0xF7, 0x00, 0x00, 0x14, 0x19, 0x48, 0x0E, 0x00, 0x0C, 0x00, 0x08, 0x00, 0x06, 0x00, 0x08,
-    0x00, 0x1E, 0x00, 0x10, 0x0C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundTwoEntityInit rail_turret_entities = {
+    {
+        {0x8000, -2048, -9216, 0, 0x191C, 0x0920, 0, 0, 0, 0, 0, 0x1000, 0x000A, 0},
+        {0xA000, -3584, -2304, 0, 0x1914, 0x0E48, 0x0C00, 0x0800, 0x0600, 0x0800, 0x1E00, 0x1000, 0x000C, 0},
+    },
 };
 
 u16 rail_turret_table[16] = {
@@ -3110,9 +3114,10 @@ TachyonParticleInitialState tachyon_particle_initial_state __attribute__((aligne
     {0, 0}, {0x0101},
 };
 
-u16 stage4_tachyon_particle_start_table_2[16] = {
-    0x8000, 0xFC00, 0xFD00, 0x0000, 0x0000, 0x0418, 0x0000, 0x0000,
-    0x0000, 0x0000, 0x0000, 0x0000, 0x0015, 0x0000, 0x0000, 0x0000,
+GroundSingleEntityInit stage4_tachyon_particle_entities = {
+    {
+        {0x8000, -1024, -768, 0, 0, 0x0418, 0, 0, 0, 0, 0, 0, 0x0015, 0},
+    },
 };
 
 u8 stage4_heavy_cannon_casing_start_table_2[16] = {

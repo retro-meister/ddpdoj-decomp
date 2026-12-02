@@ -1,10 +1,12 @@
+#include "ground_enemy_data.h"
 /* Tables of the explosion debug enemy. */
 #include "common.h"
 #include "game_address.h"
 
-u16 g_explosion_test_entities[16] = {
-    0x8000, 0xFE00, 0xFE00, 0x0000, 0x00EB, 0x0210, 0x0000, 0x0000,
-    0x0000, 0x0000, 0x0000, 0x1000, 0x0000, 0x0000, 0x0000, 0x0000,
+GroundSingleEntityInit g_explosion_test_entities = {
+    {
+        {0x8000, -512, -512, 0, 0x00EB, 0x0210, 0, 0, 0, 0, 0, 0x1000, 0, 0},
+    },
 };
 
 u16 g_explosion_test_positions[24] = {

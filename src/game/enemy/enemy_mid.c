@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "ground.h"
 #include "bullet_pool.h"
 #include "player_bomb.h"
@@ -2771,14 +2772,14 @@ void shooter_drone_first(void) {
 }
 
 extern u8 shooter_drone_start_table[];
-extern u8 shooter_drone_start_table_2[];
+extern GroundSingleEntityInit shooter_drone_entities;
 extern u8 join_cursor_palette[];
 
 extern void sprite_palette_load(void);
 
 void shooter_drone_start(void)
 {
-    reg_a0 = shooter_drone_start_table_2;
+    reg_a0 = (u8 *)&shooter_drone_entities;
     enemy_init_entities();
 
     reg_a0 = shooter_drone_start_table;
@@ -3338,10 +3339,10 @@ void ground_turret_a_first(void) {
 
 extern u16 ground_turret_a_start_table[];
 extern u16 ground_turret_a_start_table_2[];
-extern u16 ground_turret_a_start_table_3[];
+extern GroundSingleEntityInit ground_turret_a_entities;
 
 void ground_turret_a_start(void) {
-    reg_a0 = (u8 *)(ground_turret_a_start_table_3);
+    reg_a0 = (u8 *)&ground_turret_a_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(ground_turret_a_start_table_2);
     reg_d0.w = 5;
@@ -3534,11 +3535,11 @@ void bee_container_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern s32 bee_container_start_table[];
+extern GroundSingleEntityInit bee_container_entities;
 extern s32 bee_container_start_table_2;
 
 void bee_container_start(void) {
-    reg_a0 = (u8 *)bee_container_start_table;
+    reg_a0 = (u8 *)&bee_container_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(&bee_container_start_table_2);
     reg_d0.w = 2;
@@ -3667,12 +3668,12 @@ void star_container_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u32 star_container_start_table[];
+extern GroundSingleEntityInit star_container_entities;
 extern u32 star_container_start_table_2;
 
 void star_container_start(void)
 {
-    reg_a0 = (u8 *)star_container_start_table;
+    reg_a0 = (u8 *)&star_container_entities;
     enemy_init_entities();
 
     reg_a0 = (u8 *)&star_container_start_table_2;
@@ -3772,10 +3773,10 @@ s32 rng_next_masked();
 s32 rng_next_unsigned();
 extern u16 water_flower_turret_start_table[];
 extern u16 water_flower_turret_start_table_2[];
-extern u16 water_flower_turret_start_table_3[];
+extern GroundSingleEntityInit water_flower_turret_entities;
 
 void water_flower_turret_start(void) {
-    reg_a0 = (u8 *)(water_flower_turret_start_table_3);
+    reg_a0 = (u8 *)&water_flower_turret_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(water_flower_turret_start_table_2);
     reg_d0.w = 0xB;
@@ -4029,10 +4030,10 @@ void ground_turret_b_first(void) {
 }
 
 extern u16 g_direction_sprites_e[];
-extern u16 ground_turret_b_start_table[];
+extern GroundSingleEntityInit ground_turret_b_entities;
 
 void ground_turret_b_start(void) {
-    reg_a0 = (u8 *)(ground_turret_b_start_table);
+    reg_a0 = (u8 *)&ground_turret_b_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(ground_turret_b_initial_state);
     reg_d0.w = 5;
@@ -4226,10 +4227,10 @@ void ground_turret_c_first(void) {
 extern u16 g_direction_sprites_f[];
 extern u16 ground_turret_c_start_table[];
 extern u16 ground_turret_c_start_table_2[];
-extern u16 ground_turret_c_start_table_3[];
+extern GroundSingleEntityInit ground_turret_c_entities;
 
 void ground_turret_c_start(void) {
-    reg_a0 = (u8 *)(ground_turret_c_start_table_3);
+    reg_a0 = (u8 *)&ground_turret_c_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(ground_turret_c_start_table_2);
     reg_d0.w = 5;
@@ -4456,7 +4457,7 @@ void mid_flyer_e_first(void) {
 
 extern s8 mid_flyer_e_start_table[];
 extern s8 mid_flyer_e_start_table_2[];
-extern s8 mid_flyer_e_start_table_3[];
+extern GroundTwoEntityInit mid_flyer_e_entities;
 extern u16 g_enemy_signal_7;
 extern Field16 g_enemy_signal_6;
 extern u16 g_enemy_signal_5;
@@ -4465,7 +4466,7 @@ extern u16 g_enemy_signal_4;
 void mid_flyer_e_start(void) {
     s8 *temp_a1_2;
 
-    (*(s8 **)&reg_a0) = (s8 *)mid_flyer_e_start_table_3;
+    reg_a0 = (u8 *)&mid_flyer_e_entities;
     enemy_init_entities();
     (*(s8 **)&reg_a0) = (s8 *)mid_flyer_e_start_table_2;
     reg_d0.w = 0xC;

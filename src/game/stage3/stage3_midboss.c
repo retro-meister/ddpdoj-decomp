@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "ground.h"
 #include "spare_entities.h"
 #include "black_label.h"
@@ -1234,10 +1235,10 @@ void stage3_midboss_pod_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 stage3_midboss_pod_start_table[];
+extern GroundSingleEntityInit stage3_midboss_pod_entities;
 
 void stage3_midboss_pod_start(void) {
-    reg_a0 = stage3_midboss_pod_start_table;
+    reg_a0 = (u8 *)&stage3_midboss_pod_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) POD(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) POD(reg_a5)->at_start.x;
@@ -1516,9 +1517,10 @@ u8 stage3_midboss_side2_draw_table_2[32] = {
     0x00, 0x00, 0x87, 0x1C, 0x00, 0x00, 0x88, 0x1C, 0x00, 0x00, 0x89, 0x1C, 0x00, 0x00, 0x8A, 0x1C,
 };
 
-u8 stage3_midboss_pod_start_table[32] = {
-    0x01, 0xA0, 0x00, 0xF8, 0x00, 0xFC, 0x00, 0x00, 0xB8, 0x01, 0x20, 0x08, 0x00, 0x04, 0x00, 0x04,
-    0x00, 0x04, 0x00, 0x04, 0x00, 0x04, 0x00, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage3_midboss_pod_entities = {
+    {
+        {0xA001, -2048, -1024, 0, 0x01B8, 0x0820, 0x0400, 0x0400, 0x0400, 0x0400, 0x0400, 0, 0x000A, 0},
+    },
 };
 
 u8 stage3_midboss_pod_table[64] = {

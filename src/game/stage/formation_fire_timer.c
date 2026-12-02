@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "common.h"
 #include "entity.h"
 
@@ -7,12 +8,12 @@ void formation_fire_timer_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern s32 g_formation_fire_timer_entities[];
+extern GroundSingleEntityInit g_formation_fire_timer_entities;
 
 void enemy_init_entities(void);
 
 void formation_fire_timer_setup(void) {
-    reg_a0 = (u8 *)g_formation_fire_timer_entities;
+    reg_a0 = (u8 *)&g_formation_fire_timer_entities;
     enemy_init_entities();
 }
 

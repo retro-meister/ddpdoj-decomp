@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "text_layer.h"
 #include "black_label.h"
 #include "common.h"
@@ -15,7 +16,7 @@ extern u16 stage1_midboss_core_frames[];
 extern u16 stage1_midboss_body_frames[];
 extern u16 stage1_midboss_direction64_offsets_166[];
 extern u16 stage1_midboss_fade_script[];
-extern u16 stage1_midboss_wreck_entities[];
+extern GroundSingleEntityInit stage1_midboss_wreck_entities;
 extern u16 stage1_midboss_wreck_state_init[2];
 
 /* The stage 1 mid-boss: its state block, its body (the first entity) and its eight arms (two entities each). */
@@ -949,7 +950,7 @@ s32 enemy_set_task_state();                            /* extern */
 s32 enemy_init_entities();                            /* extern */
 
 void stage1_midboss_wreck_start(void) {
-    reg_a0 = (u8 *)stage1_midboss_wreck_entities;
+    reg_a0 = (u8 *)&stage1_midboss_wreck_entities;
     enemy_init_entities();
     reg_d0.w = 0;
     reg_a0 = (u8 *) stage1_midboss_wreck_state_init;
@@ -1130,9 +1131,10 @@ u16 stage1_midboss_fade_script[104] = {
     0x0060, 0x001F, 0x0005, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-u16 stage1_midboss_wreck_entities[16] = {
-    0x8000, 0xFC00, 0xFD00, 0x0000, 0x02D3, 0x0418, 0x1B80, 0xFC00,
-    0x0A00, 0x0A00, 0x7FFF, 0x1000, 0x0000, 0x0000, 0x0000, 0x0000,
+GroundSingleEntityInit stage1_midboss_wreck_entities = {
+    {
+        {0x8000, -1024, -768, 0, 0x02D3, 0x0418, 0x1B80, 0xFC00, 0x0A00, 0x0A00, 0x7FFF, 0x1000, 0, 0},
+    },
 };
 
 u16 stage1_midboss_wreck_state_init[2] = {

@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "bullet_preset.h"
 #include "black_label.h"
 #include "common.h"
@@ -106,10 +107,10 @@ void stage1_boss_breakable_bullet_b_first(void) {
     enemy_set_entity_count(1);
 }
 
-extern u8 stage1_boss_breakable_bullet_b_start_table[];
+extern GroundTwoEntityInit stage1_boss_breakable_bullet_b_entities;
 
 void stage1_boss_breakable_bullet_b_start(void) {
-    reg_a0 = stage1_boss_breakable_bullet_b_start_table;
+    reg_a0 = (u8 *)&stage1_boss_breakable_bullet_b_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) BREAKABLE_BULLET_B(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) BREAKABLE_BULLET_B(reg_a5)->at_start.x;
@@ -445,11 +446,11 @@ void stage1_boss_entrance_first(void) {
 s32 enemy_path_start();
 s32 sprite_palette_load();
 extern u8 stage1_boss_entrance_start_table[];
-extern u8 stage1_boss_entrance_start_table_2[];
+extern GroundSingleEntityInit stage1_boss_entrance_entities;
 extern s8 enemy_move_end_requested;
 
 void stage1_boss_entrance_start(void) {
-    reg_a0 = stage1_boss_entrance_start_table_2;
+    reg_a0 = (u8 *)&stage1_boss_entrance_entities;
     enemy_init_entities();
     reg_d0.h[0] = 0x13;
     reg_a0 = stage1_boss_entrance_start_table;
@@ -531,11 +532,11 @@ block_13:
 
 
 
-u8 stage1_boss_breakable_bullet_b_start_table[64] = {
-    0x01, 0x80, 0x00, 0xFC, 0x00, 0xFE, 0x00, 0x00, 0x00, 0x00, 0x10, 0x04, 0x80, 0x00, 0x80, 0x00,
-    0x80, 0x00, 0x80, 0x00, 0xFF, 0x7F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00,
-    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x10, 0x02, 0x00, 0x05, 0x00, 0x05, 0x00, 0x05, 0x00, 0x05,
-    0xFF, 0x7F, 0x00, 0x00, 0x05, 0x1A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundTwoEntityInit stage1_boss_breakable_bullet_b_entities = {
+    {
+        {0x8001, -1024, -512, 0, 0, 0x0410, 0x0080, 0x0080, 0x0080, 0x0080, 0x7FFF, 0, 0, 0},
+        {0x8000, 0, 0x0100, 0, 0, 0x0210, 0x0500, 0x0500, 0x0500, 0x0500, 0x7FFF, 0, 0x1A05, 0},
+    },
 };
 
 s32 stage1_boss_shell_start_table[8] = {
@@ -547,9 +548,10 @@ u32 stage1_boss_shell_table[16] = {
     0x1A530000, 0x1A540000, 0x1A550000, 0x1A560000, 0x1A570000, 0x1A580000, 0x1A590000, 0x1A5A0000,
 };
 
-u8 stage1_boss_entrance_start_table_2[32] = {
-    0x00, 0x80, 0x00, 0xFE, 0x00, 0xFE, 0x00, 0x00, 0x00, 0x00, 0x10, 0x02, 0x80, 0x00, 0x80, 0x00,
-    0x80, 0x00, 0x80, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage1_boss_entrance_entities = {
+    {
+        {0x8000, -512, -512, 0, 0, 0x0210, 0x0080, 0x0080, 0x0080, 0x0080, 8, 0, 0, 0},
+    },
 };
 
 u8 stage1_boss_entrance_table[64] = {

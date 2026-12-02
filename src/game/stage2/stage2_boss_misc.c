@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "bullet_preset.h"
 #include "common.h"
 #include "arcade_gameplay.h"
@@ -79,10 +80,10 @@ void stage2_boss_spread_bullet_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u16 stage2_boss_spread_bullet_start_table[];
+extern GroundSingleEntityInit stage2_boss_spread_bullet_entities;
 
 void stage2_boss_spread_bullet_start(void) {
-    reg_a0 = (u8 *)(stage2_boss_spread_bullet_start_table);
+    reg_a0 = (u8 *)&stage2_boss_spread_bullet_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE2_SHOT(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) STAGE2_SHOT(reg_a5)->at_start.x;
@@ -146,10 +147,10 @@ void stage2_boss_cannon_shell_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 stage2_boss_cannon_shell_start_table[];
+extern GroundSingleEntityInit stage2_boss_cannon_shell_entities;
 
 void stage2_boss_cannon_shell_start(void) {
-    reg_a0 = stage2_boss_cannon_shell_start_table;
+    reg_a0 = (u8 *)&stage2_boss_cannon_shell_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE2_SHOT(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) STAGE2_SHOT(reg_a5)->at_start.x;
@@ -227,10 +228,10 @@ void stage2_boss_dropped_bomb_first(void) {
 }
 
 s32 direction_to_target_player();
-extern u8 stage2_boss_dropped_bomb_start_table[];
+extern GroundSingleEntityInit stage2_boss_dropped_bomb_entities;
 
 void stage2_boss_dropped_bomb_start(void) {
-    reg_a0 = stage2_boss_dropped_bomb_start_table;
+    reg_a0 = (u8 *)&stage2_boss_dropped_bomb_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = STAGE2_SHOT(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = STAGE2_SHOT(reg_a5)->at_start.x;
@@ -319,19 +320,22 @@ s32 stage2_boss_shoulder_bullet_start_table[8] = {
     0xFC008001, 0x0000FE00, 0x041001B8, 0x04000400, 0x02000200, 0x00007FFF, 0x0000001A, 0x00000000,
 };
 
-u16 stage2_boss_spread_bullet_start_table[16] = {
-    0x8001, 0xFE00, 0xFE00, 0x0000, 0x0000, 0x0210, 0x0200, 0x0200,
-    0x0100, 0x0100, 0x7FFF, 0x0000, 0x001A, 0x0000, 0x0000, 0x0000,
+GroundSingleEntityInit stage2_boss_spread_bullet_entities = {
+    {
+        {0x8001, -512, -512, 0, 0, 0x0210, 0x0200, 0x0200, 0x0100, 0x0100, 0x7FFF, 0, 0x001A, 0},
+    },
 };
 
-u8 stage2_boss_cannon_shell_start_table[32] = {
-    0x00, 0x80, 0x00, 0xFC, 0x00, 0xFE, 0x00, 0x00, 0xB8, 0x01, 0x10, 0x04, 0x00, 0x04, 0x00, 0x04,
-    0x00, 0x02, 0x00, 0x02, 0xFF, 0x7F, 0x00, 0x00, 0x1A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage2_boss_cannon_shell_entities = {
+    {
+        {0x8000, -1024, -512, 0, 0x01B8, 0x0410, 0x0400, 0x0400, 0x0200, 0x0200, 0x7FFF, 0, 0x001A, 0},
+    },
 };
 
-u8 stage2_boss_dropped_bomb_start_table[32] = {
-    0x01, 0xA0, 0x00, 0xFC, 0x00, 0xFE, 0x00, 0x00, 0xB8, 0x01, 0x10, 0x04, 0x00, 0x04, 0x00, 0x04,
-    0x00, 0x02, 0x00, 0x02, 0xFF, 0x7F, 0x00, 0x00, 0x1A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage2_boss_dropped_bomb_entities = {
+    {
+        {0xA001, -1024, -512, 0, 0x01B8, 0x0410, 0x0400, 0x0400, 0x0200, 0x0200, 0x7FFF, 0, 0x001A, 0},
+    },
 };
 
 s32 stage2_boss_ripple_start_table[8] = {

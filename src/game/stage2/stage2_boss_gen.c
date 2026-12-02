@@ -91,13 +91,13 @@ void stage2_blooming_base_first(void) {
 
 extern s8 stage2_blooming_base_start_table[];
 extern s8 stage2_blooming_base_start_table_2[];
-extern s8 stage2_blooming_base_start_table_3[];
+extern GroundSingleEntityInit stage2_blooming_base_entities;
 extern u16 g_loop;
 extern u16 g_stage_x2;
 extern s8 enemy_move_end_requested;
 
 void stage2_blooming_base_start(void) {
-    (*(s8 **)&reg_a0) = stage2_blooming_base_start_table_3;
+    reg_a0 = (u8 *)&stage2_blooming_base_entities;
     enemy_init_entities();
     (*(s8 **)&reg_a0) = stage2_blooming_base_start_table_2;
     reg_d0.w = 5;
@@ -264,11 +264,11 @@ void stage2_long_warehouse_first(void) {
 }
 
 extern s8 stage2_long_warehouse_start_table[];
-extern s8 stage2_long_warehouse_start_table_2[];
+extern GroundSingleEntityInit stage2_long_warehouse_entities;
 extern BuildingDamageState stage2_long_warehouse_start_value;
 
 void stage2_long_warehouse_start(void) {
-    (*(s8 **)&reg_a0) = stage2_long_warehouse_start_table_2;
+    reg_a0 = (u8 *)&stage2_long_warehouse_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)&stage2_long_warehouse_start_value;
     reg_d0.w = 1;
@@ -407,11 +407,11 @@ void stage2_square_warehouse_first(void) {
 }
 
 extern s8 stage2_square_warehouse_start_table[];
-extern s8 stage2_square_warehouse_start_table_2[];
+extern GroundSingleEntityInit stage2_square_warehouse_entities;
 extern BuildingDamageState stage2_square_warehouse_start_value;
 
 void stage2_square_warehouse_start(void) {
-    (*(s8 **)&reg_a0) = stage2_square_warehouse_start_table_2;
+    reg_a0 = (u8 *)&stage2_square_warehouse_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)&stage2_square_warehouse_start_value;
     reg_d0.w = 1;
@@ -533,11 +533,11 @@ void stage2_gymnasium_first(void) {
 }
 
 extern s8 stage2_gymnasium_start_table[];
-extern s8 stage2_gymnasium_start_table_2[];
+extern GroundSingleEntityInit stage2_gymnasium_entities;
 extern BuildingDamageState stage2_gymnasium_start_value;
 
 void stage2_gymnasium_start(void) {
-    (*(s8 **)&reg_a0) = stage2_gymnasium_start_table_2;
+    reg_a0 = (u8 *)&stage2_gymnasium_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)&stage2_gymnasium_start_value;
     reg_d0.w = 1;
@@ -666,7 +666,7 @@ void stage2_sliding_gun_first(void) {
 
 extern u16 stage2_sliding_gun_start_table[];
 extern u16 stage2_sliding_gun_start_table_2[];
-extern u16 stage2_sliding_gun_start_table_3[];
+extern GroundSingleEntityInit stage2_sliding_gun_entities;
 typedef struct {
     u16 draw, sprite, hit_extent;
     /* 0x06 */ u16 unused_06;
@@ -677,7 +677,7 @@ extern u16 g_rank_6_16;
 extern u16 g_stage;
 
 void stage2_sliding_gun_start(void) {
-    reg_a0 = (u8 *)(stage2_sliding_gun_start_table_3);
+    reg_a0 = (u8 *)&stage2_sliding_gun_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(stage2_sliding_gun_start_table_2);
     reg_d0.w = 9;
@@ -921,11 +921,11 @@ void stage2_wrecker_gun_first(void) {
 
 extern s8 stage2_wrecker_gun_start_table[];
 extern s8 stage2_wrecker_gun_start_table_2[];
-extern s8 stage2_wrecker_gun_start_table_3[];
+extern GroundSingleEntityInit stage2_wrecker_gun_entities;
 extern u16 g_rank_1_16;
 
 void stage2_wrecker_gun_start(void) {
-    (*(s8 **)&reg_a0) = stage2_wrecker_gun_start_table_3;
+    reg_a0 = (u8 *)&stage2_wrecker_gun_entities;
     enemy_init_entities();
     (*(s8 **)&reg_a0) = stage2_wrecker_gun_start_table_2;
     reg_d0.w = 0xB;
@@ -1405,18 +1405,20 @@ s8 stage2_blooming_base_start_table_2[16] = {
     0x04, 0x00, 0xFF, 0x7E, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-s8 stage2_blooming_base_start_table_3[32] = {
-    0x00, 0xA0, 0x00, 0xF0, 0x00, 0xF5, 0x00, 0x00, 0xA1, 0x1B, 0x58, 0x10, 0x00, 0x0C, 0x00, 0x0C,
-    0x00, 0x0C, 0x00, 0x0C, 0xFF, 0x7F, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage2_blooming_base_entities = {
+    {
+        {0xA000, -4096, -2816, 0, 0x1BA1, 0x1058, 0x0C00, 0x0C00, 0x0C00, 0x0C00, 0x7FFF, 0x1000, 0, 0},
+    },
 };
 
 s8 stage2_long_warehouse_start_table[16] = {
     0x10, 0x0F, 0x11, 0x0E, 0x10, 0x0F, 0x10, 0x0F, 0x10, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-s8 stage2_long_warehouse_start_table_2[32] = {
-    0x00, 0xA0, 0x00, 0xEE, 0x00, 0xF8, 0x00, 0x00, 0xA2, 0x1B, 0x40, 0x12, 0x00, 0x12, 0x00, 0x12,
-    0x00, 0x06, 0x00, 0x06, 0x00, 0x0E, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage2_long_warehouse_entities = {
+    {
+        {0xA000, -4608, -2048, 0, 0x1BA2, 0x1240, 0x1200, 0x1200, 0x0600, 0x0600, 0x0E00, 0x1000, 0, 0},
+    },
 };
 
 u16 stage2_long_warehouse_table[16] = {
@@ -1428,18 +1430,20 @@ s8 stage2_square_warehouse_start_table[16] = {
     0x10, 0x0F, 0x12, 0x0D, 0x10, 0x0F, 0x10, 0x0F, 0x10, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-s8 stage2_square_warehouse_start_table_2[32] = {
-    0x00, 0xA0, 0x00, 0xEC, 0x00, 0xFA, 0x00, 0x00, 0xA5, 0x1B, 0x30, 0x14, 0x00, 0x14, 0x00, 0x14,
-    0x00, 0x06, 0x00, 0x06, 0x00, 0x0E, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage2_square_warehouse_entities = {
+    {
+        {0xA000, -5120, -1536, 0, 0x1BA5, 0x1430, 0x1400, 0x1400, 0x0600, 0x0600, 0x0E00, 0x1000, 0, 0},
+    },
 };
 
 s8 stage2_gymnasium_start_table[16] = {
     0x10, 0x0F, 0x14, 0x0B, 0x10, 0x0F, 0x10, 0x0F, 0x10, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-s8 stage2_gymnasium_start_table_2[32] = {
-    0x00, 0xA0, 0x00, 0xEC, 0x00, 0xF8, 0x00, 0x00, 0xB6, 0x1B, 0x40, 0x14, 0x00, 0x14, 0x00, 0x10,
-    0x00, 0x08, 0x00, 0x08, 0x00, 0x0E, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage2_gymnasium_entities = {
+    {
+        {0xA000, -5120, -2048, 0, 0x1BB6, 0x1440, 0x1400, 0x1000, 0x0800, 0x0800, 0x0E00, 0x1000, 0, 0},
+    },
 };
 
 u16 stage2_sliding_gun_start_table[8] = {
@@ -1451,9 +1455,10 @@ u16 stage2_sliding_gun_start_table_2[16] = {
     0x0016, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 };
 
-u16 stage2_sliding_gun_start_table_3[16] = {
-    0xA000, 0xF800, 0xF800, 0x0000, 0x1BA6, 0x0840, 0x0800, 0x0A00,
-    0x0600, 0x0600, 0x0600, 0x1000, 0x0000, 0x0000, 0x0000, 0x0000,
+GroundSingleEntityInit stage2_sliding_gun_entities = {
+    {
+        {0xA000, -2048, -2048, 0, 0x1BA6, 0x0840, 0x0800, 0x0A00, 0x0600, 0x0600, 0x0600, 0x1000, 0, 0},
+    },
 };
 
 SlidingGunExtensionFrame sliding_gun_extension_frames[16] = {
@@ -1472,9 +1477,10 @@ s8 stage2_wrecker_gun_start_table_2[32] = {
     0x10, 0x10, 0x64, 0x00, 0x18, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-s8 stage2_wrecker_gun_start_table_3[32] = {
-    0x00, 0xA0, 0x00, 0xE6, 0x00, 0xF0, 0x00, 0x00, 0xE7, 0x1B, 0x80, 0x1A, 0x00, 0x14, 0x00, 0x14,
-    0x00, 0x06, 0x00, 0x06, 0x00, 0x06, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage2_wrecker_gun_entities = {
+    {
+        {0xA000, -6656, -4096, 0, 0x1BE7, 0x1A80, 0x1400, 0x1400, 0x0600, 0x0600, 0x0600, 0x1000, 0, 0},
+    },
 };
 
 u16 stage2_wrecker_gun_table[64] = {

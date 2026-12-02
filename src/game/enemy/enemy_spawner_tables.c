@@ -1,7 +1,9 @@
+#include "ground_enemy_data.h"
 /* Tables of the enemy spawner. */
 #include "common.h"
 
-u16 g_enemy_spawner_entities[16] = {
-    0x8000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+GroundSingleEntityInit g_enemy_spawner_entities = {
+    {
+        {0x8000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    },
 };

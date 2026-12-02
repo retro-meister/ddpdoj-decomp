@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "ground.h"
 #include "black_label.h"
 #include "common.h"
@@ -299,7 +300,7 @@ void small_tank_a_first(void) {
 
 extern u16 small_tank_a_palettes[];
 extern u16 small_tank_a_state[];
-extern u16 small_tank_a_entities[];
+extern GroundSingleEntityInit small_tank_a_entities;
 extern u16 small_tank_a_turret_sprites[];
 extern u16 g_rank_1_16;
 extern u16 g_rank_5_16;
@@ -307,7 +308,7 @@ extern u16 g_stage_x2;
 extern s8 enemy_move_end_requested;
 
 void small_tank_a_start(void) {
-    reg_a0 = (u8 *)(small_tank_a_entities);
+    reg_a0 = (u8 *)&small_tank_a_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(small_tank_a_state);
     reg_d0.w = 0xF;
@@ -576,14 +577,14 @@ void small_tank_b_first(void) {
 s32 rng_next_masked();
 extern u16 small_tank_b_palettes[];
 extern u16 small_tank_b_state[];
-extern u16 small_tank_b_entities[];
+extern GroundSingleEntityInit small_tank_b_entities;
 extern u16 small_tank_b_turret_sprites[];
 extern u16 g_scroll_line;
 extern u16 g_rank_2_16;
 extern u16 g_rank_6_16;
 
 void small_tank_b_start(void) {
-    reg_a0 = (u8 *)(small_tank_b_entities);
+    reg_a0 = (u8 *)&small_tank_b_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(small_tank_b_state);
     reg_d0.w = 0xF;
@@ -1577,12 +1578,12 @@ s32 sprite_palette_load();
 extern u16 warning_sign_palette_numbers[];
 extern u16 warning_sign_second_palette_numbers[];
 extern u8 warning_sign_state[];
-extern u8 warning_sign_entities[];
+extern GroundSingleEntityInit warning_sign_entities;
 extern u16 hit_count_flash_palette[32];
 extern u8 warning_sign_start_table[];
 
 void warning_sign_start(void) {
-    reg_a0 = warning_sign_entities;
+    reg_a0 = (u8 *)&warning_sign_entities;
     enemy_init_entities();
     reg_a0 = warning_sign_state;
     reg_d0.w = 5;

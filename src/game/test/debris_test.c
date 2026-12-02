@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "common.h"
 #include "entity.h"
 
@@ -22,11 +23,11 @@ void debris_test_first(void) {
 
 s32 enemy_set_task_state();                            /* extern */
 s32 enemy_init_entities();                            /* extern */
-extern s32 g_debris_test_entities[];
+extern GroundSingleEntityInit g_debris_test_entities;
 extern s32 g_debris_test_state;
 
 void debris_test_setup(void) {
-    reg_a0 = (u8 *)g_debris_test_entities;
+    reg_a0 = (u8 *)&g_debris_test_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)(&g_debris_test_state);
     reg_d0.w = 1;

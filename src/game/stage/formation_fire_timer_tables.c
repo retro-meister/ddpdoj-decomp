@@ -1,7 +1,9 @@
+#include "ground_enemy_data.h"
 /* Tables of the formation fire timer. */
 #include "common.h"
 
-u16 g_formation_fire_timer_entities[16] = {
-    0x8000, 0x0007, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+GroundSingleEntityInit g_formation_fire_timer_entities = {
+    {
+        {0x8000, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    },
 };

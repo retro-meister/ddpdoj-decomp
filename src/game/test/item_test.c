@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "common.h"
 #include "entity.h"
 #include "pickup_effect.h"
@@ -228,11 +229,11 @@ void item_test_count_0(void) {
 
 s32 enemy_set_task_state();                            /* extern */
 s32 enemy_init_entities();                            /* extern */
-extern s32 item_test_begin_table[];
+extern GroundSingleEntityInit item_test_begin_table;
 extern s32 item_test_begin_table_2;
 
 void item_test_begin(void) {
-    reg_a0 = (u8 *)item_test_begin_table;
+    reg_a0 = (u8 *)&item_test_begin_table;
     enemy_init_entities();
     reg_a0 = (u8 *)(&item_test_begin_table_2);
     reg_d0.w = 1;

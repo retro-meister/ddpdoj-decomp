@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "ground.h"
 #include "common.h"
 #include "entity.h"
@@ -24,14 +25,14 @@ void enemy_spawner_first(void) {
 }
 
 s32 enemy_init_entities();
-extern u8 g_enemy_spawner_entities[];
+extern GroundSingleEntityInit g_enemy_spawner_entities;
 
 void enemy_spawner_setup(void) {
     s8 high_byte;
     s8 high_byte2;
     u32 mask;
 
-    reg_a0 = (u8 *)((s8 *)g_enemy_spawner_entities);
+    reg_a0 = (u8 *)&g_enemy_spawner_entities;
     enemy_init_entities();
     reg_tmp.h[1] = ENEMY_STATE(reg_a5)->path[0];
     reg_tmp.h[0] = ENEMY_STATE(reg_a5)->path[1];

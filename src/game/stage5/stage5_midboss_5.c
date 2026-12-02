@@ -458,12 +458,17 @@ extern u8 stage5_midboss5_start_table[];
 extern u8 stage5_midboss5_start_table_2[];
 extern u16 stage5_midboss5_palette_slot_14[32];
 extern u8 stage5_midboss5_start_table_4[];
-extern u8 stage5_midboss5_start_table_5[];
+typedef struct {
+    GroundEntityInit entities[5];
+    /* 0x8C */ u16 unused_8C[2];
+} Stage5Midboss5Formation;
+
+extern Stage5Midboss5Formation stage5_midboss5_entities;
 extern u16 g_enemy_signal_4;
 extern u16 g_enemy_signal_3;
 
 void stage5_midboss5_start(void) {
-    reg_a0 = (u8 *)stage5_midboss5_start_table_5;
+    reg_a0 = (u8 *)&stage5_midboss5_entities;
     enemy_init_entities();
     reg_a0 = (u8 *)stage5_midboss5_start_table_4;
     reg_d0.h[0] = 5;
@@ -1380,13 +1385,13 @@ void stage5_midboss5_small_missile_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 stage5_midboss5_small_missile_start_table[];
+extern GroundSingleEntityInit stage5_midboss5_small_missile_entities;
 extern u8 stage5_midboss5_small_missile_start_table_2[8];
 
 void stage5_midboss5_small_missile_start() {
     u16 temp_a1;
 
-    reg_a0 = stage5_midboss5_small_missile_start_table;
+    reg_a0 = (u8 *)&stage5_midboss5_small_missile_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE5_MIDBOSS5_MISSILE(reg_a5)->at_start.y;
     temp_a1 = STAGE5_MIDBOSS5_MISSILE(reg_a5)->at_start.x;
@@ -1442,13 +1447,13 @@ void stage5_midboss5_small_blast_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 stage5_midboss5_small_blast_start_table[];
+extern GroundSingleEntityInit stage5_midboss5_small_blast_entities;
 extern u8 stage5_midboss5_small_blast_start_table_2[8];
 
 void stage5_midboss5_small_blast_start() {
     u16 temp_a1;
 
-    reg_a0 = stage5_midboss5_small_blast_start_table;
+    reg_a0 = (u8 *)&stage5_midboss5_small_blast_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE5_MIDBOSS5_BLAST(reg_a5)->at_start.y;
     temp_a1 = STAGE5_MIDBOSS5_BLAST(reg_a5)->at_start.x;
@@ -1542,13 +1547,13 @@ void stage5_midboss5_large_missile_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 stage5_midboss5_large_missile_start_table[];
+extern GroundSingleEntityInit stage5_midboss5_large_missile_entities;
 extern u8 stage5_midboss5_large_missile_start_table_2[8];
 
 void stage5_midboss5_large_missile_start() {
     u16 temp_a1;
 
-    reg_a0 = stage5_midboss5_large_missile_start_table;
+    reg_a0 = (u8 *)&stage5_midboss5_large_missile_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE5_MIDBOSS5_MISSILE(reg_a5)->at_start.y;
     temp_a1 = STAGE5_MIDBOSS5_MISSILE(reg_a5)->at_start.x;
@@ -1612,13 +1617,13 @@ void stage5_midboss5_large_blast_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 stage5_midboss5_large_blast_start_table[];
+extern GroundSingleEntityInit stage5_midboss5_large_blast_entities;
 extern u8 stage5_midboss5_large_blast_start_table_2[8];
 
 void stage5_midboss5_large_blast_start() {
     u16 temp_a1;
 
-    reg_a0 = stage5_midboss5_large_blast_start_table;
+    reg_a0 = (u8 *)&stage5_midboss5_large_blast_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE5_MIDBOSS5_BLAST(reg_a5)->at_start.y;
     temp_a1 = STAGE5_MIDBOSS5_BLAST(reg_a5)->at_start.x;
@@ -1714,12 +1719,12 @@ void stage5_midboss5_drone_first(void) {
 }
 
 extern u8 stage5_midboss5_drone_start_table[];
-extern u8 stage5_midboss5_drone_start_table_2[];
+extern GroundSingleEntityInit stage5_midboss5_drone_entities;
 
 void stage5_midboss5_drone_start() {
     u8 temp_a1;
 
-    reg_a0 = stage5_midboss5_drone_start_table_2;
+    reg_a0 = (u8 *)&stage5_midboss5_drone_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE5_MIDBOSS5_DRONE(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) STAGE5_MIDBOSS5_DRONE(reg_a5)->at_start.x;
@@ -1962,12 +1967,12 @@ void stage5_midboss5_spin_drone_first(void) {
 
 s32 direction_to_target_player();
 extern u8 stage5_midboss5_spin_drone_start_table[];
-extern u8 stage5_midboss5_spin_drone_start_table_2[];
+extern GroundSingleEntityInit stage5_midboss5_spin_drone_entities;
 
 void stage5_midboss5_spin_drone_start() {
     u8 temp_a1;
 
-    reg_a0 = stage5_midboss5_spin_drone_start_table_2;
+    reg_a0 = (u8 *)&stage5_midboss5_spin_drone_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) STAGE5_MIDBOSS5_SPIN_DRONE(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) STAGE5_MIDBOSS5_SPIN_DRONE(reg_a5)->at_start.x;
@@ -2089,16 +2094,14 @@ u8 stage5_midboss5_start_table_4[14] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-u8 stage5_midboss5_start_table_5[144] = {
-    0x00, 0x80, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x0B,
-    0x00, 0x0E, 0x00, 0x0E, 0xFF, 0x7F, 0x00, 0x08, 0x12, 0x00, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x12, 0x00, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x12, 0x00, 0x00, 0x00,
-    0x00, 0x80, 0x00, 0x00, 0x08, 0x08, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+Stage5Midboss5Formation stage5_midboss5_entities = {
+    {
+        {0x8000, 0x1001, 0, 0, 0, 0, 0x1000, 0x0B00, 0x0E00, 0x0E00, 0x7FFF, 0x0800, 0x0012, 0},
+        {0x8000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0x8000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0012, 0},
+        {0x8000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0012, 0},
+        {0x8000, 0, 0x0808, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    },
 };
 
 GroundShotOffset stage5_drone_launch_offsets[8] = {
@@ -2134,14 +2137,16 @@ SingleTargetFade stage5_midboss5_defeat_glow = {
     1, {{0, 0x0480, {POINTER_SLOT(3)}, 31, 9}}, 0,
 };
 
-u8 stage5_midboss5_small_missile_start_table[32] = {
-    0x01, 0x80, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x06,
-    0x80, 0x01, 0x80, 0x01, 0xFF, 0x7F, 0x20, 0x0A, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage5_midboss5_small_missile_entities = {
+    {
+        {0x8001, 0x1001, 0, 0, 0, 0, 0x0600, 0x0600, 0x0180, 0x0180, 0x7FFF, 0x0A20, 0x0012, 0},
+    },
 };
 
-u8 stage5_midboss5_small_blast_start_table[32] = {
-    0x01, 0x80, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x04,
-    0x80, 0x02, 0x80, 0x02, 0xFF, 0x7F, 0x00, 0x10, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage5_midboss5_small_blast_entities = {
+    {
+        {0x8001, 0x1001, 0, 0, 0, 0, 0x0400, 0x0400, 0x0280, 0x0280, 0x7FFF, 0x1000, 0x0014, 0},
+    },
 };
 
 u8 stage5_midboss5_small_blast_table[64] = {
@@ -2151,14 +2156,16 @@ u8 stage5_midboss5_small_blast_table[64] = {
     0x00, 0x00, 0xEB, 0x1E, 0x00, 0x00, 0xEC, 0x1E, 0x00, 0x00, 0xED, 0x1E, 0x00, 0x00, 0xEE, 0x1E,
 };
 
-u8 stage5_midboss5_large_missile_start_table[32] = {
-    0x01, 0x80, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x08,
-    0x00, 0x02, 0x00, 0x02, 0xFF, 0x7F, 0x20, 0x08, 0x12, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage5_midboss5_large_missile_entities = {
+    {
+        {0x8001, 0x1001, 0, 0, 0, 0, 0x0800, 0x0800, 0x0200, 0x0200, 0x7FFF, 0x0820, 0x0012, 0},
+    },
 };
 
-u8 stage5_midboss5_large_blast_start_table[32] = {
-    0x00, 0x80, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x04,
-    0x00, 0x04, 0x00, 0x04, 0xFF, 0x7F, 0x00, 0x18, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage5_midboss5_large_blast_entities = {
+    {
+        {0x8000, 0x1001, 0, 0, 0, 0, 0x0400, 0x0400, 0x0400, 0x0400, 0x7FFF, 0x1800, 0x0014, 0},
+    },
 };
 
 u8 stage5_midboss5_large_blast_table[64] = {
@@ -2173,9 +2180,10 @@ u8 stage5_midboss5_drone_start_table[32] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-u8 stage5_midboss5_drone_start_table_2[32] = {
-    0x01, 0xA0, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x02,
-    0x00, 0x02, 0x00, 0x02, 0x00, 0x02, 0x20, 0x20, 0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage5_midboss5_drone_entities = {
+    {
+        {0xA001, 0x1001, 0, 0, 0, 0, 0x0200, 0x0200, 0x0200, 0x0200, 0x0200, 0x2020, 0x0013, 0},
+    },
 };
 
 GroundSpriteFrame stage5_drone_spin_frames[8] = {
@@ -2222,9 +2230,10 @@ u8 stage5_midboss5_spin_drone_start_table[16] = {
     0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x10, 0x08, 0x00,
 };
 
-u8 stage5_midboss5_spin_drone_start_table_2[32] = {
-    0x01, 0xA0, 0x01, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x02,
-    0x00, 0x02, 0x00, 0x02, 0x00, 0x02, 0x00, 0x0C, 0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+GroundSingleEntityInit stage5_midboss5_spin_drone_entities = {
+    {
+        {0xA001, 0x1001, 0, 0, 0, 0, 0x0200, 0x0200, 0x0200, 0x0200, 0x0200, 0x0C00, 0x0013, 0},
+    },
 };
 
 u8 stage5_midboss5_small_missile_start_table_2[8] = { 0x00, 0x00, 0x28, 0x00, 0x00, 0x00, 0x00, 0x00 };
