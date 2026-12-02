@@ -4,9 +4,7 @@
 #include "common.h"
 #include "doll_select.h"
 #include "player_palette.h"
-#ifdef DDPDOJ_PC
 #include "arcade_gameplay.h"
-#endif
 #include "player.h"
 #include "entity.h"
 
@@ -17,7 +15,6 @@ void p1_laser_front_hyper(void);
 void p2_laser_front_hyper(void);
 void laser_front_update(u16 moved_y);
 void laser_muzzle_update(u16 option_y);
-void laser_muzzle_update_strong(u16 option_y);
 void p1_laser_ship_glow_hyper(void);
 void p2_laser_ship_glow_hyper(void);
 void laser_ship_glow_update(void);
@@ -233,7 +230,6 @@ void ship_select_ship_begin(void) {
     g_input_p2_pressed = 0;
 }
 
-void text_layer_print(void);
 s32 ship_palettes_load();
 extern u16 ship_select_ship_confirm_table[];
 extern u16 ship_select_ship_confirm_table_2[];

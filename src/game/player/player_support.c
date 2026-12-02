@@ -11,12 +11,8 @@ void p2_maximum_level_show();
 #endif
 #include "player.h"
 #include "player_tables.h"
-#ifdef DDPDOJ_PC
-#include <stddef.h>
-#define AFTERIMAGE_START(field) ((u8 *)&g_player_afterimages + offsetof(PlayerAfterimageStorage, field))
-#else
-#define AFTERIMAGE_START(field) ((u8 *)g_player_afterimages.field)
-#endif
+#include "layout_check.h"
+#define AFTERIMAGE_START(field) ((u8 *)&g_player_afterimages + LAYOUT_OFFSET(PlayerAfterimageStorage, field))
 #include "entity.h"
 
 extern void (*p1_laser_stop_sounds[2])();

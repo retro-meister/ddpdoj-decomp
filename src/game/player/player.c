@@ -12,14 +12,7 @@
 #include "common.h"
 #include "game_address.h"
 #include "black_label.h"
-#ifdef DDPDOJ_PC
 #include "arcade_gameplay.h"
-#else
-s32 entity_draw_with_players();
-s32 entity_velocity();
-s32 p1_maximum_level_show();
-s32 p2_maximum_level_show();
-#endif
 #ifdef DDPDOJ_PC
 #include "pc_replay_storage.h"
 #endif
@@ -47,7 +40,6 @@ void player_shot_fire_volley_b(void);
 void player_roll_recenter(void);
 void player_draw(void);
 void player_draw_plain(void);
-void player_draw_entering(u16 player_flags);
 
 
 void player_option_delay_clear(void) {
@@ -1157,8 +1149,6 @@ extern u16 g_p1_maximum_anim_delay_reset;
 extern u16 g_p1_maximum_anim_delay;
 
 void player_spawn_power_setup(void) {
-    void p1_maximum_level_show(void);
-    void p2_maximum_level_show(void);
     u8 *sa0;
     u8 *sa1;
     u8 *sa2;
@@ -3070,8 +3060,6 @@ void player_draw_plain(void) {
 void sprite_draw_with_players_keep(void);
 
 void player_draw_entering(u16 player_flags) {
-    void entity_draw_with_players(void);
-
     (void)player_flags;
     if (PLAYER(reg_a6)->flags.b[1] & 4) return;
     if (PLAYER(reg_a6)->input.h != 0) {
