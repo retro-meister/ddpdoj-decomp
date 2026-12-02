@@ -196,6 +196,8 @@ extern s8 g_image_unlock_flags[0x100];
 
 /* The host reports malformed disc assets to the caller of gallery_run_frame. */
 #ifdef DDPDOJ_PC
+#include "game_loop.h"
+
 extern s32 g_cd_io_error;
 #define gallery_read_failed() (g_cd_io_error != 0)
 #define gallery_decode_failed() (g_gallery->assetError != 0)
@@ -289,16 +291,8 @@ s32 glyph_cache_lookup(u16 key);
 void mc_load_icons(void);
 
 /* main.c */
-#ifdef DDPDOJ_PC
-/* The host mounts the disc and binds video and audio before starting Gallery. */
-s32 gallery_boot(void);
-/* Returns 1 while running, 0 on exit, or -1 after an asset error. */
-s32 gallery_run_frame(void);
-void gallery_end_frames(void);
-#else
 void gallery_main(void);
 void gallery_run_loop(void);
-#endif
 void gallery_init_frame_gs(void);
 void gallery_tick_and_render(void);
 s32 gallery_state_exit(void);

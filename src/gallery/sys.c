@@ -36,22 +36,6 @@ s16 g_tex_clut_palette_32[48] = {
     RGB555(31, 31, 31), RGB555(31, 31, 31), RGB555(31, 31, 31), RGB555(31, 31, 31),
 };
 
-#ifdef DDPDOJ_PC
-#include "game_loop.h"
-#else
-static const char g_elf_path_main[0x40] PS2_DATA = "cdrom0:\\SLPS_252.33";
-static const char g_elf_path_don2[0x40] PS2_DATA = "cdrom0:\\DON2.ELF";
-static const char g_elf_path_gallery[0x20] PS2_DATA = "cdrom0:\\GALLERY.ELF";
-#endif
-
-/* 16-color orange-to-gold gradient RGB555 CLUT */
-s16 g_tex_clut_palette_16[16] = {
-    RGB555(10,  6,  5), RGB555(13,  8,  5), RGB555(16,  8,  4), RGB555(19,  8,  2),
-    RGB555(22,  8,  1), RGB555(25,  8,  0), RGB555(28,  9,  0), RGB555(31, 10,  0),
-    RGB555(31, 14,  2), RGB555(31, 18,  3), RGB555(31, 22,  4), RGB555(31, 25,  5),
-    RGB555(31, 26, 11), RGB555(31, 27, 17), RGB555(31, 28, 22), RGB555( 0,  0,  0),
-};
-
 void gallery_reset_slot_states(void)
 {
     gallery_state_1 = 0;
@@ -62,9 +46,9 @@ void gallery_reset_slot_states(void)
     gallery_slot_0_state = 0;
 }
 
+#ifdef DDPDOJ_PC
 void gallery_exit_to_elf(s32 destination)
 {
-#ifdef DDPDOJ_PC
     if (destination == 0) {
         game_request_mode(GAME_MODE_MAIN);
     } else if (destination == 1) {
@@ -72,7 +56,14 @@ void gallery_exit_to_elf(s32 destination)
     } else {
         game_request_mode(GAME_MODE_GALLERY);
     }
+}
 #else
+static const char g_elf_path_main[0x40] PS2_DATA = "cdrom0:\\SLPS_252.33";
+static const char g_elf_path_don2[0x40] PS2_DATA = "cdrom0:\\DON2.ELF";
+static const char g_elf_path_gallery[0x20] PS2_DATA = "cdrom0:\\GALLERY.ELF";
+
+void gallery_exit_to_elf(s32 destination)
+{
     sceSifInitRpc(0);
     sceCdInit(0);
     sceSifExitCmd();
@@ -84,8 +75,16 @@ void gallery_exit_to_elf(s32 destination)
     } else {
         LoadExecPS2(g_elf_path_gallery, 0, 0);
     }
-#endif
 }
+#endif
+
+/* 16-color orange-to-gold gradient RGB555 CLUT */
+s16 g_tex_clut_palette_16[16] = {
+    RGB555(10,  6,  5), RGB555(13,  8,  5), RGB555(16,  8,  4), RGB555(19,  8,  2),
+    RGB555(22,  8,  1), RGB555(25,  8,  0), RGB555(28,  9,  0), RGB555(31, 10,  0),
+    RGB555(31, 14,  2), RGB555(31, 18,  3), RGB555(31, 22,  4), RGB555(31, 25,  5),
+    RGB555(31, 26, 11), RGB555(31, 27, 17), RGB555(31, 28, 22), RGB555( 0,  0,  0),
+};
 
 u32 g_pad_port_bits;
 u8 *g_pad_port_dst;

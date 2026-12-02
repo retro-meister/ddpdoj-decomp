@@ -16,6 +16,12 @@ void game_boot_begin(void);
 bool game_boot_frame(void);
 void game_run_frame(void);
 
+/* The host mounts the disc and binds video and audio before starting Gallery. */
+int gallery_boot(void);
+/* Returns 1 while running, 0 on exit, or -1 after an asset error. */
+int gallery_run_frame(void);
+void gallery_end_frames(void);
+
 /* The game requests a launch during a frame. The host handles it after that frame. */
 void game_request_mode(GameMode mode);
 GameMode game_take_mode_request(void);
