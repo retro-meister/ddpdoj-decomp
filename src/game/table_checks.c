@@ -25,10 +25,6 @@ extern u16 stage_map_palettes[];
 extern u16 stage_maps[];
 extern u16 stage5_boss_horn_shot_offsets[];
 
-extern u16 bullet_move_routines[];
-extern u16 D_0024EBC0[];
-extern u16 D_0024EDB0[];
-extern u16 D_0024EF30[];
 extern u16 debris_random_patterns[];
 extern u16 spark_spans_by_laser_power[];
 extern u16 spark_setup_laser[];
@@ -110,23 +106,6 @@ extern u16 credits_text_32[];
 extern u16 credits_text_33[];
 extern u16 credits_text_24[];
 extern u16 credits_text_30[];
-extern u16 D_0024EBF0[];
-extern u16 D_0024EC00[];
-extern u16 D_0024EC10[];
-extern u16 D_0024EC20[];
-extern u16 D_0024EC30[];
-extern u16 D_0024EC40[];
-extern u16 D_0024EC50[];
-extern u16 D_0024EC60[];
-extern u16 D_0024EC70[];
-extern u16 D_0024EDE0[];
-extern u16 D_0024EDF0[];
-extern u16 D_0024EE00[];
-extern u16 D_0024EE10[];
-extern u16 D_0024EE20[];
-extern u16 D_0024EE30[];
-extern u16 D_0024EE40[];
-extern u16 D_0024EE50[];
 extern u16 debris_pattern_0[];
 extern u16 debris_pattern_1[];
 extern u16 debris_pattern_2[];
@@ -361,7 +340,6 @@ extern u16 name_entry_side_begin_table[32];
 extern u16 name_entry_letter_table[];
 
 #ifdef DEATH_LABEL
-extern u16 death_D_00250B20[];
 extern u16 g_credits_script_at_158[];
 extern u16 g_credits_script_at_163[];
 extern u16 g_credits_script_at_168[];
@@ -693,260 +671,260 @@ void checked_pointers_store(void) {
     }
     STORE_ARCADE_ADDRESS_DIRECT(g_bullet_presets.addresses[36], &g_bullet_presets.presets[36].flags);
 #endif
-    if (((u16 *)bullet_move_routines)[0] != 0x0) {
+    if (g_bullet_move_addresses[0][0] != 0x0) {
         printf("error! bulljmp[0]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(((u16 *)bullet_move_routines), bullet_move_type_00);
-    if (bullet_move_routines[2] != 0x2) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[0], bullet_move_type_00);
+    if (g_bullet_move_addresses[1][0] != 0x2) {
         printf("error! bulljmp[2]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 2, bullet_move_type_01);
-    if (bullet_move_routines[4] != 0x4) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[1], bullet_move_type_01);
+    if (g_bullet_move_addresses[2][0] != 0x4) {
         printf("error! bulljmp[4]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 4, bullet_move_type_02);
-    if (bullet_move_routines[6] != 0x6) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[2], bullet_move_type_02);
+    if (g_bullet_move_addresses[3][0] != 0x6) {
         printf("error! bulljmp[6]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 6, bullet_move_type_03);
-    if (bullet_move_routines[8] != 0x8) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[3], bullet_move_type_03);
+    if (g_bullet_move_addresses[4][0] != 0x8) {
         printf("error! bulljmp[8]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 8, bullet_move_type_04);
-    if (bullet_move_routines[10] != 0xa) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[4], bullet_move_type_04);
+    if (g_bullet_move_addresses[5][0] != 0xa) {
         printf("error! bulljmp[10]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 10, bullet_move_type_05);
-    if (bullet_move_routines[12] != 0xc) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[5], bullet_move_type_05);
+    if (g_bullet_move_addresses[6][0] != 0xc) {
         printf("error! bulljmp[12]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 12, bullet_move_type_06);
-    if (bullet_move_routines[14] != 0xe) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[6], bullet_move_type_06);
+    if (g_bullet_move_addresses[7][0] != 0xe) {
         printf("error! bulljmp[14]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 14, bullet_move_type_07);
-    if (bullet_move_routines[16] != 0x10) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[7], bullet_move_type_07);
+    if (g_bullet_move_addresses[8][0] != 0x10) {
         printf("error! bulljmp[16]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 16, bullet_move_type_08);
-    if (bullet_move_routines[18] != 0x12) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[8], bullet_move_type_08);
+    if (g_bullet_move_addresses[9][0] != 0x12) {
         printf("error! bulljmp[18]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 18, bullet_move_type_09);
-    if (bullet_move_routines[20] != 0x14) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[9], bullet_move_type_09);
+    if (g_bullet_move_addresses[10][0] != 0x14) {
         printf("error! bulljmp[20]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 20, bullet_move_type_10);
-    if (bullet_move_routines[22] != 0x16) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[10], bullet_move_type_10);
+    if (g_bullet_move_addresses[11][0] != 0x16) {
         printf("error! bulljmp[22]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 22, bullet_move_type_11);
-    if (bullet_move_routines[24] != 0x18) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[11], bullet_move_type_11);
+    if (g_bullet_move_addresses[12][0] != 0x18) {
         printf("error! bulljmp[24]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 24, bullet_move_type_12);
-    if (bullet_move_routines[26] != 0x1a) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[12], bullet_move_type_12);
+    if (g_bullet_move_addresses[13][0] != 0x1a) {
         printf("error! bulljmp[26]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 26, bullet_move_type_13);
-    if (bullet_move_routines[28] != 0x1c) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[13], bullet_move_type_13);
+    if (g_bullet_move_addresses[14][0] != 0x1c) {
         printf("error! bulljmp[28]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 28, bullet_move_type_10);
-    if (bullet_move_routines[30] != 0x1e) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[14], bullet_move_type_10);
+    if (g_bullet_move_addresses[15][0] != 0x1e) {
         printf("error! bulljmp[30]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 30, bullet_move_type_10);
-    if (bullet_move_routines[32] != 0x20) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[15], bullet_move_type_10);
+    if (g_bullet_move_addresses[16][0] != 0x20) {
         printf("error! bulljmp[32]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 32, bullet_move_type_16);
-    if (bullet_move_routines[34] != 0x22) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[16], bullet_move_type_16);
+    if (g_bullet_move_addresses[17][0] != 0x22) {
         printf("error! bulljmp[34]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 34, bullet_move_type_17);
-    if (bullet_move_routines[36] != 0x24) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[17], bullet_move_type_17);
+    if (g_bullet_move_addresses[18][0] != 0x24) {
         printf("error! bulljmp[36]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 36, bullet_move_type_18);
-    if (bullet_move_routines[38] != 0x26) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[18], bullet_move_type_18);
+    if (g_bullet_move_addresses[19][0] != 0x26) {
         printf("error! bulljmp[38]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 38, bullet_move_type_19);
-    if (bullet_move_routines[40] != 0x28) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[19], bullet_move_type_19);
+    if (g_bullet_move_addresses[20][0] != 0x28) {
         printf("error! bulljmp[40]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 40, bullet_move_type_20);
-    if (bullet_move_routines[42] != 0x2a) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[20], bullet_move_type_20);
+    if (g_bullet_move_addresses[21][0] != 0x2a) {
         printf("error! bulljmp[42]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 42, bullet_move_type_21);
-    if (bullet_move_routines[44] != 0x2c) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[21], bullet_move_type_21);
+    if (g_bullet_move_addresses[22][0] != 0x2c) {
         printf("error! bulljmp[44]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 44, bullet_move_type_22);
-    if (bullet_move_routines[46] != 0x2e) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[22], bullet_move_type_22);
+    if (g_bullet_move_addresses[23][0] != 0x2e) {
         printf("error! bulljmp[46]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 46, bullet_move_type_23);
-    if (bullet_move_routines[48] != 0x30) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[23], bullet_move_type_23);
+    if (g_bullet_move_addresses[24][0] != 0x30) {
         printf("error! bulljmp[48]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 48, bullet_move_type_24);
-    if (bullet_move_routines[50] != 0x32) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[24], bullet_move_type_24);
+    if (g_bullet_move_addresses[25][0] != 0x32) {
         printf("error! bulljmp[50]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 50, bullet_move_type_25);
-    if (bullet_move_routines[52] != 0x34) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[25], bullet_move_type_25);
+    if (g_bullet_move_addresses[26][0] != 0x34) {
         printf("error! bulljmp[52]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 52, bullet_move_type_26);
-    if (bullet_move_routines[54] != 0x36) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[26], bullet_move_type_26);
+    if (g_bullet_move_addresses[27][0] != 0x36) {
         printf("error! bulljmp[54]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 54, bullet_move_type_27);
-    if (bullet_move_routines[56] != 0x38) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[27], bullet_move_type_27);
+    if (g_bullet_move_addresses[28][0] != 0x38) {
         printf("error! bulljmp[56]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 56, bullet_move_type_28);
-    if (bullet_move_routines[58] != 0x3a) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[28], bullet_move_type_28);
+    if (g_bullet_move_addresses[29][0] != 0x3a) {
         printf("error! bulljmp[58]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 58, bullet_move_type_29);
-    if (bullet_move_routines[60] != 0x3c) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[29], bullet_move_type_29);
+    if (g_bullet_move_addresses[30][0] != 0x3c) {
         printf("error! bulljmp[60]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 60, bullet_move_type_30);
-    if (bullet_move_routines[62] != 0x3e) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[30], bullet_move_type_30);
+    if (g_bullet_move_addresses[31][0] != 0x3e) {
         printf("error! bulljmp[62]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 62, bullet_move_type_31);
-    if (bullet_move_routines[64] != 0x40) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[31], bullet_move_type_31);
+    if (g_bullet_move_addresses[32][0] != 0x40) {
         printf("error! bulljmp[64]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 64, bullet_move_type_32);
-    if (bullet_move_routines[66] != 0x42) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[32], bullet_move_type_32);
+    if (g_bullet_move_addresses[33][0] != 0x42) {
         printf("error! bulljmp[66]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 66, bullet_move_type_33);
-    if (bullet_move_routines[68] != 0x44) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[33], bullet_move_type_33);
+    if (g_bullet_move_addresses[34][0] != 0x44) {
         printf("error! bulljmp[68]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 68, bullet_move_type_34);
-    if (bullet_move_routines[70] != 0x46) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[34], bullet_move_type_34);
+    if (g_bullet_move_addresses[35][0] != 0x46) {
         printf("error! bulljmp[70]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(bullet_move_routines + 70, bullet_move_type_35);
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[35], bullet_move_type_35);
 #ifdef DEATH_LABEL
-    if (death_D_00250B20[0] != 0x48) {
+    if (g_bullet_move_addresses[36][0] != 0x48) {
         printf("error! bulljmp[72]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(death_D_00250B20, bullet_type_24_setup);
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_move_addresses[36], bullet_type_24_setup);
 #endif
-    if (((u16 *)D_0024EBC0)[0] != 0x0) {
+    if (g_bullet_motion.small_frame_lists[0][0] != 0x0) {
         printf("error! bull_n02tbl[0]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(((u16 *)D_0024EBC0), D_0024EBF0);
-    if (D_0024EBC0[2] != 0x2) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.small_frame_lists[0], g_bullet_motion.small_frames[0]);
+    if (g_bullet_motion.small_frame_lists[1][0] != 0x2) {
         printf("error! bull_n02tbl[2]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EBC0 + 2, D_0024EC00);
-    if (D_0024EBC0[4] != 0x4) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.small_frame_lists[1], g_bullet_motion.small_frames[1]);
+    if (g_bullet_motion.small_frame_lists[2][0] != 0x4) {
         printf("error! bull_n02tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EBC0 + 4, D_0024EC10);
-    if (D_0024EBC0[6] != 0x6) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.small_frame_lists[2], g_bullet_motion.small_frames[2]);
+    if (g_bullet_motion.small_frame_lists[3][0] != 0x6) {
         printf("error! bull_n02tbl[6]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EBC0 + 6, D_0024EC20);
-    if (D_0024EBC0[8] != 0x8) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.small_frame_lists[3], g_bullet_motion.small_frames[3]);
+    if (g_bullet_motion.small_frame_lists[4][0] != 0x8) {
         printf("error! bull_n02tbl[8]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EBC0 + 8, D_0024EC30);
-    if (D_0024EBC0[10] != 0xa) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.small_frame_lists[4], g_bullet_motion.small_frames[4]);
+    if (g_bullet_motion.small_frame_lists[5][0] != 0xa) {
         printf("error! bull_n02tbl[10]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EBC0 + 10, D_0024EC40);
-    if (D_0024EBC0[12] != 0xc) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.small_frame_lists[5], g_bullet_motion.small_frames[5]);
+    if (g_bullet_motion.small_frame_lists[6][0] != 0xc) {
         printf("error! bull_n02tbl[12]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EBC0 + 12, D_0024EC50);
-    if (D_0024EBC0[14] != 0xe) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.small_frame_lists[6], g_bullet_motion.small_frames[6]);
+    if (g_bullet_motion.small_frame_lists[7][0] != 0xe) {
         printf("error! bull_n02tbl[14]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EBC0 + 14, D_0024EC60);
-    if (D_0024EBC0[16] != 0x10) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.small_frame_lists[7], g_bullet_motion.small_frames[7]);
+    if (g_bullet_motion.small_frame_lists[8][0] != 0x10) {
         printf("error! bull_n02tbl[16]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EBC0 + 16, D_0024EC70);
-    if (((u16 *)D_0024EDB0)[0] != 0x0) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.small_frame_lists[8], g_bullet_motion.small_frames[8]);
+    if (g_bullet_motion.alternate_frame_lists[0][0] != 0x0) {
         printf("error! bull_n15tbl[0]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(((u16 *)D_0024EDB0), D_0024EDE0);
-    if (D_0024EDB0[2] != 0x2) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.alternate_frame_lists[0], g_bullet_motion.alternate_frames[0]);
+    if (g_bullet_motion.alternate_frame_lists[1][0] != 0x2) {
         printf("error! bull_n15tbl[2]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EDB0 + 2, D_0024EDF0);
-    if (D_0024EDB0[4] != 0x4) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.alternate_frame_lists[1], g_bullet_motion.alternate_frames[1]);
+    if (g_bullet_motion.alternate_frame_lists[2][0] != 0x4) {
         printf("error! bull_n15tbl[4]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EDB0 + 4, D_0024EE00);
-    if (D_0024EDB0[6] != 0x6) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.alternate_frame_lists[2], g_bullet_motion.alternate_frames[2]);
+    if (g_bullet_motion.alternate_frame_lists[3][0] != 0x6) {
         printf("error! bull_n15tbl[6]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EDB0 + 6, D_0024EE10);
-    if (D_0024EDB0[8] != 0x8) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.alternate_frame_lists[3], g_bullet_motion.alternate_frames[3]);
+    if (g_bullet_motion.alternate_frame_lists[4][0] != 0x8) {
         printf("error! bull_n15tbl[8]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EDB0 + 8, D_0024EE20);
-    if (D_0024EDB0[10] != 0xa) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.alternate_frame_lists[4], g_bullet_motion.alternate_frames[4]);
+    if (g_bullet_motion.alternate_frame_lists[5][0] != 0xa) {
         printf("error! bull_n15tbl[10]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EDB0 + 10, D_0024EE30);
-    if (D_0024EDB0[12] != 0xc) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.alternate_frame_lists[5], g_bullet_motion.alternate_frames[5]);
+    if (g_bullet_motion.alternate_frame_lists[6][0] != 0xc) {
         printf("error! bull_n15tbl[12]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EDB0 + 12, D_0024EE40);
-    if (D_0024EDB0[14] != 0xe) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.alternate_frame_lists[6], g_bullet_motion.alternate_frames[6]);
+    if (g_bullet_motion.alternate_frame_lists[7][0] != 0xe) {
         printf("error! bull_n15tbl[14]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EDB0 + 14, D_0024EE50);
-    if (D_0024EDB0[16] != 0x10) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.alternate_frame_lists[7], g_bullet_motion.alternate_frames[7]);
+    if (g_bullet_motion.alternate_frame_lists[8][0] != 0x10) {
         printf("error! bull_n15tbl[16]\n");
     }
-    STORE_ARCADE_ADDRESS_DIRECT(D_0024EDB0 + 16, D_0024EDE0);
-    if (D_0024EF30[192] != 0x0) {
+    STORE_ARCADE_ADDRESS_DIRECT(g_bullet_motion.alternate_frame_lists[8], g_bullet_motion.alternate_frames[0]);
+    if (g_bullet_motion.velocity_octants[0].routine[0] != 0x0) {
         printf("error! bull_spdjmp[0]\n");
     }
-    STORE_POINTER_DIRECT(D_0024EF30 + 192, velocity_octant_keep);
-    if (D_0024EF30[196] != 0x4) {
+    STORE_POINTER_DIRECT(g_bullet_motion.velocity_octants[0].routine, velocity_octant_keep);
+    if (g_bullet_motion.velocity_octants[1].routine[0] != 0x4) {
         printf("error! bull_spdjmp[4]\n");
     }
-    STORE_POINTER_DIRECT(D_0024EF30 + 196, velocity_octant_swap);
-    if (D_0024EF30[200] != 0x8) {
+    STORE_POINTER_DIRECT(g_bullet_motion.velocity_octants[1].routine, velocity_octant_swap);
+    if (g_bullet_motion.velocity_octants[2].routine[0] != 0x8) {
         printf("error! bull_spdjmp[8]\n");
     }
-    STORE_POINTER_DIRECT(D_0024EF30 + 200, velocity_octant_swap_negate_y);
-    if (D_0024EF30[204] != 0xc) {
+    STORE_POINTER_DIRECT(g_bullet_motion.velocity_octants[2].routine, velocity_octant_swap_negate_y);
+    if (g_bullet_motion.velocity_octants[3].routine[0] != 0xc) {
         printf("error! bull_spdjmp[12]\n");
     }
-    STORE_POINTER_DIRECT(D_0024EF30 + 204, velocity_octant_negate_y);
-    if (D_0024EF30[208] != 0x10) {
+    STORE_POINTER_DIRECT(g_bullet_motion.velocity_octants[3].routine, velocity_octant_negate_y);
+    if (g_bullet_motion.velocity_octants[4].routine[0] != 0x10) {
         printf("error! bull_spdjmp[16]\n");
     }
-    STORE_POINTER_DIRECT(D_0024EF30 + 208, velocity_octant_negate_both);
-    if (D_0024EF30[212] != 0x14) {
+    STORE_POINTER_DIRECT(g_bullet_motion.velocity_octants[4].routine, velocity_octant_negate_both);
+    if (g_bullet_motion.velocity_octants[5].routine[0] != 0x14) {
         printf("error! bull_spdjmp[20]\n");
     }
-    STORE_POINTER_DIRECT(D_0024EF30 + 212, velocity_octant_swap_negate_both);
-    if (D_0024EF30[216] != 0x18) {
+    STORE_POINTER_DIRECT(g_bullet_motion.velocity_octants[5].routine, velocity_octant_swap_negate_both);
+    if (g_bullet_motion.velocity_octants[6].routine[0] != 0x18) {
         printf("error! bull_spdjmp[24]\n");
     }
-    STORE_POINTER_DIRECT(D_0024EF30 + 216, velocity_octant_negate_y_swap);
-    if (D_0024EF30[220] != 0x1c) {
+    STORE_POINTER_DIRECT(g_bullet_motion.velocity_octants[6].routine, velocity_octant_negate_y_swap);
+    if (g_bullet_motion.velocity_octants[7].routine[0] != 0x1c) {
         printf("error! bull_spdjmp[28]\n");
     }
-    STORE_POINTER_DIRECT(D_0024EF30 + 220, velocity_octant_negate_x);
+    STORE_POINTER_DIRECT(g_bullet_motion.velocity_octants[7].routine, velocity_octant_negate_x);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[0].frames, 0, "exp_tbl", &explosion_script_00);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[0].timings, 2, "exp_tbl", explosion_timings_00);
     CHECK_EXPLOSION_ADDRESS(explosion_scripts[1].frames, 4, "exp_tbl", &explosion_script_02);

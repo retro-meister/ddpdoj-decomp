@@ -20,7 +20,6 @@ void bullet_look_set_small_by_dir(void);
 
 
 s32 bullets_cancel_update();
-extern s16 D_0024F330[];
 extern u8 *bullets_update_state;
 extern u16 g_sprite_bullets2_used;
 extern u16 g_sprite_bullets_used;
@@ -79,15 +78,13 @@ void bullets_update(void) {
     if (g_slowdown_setting != 0) {
         reg_tmp.h[0] = (s16) g_sprite_bullets2_used + (s16) g_sprite_bullets_used;
         reg_tmp.h[0] /= 0xC;
-        if ((g_boss_present_b1 & 2) && (g_loop != 0) && (reg_tmp.h[0] > D_0024F330[g_stage])) {
+        if ((g_boss_present_b1 & 2) && (g_loop != 0) && (reg_tmp.h[0] > g_boss_bullet_slowdown_thresholds[g_stage])) {
             g_slowdown_timer = 2;
         }
     }
 #endif
 }
 
-extern u8 bullet_move_routines[];
-extern u8 D_0024EE90[];
 void pickup_spawn_here();
 #ifdef DEATH_LABEL
 void bullet_cancel_to_pickup();
@@ -98,7 +95,6 @@ void bullet_spawn256();
 void spawn_request_add();
 void direction256_to_entity();
 void bullet_target_player_get();
-extern u8 D_0024F0F0[];
 extern u32 g_bullet_spawn_saved_d7;
 extern u16 g_frame_mod2;
 extern u16 g_boss_present_as_u16;
@@ -383,7 +379,7 @@ L_not_plain:
     *(u16 *)(reg_a6 + 0x20) = reg_d3.h[0];
     reg_d0.w = 0x3F;
     reg_d0.h[0] &= ENTITY(reg_a6)->flags.h;
-    reg_a0 = bullet_move_routines;
+    reg_a0 = (u8 *)g_bullet_move_addresses;
 #ifdef DDPDOJ_BONUS_FEATURES
     if (black_label_ring_frames(reg_d0.h[0])) reg_d0.h[0] = 0x1B;
 #endif
@@ -451,7 +447,7 @@ L_0012A4B0:
 L_0012A5DC:
     reg_d0.w = 0x3F;
     reg_d0.h[0] &= ENTITY(reg_a6)->flags.h;
-    reg_a0 = bullet_move_routines;
+    reg_a0 = (u8 *)g_bullet_move_addresses;
 #ifdef DDPDOJ_BONUS_FEATURES
     if (black_label_ring_frames(reg_d0.h[0])) reg_d0.h[0] = 0x1B;
 #endif
@@ -1374,7 +1370,7 @@ block_202:
                                         reg_d1.w = 0;
                                         reg_d0.b[0] = ENTITY(reg_a6)->move.b.speed;
                                         reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
-                                        reg_d3.h[0] = *(u16 *)(D_0024F0F0 + (reg_d1.h[0] * 2));
+                                        reg_d3.h[0] = g_bullet_quadrant_offsets[reg_d1.h[0]];
                                         vector = (DirectionVector *)((u8 *)quadrant_velocity + reg_d3.h[0] * 2);
                                         reg_d2.w = reg_d0.h[0] * vector->y;
                                         reg_d3.w = reg_d0.h[0] * vector->x;
@@ -1679,7 +1675,7 @@ block_262:
                                 if ((s32) reg_tmp.b[0] <= 0) {
                                     *(u8 *)(reg_a6 + 0x2F) = (u8) *(u16 *)(reg_a6 + 0x2E);
                                     reg_d0.h[0] = *(u16 *)(reg_a6 + 0x2C);
-                                    reg_a0 = D_0024EE90;
+                                    reg_a0 = (u8 *)g_bullet_motion.cycling_frames;
                                     reg_a0 += reg_d0.h[0];
                                     ENTITY(reg_a6)->draw.h = *(u16 *)(reg_a0 + 0);
                                     ENTITY(reg_a6)->sprite.h = *(u16 *)(reg_a0 + 2);
@@ -1907,11 +1903,10 @@ void bullet_look_set_tall(void) {
     bullet_frame_from_dir();
 }
 
-extern u16 D_0024EEB0[];
 
 void bullet_frame_from_dir(void) {
     reg_d1.b[0] = ENTITY(reg_a6)->move.b.dir;
-    reg_a1 = (u8 *)(D_0024EEB0);
+    reg_a1 = (u8 *)g_bullet_motion.direction_frame_offsets;
     reg_d1.h[0] = (u16) reg_d1.b[0];
     reg_d1.h[0] += 4;
     reg_d1.h[0] >>= 2;
@@ -1995,7 +1990,7 @@ void velocity_octant_negate_x(void) {
 void bullet_velocity_from_dir256(void) {
     s32 offset;
 
-    reg_d3.h[0] = *(u16 *)(D_0024F0F0 + reg_d1.h[0] * 2);
+    reg_d3.h[0] = g_bullet_quadrant_offsets[reg_d1.h[0]];
     offset = reg_d3.h[0] * 2;
     reg_d2.w = reg_d0.h[0] * ((DirectionVector *)((u8 *)quadrant_velocity + offset))->y;
     reg_d3.w = reg_d0.h[0] * QUADRANT_VELOCITY_X(offset);
@@ -2101,12 +2096,11 @@ void bullet_move_and_emit(void) {
     bullet_sprite_emit();
 }
 
-extern u8 D_0024EF30[];
 
 void bullet_move_type_00(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
     reg_tmp.w = 0x140;
@@ -2125,7 +2119,7 @@ void bullet_move_type_00(void) {
 void bullet_move_type_01(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
     reg_tmp.w = 0x146;
@@ -2141,15 +2135,14 @@ void bullet_move_type_01(void) {
     *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
 }
 
-extern u8 D_0024EBC0[];
 
 void bullet_move_type_02(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
-    reg_a0 = D_0024EBC0;
+    reg_a0 = (u8 *)g_bullet_motion.small_frame_lists;
     reg_tmp.w = 0xC000C;
     ENTITY(reg_a6)->hit_x_minus.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
@@ -2209,12 +2202,11 @@ void bullet_move_type_06(void) {
     *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
 }
 
-extern u8 D_0024ED80[];
 
 void bullet_move_type_07(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
     reg_tmp.w = 3;
@@ -2224,14 +2216,14 @@ void bullet_move_type_07(void) {
     reg_tmp.w = 7;
     *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
     *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
-    reg_a0 = D_0024ED80;
+    reg_a0 = (u8 *)g_bullet_motion.tall_directions;
     bullet_look_set_tall();
 }
 
 void bullet_move_and_emit_small(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
@@ -2325,10 +2317,10 @@ void bullet_move_type_13(void) {
 void bullet_move_type_16(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
-    reg_a0 = D_0024EBC0;
+    reg_a0 = (u8 *)g_bullet_motion.small_frame_lists;
     reg_tmp.w = 0xC000C;
     ENTITY(reg_a6)->hit_x_minus.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
@@ -2344,10 +2336,10 @@ void bullet_move_type_16(void) {
 void bullet_move_type_17(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
-    reg_a0 = D_0024EBC0;
+    reg_a0 = (u8 *)g_bullet_motion.small_frame_lists;
     reg_tmp.w = 0xC000C;
     ENTITY(reg_a6)->hit_x_minus.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
@@ -2364,10 +2356,10 @@ void bullet_move_type_17(void) {
 void bullet_move_type_18(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
-    reg_a0 = D_0024EBC0;
+    reg_a0 = (u8 *)g_bullet_motion.small_frame_lists;
     reg_tmp.w = 0xC000C;
     ENTITY(reg_a6)->hit_x_minus.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
@@ -2403,7 +2395,7 @@ void bullet_move_type_19(void) {
 void bullet_move_type_20(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
     reg_tmp.w = 0x1AE;
@@ -2419,15 +2411,14 @@ void bullet_move_type_20(void) {
     *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
 }
 
-extern u8 D_0024EDB0[];
 
 void bullet_move_type_21(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
-    reg_a0 = D_0024EDB0;
+    reg_a0 = (u8 *)g_bullet_motion.alternate_frame_lists;
     reg_tmp.w = 0xC000C;
     ENTITY(reg_a6)->hit_x_minus.h = (u16) reg_tmp.h[1];
     ENTITY(reg_a6)->hp.h = (u16) reg_tmp.h[0];
@@ -2506,12 +2497,11 @@ void bullet_move_type_25(void) {
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
 }
 
-extern u8 D_0024EE60[];
 
 void bullet_move_type_26(void) {
     reg_d1.w = 0;
     reg_d1.h[0] = D_00299762[0];
-    reg_a1 = D_0024EF30;
+    reg_a1 = (u8 *)g_bullet_motion.direction_steps;
     bullet_move_and_emit();
     ENTITY(reg_a6)->attr.sb.palette = 0x1A;
     reg_tmp.w = 3;
@@ -2521,7 +2511,7 @@ void bullet_move_type_26(void) {
     reg_tmp.w = 0x1A;
     *(u16 *)(reg_a6 + 0x22) = (u16) reg_tmp.h[1];
     *(u16 *)(reg_a6 + 0x24) = (u16) reg_tmp.h[0];
-    reg_a0 = D_0024EE60;
+    reg_a0 = (u8 *)g_bullet_motion.small_directions;
     bullet_look_set_small();
 }
 
@@ -2687,7 +2677,6 @@ void bullet_move_type_35(void) {
     ENTITY(reg_a6)->move.sb.speed = 0;
 }
 
-extern u16 D_0024EC80[];
 
 void bullet_look_set_small_by_dir(void) {
     ENTITY(reg_a6)->flags.b[1] &= 0xFE;
@@ -2696,7 +2685,7 @@ void bullet_look_set_small_by_dir(void) {
     ENTITY(reg_a6)->offset_x.h = (u16) reg_tmp.h[0];
     ENTITY(reg_a6)->look.sh = 0x210;
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.dir;
-    reg_a1 = (u8 *)(D_0024EC80);
+    reg_a1 = (u8 *)g_bullet_motion.direction_selections;
     reg_d0.b[0] += 4;
     reg_d0.h[0] &= 0xF8;
     reg_d1.h[0] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a1 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a1;

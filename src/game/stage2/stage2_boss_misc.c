@@ -1,3 +1,4 @@
+#include "bullet_preset.h"
 #include "common.h"
 #include "arcade_gameplay.h"
 #include "entity.h"
@@ -78,9 +79,6 @@ void stage2_boss_spread_bullet_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u16 D_0024EBC0[];
-extern u16 D_0024EC80[];
-extern u16 D_0024EEF0[];
 extern u16 stage2_boss_spread_bullet_start_table[];
 
 void stage2_boss_spread_bullet_start(void) {
@@ -91,17 +89,17 @@ void stage2_boss_spread_bullet_start(void) {
     ENTITY(reg_a6)->move.h = (u16) STAGE2_SHOT(reg_a5)->at_start.move;
     reg_d1.w = 0;
     reg_d1.b[0] = (u8) ENTITY(reg_a6)->move.h;
-    reg_a0 = (u8 *)(D_0024EEF0);
+    reg_a0 = (u8 *)g_bullet_motion.direction_flip;
     reg_d1.b[0] += 2;
     reg_d1.b[0] = (u8) ((s8) reg_d1.b[0] >> 2);
     reg_d1.h[0] &= 0x3E;
     reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
     ENTITY(reg_a6)->attr.b.flip = (u8) reg_d0.b[0];
-    reg_a0 = (u8 *)(D_0024EC80);
+    reg_a0 = (u8 *)g_bullet_motion.direction_selections;
     reg_d1.h[0] += reg_d1.h[0];
     reg_d1.h[0] += reg_d1.h[0];
     reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-    reg_a0 = (u8 *)(((u16 *)D_0024EBC0));
+    reg_a0 = (u8 *)g_bullet_motion.small_frame_lists;
     STAGE2_SHOT(reg_a5)->now.frame_list[0] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
     STAGE2_SHOT(reg_a5)->now.frame_list[1] = ((reg_d0.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d0.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
     STAGE2_SHOT(reg_a5)->now.frame_timer.both = 2;

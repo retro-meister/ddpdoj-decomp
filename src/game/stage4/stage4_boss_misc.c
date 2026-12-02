@@ -1,3 +1,4 @@
+#include "bullet_preset.h"
 #include "common.h"
 #include "black_label.h"
 #include "entity.h"
@@ -35,9 +36,6 @@ s32 breakable_bullet_check();
 s32 entity_velocity();
 s32 direction_to_target_player();
 s32 entity_check_bounds();
-extern u8 D_0024EBC0[];
-extern u16 D_0024EC80[];
-extern u16 D_0024EEF0[];
 extern u8 g_no_enemy_bullets;
 extern u16 g_enemy_signal_5;
 
@@ -98,16 +96,16 @@ block_8:
             }
             reg_d1.w = 0;
             reg_d1.b[0] = STAGE4_MISSILE(reg_a5)->now.direction;
-            reg_a0 = (u8 *)((u8 *)D_0024EEF0);
+            reg_a0 = (u8 *)g_bullet_motion.direction_flip;
             reg_d1.b[0] += 1;
             reg_d1.h[0] &= 0x3E;
             reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
             ENTITY(reg_a6)->attr.b.flip = (u8) reg_d0.b[0];
-            reg_a0 = (u8 *)((u8 *)D_0024EC80);
+            reg_a0 = (u8 *)g_bullet_motion.direction_selections;
             reg_d1.h[0] += reg_d1.h[0];
             reg_d1.h[0] += reg_d1.h[0];
             reg_d0.h[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
-            reg_a0 = (u8 *)D_0024EBC0;
+            reg_a0 = (u8 *)g_bullet_motion.small_frame_lists;
             reg_tmp.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
             reg_tmp.h[0] = (((reg_d0.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((reg_d0.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
             reg_a0 = ARCADE_ADDRESS_DECODE(u8 *, reg_tmp.w);
