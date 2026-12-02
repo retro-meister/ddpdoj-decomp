@@ -216,6 +216,16 @@ void bg_layer_cell_address(void) {
 }
 
 
+static inline int deferred_text_queue_full(const u8 *cursor)
+{
+#ifdef DDPDOJ_PC
+    return cursor == (const u8 *)(g_deferred_text + DEFERRED_TEXT_CELLS * 2);
+#else
+    (void)cursor;
+    return 0;
+#endif
+}
+
 void deferred_text_put(void) {
     u8 *a0;
     u32 d0;
@@ -246,11 +256,7 @@ next_row:
     reg_d6.h[0] = reg_d1.h[0];
     reg_d7.h[0] = reg_d3.h[0];
 next_cell:
-#ifdef DDPDOJ_PC
-    if (reg_a0 == (u8 *)(g_deferred_text + DEFERRED_TEXT_CELLS * 2)) {
-        goto finish_queue;
-    }
-#endif
+    if (deferred_text_queue_full(reg_a0)) goto finish_queue;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
     *(u32 *)reg_a0 = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
     reg_d5.h[0] = reg_d6.h[0];
@@ -269,9 +275,7 @@ next_cell:
     t = reg_d2.h[0] - 1;
     reg_d2.h[0] = t;
     if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto next_row;
-#ifdef DDPDOJ_PC
 finish_queue:
-#endif
     *(u32 *)reg_a0 = -1;
     g_deferred_text_next[0] = ARCADE_ADDRESS_ENCODE(reg_a0);
 queue_full:
@@ -324,11 +328,7 @@ next_row:
     reg_d6.h[0] = reg_d1.h[0];
     reg_d7.h[0] = reg_d3.h[0];
 next_cell:
-#ifdef DDPDOJ_PC
-    if (reg_a0 == (u8 *)(g_deferred_text + DEFERRED_TEXT_CELLS * 2)) {
-        goto finish_queue;
-    }
-#endif
+    if (deferred_text_queue_full(reg_a0)) goto finish_queue;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
     *(u32 *)reg_a0 = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
     reg_d5.h[0] = reg_d6.h[0];
@@ -348,9 +348,7 @@ next_cell:
     t = reg_d2.h[0] - 1;
     reg_d2.h[0] = t;
     if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto next_row;
-#ifdef DDPDOJ_PC
 finish_queue:
-#endif
     *(u32 *)reg_a0 = -1;
     g_deferred_text_next[0] = ARCADE_ADDRESS_ENCODE(reg_a0);
 queue_full:
@@ -397,11 +395,7 @@ next_row:
     reg_d6.h[0] = reg_d1.h[0];
     reg_d7.h[0] = reg_d3.h[0];
 next_cell:
-#ifdef DDPDOJ_PC
-    if (reg_a0 == (u8 *)(g_deferred_text + DEFERRED_TEXT_CELLS * 2)) {
-        goto finish_queue;
-    }
-#endif
+    if (deferred_text_queue_full(reg_a0)) goto finish_queue;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
     *(u32 *)reg_a0 = ARCADE_ADDRESS_ENCODE(g_text_layer.bytes);
     reg_d5.h[0] = reg_d6.h[0];
@@ -419,9 +413,7 @@ next_cell:
     t = reg_d2.h[0] - 1;
     reg_d2.h[0] = t;
     if (((s64) ((s64) (t & 0xFFFF) << 0x30) >> 0x30) >= 0) goto next_row;
-#ifdef DDPDOJ_PC
 finish_queue:
-#endif
     *(u32 *)reg_a0 = -1;
     g_deferred_text_next[0] = ARCADE_ADDRESS_ENCODE(reg_a0);
 queue_full:
