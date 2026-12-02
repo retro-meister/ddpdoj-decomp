@@ -89,8 +89,8 @@ void credits_roll_begin(void)
 
 #ifndef DEATH_LABEL
 s32 sprite_draw_keep();
-extern u8 g_credits_large_font[];
-extern u8 g_credits_small_font[];
+extern u32 g_credits_large_font[96];
+extern u32 g_credits_small_font[96];
 
 void credits_roll_update(void) {
     u32 tmp;

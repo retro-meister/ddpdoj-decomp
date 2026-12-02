@@ -4,6 +4,11 @@
 #include "common.h"
 
 typedef struct {
+    char text[31];
+    u8 terminator;
+} TestSettingLabel;
+
+typedef struct {
     /* 0x00 */ s8 unused_00;
     s8 allow_continue, demo_sound, chute_type;
 } CabinetDefaults;
