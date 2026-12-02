@@ -83,7 +83,6 @@ void stage4_boss_fire_basic(void);
 void stage4_boss_fire_right_spinner(void);
 void stage4_boss_fire_left_spinner(void);
 void stage4_boss_fire_both_spinners(void);
-void stage4_boss_fire_center_hatch();
 void stage4_boss_fire_right_pod(void);
 void stage4_boss_fire_left_pod(void);
 void stage4_boss_fire_cutter_bay();
@@ -1119,22 +1118,12 @@ s32 spawn_request_add();
 extern u8 stage4_boss_fire_center_hatch_table[];
 extern u8 stage4_boss_fire_center_hatch_table_2[];
 
-#ifdef DDPDOJ_PC
-void stage4_boss_fire_center_hatch(void)
-#else
-void stage4_boss_fire_center_hatch(arg1)
-    u8 arg1;
-#endif
-{
+void stage4_boss_fire_center_hatch(void) {
     u16 temp_a0;
     u16 temp_a0_3;
     u32 temp_a0_2;
     u32 temp_a0_4;
-    u8 var_a1;
 
-#ifndef DDPDOJ_PC
-    var_a1 = arg1;
-#endif
     reg_tmp.b[0] = CENTER_HATCH(reg_a4)->shot.t.count;
     CENTER_HATCH(reg_a4)->shot.t.count -= 1;
     if ((s32) reg_tmp.b[0] <= 0) {

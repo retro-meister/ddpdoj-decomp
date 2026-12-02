@@ -16,7 +16,7 @@ void laser_segment_move(void);
 void p1_laser_front_hyper(void);
 void p2_laser_front_hyper(void);
 void laser_front_update();
-void laser_muzzle_update();
+void laser_muzzle_update(u16 option_y);
 void laser_muzzle_update_strong(u16 option_y);
 void p1_laser_ship_glow_hyper(void);
 void p2_laser_ship_glow_hyper(void);
@@ -636,9 +636,11 @@ void p2_laser_muzzle_b(void) {
 }
 
 
-void laser_muzzle_update() {
+void laser_muzzle_update(u16 option_y) {
     s64 temp_v1;
     u16 temp_a0;
+
+    (void)option_y;
 
     ENTITY(reg_a6)->y.h = (u16) reg_d0.h[1];
     ENTITY(reg_a6)->x.h = (u16) reg_d0.h[0];

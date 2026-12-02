@@ -232,7 +232,6 @@ void stage2_boss_mode_enter(void);
 void stage2_boss_mode_second_phase();
 void stage2_boss_mode_final_explosion();
 void stage2_boss_mode_high_slow();
-void stage2_boss_mode_high_fast();
 void stage2_boss_mode_recoil();
 void stage2_boss_mode_rise_sway(void);
 void stage2_boss_rise_sway_next(void);
@@ -794,14 +793,7 @@ void stage2_boss_mode_high_fast_start(void) {
 s32 boss_animation_start();
 s32 boss_animation_running();
 
-#ifdef DDPDOJ_PC
-void stage2_boss_mode_high_fast(void)
-#else
-void stage2_boss_mode_high_fast(arg1)
-    s32 arg1;
-#endif
-{
-    s32 var_a1;
+void stage2_boss_mode_high_fast(void) {
     u8 temp_a0;
     u8 temp_a0_2;
     u8 temp_a0_3;
@@ -811,9 +803,6 @@ void stage2_boss_mode_high_fast(arg1)
     u8 temp_a0_7;
     u8 temp_a0_8;
 
-#ifndef DDPDOJ_PC
-    var_a1 = arg1;
-#endif
     if (HIGH_FAST(reg_a4)->step == 0) {
         HIGH_FAST(reg_a4)->delay -= 1;
         if (HIGH_FAST(reg_a4)->delay == 0) {
@@ -821,7 +810,6 @@ void stage2_boss_mode_high_fast(arg1)
             boss_animation_stop();
             reg_d0.w = 6;
             boss_animation_start();
-            var_a1 = 2;
             HIGH_FAST(reg_a4)->step = 2U;
             HIGH_FAST(reg_a4)->gun_step = 1U;
         }
