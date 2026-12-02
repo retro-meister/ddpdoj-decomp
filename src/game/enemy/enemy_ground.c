@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
@@ -357,7 +358,6 @@ void battleship_first(void) {
     enemy_set_entity_count(6);
 }
 
-extern u8 D_00257C10[];
 #ifndef DDPDOJ_PC
 /* The retail load addresses the first byte through gp. */
 extern u8 battleship_initial_state_byte;
@@ -369,7 +369,7 @@ extern u16 g_scroll_line;
 extern s8 enemy_move_end_requested;
 
 void battleship_start(void) {
-    reg_a0 = (u8 *)D_00257C10;
+    reg_a0 = (u8 *)&battleship_setup;
     enemy_init_entities();
     reg_tmp.w = ARCADE_ADDRESS_ENCODE(reg_a0);
     BATTLESHIP(reg_a5)->after_entities[0] = (u16) reg_tmp.h[1];
@@ -424,7 +424,6 @@ s32 score_add_no_chain();
 s32 score_add();
 s32 aim_at_player();
 s32 direction_turn_toward();
-extern u16 D_00257D20[];
 extern u8 g_direction_twin_offsets_400[];
 extern u8 g_direction_offsets_500[];
 extern u16 g_enemy_signal_d;
@@ -615,7 +614,7 @@ block_4:
             if ((s32) reg_tmp.w < 0) {
                 reg_d0.w = 0x174;
                 score_add();
-                reg_a1 = (u8 *)((u16 *)D_00257D20);
+                reg_a1 = (u8 *)((u16 *)battleship_destruction_sequence);
 loop_19:
                 temp_a0 = *(u16 *)reg_a1;
                 reg_d1.h[0] = temp_a0;
@@ -1152,15 +1151,13 @@ void stage3_gun_a_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u32 D_00257D70[];
-extern u32 D_00257D90[];
 
 void stage3_gun_a_start(void)
 {
-    reg_a0 = (u8 *)D_00257D90;
+    reg_a0 = (u8 *)stage3_gun_a_entities.entities;
     enemy_init_entities();
 
-    reg_a0 = (u8 *)D_00257D70;
+    reg_a0 = (u8 *)stage3_gun_a_initial_state;
     reg_d0.w = 0xD;
     enemy_set_task_state();
     enemy_path_start();
@@ -1176,8 +1173,6 @@ s32 sfx_explosion_ground_medium();
 s32 entity_follow_scroll();
 s32 entity_in_shot_limits_y();
 s32 wreck_spawn_b();
-extern u8 D_00257FB0[];
-extern u8 D_00258030[];
 
 void stage3_gun_a(void) {
     u32 temp_a0;
@@ -1212,7 +1207,7 @@ block_4:
             score_add();
             ENTITY(reg_a6)->flags.h = 0x8000;
             STAGE3_GUN(reg_a5)->destroyed = 1U;
-            reg_a1 = (u8 *)D_00258030;
+            reg_a1 = (u8 *)stage3_gun_explosions;
             reg_d2.h[1] = ENTITY(reg_a6)->y.h;
             reg_d2.h[0] = ENTITY(reg_a6)->x.h;
             reg_tmp.h[1] = ENTITY(reg_a6)->offset_y.h;
@@ -1273,7 +1268,7 @@ block_13:
                     entity_in_shot_limits_y();
                     if (cond_flag == 0) {
                         reg_d3.w = 0;
-                        reg_a4 = (u8 *)D_00257FB0;
+                        reg_a4 = (u8 *)stage3_gun_muzzle_offsets;
                         reg_d3.b[0] = STAGE3_GUN(reg_a5)->dir;
                         reg_d3.b[0] += 1;
                         reg_d3.h[0] &= 0x3E;
@@ -1324,7 +1319,6 @@ block_13:
 }
 
 s32 sprite_draw_layer5_keep();
-extern u16 D_00257DB0[];
 
 void stage3_gun_draw_barrel(void) {
     u16 temp_a2;
@@ -1333,7 +1327,7 @@ void stage3_gun_draw_barrel(void) {
     if (STAGE3_GUN(reg_a5)->destroyed == 0) {
         STAGE3_GUN(reg_a5)->frame += 4;
         STAGE3_GUN(reg_a5)->frame &= 0xF;
-        reg_a0 = (u8 *)(D_00257DB0);
+        reg_a0 = (u8 *)(stage3_gun_barrel_frames);
         reg_d2.w = 0;
         reg_d2.b[0] = STAGE3_GUN(reg_a5)->dir;
         reg_d2.b[0] += 1;
@@ -1364,15 +1358,13 @@ void stage3_gun_b_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 D_00258040[];
-extern u8 D_00258060[];
 
 void stage3_gun_b_start(void)
 {
-    reg_a0 = D_00258060;
+    reg_a0 = (u8 *)stage3_gun_b_entities.entities;
     enemy_init_entities();
 
-    reg_a0 = D_00258040;
+    reg_a0 = (u8 *)stage3_gun_b_initial_state;
     reg_d0.w = 0xD;
     enemy_set_task_state();
     enemy_path_start();
@@ -1386,16 +1378,14 @@ void stage3_gun_c_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 D_00258080[];
-extern u8 D_002580A0[];
 
 
 void stage3_gun_c_start(void)
 {
-    reg_a0 = D_002580A0;
+    reg_a0 = (u8 *)stage3_gun_c_entities.entities;
     enemy_init_entities();
 
-    reg_a0 = D_00258080;
+    reg_a0 = (u8 *)stage3_gun_c_initial_state;
     reg_d0.w = 0xD;
     enemy_set_task_state();
     enemy_path_start();
@@ -1409,15 +1399,13 @@ void stage3_gun_d_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 D_002580C0[];
-extern u8 D_002580E0[];
 
 void stage3_gun_d_start(void)
 {
-    reg_a0 = D_002580E0;
+    reg_a0 = (u8 *)stage3_gun_d_entities.entities;
     enemy_init_entities();
 
-    reg_a0 = D_002580C0;
+    reg_a0 = (u8 *)stage3_gun_d_initial_state;
     reg_d0.w = 0xD;
     enemy_set_task_state();
     enemy_path_start();
@@ -1442,17 +1430,15 @@ void stage3_large_gun_first(void) {
 }
 
 s32 rng_next_unsigned();
-extern u8 D_00258100[];
-extern u8 D_00258130[];
 extern u16 g_enemy_signal_2;
 extern u16 g_enemy_signal_1;
 extern u16 g_enemy_signal_0;
 extern s16 g_bullet_limit_raised_1[];
 
 void stage3_large_gun_start(void) {
-    reg_a0 = D_00258130;
+    reg_a0 = (u8 *)stage3_large_gun_entities.entities;
     enemy_init_entities();
-    reg_a0 = D_00258100;
+    reg_a0 = (u8 *)stage3_large_gun_initial_state;
     reg_d0.w = 0x14;
     enemy_set_task_state();
     enemy_path_start();
@@ -1499,9 +1485,6 @@ void stage3_large_gun_clear_signal(void) {
 }
 
 s32 velocity_from_dir256();
-extern u8 D_00258150[];
-extern u8 D_00258190[];
-extern u8 D_002581D0[];
 extern u16 g_rank;
 extern u16 g_bomb_entities[];
 
@@ -1552,7 +1535,7 @@ block_4:
             reg_d0.w = 0x632;
             score_add();
             stage3_large_gun_clear_signal();
-            reg_a1 = (u8 *)D_002581D0;
+            reg_a1 = (u8 *)stage3_large_gun_explosions;
             reg_d2.h[1] = ENTITY(reg_a6)->y.h;
             reg_d2.h[0] = ENTITY(reg_a6)->x.h;
             reg_d3.h[0] = 0xC;
@@ -1692,7 +1675,7 @@ block_19:
     }
     STAGE3_LARGE_GUN(reg_a5)->frame += 4;
     STAGE3_LARGE_GUN(reg_a5)->frame &= 0x3C;
-    reg_a0 = (u8 *)D_00258150;
+    reg_a0 = (u8 *)stage3_large_gun_frames;
     reg_a0 += STAGE3_LARGE_GUN(reg_a5)->frame;
     reg_d2.h[1] = *(u16 *)reg_a0;
     reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -1704,7 +1687,7 @@ block_19:
     reg_d4.w = 0;
     reg_d4.b[0] = STAGE3_LARGE_GUN(reg_a5)->palette_now;
     sprite_draw_layer3_keep();
-    reg_a0 = (u8 *)D_00258190;
+    reg_a0 = (u8 *)stage3_large_gun_arm_frames;
     reg_d2.h[1] = *(u16 *)reg_a0;
     reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
     reg_d1.h[1] = STAGE3_LARGE_GUN(reg_a5)->arm[0];
@@ -1785,13 +1768,11 @@ void small_flyer_a_first(void) {
     enemy_set_entity_count(1);
 }
 
-extern u8 D_00258220[];
-extern u8 D_00258240[];
 
 void small_flyer_a_start(void) {
-    reg_a0 = D_00258240;
+    reg_a0 = (u8 *)small_flyer_a_entities.entities;
     enemy_init_entities();
-    reg_a0 = D_00258220;
+    reg_a0 = (u8 *)small_flyer_a_initial_state;
     reg_d0.w = 9;
     enemy_set_task_state();
     enemy_path_start();
@@ -1940,7 +1921,6 @@ block_14:
     small_flyer_draw();
 }
 
-extern u16 D_00258280[];
 extern u16 g_game_frame;
 
 void small_flyer_draw(void) {
@@ -1950,7 +1930,7 @@ void small_flyer_draw(void) {
         SMALL_FLYER(reg_a5)->frame &= 7;
     }
     reg_d0.w = 0;
-    reg_a0 = (u8 *)(D_00258280);
+    reg_a0 = (u8 *)(small_flyer_direction_frames);
     reg_d0.b[0] = ENTITY(reg_a6)->move.b.dir;
     reg_d0.b[0] += 1;
     reg_d0.h[0] &= 0x3E;
@@ -1975,14 +1955,12 @@ void small_flyer_b_first(void) {
 }
 
 s32 rng_next_word();
-extern u8 D_00258380[];
-extern u8 D_002583A0[];
 extern u16 g_side_scroll_x[];
 
 void small_flyer_b_start(void) {
-    reg_a0 = D_002583A0;
+    reg_a0 = (u8 *)small_flyer_b_entities.entities;
     enemy_init_entities();
-    reg_a0 = D_00258380;
+    reg_a0 = (u8 *)small_flyer_b_initial_state;
     reg_d0.w = 9;
     enemy_set_task_state();
     if (g_stage == 4) {
@@ -2151,10 +2129,9 @@ void flyer_spawner_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern s32 D_002583E0[];
 
 void flyer_spawner_start(void) {
-    reg_a0 = (u8 *)D_002583E0;
+    reg_a0 = (u8 *)flyer_spawner_entities.entities;
     enemy_init_entities();
     FLYER_SPAWNER(reg_a5)->spawn.both = 6;
 }
@@ -2182,14 +2159,12 @@ void stage3_cloud_first(void) {
     enemy_set_entity_count(1);
 }
 
-extern u8 D_00258400[];
-extern u8 D_00258410[];
 extern u16 g_side_scroll_x_prev[];
 
 void stage3_cloud_start(void) {
-    reg_a0 = D_00258410;
+    reg_a0 = (u8 *)stage3_cloud_entities.entities;
     enemy_init_entities();
-    reg_a0 = D_00258400;
+    reg_a0 = (u8 *)stage3_cloud_initial_state;
     reg_d0.w = 6;
     enemy_set_task_state();
     reg_tmp.w = 0x70000000;
@@ -2204,7 +2179,6 @@ void stage3_cloud_start(void) {
 }
 
 s32 entity_draw_layer3_keep();
-extern u8 D_00258450[];
 
 void stage3_cloud(void) {
     u16 t1;
@@ -2249,7 +2223,7 @@ void stage3_cloud(void) {
             reg_d1.h[0] = 0x7000;
             reg_d1.h[0] += reg_d0.h[0];
             *(u16 *)(reg_a0 + 2) = (u16) reg_d1.h[0];
-            reg_a1 = (u8 *)D_00258450;
+            reg_a1 = (u8 *)stage3_cloud_frames;
             reg_a1 += STAGE3_CLOUD(reg_a5)->picture;
             *(u16 *)(reg_a0 + 0xA) = (u16) *(u16 *)reg_a1;
             *(u16 *)(reg_a0 + 0xC) = (u16) *(u16 *)(reg_a1 + 2);
@@ -2284,13 +2258,11 @@ void stage3_carrier_first(void) {
 
 s32 enemy_request_start();
 s32 enemy_request_start_flags();
-extern u8 D_00258460[];
-extern u8 D_00258490[];
 
 void stage3_carrier_start(void) {
-    reg_a0 = (u8 *)D_00258490;
+    reg_a0 = (u8 *)stage3_carrier_entities.entities;
     enemy_init_entities();
-    reg_a0 = (u8 *)D_00258460;
+    reg_a0 = (u8 *)stage3_carrier_initial_state;
     reg_d0.w = 0x10;
     enemy_set_task_state();
     enemy_path_start();
@@ -2465,20 +2437,18 @@ void battleship_b_first(void) {
     enemy_set_entity_count(1);
 }
 
-extern u8 D_002584B0[];
-extern u8 D_002584E0[];
 extern s16 g_slowdown_boss_allowed;
 
 void battleship_b_start() {
     u16 temp_a1;
 
-    reg_a0 = D_002584E0;
+    reg_a0 = (u8 *)battleship_b_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) BATTLESHIP_B(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) BATTLESHIP_B(reg_a5)->at_start.x;
     temp_a1 = BATTLESHIP_B(reg_a5)->start_move;
     ENTITY(reg_a6)->move.h = temp_a1;
-    reg_a0 = D_002584B0;
+    reg_a0 = (u8 *)battleship_b_initial_state;
     reg_d0.w = 0x11;
     enemy_set_task_state();
     g_bullet_limit_raised_1[0] = 1;
@@ -2486,7 +2456,6 @@ void battleship_b_start() {
 }
 
 s32 bullet_cancel_with_flags();
-extern u8 D_00258520[];
 
 void battleship_b(void) {
     s16 temp_v1_2;
@@ -2615,7 +2584,7 @@ block_37:
     if (ENTITY(reg_a6)->misc.b.draw_layer == 0) {
         reg_d4.w = 0;
         reg_d4.b[0] = ENTITY(reg_a6)->attr.b.palette;
-        reg_a0 = (u8 *)D_00258520;
+        reg_a0 = (u8 *)battleship_b_frames;
         reg_a0 += BATTLESHIP_B(reg_a5)->frame;
         reg_d2.h[1] = *(u16 *)reg_a0;
         reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -2644,7 +2613,6 @@ void battleship_b_next_salvo(void) {
 
 typedef void (*Fn)(void);
 extern u8 *reg_call_target_as_u8_p;
-extern u16 D_00258560[];
 
 void battleship_b_fire(void) {
     reg_d0.h[0] = BATTLESHIP_B(reg_a5)->fire_step;
@@ -2654,7 +2622,7 @@ void battleship_b_fire(void) {
     reg_d0.h[0] -= 1;
     reg_d0.h[0] <<= 2;
     reg_d1.h[0] = BATTLESHIP_B(reg_a5)->salvo;
-    reg_a0 = (u8 *)D_00258560;
+    reg_a0 = (u8 *)battleship_b_gun_routines;
     reg_d1.h[0] <<= 3;
     reg_a0 += reg_d1.h[0];
     reg_a0 += reg_d0.h[0];
@@ -2784,24 +2752,21 @@ void battleship_c_first(void) {
     enemy_set_entity_count(3);
 }
 
-extern u8 D_00258580[];
-extern u8 D_002585B0[];
 
 void battleship_c_start() {
     u16 temp_a1;
 
-    reg_a0 = D_002585B0;
+    reg_a0 = (u8 *)battleship_c_entities;
     enemy_init_entities();
     ENTITY(reg_a6)->y.h = (u16) BATTLESHIP_B(reg_a5)->at_start.y;
     ENTITY(reg_a6)->x.h = (u16) BATTLESHIP_B(reg_a5)->at_start.x;
     temp_a1 = BATTLESHIP_B(reg_a5)->start_move;
     ENTITY(reg_a6)->move.h = temp_a1;
-    reg_a0 = D_00258580;
+    reg_a0 = (u8 *)battleship_c_initial_state;
     reg_d0.w = 0x11;
     enemy_set_task_state();
 }
 
-extern u8 D_00258620[];
 
 void battleship_c(void) {
     s16 temp_v1;
@@ -2927,7 +2892,7 @@ block_37:
     if (ENTITY(reg_a6)->misc.b.draw_layer == 0) {
         reg_d4.w = 0;
         reg_d4.b[0] = ENTITY(reg_a6)->attr.b.palette;
-        reg_a0 = (u8 *)D_00258620;
+        reg_a0 = (u8 *)battleship_c_frames;
         reg_a0 += BATTLESHIP_B(reg_a5)->frame;
         reg_d2.h[1] = *(u16 *)reg_a0;
         reg_d2.h[0] = *(u16 *)(reg_a0 + 2);
@@ -2946,7 +2911,6 @@ block_37:
     }
 }
 
-extern u16 D_00258660[];
 
 void battleship_b_blow_up(void) {
     u16 temp_a0;
@@ -2973,7 +2937,7 @@ void battleship_b_blow_up(void) {
         BATTLESHIP_B(reg_a5)->explosion_timer.b.countdown -= 1;
         if ((s32) reg_tmp.b[0] <= 0) {
             BATTLESHIP_B(reg_a5)->explosion_timer.b.countdown = BATTLESHIP_B(reg_a5)->explosion_timer.b.interval;
-            reg_a1 = (u8 *)(D_00258660);
+            reg_a1 = (u8 *)(battleship_b_destruction_sequence);
             reg_a1 += BATTLESHIP_B(reg_a5)->explosion;
             reg_d1.h[0] = *(u16 *)reg_a1;
             reg_a1 += 2;
@@ -3038,7 +3002,6 @@ void battleship_c_volley_reset(void) {
     battleship_c_volley_update();
 }
 
-extern u16 D_002586C0[];
 extern s8 battleship_c_volley_update_table;
 
 void battleship_c_volley_update(void) {
@@ -3071,7 +3034,7 @@ void battleship_c_volley_update(void) {
                 reg_d6.h[0] = reg_d7.h[0];
                 temp_a1 = reg_d6.h[0];
                 reg_d1.b[0] = *(&battleship_c_volley_update_table + temp_a1);
-                reg_a0 = (u8 *)(D_002586C0);
+                reg_a0 = (u8 *)(battleship_c_volley_offsets);
                 reg_d6.h[0] = temp_a1 * 4;
                 reg_d3.h[1] = (reg_d6.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d6.h[0] & ~1)) : *(u16 *)reg_a0;
                 reg_d3.h[0] = (((reg_d6.h[0] & 0xFFFF) + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)((reg_d6.h[0] & 0xFFFF) + 2) & ~1)) : *(u16 *)reg_a0;
@@ -3095,7 +3058,6 @@ void battleship_c_next_salvo(void) {
     }
 }
 
-extern u16 D_002586E0[];
 
 void battleship_c_fire(void) {
     reg_d0.h[0] = BATTLESHIP_B(reg_a5)->fire_step;
@@ -3105,7 +3067,7 @@ void battleship_c_fire(void) {
     reg_d0.h[0] -= 1;
     reg_d0.h[0] <<= 2;
     reg_d1.h[0] = BATTLESHIP_B(reg_a5)->salvo;
-    reg_a0 = (u8 *)D_002586E0;
+    reg_a0 = (u8 *)battleship_c_gun_routines;
     reg_d1.h[0] <<= 3;
     reg_a0 += reg_d1.h[0];
     reg_a0 += reg_d0.h[0];
@@ -3171,16 +3133,14 @@ void wing_gunner_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u8 D_002586F0[];
-extern u8 D_00258720[];
 
 
 void wing_gunner_start(void)
 {
-    reg_a0 = D_00258720;
+    reg_a0 = (u8 *)wing_gunner_entities.entities;
     enemy_init_entities();
 
-    reg_a0 = D_002586F0;
+    reg_a0 = (u8 *)wing_gunner_initial_state;
     reg_d0.w = 0x11;
     enemy_set_task_state();
 
@@ -3195,9 +3155,6 @@ typedef void (*Fn)();
 #endif
 
 s32 sfx_explosion_air_medium();
-extern u16 D_00258760[];
-extern u16 D_00258770[];
-extern u8 D_00258790[];
 #ifndef DDPDOJ_PC
 extern u32 reg_call_target_as_u32;
 #endif
@@ -3234,7 +3191,7 @@ block_4:
                 reg_d0.w = 0x72;
                 score_add();
                 sfx_explosion_air_medium();
-                reg_a1 = (u8 *)D_00258790;
+                reg_a1 = (u8 *)wing_gunner_explosions;
                 reg_d2.h[1] = ENTITY(reg_a6)->y.h;
                 reg_d2.h[0] = ENTITY(reg_a6)->x.h;
                 reg_d3.h[0] = 0x10;
@@ -3262,9 +3219,9 @@ block_11:
                 WING_GUNNER(reg_a5)->shot_countdown -= 1;
                 if ((s32) reg_tmp.b[0] <= 0) {
                     WING_GUNNER(reg_a5)->shot_countdown = (u8) WING_GUNNER(reg_a5)->shot_interval;
-                    reg_a0 = (u8 *)(D_00258760);
+                    reg_a0 = (u8 *)(wing_gunner_early_attacks);
                     if ((s32) g_scroll_line >= 0x100) {
-                        reg_a0 = (u8 *)(D_00258770);
+                        reg_a0 = (u8 *)(wing_gunner_late_attacks);
                     }
                     reg_d0.h[0] = WING_GUNNER(reg_a5)->shots_fired;
                     reg_d0.h[0] *= 4;
@@ -3361,12 +3318,11 @@ block_11:
     }
 }
 
-extern u8 D_00258740[];
 
 void wing_gunner_fire(void) {
     u32 t1;
 
-    reg_a4 = (u8 *)D_00258740;
+    reg_a4 = (u8 *)wing_gunner_muzzle_offsets;
     reg_d7.w = 5;
 loop_1:
     reg_d0.h[0] = ENTITY(reg_a6)->y.h;
@@ -3400,7 +3356,7 @@ extern u8 ground_pointer_rows_fill_table_2;
 
 void ground_pointer_rows_fill(void) {
     u16 temp_a0;
-    reg_a4 = D_00258740;
+    reg_a4 = (u8 *)wing_gunner_muzzle_offsets;
     reg_a3 = (u8 *)(&ground_pointer_rows_fill_table);
     reg_a2 = &ground_pointer_rows_fill_table_2;
     reg_d7.w = 5;
@@ -3445,13 +3401,11 @@ void hover_gunner_first(void) {
 }
 
 s32 direction_to_target_player();
-extern u8 D_002587C0[];
-extern u8 D_002587E0[];
 
 void hover_gunner_start(void) {
-    reg_a0 = D_002587E0;
+    reg_a0 = (u8 *)hover_gunner_entities.entities;
     enemy_init_entities();
-    reg_a0 = D_002587C0;
+    reg_a0 = (u8 *)hover_gunner_initial_state;
     reg_d0.w = 0xA;
     enemy_set_task_state();
     enemy_path_start();
@@ -3468,8 +3422,8 @@ void hover_gunner_start(void) {
 }
 
 s32 bullet_fire256_double();
-extern u8 D_00258800[];
-extern u8 D_0028C9D8;
+
+extern PackedGameAddress hover_gunner_turret_frames[2];
 
 void hover_gunner(void) {
     u16 temp_a1;
@@ -3565,7 +3519,7 @@ block_11:
                     aim256_at_player();
                     if (cond_flag == 0) {
                         reg_d0.h[0] = reg_d1.h[0];
-                        reg_a0 = (u8 *)D_00258800;
+                        reg_a0 = (u8 *)hover_gunner_muzzle_offsets;
                         reg_d0.h[0] &= 0xF8;
                         reg_d0.h[0] >>= 1;
                         reg_d3.h[1] = (reg_d0.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d0.h[0] & ~1)) : *(u16 *)reg_a0;
@@ -3609,7 +3563,7 @@ block_11:
                     HOVER_GUNNER(reg_a5)->shot_countdown = (u8) HOVER_GUNNER(reg_a5)->shot_interval;
                     reg_d1.w = 0;
                     reg_d1.b[0] = HOVER_GUNNER(reg_a5)->turret_dir;
-                    reg_a0 = (u8 *)D_00258800;
+                    reg_a0 = (u8 *)hover_gunner_muzzle_offsets;
                     reg_d3.h[0] = reg_d1.h[0];
                     reg_d1.b[0] += 1;
                     reg_d1.h[0] &= 0x3E;
@@ -3649,7 +3603,7 @@ block_11:
             HOVER_GUNNER(reg_a5)->frame += 4;
             HOVER_GUNNER(reg_a5)->frame &= 7;
         }
-        reg_a0 = &D_0028C9D8;
+        reg_a0 = (u8 *)hover_gunner_turret_frames;
         reg_a0 += HOVER_GUNNER(reg_a5)->frame;
         reg_tmp.h[1] = *(u16 *)reg_a0;
         reg_tmp.h[0] = *(u16 *)(reg_a0 + 2);
@@ -3683,10 +3637,9 @@ void signal_timer_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern s32 D_00258980[];
 
 void signal_timer_start(void) {
-    reg_a0 = (u8 *)D_00258980;
+    reg_a0 = (u8 *)signal_timer_entities.entities;
     enemy_init_entities();
     reg_tmp.w = 0x38001C00;
     ENTITY(reg_a6)->y.h = (u16) reg_tmp.h[1];
@@ -3717,9 +3670,6 @@ void small_tank_c_first(void) {
     enemy_set_entity_count(0);
 }
 
-extern u16 D_002589A0[];
-extern u16 D_002589B0[];
-extern u16 D_002589D0[];
 extern u16 small_tank_b_turret_sprites[];
 extern u16 g_enemy_signal_2;
 extern u16 g_enemy_signal_1;
@@ -3731,9 +3681,9 @@ void small_tank_c_start(void) {
     s16 temp_v1_2;
     u16 *temp_a2;
     u16 temp_a3;
-    reg_a0 = (u8 *)(D_002589D0);
+    reg_a0 = (u8 *)small_tank_c_entities.entities;
     enemy_init_entities();
-    reg_a0 = (u8 *)(D_002589B0);
+    reg_a0 = (u8 *)(small_tank_c_initial_state);
     reg_d0.w = 0xF;
     enemy_set_task_state();
     reg_d0.h[0] = g_rank_6_16;
@@ -3758,7 +3708,7 @@ void small_tank_c_start(void) {
         reg_d1.h[0] += reg_d1.h[0];
         SMALL_TANK(reg_a5)->turret_sprite[0] = (reg_d1.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d1.h[0] & ~1)) : *(u16 *)reg_a0;
         SMALL_TANK(reg_a5)->turret_sprite[1] = ((reg_d1.h[0] + 2) != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)(reg_d1.h[0] + 2) & ~1)) : *(u16 *)reg_a0;
-        reg_a0 = (u8 *)(D_002589A0);
+        reg_a0 = (u8 *)(small_tank_c_stage_palettes);
         reg_d0.h[0] = g_stage_x2;
         temp_a3 = reg_d0.h[0];
         reg_a0 += temp_a3;

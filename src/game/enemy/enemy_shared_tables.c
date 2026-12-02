@@ -70,11 +70,11 @@ u16 D_0028C0D0[4] = {
     0x000C, 0x0010, 0x0014, 0xFFFF,
 };
 
-u16 D_0028C0D8[2] = {
+u16 battleship_damage_animation_first[2] = {
     0x0000, 0xFFFF,
 };
 
-u16 D_0028C0DC[2] = {
+u16 battleship_damage_animation_second[2] = {
     0x0004, 0xFFFF,
 };
 

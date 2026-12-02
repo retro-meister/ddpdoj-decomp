@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "common.h"
 #include "explosion_scripts.h"
 #include "pc_replay_storage.h"
@@ -6,6 +7,10 @@
 #include <stddef.h>
 #include <stdio.h>
 
+_Static_assert(sizeof(GroundEntityInit) == 28, "ground Entity initializer");
+_Static_assert(sizeof(BattleshipSetup) == 0x110, "battleship setup size");
+_Static_assert(offsetof(BattleshipSetup, damage_animations) == 0xC4, "battleship damage triggers");
+_Static_assert(offsetof(BattleshipSetup, end_hp) == 0x104, "end of damage triggers");
 _Static_assert(sizeof(ExplosionFrame) == 4, "Explosion draw and sprite words");
 _Static_assert(sizeof(ExplosionSetLook) == 8 && sizeof(ExplosionMove) == 8, "Explosion command sizes");
 _Static_assert(sizeof(ExplosionIntro) == 0x1C, "Three-frame explosion intro");
@@ -18,8 +23,6 @@ extern u16 D_00242058[];
 extern u16 bullet_move_routines[];
 extern u16 D_0024EBC0[];
 extern s32 D_006C4AE8[];
-extern u8 D_00257C10[];
-extern u8 D_00257D20[];
 extern u16 D_0024F3D8[];
 extern u16 D_0024F400[];
 extern u16 D_0028C0E0[];
@@ -60,6 +63,6 @@ int main(void)
                           bullet_move_routines + MAIN_OR_DEATH_LABEL(0x90, 0xa0) / sizeof(u16),
                           "bullet move table") &&
              same_address(D_006C4AE8, g_replay_file_loaded + 0x202e8, "loaded replay checksum") &&
-             same_address(D_00257D20, D_00257C10 + 0x110, "ground enemy record") &&
+             (battleship_setup.damage_animations[0].hp_low == 0x2A00 && battleship_setup.end_hp[0] == 0xFFFF) &&
              check_enemy_animation());
 }

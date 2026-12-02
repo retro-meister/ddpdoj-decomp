@@ -1,3 +1,4 @@
+#include "ground_enemy_data.h"
 #include "common.h"
 #include "player_palette.h"
 #include "player_tables.h"
@@ -26,7 +27,6 @@ extern u16 option_style_params[];
 extern u16 option_strong_params[];
 extern u16 option_hyper_params[];
 extern u16 player_ship_sprite_tables[];
-extern u16 D_0028C9D8[];
 
 extern u16 stage3_midboss_table[];
 extern u16 stage3_midboss_flash_palettes[];
@@ -247,8 +247,6 @@ extern u16 laser_bomb_template[];
 extern u16 D_00242020[];
 extern u16 D_00242070[];
 extern u16 D_002576C0[];
-extern u16 D_00257C10[];
-extern u16 D_002589B0[];
 extern u16 D_0025A0B0[];
 extern u16 D_0025A160[];
 extern u16 D_0025A230[];
@@ -3804,10 +3802,8 @@ void option_shot_lists_init(void) {
 
 extern u16 ground_gun_a_aim[];
 extern u16 ground_gun_c_aim[];
-extern u16 D_00258880[];
-extern u16 D_00258900[];
-extern u16 D_0028C0D8[];
-extern u16 D_0028C0DC[];
+extern u16 battleship_damage_animation_first[];
+extern u16 battleship_damage_animation_second[];
 extern void ground_shot_random_a(void);
 extern void ground_shot_random_b(void);
 extern void ground_gun_a_fire(void);
@@ -3819,46 +3815,44 @@ extern void ground_pointer_rows_fill(void);
 extern void entity_draw_layer1(void);
 extern void sprite_draw_layer1(void);
 
-extern u16 D_00258560[];
-extern u16 D_002586E0[];
-extern u16 D_00258760[];
-extern u16 D_00258770[];
+
+extern PackedGameAddress hover_gunner_turret_frames[];
 
 void ground_enemy_pointers_store(void) {
     STORE_POINTER(battleship_start_data.shot_routines[0], ground_shot_random_b);
     STORE_POINTER(battleship_start_data.shot_routines[1], ground_shot_random_a);
-    STORE_ARCADE_ADDRESS(D_00258560, ground_gun_a_aim);
-    STORE_ARCADE_ADDRESS(D_00258560 + 2, ground_gun_a_fire);
-    STORE_ARCADE_ADDRESS(D_00258560 + 4, ground_gun_b_aim);
-    STORE_ARCADE_ADDRESS(D_00258560 + 6, ground_gun_b_fire);
-    STORE_ARCADE_ADDRESS(D_00258560 + 8, ground_gun_a_aim);
-    STORE_ARCADE_ADDRESS(D_00258560 + 10, ground_gun_a_fire);
-    STORE_ARCADE_ADDRESS(D_00258560 + 12, ground_gun_b_aim);
-    STORE_ARCADE_ADDRESS(D_00258560 + 14, ground_gun_b_fire);
-    STORE_ARCADE_ADDRESS(D_002586E0, ground_gun_c_aim);
-    STORE_ARCADE_ADDRESS(D_002586E0 + 2, ground_gun_c_fire);
-    STORE_ARCADE_ADDRESS(D_002586E0 + 4, ground_gun_c_aim);
-    STORE_ARCADE_ADDRESS(D_002586E0 + 6, ground_gun_c_fire);
-    STORE_ARCADE_ADDRESS(D_00258760, ground_pointer_rows_fill);
-    STORE_ARCADE_ADDRESS(D_00258760 + 2, wing_gunner_fire);
-    STORE_ARCADE_ADDRESS(D_00258760 + 4, wing_gunner_fire);
-    STORE_ARCADE_ADDRESS(D_00258760 + 6, wing_gunner_fire);
-    STORE_ARCADE_ADDRESS(D_00258770, wing_gunner_fire);
-    STORE_ARCADE_ADDRESS(D_00258770 + 2, wing_gunner_fire);
-    STORE_ARCADE_ADDRESS(D_00258770 + 4, ground_pointer_rows_fill);
-    STORE_ARCADE_ADDRESS(D_00258770 + 6, ground_pointer_rows_fill);
-    STORE_ARCADE_ADDRESS(D_00258770 + 8, wing_gunner_fire);
-    STORE_ARCADE_ADDRESS(D_00258770 + 10, wing_gunner_fire);
-    STORE_ARCADE_ADDRESS(D_00258770 + 12, wing_gunner_fire);
-    STORE_ARCADE_ADDRESS(D_00258770 + 14, ground_pointer_rows_fill);
-    STORE_ARCADE_ADDRESS(((u16 *)D_0028C9D8), D_00258880);
-    STORE_ARCADE_ADDRESS(D_0028C9D8 + 2, D_00258900);
-    STORE_ARCADE_ADDRESS(D_002589B0 + 10, entity_draw_layer1);
-    STORE_ARCADE_ADDRESS(D_002589B0 + 12, sprite_draw_layer1);
-    STORE_ARCADE_ADDRESS(D_00257C10 + 104, D_0028C0DC);
-    STORE_ARCADE_ADDRESS(D_00257C10 + 112, D_0028C0DC);
-    STORE_ARCADE_ADDRESS(D_00257C10 + 120, D_0028C0D8);
-    STORE_ARCADE_ADDRESS(D_00257C10 + 128, D_0028C0D8);
+    STORE_ARCADE_ADDRESS(battleship_b_gun_routines[0], ground_gun_a_aim);
+    STORE_ARCADE_ADDRESS(battleship_b_gun_routines[1], ground_gun_a_fire);
+    STORE_ARCADE_ADDRESS(battleship_b_gun_routines[2], ground_gun_b_aim);
+    STORE_ARCADE_ADDRESS(battleship_b_gun_routines[3], ground_gun_b_fire);
+    STORE_ARCADE_ADDRESS(battleship_b_gun_routines[4], ground_gun_a_aim);
+    STORE_ARCADE_ADDRESS(battleship_b_gun_routines[5], ground_gun_a_fire);
+    STORE_ARCADE_ADDRESS(battleship_b_gun_routines[6], ground_gun_b_aim);
+    STORE_ARCADE_ADDRESS(battleship_b_gun_routines[7], ground_gun_b_fire);
+    STORE_ARCADE_ADDRESS(battleship_c_gun_routines[0], ground_gun_c_aim);
+    STORE_ARCADE_ADDRESS(battleship_c_gun_routines[1], ground_gun_c_fire);
+    STORE_ARCADE_ADDRESS(battleship_c_gun_routines[2], ground_gun_c_aim);
+    STORE_ARCADE_ADDRESS(battleship_c_gun_routines[3], ground_gun_c_fire);
+    STORE_ARCADE_ADDRESS(wing_gunner_early_attacks[0], ground_pointer_rows_fill);
+    STORE_ARCADE_ADDRESS(wing_gunner_early_attacks[1], wing_gunner_fire);
+    STORE_ARCADE_ADDRESS(wing_gunner_early_attacks[2], wing_gunner_fire);
+    STORE_ARCADE_ADDRESS(wing_gunner_early_attacks[3], wing_gunner_fire);
+    STORE_ARCADE_ADDRESS(wing_gunner_late_attacks[0], wing_gunner_fire);
+    STORE_ARCADE_ADDRESS(wing_gunner_late_attacks[1], wing_gunner_fire);
+    STORE_ARCADE_ADDRESS(wing_gunner_late_attacks[2], ground_pointer_rows_fill);
+    STORE_ARCADE_ADDRESS(wing_gunner_late_attacks[3], ground_pointer_rows_fill);
+    STORE_ARCADE_ADDRESS(wing_gunner_late_attacks[4], wing_gunner_fire);
+    STORE_ARCADE_ADDRESS(wing_gunner_late_attacks[5], wing_gunner_fire);
+    STORE_ARCADE_ADDRESS(wing_gunner_late_attacks[6], wing_gunner_fire);
+    STORE_ARCADE_ADDRESS(wing_gunner_late_attacks[7], ground_pointer_rows_fill);
+    STORE_ARCADE_ADDRESS(hover_gunner_turret_frames[0], hover_gunner_turret_even_frames);
+    STORE_ARCADE_ADDRESS(hover_gunner_turret_frames[1], hover_gunner_turret_odd_frames);
+    STORE_ARCADE_ADDRESS(small_tank_c_initial_state + 10, entity_draw_layer1);
+    STORE_ARCADE_ADDRESS(small_tank_c_initial_state + 12, sprite_draw_layer1);
+    STORE_ARCADE_ADDRESS(battleship_setup.damage_animations[0].script, battleship_damage_animation_second);
+    STORE_ARCADE_ADDRESS(battleship_setup.damage_animations[1].script, battleship_damage_animation_second);
+    STORE_ARCADE_ADDRESS(battleship_setup.damage_animations[2].script, battleship_damage_animation_first);
+    STORE_ARCADE_ADDRESS(battleship_setup.damage_animations[3].script, battleship_damage_animation_first);
 }
 
 extern u16 g_explosion_test_labels_at_0[];
