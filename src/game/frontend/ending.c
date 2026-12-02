@@ -35,8 +35,6 @@ extern u16 g_p1_lives;
 extern u16 g_loop;
 extern u16 g_two_player_seen;
 extern u16 g_bee_value_step;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void ending_second_loop_check(void) {
     if (g_setting_loop_count != 0) goto block_1;
@@ -65,14 +63,14 @@ void ending_second_loop_check(void) {
     if (g_two_player_seen == 3) goto block_1;
     reg_a0 = &(*(u8 *)&g_p1_loop2_extend_ok);
     reg_d0.h[0] = g_bee_value_step;
-    reg_a1 = (u8 *)((u8 *)g_player1);
+    reg_a1 = g_player1.bytes;
     reg_d1.h[0] = g_p1_bombs_used;
     reg_d2.h[0] = g_p1_score_digits;
     reg_d3.h[0] = g_p1_death_count;
     if (0 > (s16)g_p1_lives) {
         reg_a0 = &(*(u8 *)&g_p2_loop2_extend_ok);
         reg_d1.h[0] = g_p2_bombs_used;
-        reg_a1 = (u8 *)((u8 *)g_player2);
+        reg_a1 = g_player2.bytes;
         reg_d2.h[0] = g_p2_score_digits;
         reg_d3.h[0] = g_p2_death_count;
     }
@@ -447,8 +445,6 @@ s32 sound_stop_loops();
 extern s16 g_ending_started;
 extern u8 D_00295E3E[];
 extern u16 D_00295E40[];
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void ending_task_begin(void) {
     *(s8 *)(reg_a5 + 3) = 1;
@@ -457,10 +453,10 @@ void ending_task_begin(void) {
     memset(D_00295E00, 0, 0x44);
     reg_a6 = (u8 *)D_00295E00;
     reg_d0.w = 0;
-    if (0 > g_player1[0]) {
+    if (0 > g_player1.record.ship.flags.sh) {
         reg_d0.h[0] += 1;
     }
-    if (0 > g_player2[0]) {
+    if (0 > g_player2.record.ship.flags.sh) {
         reg_d0.h[0] += 1;
     }
     ENTITY(reg_a6)->hit_y_plus.h = (u16) reg_d0.h[0];
@@ -492,7 +488,7 @@ void ending_task_reset(void) {
     reg_a6 = (u8 *)D_00295E00;
     if (ENTITY(reg_a6)->hit_y_plus.h != 1) goto next_0;
     reg_d0.h[0] = g_p1_power_style;
-    if (0 > PLAYER(((u8 *)g_player1))->flags.sb[1]) goto next_1;
+    if (0 > g_player1.record.ship.flags.sb[1]) goto next_1;
     reg_d0.h[0] = g_p2_power_style;
     goto next_1;
 next_0:
@@ -657,7 +653,7 @@ next_10:
     reg_tmp.w = ARCADE_ADDRESS_ENCODE((void *) input_get_p1_pressed);
     W(0x18) = reg_tmp.h[1];
     W(0x1A) = reg_tmp.h[0];
-    if (0 > g_player1[0]) goto next_20;
+    if (0 > g_player1.record.ship.flags.sh) goto next_20;
     reg_tmp.w = ARCADE_ADDRESS_ENCODE((void *) input_get_p2_pressed);
     W(0x18) = reg_tmp.h[1];
     W(0x1A) = reg_tmp.h[0];

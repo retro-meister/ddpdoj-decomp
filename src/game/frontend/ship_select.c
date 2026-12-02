@@ -577,8 +577,6 @@ s32 player_panel_show_unless_step_4();
 extern u16 g_select_screen_active;
 extern u16 g_p2_ship_type;
 extern u16 g_p1_ship_type;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void select_step2_task_begin(void) {
     *(s8 *)(reg_a5 + 3) = 1;
@@ -619,17 +617,17 @@ void select_step2_task_begin(void) {
     *(s16 *)(reg_a5 + 0xA) = 0;
     reg_a0 = (u8 *)g_ship_select_state;
     reg_d0.w = 0;
-    if (0 > g_player1[0]) {
+    if (0 > g_player1.record.ship.flags.sh) {
         reg_d0.h[0] = 1;
-    } else if (0 > g_player2[0]) {
+    } else if (0 > g_player2.record.ship.flags.sh) {
         reg_d0.h[0] = 2;
     }
     reg_a6 = (u8 *)g_ship_select_state;
     if (reg_d0.b[0] == 2) {
         SHIP_SELECT_PANEL(reg_a0)[1].entity.flags.sb[1] = 1;
-        reg_d1.h[0] = PLAYER(g_player2)->ship_type.h;
+        reg_d1.h[0] = g_player2.record.ship.ship_type.h;
         *(u8 *)(reg_a5 + 8) = (u8) reg_d1.b[0];
-        reg_d1.h[0] = PLAYER(g_player2)->power_style.h;
+        reg_d1.h[0] = g_player2.record.ship.power_style.h;
         *(u8 *)(reg_a5 + 4) = (u8) reg_d1.b[0];
         *(u8 *)(reg_a5 + 6) = (u8) reg_d1.b[0];
         SHIP_SELECT_PANEL(reg_a6)[1].entity.flags.sb[0] = 3;
@@ -644,9 +642,9 @@ void select_step2_task_begin(void) {
         player_panel_show_unless_step_4();
     } else if (reg_d0.b[0] == 1) {
         *(s8 *)(reg_a0 + 1) = 1;
-        reg_d1.h[0] = PLAYER(g_player1)->ship_type.h;
+        reg_d1.h[0] = g_player1.record.ship.ship_type.h;
         *(u8 *)(reg_a5 + 9) = (u8) reg_d1.b[0];
-        reg_d1.h[0] = PLAYER(g_player1)->power_style.h;
+        reg_d1.h[0] = g_player1.record.ship.power_style.h;
         *(u8 *)(reg_a5 + 5) = (u8) reg_d1.b[0];
         *(u8 *)(reg_a5 + 7) = (u8) reg_d1.b[0];
         ENTITY(reg_a6)->flags.sb[0] = 3;

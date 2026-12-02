@@ -859,8 +859,6 @@ s32 bullet_fire_fast();
 s32 rng_next_unsigned();
 extern u8 g_direction64_offsets_2CC[];
 extern u16 g_frame_mod16;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void stage5_midboss5_large_launchers(void) {
     u16 t1;
@@ -877,12 +875,12 @@ void stage5_midboss5_large_launchers(void) {
         if (STAGE5_MIDBOSS5_LARGE_LAUNCHERS(reg_a6)->fired == 0) {
             if (g_frame_mod16 == 0) {
                 reg_d0.w = 0;
-                if (g_player1[0] < 0) {
-                    reg_d0.h[0] = PLAYER(g_player1)->y.h;
+                if (g_player1.record.ship.flags.sh < 0) {
+                    reg_d0.h[0] = g_player1.record.ship.y.h;
                 }
                 reg_d1.w = 0;
-                if (g_player2[0] < 0) {
-                    reg_d1.h[0] = PLAYER(g_player2)->y.h;
+                if (g_player2.record.ship.flags.sh < 0) {
+                    reg_d1.h[0] = g_player2.record.ship.y.h;
                 }
                 if ((s32) reg_d0.h[0] <= (s32) reg_d1.h[0]) {
                     reg_d0.h[0] = reg_d1.h[0];

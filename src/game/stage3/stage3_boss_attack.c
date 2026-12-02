@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "game_address.h"
 #include "black_label.h"
@@ -658,8 +659,6 @@ s32 boss_attack_stop();
 s32 bullet_fire256_2way();
 s32 bullet_fire256_3way();
 s32 direction256_between();
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void stage3_boss_fire_body_six_gun(void) {
     s16 *t1;
@@ -680,8 +679,8 @@ void stage3_boss_fire_body_six_gun(void) {
     BODY_SIX_GUN(reg_a4)->wait -= 1;
     if (reg_tmp.b[0] == 0) {
         BODY_SIX_GUN(reg_a4)->wait = (u8) BODY_SIX_GUN(reg_a4)->shot_interval;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             t1 = (s16 *)(reg_a1);
             reg_a1 = (u8 *)(reg_a0);
@@ -900,8 +899,8 @@ void stage3_boss_fire_main_gun_b(void) {
     MAIN_GUN_B(reg_a4)->wait -= 1;
     if (reg_tmp.b[0] == 0) {
         MAIN_GUN_B(reg_a4)->wait = (u8) MAIN_GUN_B(reg_a4)->shot_interval;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         switch (ENEMY_STATE(reg_a5)->target_player) { case 0: break; default:
             reg_save_atmp = (s16 *)(reg_a1);
             reg_a1 = (u8 *)(reg_a0);
@@ -1348,8 +1347,8 @@ void stage3_boss_fire_six_gun_b(void) {
         temp_a0 = SIX_GUN_B(reg_a4)->aimed;
         if (!(temp_a0 & 1)) {
             SIX_GUN_B(reg_a4)->aimed = (u8) (temp_a0 | 1);
-            reg_a0 = (u8 *)(((u16 *)g_player1));
-            reg_a1 = (u8 *)(((u16 *)g_player2));
+            reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+            reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                 reg_save_atmp = (s16 *)(reg_a1);
                 reg_a1 = (u8 *)(reg_a0);

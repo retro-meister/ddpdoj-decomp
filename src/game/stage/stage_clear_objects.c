@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "fade.h"
 #include "stage_doors.h"
@@ -250,8 +251,6 @@ extern u16 g_stage;
 extern u8 g_replay_start_pending;
 extern u8 g_replay_mode;
 extern u8 g_simulation_active;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void stage_doors_open_update(void) {
     u16 temp_a0;
@@ -280,10 +279,10 @@ void stage_doors_open_update(void) {
         ((StageDoorMotion *)reg_a4)->finished = 1;
         g_boss_hyper_wait = 0;
         if ((g_replay_mode != 2) || (g_stage != 0)) {
-            if ((g_player1[0] < 0) && (g_p1_hyper_active == 0)) {
+            if ((g_player1.record.ship.flags.sh < 0) && (g_p1_hyper_active == 0)) {
                 p1_hyper_items_update();
             }
-            if ((g_player2[0] < 0) && (g_p2_hyper_active == 0)) {
+            if ((g_player2.record.ship.flags.sh < 0) && (g_p2_hyper_active == 0)) {
                 p2_hyper_items_update();
             }
         }

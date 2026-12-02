@@ -1,3 +1,4 @@
+#include "player.h"
 #include "replay.h"
 #include "common.h"
 #include "doll_select.h"
@@ -1004,8 +1005,6 @@ extern u16 g_high_score_billions;
 extern u8 g_simulation_active;
 #ifdef DEATH_LABEL
 extern u8 g_death_round_restore_scores;
-extern s16 g_player2[];
-extern s16 g_player1[];
 extern s32 g_replay_start_p1_score;
 extern u16 g_replay_start_p1_score_billions;
 extern s32 g_replay_start_p2_score;
@@ -1023,14 +1022,14 @@ void score_pending_apply_side(void) {
 
 #ifdef DEATH_LABEL
     if (g_death_round_restore_scores != 0) {
-        if (g_player1[0] < 0) {
+        if (g_player1.record.ship.flags.sh < 0) {
             g_extra_score_cells.pair.players[0].attributes = 0;
             g_extra_score_cells.pair.players[0].dirty = 1;
             g_extra_score_cells.pair.players[0].tile = 0xC030;
             g_p1_score = (u32)g_replay_start_p1_score;
             g_p1_score_billions = g_replay_start_p1_score_billions;
         }
-        if (g_player2[0] < 0) {
+        if (g_player2.record.ship.flags.sh < 0) {
             g_extra_score_cells.pair.players[1].attributes = 0;
             g_extra_score_cells.pair.players[1].dirty = 1;
             g_extra_score_cells.pair.players[1].tile = 0xC030;

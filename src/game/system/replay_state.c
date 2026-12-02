@@ -1378,8 +1378,6 @@ extern s32 g_p2_afterimage_positions[], g_p2_afterimage_sprites[];
 #endif
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
-extern u8 g_player2[];
-extern u8 g_player1[];
 extern s32 g_p2_position_trail[];
 extern s32 g_p1_position_trail[];
 extern u8 g_player_slots[];
@@ -1430,8 +1428,8 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     buf->p2_stage_stars_large = g_p2_stage_stars_large;
     buf->p2_stage_stars_small = g_p2_stage_stars_small;
     for (i = 0; i < 98; i++) {
-        buf->p1_ship.bytes[i] = ((u8 *)g_player1)[i];
-        buf->p2_ship.bytes[i] = ((u8 *)g_player2)[i];
+        buf->p1_ship.bytes[i] = g_player1.bytes[i];
+        buf->p2_ship.bytes[i] = g_player2.bytes[i];
     }
     for (i = 0; i < 100; i++) {
         buf->p1_options.bytes[i] = g_p1_options.active.bytes[i];
@@ -1738,7 +1736,7 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     g_recorded_replay.payload.header.format_version = MAIN_OR_DEATH_LABEL(0xCB, 0x6E);
     g_recorded_replay.payload.header.difficulty = g_setting_difficulty;
     g_recorded_replay.payload.header.extend = g_setting_extend;
-    if (*(s16 *)((u8 *)g_player1) < 0) {
+    if (PLAYER(g_player1.bytes)->flags.sh < 0) {
         g_recorded_replay.payload.header.ship_stock = g_p1_lives;
     } else {
         g_recorded_replay.payload.header.ship_stock = g_p2_lives;
@@ -1750,19 +1748,19 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
     g_recorded_replay.payload.header.dropped_powerups = 0;
 #endif
     g_recorded_replay.payload.header.rank = g_rank;
-    if (*(s16 *)((u8 *)g_player1) < 0) {
+    if (PLAYER(g_player1.bytes)->flags.sh < 0) {
 #ifndef DEATH_LABEL
         g_recorded_replay.payload.header.dropped_powerups = g_p1_death_count;
         if (g_recorded_replay.payload.header.dropped_powerups > 8) {
             g_recorded_replay.payload.header.dropped_powerups = 8;
         }
 #endif
-        v = PLAYER(((u8 *)g_player1))->shot_power.h;
+        v = PLAYER(g_player1.bytes)->shot_power.h;
         if (v != 0) {
             v /= 2;
         }
         g_recorded_replay.payload.header.shot_level = v;
-        v = PLAYER(((u8 *)g_player1))->laser_power.h;
+        v = PLAYER(g_player1.bytes)->laser_power.h;
         if (v != 0) {
             v /= 2;
         }
@@ -1789,25 +1787,25 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
             g_recorded_replay.payload.header.hyper_time_percent = 0;
             g_recorded_replay.payload.header.hyper_stock = g_p1_hyper_items;
         }
-        g_recorded_replay.payload.header.max_bomb = PLAYER(((u8 *)g_player1))->bombs.b.capacity;
+        g_recorded_replay.payload.header.max_bomb = PLAYER(g_player1.bytes)->bombs.b.capacity;
         if (g_recorded_replay.payload.header.max_bomb != 0) {
             g_recorded_replay.payload.header.max_bomb -= 1;
         }
-        g_recorded_replay.payload.header.stock_bomb = PLAYER(((u8 *)g_player1))->bombs.b.count;
+        g_recorded_replay.payload.header.stock_bomb = PLAYER(g_player1.bytes)->bombs.b.count;
 #ifdef DEATH_LABEL
-        if (((u8 *)g_player1)[0] & 2) {
+        if (PLAYER(g_player1.bytes)->flags.b[0] & 2) {
             g_recorded_replay.payload.header.stock_bomb = 7;
         }
 #else
-        if ((((u8 *)g_player1)[0] & 2) && !(PLAYER(((u8 *)g_player1))->flags.b[1] & 0x40) && g_player_afterimages.p1_maximum.value != 0) {
+        if ((PLAYER(g_player1.bytes)->flags.b[0] & 2) && !(PLAYER(g_player1.bytes)->flags.b[1] & 0x40) && g_player_afterimages.p1_maximum.value != 0) {
             g_recorded_replay.payload.header.stock_bomb = 7;
         }
-        if (*(u8 *)((u8 *)g_player1) & 2) {
+        if (PLAYER(g_player1.bytes)->flags.b[0] & 2) {
             printf("------1  on-\n");
         } else {
             printf("------1  off-\n");
         }
-        if (PLAYER(((u8 *)g_player1))->flags.b[1] & 0x40) {
+        if (PLAYER(g_player1.bytes)->flags.b[1] & 0x40) {
             printf("------6  on-\n");
         } else {
             printf("------6  off-\n");
@@ -1833,12 +1831,12 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
             g_recorded_replay.payload.header.dropped_powerups = 8;
         }
 #endif
-        v = PLAYER(((u8 *)g_player2))->shot_power.h;
+        v = PLAYER(g_player2.bytes)->shot_power.h;
         if (v != 0) {
             v /= 2;
         }
         g_recorded_replay.payload.header.shot_level = v;
-        v = PLAYER(((u8 *)g_player2))->laser_power.h;
+        v = PLAYER(g_player2.bytes)->laser_power.h;
         if (v != 0) {
             v /= 2;
         }
@@ -1865,25 +1863,25 @@ void replay_snapshot_save(ReplaySnapshot *buf) {
             g_recorded_replay.payload.header.hyper_time_percent = 0;
             g_recorded_replay.payload.header.hyper_stock = g_p2_hyper_items;
         }
-        g_recorded_replay.payload.header.max_bomb = PLAYER(((u8 *)g_player2))->bombs.b.capacity;
+        g_recorded_replay.payload.header.max_bomb = PLAYER(g_player2.bytes)->bombs.b.capacity;
         if (g_recorded_replay.payload.header.max_bomb != 0) {
             g_recorded_replay.payload.header.max_bomb -= 1;
         }
-        g_recorded_replay.payload.header.stock_bomb = PLAYER(((u8 *)g_player2))->bombs.b.count;
+        g_recorded_replay.payload.header.stock_bomb = PLAYER(g_player2.bytes)->bombs.b.count;
 #ifdef DEATH_LABEL
-        if (((u8 *)g_player2)[0] & 2) {
+        if (PLAYER(g_player2.bytes)->flags.b[0] & 2) {
             g_recorded_replay.payload.header.stock_bomb = 7;
         }
 #else
-        if ((((u8 *)g_player2)[0] & 2) && !(PLAYER(((u8 *)g_player2))->flags.b[1] & 0x40) && g_player_afterimages.p2_maximum.value != 0) {
+        if ((PLAYER(g_player2.bytes)->flags.b[0] & 2) && !(PLAYER(g_player2.bytes)->flags.b[1] & 0x40) && g_player_afterimages.p2_maximum.value != 0) {
             g_recorded_replay.payload.header.stock_bomb = 7;
         }
-        if (*(u8 *)((u8 *)g_player2) & 2) {
+        if (PLAYER(g_player2.bytes)->flags.b[0] & 2) {
             printf("------1  on-\n");
         } else {
             printf("------1  off-\n");
         }
-        if (PLAYER(((u8 *)g_player2))->flags.b[1] & 0x40) {
+        if (PLAYER(g_player2.bytes)->flags.b[1] & 0x40) {
             printf("------6  on-\n");
         } else {
             printf("------6  off-\n");
@@ -1919,8 +1917,8 @@ void replay_snapshot_load(u8 *p) {
     g_p2_stage_stars_large = ((ReplaySnapshot *)p)->p2_stage_stars_large;
     g_p2_stage_stars_small = ((ReplaySnapshot *)p)->p2_stage_stars_small;
     for (i = 0; i < 98; i++) {
-        ((u8 *)g_player1)[i] = p[0xC16 + i];
-        ((u8 *)g_player2)[i] = p[0xC78 + i];
+        g_player1.bytes[i] = ((ReplaySnapshot *)p)->p1_ship.bytes[i];
+        g_player2.bytes[i] = ((ReplaySnapshot *)p)->p2_ship.bytes[i];
     }
     for (i = 0; i < 100; i++) {
         g_p1_options.active.bytes[i] = ((ReplaySnapshot *)p)->p1_options.bytes[i];
@@ -2234,8 +2232,8 @@ extern u8 *g_stage_base_ranks;
 void pc_player_state_capture(PcPlayerState *state) {
     memset(state, 0, sizeof(*state));
     capture_replay_snapshot((ReplaySnapshot *)state->replay, false);
-    memcpy(state->player_tail[0], g_player1 + 98, sizeof(state->player_tail[0]));
-    memcpy(state->player_tail[1], g_player2 + 98, sizeof(state->player_tail[1]));
+    memcpy(state->player_tail[0], g_player1.record.other_62, sizeof(state->player_tail[0]));
+    memcpy(state->player_tail[1], g_player2.record.other_62, sizeof(state->player_tail[1]));
     memcpy(state->option_tail[0], g_p1_options.other_64, sizeof(state->option_tail[0]));
     memcpy(state->option_tail[1], g_p2_options.other_64, sizeof(state->option_tail[1]));
     memcpy(state->slot_tail, g_player_slots + 0x48, sizeof(state->slot_tail));
@@ -2247,8 +2245,8 @@ void pc_player_state_capture(PcPlayerState *state) {
 bool pc_player_state_restore(PcPlayerState *state) {
     if (state->boss_hp > pc_arcade_image_size || state->stage_base_ranks > pc_arcade_image_size) return false;
     replay_snapshot_load(state->replay);
-    memcpy(g_player1 + 98, state->player_tail[0], sizeof(state->player_tail[0]));
-    memcpy(g_player2 + 98, state->player_tail[1], sizeof(state->player_tail[1]));
+    memcpy(g_player1.record.other_62, state->player_tail[0], sizeof(state->player_tail[0]));
+    memcpy(g_player2.record.other_62, state->player_tail[1], sizeof(state->player_tail[1]));
     memcpy(g_p1_options.other_64, state->option_tail[0], sizeof(state->option_tail[0]));
     memcpy(g_p2_options.other_64, state->option_tail[1], sizeof(state->option_tail[1]));
     memcpy(g_player_slots + 0x48, state->slot_tail, sizeof(state->slot_tail));
@@ -2304,8 +2302,8 @@ void replay_start_state_load(const ReplayStageStart *buf) {
     g_p2_stage_stars_large = buf->p2_stage_stars_large;
     g_p2_stage_stars_small = buf->p2_stage_stars_small;
     for (i = 0; i < 98; i++) {
-        ((u8 *)g_player1)[i] = buf->players[0].bytes[i];
-        ((u8 *)g_player2)[i] = buf->players[1].bytes[i];
+        g_player1.bytes[i] = buf->players[0].bytes[i];
+        g_player2.bytes[i] = buf->players[1].bytes[i];
     }
     g_player_afterimages.p1_maximum = buf->p1_maximum;
     g_player_afterimages.p2_maximum = buf->p2_maximum;
@@ -2546,8 +2544,8 @@ void replay_start_state_save(ReplayStageStart *buf) {
     buf->p2_stage_stars_large = g_p2_stage_stars_large;
     buf->p2_stage_stars_small = g_p2_stage_stars_small;
     for (i = 0; i < 98; i++) {
-        buf->players[0].bytes[i] = ((u8 *)g_player1)[i];
-        buf->players[1].bytes[i] = ((u8 *)g_player2)[i];
+        buf->players[0].bytes[i] = g_player1.bytes[i];
+        buf->players[1].bytes[i] = g_player2.bytes[i];
     }
     buf->p1_maximum = g_player_afterimages.p1_maximum;
     buf->p2_maximum = g_player_afterimages.p2_maximum;
@@ -3359,13 +3357,11 @@ void replay_file_pointers_decode(void *data) {
     replay_text_pointers_decode(&recording->stage_start);
 }
 
-extern u8 g_player1[];
-extern u8 g_player2[];
 
 /* What the pointers of a saved state may aim at; they are stored as an index into these. */
 void *replay_targets_players[2] = {
-    g_player1,
-    g_player2,
+    g_player1.bytes,
+    g_player2.bytes,
 };
 
 void *replay_targets_lives[2] = {

@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "black_label.h"
 #include "arcade_gameplay.h"
@@ -343,8 +344,6 @@ void stage5_boss_fire_loop1_form1_mouth_start(void) {
 
 s32 rng_next();
 s32 direction256_between();
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void stage5_boss_fire_loop1_form1_mouth(s16 *arg1) {
     s16 *temp_a0;
@@ -363,8 +362,8 @@ void stage5_boss_fire_loop1_form1_mouth(s16 *arg1) {
         reg_d0.b[0] = MOUTH(reg_a4)->burst.t.count;
         reg_d0.h[0] &= 0xF;
         if (reg_d0.h[0] == 0) {
-            reg_a0 = (u8 *)(g_player1);
-            reg_a1 = (u8 *)(g_player2);
+            reg_a0 = (u8 *)(g_player1.bytes);
+            reg_a1 = (u8 *)(g_player2.bytes);
             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                 reg_atmp = (u8 *)(reg_a0);
                 reg_a0 = (u8 *)(reg_a1);
@@ -586,8 +585,8 @@ void stage5_boss_fire_loop1_form1_arm_guns_fixed(void) {
         ENTITY(reg_a6)[5].misc.sb.user = 1;
         ENTITY(reg_a6)[6].misc.sb.user = 1;
         if (ARM_GUNS_B(reg_a4)->burst.t.count & 2) {
-            reg_a0 = (u8 *)(g_player1);
-            reg_a1 = (u8 *)(g_player2);
+            reg_a0 = (u8 *)(g_player1.bytes);
+            reg_a1 = (u8 *)(g_player2.bytes);
             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                 reg_atmp = (u8 *)(reg_a0);
                 reg_a0 = (u8 *)(reg_a1);
@@ -807,8 +806,8 @@ void stage5_boss_fire_loop1_form1_horn(void) {
             rng_next_0_to_3();
             HORN(reg_a4)->direction_shift = (u8) reg_d0.b[0];
         }
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);

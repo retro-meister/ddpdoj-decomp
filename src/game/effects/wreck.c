@@ -99,8 +99,6 @@ extern u16 g_debris[];
 extern u8 g_explosions[4480];
 extern u8 g_p2_laser_segments[32];
 extern u8 g_p1_laser_segments[32];
-extern s16 g_player2[];
-extern s16 g_player1[];
 extern u32 g_deferred_text[];
 extern u8 g_pickups[3080];
 extern void p1_continue_discount_reset(void);
@@ -166,8 +164,8 @@ void startup_pointers_store_a(void) {
     STORE_ARCADE_ADDRESS(player_starts[0].lives, &(*(u32 *)&g_p1_lives));
     STORE_ARCADE_ADDRESS(player_starts[1].lives, &(*(u32 *)&g_p2_lives));
     STORE_POINTER(debug_list_views[0].entries, g_bomb_entities.bytes);
-    STORE_POINTER(debug_list_views[1].entries, ((u16 *)g_player1));
-    STORE_POINTER(debug_list_views[2].entries, ((u16 *)g_player2));
+    STORE_POINTER(debug_list_views[1].entries, ((u16 *)g_player1.bytes));
+    STORE_POINTER(debug_list_views[2].entries, ((u16 *)g_player2.bytes));
     STORE_POINTER(debug_list_views[3].entries, ((u16 *)g_p1_options.active.bytes));
     STORE_POINTER(debug_list_views[4].entries, ((u16 *)g_p2_options.active.bytes));
     STORE_POINTER(debug_list_views[5].entries, ((u16 *)g_player_shots.slots[0]));
@@ -438,7 +436,6 @@ s32 hud_p1_lives_put();
 extern s32 g_p1_extend_score;
 extern u16 g_p1_score_digits;
 extern u16 g_p1_lives;
-extern s16 g_player1[];
 #ifdef DEATH_LABEL
 #endif
 
@@ -453,7 +450,7 @@ void clear_bonus_p1_step(void) {
         goto block_3;
     }
     *(u8 *)(reg_a6 + 5) |= 1;
-    if (g_player1[0] >= 0) {
+    if (g_player1.record.ship.flags.sh >= 0) {
         goto block_2;
     }
     g_p1_extend_score = -1;
@@ -512,7 +509,7 @@ block_3:
             *(u16 *)(reg_a6 + 6) = 3;
         }
     } else if (*(u16 *)(reg_a6 + 6) == 3) {
-        if (!(PLAYER(g_player1)->flags.b[1] & 0x40) && g_player_afterimages.p1_maximum.value != 0) {
+        if (!(g_player1.record.ship.flags.b[1] & 0x40) && g_player_afterimages.p1_maximum.value != 0) {
             reg_d0.w = 0x10000000;
             score_add_p1();
             g_player_afterimages.p1_maximum.value = 0;
@@ -526,7 +523,7 @@ block_3:
             *(u16 *)(reg_a6 + 6) = 4;
         }
     } else {
-        p = &PLAYER(g_player1)->bombs.b.count;
+        p = &g_player1.record.ship.bombs.b.count;
         if (*p == 0) {
             goto block_1;
         }
@@ -557,7 +554,6 @@ s32 hud_p2_lives_put();
 extern s32 g_p2_extend_score;
 extern u16 g_p2_score_digits;
 extern u16 g_p2_lives;
-extern s16 g_player2[];
 #ifdef DEATH_LABEL
 #endif
 
@@ -568,7 +564,7 @@ void clear_bonus_p2_step(void) {
         goto block_3;
     }
     *(u8 *)(reg_a6 + 4) |= 1;
-    if (g_player2[0] >= 0) {
+    if (g_player2.record.ship.flags.sh >= 0) {
         goto block_2;
     }
     g_p2_extend_score = -1;
@@ -637,7 +633,7 @@ block_3:
         return;
     }
     if (*(u16 *)(reg_a6 + 8) == 3) {
-        if (!(PLAYER(g_player2)->flags.b[1] & 0x40) && g_player_afterimages.p2_maximum.value != 0) {
+        if (!(g_player2.record.ship.flags.b[1] & 0x40) && g_player_afterimages.p2_maximum.value != 0) {
             reg_d0.w = 0x10000000;
             score_add_p2();
             g_player_afterimages.p2_maximum.value = 0;
@@ -655,7 +651,7 @@ block_3:
         *(u16 *)(reg_a6 + 8) = 4;
         return;
     }
-    p = &PLAYER(g_player2)->bombs.b.count;
+    p = &g_player2.record.ship.bombs.b.count;
     if (*p == 0) {
         goto block_1;
     }

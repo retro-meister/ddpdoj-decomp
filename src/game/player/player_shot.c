@@ -67,8 +67,6 @@ extern u16 g_player_shot_count;
 extern u16 g_p2_hyper_active;
 extern u16 g_p1_hyper_active;
 extern u16 g_side_scroll_step[];
-extern s16 g_player2[56];
-extern s16 g_player1[56];
 
 void player_shots_update(void) {
     u8 *saved_a4;
@@ -80,7 +78,7 @@ void player_shots_update(void) {
     g_player_shot_count = 0;
     saved_a4 = reg_a4;
     saved_a5 = reg_a5;
-    reg_a4 = (u8 *)((u8 *)g_player1);
+    reg_a4 = g_player1.bytes;
     reg_a5 = &(*(u8 *)&g_p1_hyper_active);
     reg_tmp6.h[0] = reg_d6.h[0];
     reg_d6.h[0] = 1;
@@ -103,7 +101,7 @@ advance_slot:
     t = reg_d7.h[0] - 1;
     reg_d7.h[0] = t;
     if (((s64) ((s64) (u16) t << 0x30) >> 0x30) >= 0) goto scan_shot;
-    reg_a4 = (u8 *)((u8 *)g_player2);
+    reg_a4 = g_player2.bytes;
     reg_a5 = &(*(u8 *)&g_p2_hyper_active);
     reg_tmp6.h[0] = reg_d6.h[0];
     reg_d6.h[0] = reg_d6.h[1];

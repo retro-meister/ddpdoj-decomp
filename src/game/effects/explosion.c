@@ -65,8 +65,6 @@ extern u16 g_true_last_boss;
 extern u16 g_two_player_game;
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
-extern s16 g_player2[56];
-extern s16 g_player1[56];
 
 void objects_task(void) {
     u16 t1;
@@ -106,13 +104,13 @@ void objects_task(void) {
     hyper_ready_marks_draw();
     ground_step_unused(0, 0x1F, 0);
     if (g_two_player_game != 0) {
-        reg_d4.h[0] = ((u16 *)g_player1)[0];
-        if (((u16 *)g_player1)[0] != 0) {
+        reg_d4.h[0] = g_player1.record.ship.flags.h;
+        if (g_player1.record.ship.flags.h != 0) {
             reg_a0 = (u8 *)g_player_shots.slots[0];
             reg_a1 = (u8 *)g_p1_laser_segments;
             reg_a2 = (u8 *)&g_p1_laser_entities.slots[LASER_COLLISION_SLOT];
             reg_a3 = (u8 *)&g_p1_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
-            reg_a4 = (u8 *)(((u16 *)g_player1));
+            reg_a4 = (u8 *)(((u16 *)g_player1.bytes));
             reg_d0.h[0] = 0x1000;
             t2 = g_p1_hyper_active;
             t1 = g_p1_hyper_level;
@@ -124,13 +122,13 @@ void objects_task(void) {
             }
             goto next_1;
         }
-        reg_d4.h[0] = ((u16 *)g_player2)[0];
-        if (((u16 *)g_player2)[0] != 0) {
+        reg_d4.h[0] = g_player2.record.ship.flags.h;
+        if (g_player2.record.ship.flags.h != 0) {
             reg_a0 = (u8 *)g_player_shots.slots[1];
             reg_a1 = (u8 *)g_p2_laser_segments;
             reg_a2 = (u8 *)&g_p2_laser_entities.slots[LASER_COLLISION_SLOT];
             reg_a3 = (u8 *)&g_p2_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
-            reg_a4 = (u8 *)(((u16 *)g_player2));
+            reg_a4 = (u8 *)(((u16 *)g_player2.bytes));
             reg_d0.h[0] = 0x800;
             t2 = g_p2_hyper_active;
             t1 = g_p2_hyper_level;
@@ -154,7 +152,7 @@ next_1:
             reg_a1 = (u8 *)g_p1_laser_segments;
             reg_a2 = (u8 *)&g_p1_laser_entities.slots[LASER_COLLISION_SLOT];
             reg_a3 = (u8 *)&g_p1_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
-            reg_a4 = (u8 *)(((u16 *)g_player1));
+            reg_a4 = (u8 *)(((u16 *)g_player1.bytes));
             reg_d0.h[0] = 0x1000;
             reg_d1.h[0] = g_p1_hyper_active;
             reg_d2.h[0] = g_p1_hyper_level;
@@ -165,7 +163,7 @@ next_1:
         reg_a1 = (u8 *)g_p2_laser_segments;
         reg_a2 = (u8 *)&g_p2_laser_entities.slots[LASER_COLLISION_SLOT];
         reg_a3 = (u8 *)&g_p2_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
-        reg_a4 = (u8 *)(((u16 *)g_player2));
+        reg_a4 = (u8 *)(((u16 *)g_player2.bytes));
         reg_d0.h[0] = 0x800;
         reg_d1.h[0] = g_p2_hyper_active;
         reg_d2.h[0] = g_p2_hyper_level;

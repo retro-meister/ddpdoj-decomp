@@ -124,8 +124,6 @@ void bullet_cancel_credit_players(void) {
     bullet_cancel_skip();
 }
 
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void bullet_cancel_credit_alive(void) {
     reg_save_d0 = reg_d0.w;
@@ -144,10 +142,10 @@ void bullet_cancel_credit_alive(void) {
     reg_save_a5 = reg_a5;
     reg_save_a6 = reg_a6;
     reg_d1.h[0] = 0x8000;
-    if ((g_player1[0] < 0) && !(PLAYER(g_player1)->flags.b[1] & 1)) {
+    if ((g_player1.record.ship.flags.sh < 0) && !(g_player1.record.ship.flags.b[1] & 1)) {
         reg_d1.h[0] |= 0x10;
     }
-    if ((g_player2[0] < 0) && !(PLAYER(g_player2)->flags.b[1] & 1)) {
+    if ((g_player2.record.ship.flags.sh < 0) && !(g_player2.record.ship.flags.b[1] & 1)) {
         reg_d1.h[0] |= 8;
     }
     bullets_cancel_sweep();
@@ -734,11 +732,11 @@ void nearest_player_distance(void)
 {
     s16 firstResult;
 
-    reg_a0 = ((u8 *)g_player1);
+    reg_a0 = g_player1.bytes;
     player_distance_or_max();
     firstResult = (s16)reg_d0.h[0];
 
-    reg_a0 = ((u8 *)g_player2);
+    reg_a0 = g_player2.bytes;
     player_distance_or_max();
     reg_d1.h[0] = (u16)firstResult;
 
@@ -808,13 +806,13 @@ void nearest_player_by_x(void) {
     s16 *temp_s0;
 
     reg_d0.h[0] = 0x7FFF;
-    reg_a0 = (u8 *)(g_player1);
+    reg_a0 = (u8 *)(g_player1.bytes);
     reg_d1.h[0] = reg_d0.h[0];
     if (*(s16 *)reg_a0 < 0) {
         entity_x_distance();
     }
     temp_s0 = (s16 *)(reg_a0);
-    reg_a0 = (u8 *)(g_player2);
+    reg_a0 = (u8 *)(g_player2.bytes);
     if (*(s16 *)reg_a0 < 0) {
         reg_d1.h[0] = reg_d0.h[0];
         entity_x_distance();
@@ -1001,9 +999,9 @@ extern s16 *reg_save_atmp;
 
 void target_player_get(void)
 {
-    reg_a0 = (u8 *)g_player1;
+    reg_a0 = g_player1.bytes;
     cond_flag = 0;
-    reg_a1 = (u8 *)g_player2;
+    reg_a1 = g_player2.bytes;
 
     if (reg_a5[2] != 0) {
         reg_save_atmp = (s16 *)reg_a1;
@@ -1035,8 +1033,8 @@ block_4:
 
 
 void bullet_target_player_get(void) {
-    reg_a0 = (u8 *)((s32 *)g_player1);
-    reg_a1 = (u8 *)((s32 *)g_player2);
+    reg_a0 = (u8 *)((s32 *)g_player1.bytes);
+    reg_a1 = (u8 *)((s32 *)g_player2.bytes);
     if (*(u8 *)(reg_a6 + 0x2B) != 0) {
         (*(s32 **)&reg_save_atmp) = (s32 *)reg_a1;
         reg_a1 = (u8 *)(((s32 *)reg_a0));
@@ -1046,12 +1044,12 @@ void bullet_target_player_get(void) {
 }
 
 void players_alive_mask(void) {
-    reg_d1.b[0] = PLAYER(g_player1)->flags.b[1];
+    reg_d1.b[0] = g_player1.record.ship.flags.b[1];
     reg_d0.w = 0;
     if (((s8) reg_d1.b[0] < 0) && !(reg_d1.h[0] & (1 << reg_d0.h[0]))) {
         reg_d0.w = 1;
     }
-    reg_d1.b[0] = PLAYER(g_player2)->flags.b[1];
+    reg_d1.b[0] = g_player2.record.ship.flags.b[1];
     if (((s8) reg_d1.b[0] < 0) && !(reg_d1.h[0] & 1)) {
         reg_d0.h[0] += 2;
     }
@@ -1059,10 +1057,10 @@ void players_alive_mask(void) {
 
 void active_players_mask(void) {
     reg_d0.w = 0;
-    if ((g_player1[0] < 0) && !(PLAYER(g_player1)->flags.b[1] & 1)) {
+    if ((g_player1.record.ship.flags.sh < 0) && !(g_player1.record.ship.flags.b[1] & 1)) {
         reg_d0.w = 0x10;
     }
-    if ((g_player2[0] < 0) && !(PLAYER(g_player2)->flags.b[1] & 1)) {
+    if ((g_player2.record.ship.flags.sh < 0) && !(g_player2.record.ship.flags.b[1] & 1)) {
         reg_d0.h[0] += 8;
     }
 }
@@ -1072,11 +1070,11 @@ extern u16 g_player_shots_disabled;
 void boss_defeat_begin(void) {
     music_stop();
     g_player_shots_disabled = 1;
-    if (g_player1[0] < 0) {
-        PLAYER(((u8 *)g_player1))->state.b.invincible = 0xFF;
+    if (g_player1.record.ship.flags.sh < 0) {
+        g_player1.record.ship.state.b.invincible = 0xFF;
     }
-    if (g_player2[0] < 0) {
-        PLAYER(((u8 *)g_player2))->state.b.invincible = 0xFF;
+    if (g_player2.record.ship.flags.sh < 0) {
+        g_player2.record.ship.state.b.invincible = 0xFF;
     }
 }
 
@@ -1089,17 +1087,17 @@ void stage_clear_begin(void) {
     g_players_stage_clear = 1;
     g_boss_present_b1 |= 8;
     g_boss_present_b1 &= 0xEF;
-    if (*(s16 *)g_player1 < 0) goto block_1;
-    if (!(PLAYER(g_player1)->flags.b[1] & 1)) goto next_1;
-    if (*(u8 *)g_player1 & 0x80) goto next_1;
+    if (*(s16 *)g_player1.bytes < 0) goto block_1;
+    if (!(g_player1.record.ship.flags.b[1] & 1)) goto next_1;
+    if (*g_player1.bytes & 0x80) goto next_1;
 block_1:
-    PLAYER(g_player1)->flags.b[1] |= 0x20;
+    g_player1.record.ship.flags.b[1] |= 0x20;
 next_1:
-    if (*(s16 *)g_player2 < 0) goto block_2;
-    if (!(PLAYER(g_player2)->flags.b[1] & 1)) goto next_2;
-    if (*(u8 *)g_player2 & 0x80) goto next_2;
+    if (*(s16 *)g_player2.bytes < 0) goto block_2;
+    if (!(g_player2.record.ship.flags.b[1] & 1)) goto next_2;
+    if (*g_player2.bytes & 0x80) goto next_2;
 block_2:
-    PLAYER(g_player2)->flags.b[1] |= 0x20;
+    g_player2.record.ship.flags.b[1] |= 0x20;
 next_2:
     return;
 }
@@ -1160,9 +1158,9 @@ void heli_x_limit_check(void) {
     u16 temp_a0;
 
     cond_flag = 0;
-    reg_a0 = ((u8 *)g_player1);
+    reg_a0 = g_player1.bytes;
     if (*(u8 *)(reg_a5 + 2) & 1) {
-        reg_a0 = ((u8 *)g_player2);
+        reg_a0 = g_player2.bytes;
     }
     reg_d0.h[0] = *(u16 *)(reg_a0 + 4);
     reg_d6.h[0] = ENTITY(reg_a6)->x.h;

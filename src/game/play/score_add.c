@@ -19,8 +19,6 @@ void p2_boss_hits_score();
 #include "pc_replay_storage.h"
 #endif
 #include "score_tables.h"
-extern s16 g_player1[];
-extern s16 g_player2[];
 #include "player.h"
 #include "entity.h"
 
@@ -262,7 +260,7 @@ extern u8 g_boss_present;
 
 void p1_laser_hit(void) {
     reg_d3.w = reg_d0.w;
-    reg_d2.h[0] = PLAYER(((u8 *)g_player1))->ship_type.h;
+    reg_d2.h[0] = g_player1.record.ship.ship_type.h;
     reg_a0 = (u8 *)laser_hit_step_by_ship;
     g_p1_laser_hit_step = (reg_d2.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d2.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_d2.h[0] = g_bomb_entities.slots[0].entity.flags.h;
@@ -370,7 +368,7 @@ extern u16 g_p2_combo_at_bomb;
 
 void p2_laser_hit(void) {
     reg_d3.w = reg_d0.w;
-    reg_d2.h[0] = PLAYER(((u8 *)g_player2))->ship_type.h;
+    reg_d2.h[0] = g_player2.record.ship.ship_type.h;
     reg_a0 = (u8 *)laser_hit_step_by_ship;
     g_p1_laser_hit_step = (reg_d2.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d2.h[0] & ~1)) : *(u16 *)reg_a0;
     reg_d2.h[0] = g_bomb_entities.slots[0].entity.flags.h;
@@ -701,7 +699,7 @@ void p1_boss_hit(void) {
         g_p1_chain_points_shown = reg_d0.w;
         g_p1_hits = reg_d0.h[0];
         g_p1_hit_display_timer = reg_d0.h[0];
-        reg_d2.h[0] -= (s16) (u16) PLAYER(((u8 *)g_player1))->laser_power.h;
+        reg_d2.h[0] -= (s16) (u16) g_player1.record.ship.laser_power.h;
         reg_d0.h[0] = reg_d2.h[0];
         reg_d0.h[0] >>= 1;
         reg_d2.h[0] += reg_d0.h[0];
@@ -721,13 +719,13 @@ void p1_boss_hit(void) {
             reg_d2.h[0] -= g_p1_hyper_level;
         } else {
             reg_d2.w = 8;
-            reg_d2.h[0] -= (s16) (u16) PLAYER(((u8 *)g_player1))->laser_power.h;
+            reg_d2.h[0] -= (s16) (u16) g_player1.record.ship.laser_power.h;
             reg_d0.h[0] = reg_d2.h[0];
             reg_d0.h[0] >>= 1;
             reg_d2.h[0] += reg_d0.h[0];
             reg_d2.h[0] += 1;
             reg_d2.h[0] += 0x11;
-            if (PLAYER(((u8 *)g_player1))->power_style.h != 2) {
+            if (g_player1.record.ship.power_style.h != 2) {
                 reg_d2.h[0] -= 3;
             }
         }
@@ -846,7 +844,7 @@ void p1_boss_hits_restart(void)
     u16 adjustment;
 
     g_boss_hit_decay_timer = 10;
-    adjustment = PLAYER(((u8 *)g_player1))->laser_power.h;
+    adjustment = g_player1.record.ship.laser_power.h;
     g_boss_hit_palette = 7;
     g_boss_hits = 0;
     reg_d2.w = 8;
@@ -875,9 +873,9 @@ void p1_boss_hits_continue(void) {
         reg_d0.h[0] = GAME_RULE(reg_d0.h[0], black_label_boss_laser_hits(reg_d0.h[0]));
     } else {
         reg_d2.w = 8;
-        reg_d2.h[0] -= (s16) (u16) PLAYER(((u8 *)g_player1))->laser_power.h;
+        reg_d2.h[0] -= (s16) (u16) g_player1.record.ship.laser_power.h;
         reg_d2.h[0] += 8;
-        if (PLAYER(((u8 *)g_player1))->power_style.h != 2) {
+        if (g_player1.record.ship.power_style.h != 2) {
             reg_d2.h[0] -= 3;
         }
     }
@@ -937,7 +935,7 @@ void p2_boss_hit(void) {
         g_p2_chain_points_shown = reg_d0.w;
         g_p2_hits = reg_d0.h[0];
         g_p2_hit_display_timer = reg_d0.h[0];
-        reg_d2.h[0] -= (s16) (u16) PLAYER(((u8 *)g_player2))->laser_power.h;
+        reg_d2.h[0] -= (s16) (u16) g_player2.record.ship.laser_power.h;
         reg_d0.h[0] = reg_d2.h[0];
         reg_d0.h[0] >>= 1;
         reg_d2.h[0] += reg_d0.h[0];
@@ -957,13 +955,13 @@ void p2_boss_hit(void) {
             reg_d2.h[0] -= g_p2_hyper_level;
         } else {
             reg_d2.w = 8;
-            reg_d2.h[0] -= (s16) (u16) PLAYER(((u8 *)g_player2))->laser_power.h;
+            reg_d2.h[0] -= (s16) (u16) g_player2.record.ship.laser_power.h;
             reg_d0.h[0] = reg_d2.h[0];
             reg_d0.h[0] >>= 1;
             reg_d2.h[0] += reg_d0.h[0];
             reg_d2.h[0] += 1;
             reg_d2.h[0] += 0x11;
-            if (PLAYER(((u8 *)g_player2))->power_style.h != 2) {
+            if (g_player2.record.ship.power_style.h != 2) {
                 reg_d2.h[0] -= 3;
             }
         }
@@ -1050,7 +1048,7 @@ void p2_boss_hits_restart(void)
     u32 counter;
 
     g_boss_hit_decay_timer = 10;
-    adjustment = PLAYER(((u8 *)g_player2))->laser_power.h;
+    adjustment = g_player2.record.ship.laser_power.h;
     g_boss_hit_palette = 7;
     g_boss_hits = 0;
     reg_d2.w = 8;
@@ -1080,9 +1078,9 @@ void p2_boss_hits_continue(void) {
         reg_d0.h[0] = GAME_RULE(reg_d0.h[0], black_label_boss_laser_hits(reg_d0.h[0]));
     } else {
         reg_d2.w = 8;
-        reg_d2.h[0] -= (s16) (u16) PLAYER(((u8 *)g_player2))->laser_power.h;
+        reg_d2.h[0] -= (s16) (u16) g_player2.record.ship.laser_power.h;
         reg_d2.h[0] += 8;
-        if (PLAYER(((u8 *)g_player2))->power_style.h != 2) {
+        if (g_player2.record.ship.power_style.h != 2) {
             reg_d2.h[0] -= 3;
         }
     }
@@ -1708,12 +1706,11 @@ void p1_hyper_effect_start(void) {
 
 extern u8 D_0028E57D;
 extern u16 g_p1_hyper_effect_flag;
-extern s16 g_player1[];
 void p1_hyper_effect_draw_first(void) {
     if (g_p1_hyper_effect_flag != 0) {
-        if (g_player1[0] < 0) {
-            reg_d1.h[1] = PLAYER(g_player1)->y.h;
-            reg_d1.h[0] = PLAYER(g_player1)->x.h;
+        if (g_player1.record.ship.flags.sh < 0) {
+            reg_d1.h[1] = g_player1.record.ship.y.h;
+            reg_d1.h[0] = g_player1.record.ship.x.h;
             reg_d2.w = (u32)g_p1_hyper_effect_sprite;
             hyper_effect_sprite_draw();
         }
@@ -1736,9 +1733,9 @@ void p1_hyper_effect_draw(void) {
         reg_d0.h[0] = g_p1_hyper_effect_frame;
         reg_a0 = D_0026B8D0;
         g_p1_hyper_effect_sprite = *(u32 *)(reg_a0 + reg_d0.h[0]);
-        if (g_player1[0] < 0) {
-            reg_d1.h[1] = PLAYER(g_player1)->y.h;
-            reg_d1.h[0] = PLAYER(g_player1)->x.h;
+        if (g_player1.record.ship.flags.sh < 0) {
+            reg_d1.h[1] = g_player1.record.ship.y.h;
+            reg_d1.h[0] = g_player1.record.ship.x.h;
             reg_d2.w = (u32)g_p1_hyper_effect_sprite;
             hyper_effect_sprite_draw();
         }
@@ -1758,12 +1755,11 @@ void p2_hyper_effect_start(void) {
 
 extern u8 D_0028E579;
 extern u16 g_p2_hyper_effect_flag;
-extern s16 g_player2[];
 void p2_hyper_effect_draw_first(void) {
     if (g_p2_hyper_effect_flag != 0) {
-        if (g_player2[0] < 0) {
-            reg_d1.h[1] = PLAYER(g_player2)->y.h;
-            reg_d1.h[0] = PLAYER(g_player2)->x.h;
+        if (g_player2.record.ship.flags.sh < 0) {
+            reg_d1.h[1] = g_player2.record.ship.y.h;
+            reg_d1.h[0] = g_player2.record.ship.x.h;
             reg_d2.w = (u32)g_p2_hyper_effect_sprite;
             hyper_effect_sprite_draw();
         }
@@ -1785,9 +1781,9 @@ void p2_hyper_effect_draw(void) {
         reg_d0.h[0] = g_p2_hyper_effect_frame;
         reg_a0 = D_0026B8D0;
         g_p2_hyper_effect_sprite = *(u32 *)(reg_a0 + reg_d0.h[0]);
-        if (g_player2[0] < 0) {
-            reg_d1.h[1] = PLAYER(g_player2)->y.h;
-            reg_d1.h[0] = PLAYER(g_player2)->x.h;
+        if (g_player2.record.ship.flags.sh < 0) {
+            reg_d1.h[1] = g_player2.record.ship.y.h;
+            reg_d1.h[0] = g_player2.record.ship.x.h;
             reg_d2.w = (u32)g_p2_hyper_effect_sprite;
             hyper_effect_sprite_draw();
         }
@@ -1808,13 +1804,13 @@ void p1_hyper_items_update(void) {
     u8 *saved_a2;
     u16 var_a0;
     if (g_boss_hyper_wait != 0) {
-        if (g_player1[0] >= 0) {
+        if (g_player1.record.ship.flags.sh >= 0) {
             if ((s16)g_p1_lives >= 0) {
                 return;
             }
             goto block_5;
         }
-        if (PLAYER(g_player1)->bombs.b.count == 0) {
+        if (g_player1.record.ship.bombs.b.count == 0) {
             goto block_5;
         }
     } else {
@@ -1896,13 +1892,13 @@ void p2_hyper_items_update(void) {
     u8 *saved_a2;
     u16 var_a0;
     if (g_boss_hyper_wait != 0) {
-        if (g_player2[0] >= 0) {
+        if (g_player2.record.ship.flags.sh >= 0) {
             if ((s16)g_p2_lives >= 0) {
                 return;
             }
             goto block_5;
         }
-        if (PLAYER(g_player2)->bombs.b.count == 0) {
+        if (g_player2.record.ship.bombs.b.count == 0) {
             goto block_5;
         }
     } else {
@@ -2000,13 +1996,13 @@ void p1_hyper_gauge_check_full(void) {
     }
     g_p1_hyper_gauge = 0;
     switch (g_boss_hyper_wait) { case 0: goto next_1; }
-    if (g_player1[0] >= 0) goto next_2;
-    if (PLAYER(g_player1)->bombs.b.count != 0) goto next_2;
+    if (g_player1.record.ship.flags.sh >= 0) goto next_2;
+    if (g_player1.record.ship.bombs.b.count != 0) goto next_2;
 next_1:
     if (g_p1_hyper_active == 0) goto next_3;
 next_2:
     g_p1_hyper_items_pending += 1;
-    if (g_player1[0] < 0) {
+    if (g_player1.record.ship.flags.sh < 0) {
         reg_a0 = (u8 *)(D_00255740);
         reg_d0.h[0] = g_p1_hyper_items_pending;
         reg_d0.h[0] -= 1;
@@ -2060,13 +2056,13 @@ void p2_hyper_gauge_check_full(void) {
     }
     g_p2_hyper_gauge = 0;
     switch (g_boss_hyper_wait) { case 0: goto next_1; }
-    if (g_player2[0] >= 0) goto next_2;
-    if (PLAYER(g_player2)->bombs.b.count != 0) goto next_2;
+    if (g_player2.record.ship.flags.sh >= 0) goto next_2;
+    if (g_player2.record.ship.bombs.b.count != 0) goto next_2;
 next_1:
     if (g_p2_hyper_active == 0) goto next_3;
 next_2:
     g_p2_hyper_items_pending += 1;
-    if (g_player2[0] < 0) {
+    if (g_player2.record.ship.flags.sh < 0) {
         reg_a0 = (u8 *)(D_00255740);
         reg_d0.h[0] = g_p2_hyper_items_pending;
         reg_d0.h[0] -= 1;

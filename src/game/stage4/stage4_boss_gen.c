@@ -1,3 +1,4 @@
+#include "player.h"
 #include "player_bomb.h"
 #include "common.h"
 #include "black_label.h"
@@ -677,8 +678,6 @@ extern u8 stage4_heavy_cannon_table[];
 extern u8 stage4_heavy_cannon_table_2[];
 extern u8 stage4_heavy_cannon_table_3[];
 extern u8 D_002639B0[];
-extern s16 g_player2[];
-extern s16 g_player1[];
 s32 bullet_fire256_double();
 s32 bullet_fire256_3way();
 s32 enemy_anims_spawn_listed();
@@ -877,8 +876,8 @@ next_400:
     *(u8 *)(reg_a5 + 0x29) = *(u8 *)(reg_a5 + 0x28);
     *(u16 *)(reg_a5 + 0x20) += 4;
     if (*(u16 *)(reg_a5 + 0x20) != 0x24) goto block_d;
-    reg_a0 = (u8 *)((u8 *)g_player1);
-    reg_a1 = (u8 *)((u8 *)g_player2);
+    reg_a0 = g_player1.bytes;
+    reg_a1 = g_player2.bytes;
     if (*(u8 *)(reg_a5 + 2) == 0) goto next_440;
     reg_atmp = reg_a0;
     reg_a0 = reg_a1;
@@ -1158,15 +1157,13 @@ next_6260:
     goto block_e;
 }
 
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void heavy_cannon_target_pick_a(void) {
     s16 *temp_a0;
     s16 *var_a1;
 
-    reg_a0 = (u8 *)(g_player1);
-    reg_a1 = (u8 *)(g_player2);
+    reg_a0 = (u8 *)(g_player1.bytes);
+    reg_a1 = (u8 *)(g_player2.bytes);
     if (*(u8 *)(reg_a5 + 2) != 0) {
         reg_atmp = (u8 *)(reg_a0);
         reg_a0 = (u8 *)(reg_a1);
@@ -1198,8 +1195,8 @@ void heavy_cannon_target_pick_b(void) {
     s16 *temp_a0;
     s16 *var_a1;
 
-    reg_a0 = (u8 *)(g_player1);
-    reg_a1 = (u8 *)(g_player2);
+    reg_a0 = (u8 *)(g_player1.bytes);
+    reg_a1 = (u8 *)(g_player2.bytes);
     if (*(u8 *)(reg_a5 + 2) != 0) {
         reg_atmp = (u8 *)(reg_a0);
         reg_a0 = (u8 *)(reg_a1);
@@ -2374,8 +2371,8 @@ next_220:
     *(u8 *)(reg_a5 + 0x1D) = (u8) *(u8 *)(reg_a5 + 0x16);
     reg_d0.b[0] = *(u8 *)(reg_a5 + 0x1F);
     if (*(u8 *)(reg_a5 + 0x1E) != reg_d0.b[0]) goto next_280;
-    reg_a0 = (u8 *)(((u16 *)g_player1));
-    reg_a1 = (u8 *)(((u16 *)g_player2));
+    reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+    reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
     if (*(u8 *)(reg_a5 + 2) == 0) goto next_240;
     reg_atmp = (u8 *)(reg_a0);
     reg_a0 = (u8 *)(reg_a1);
@@ -2629,8 +2626,8 @@ void rail_turret_fire(void) {
     reg_d0.h[0] += 4;
 next_1:
     *(u8 *)(reg_a5 + 0x39) = reg_d0.b[0];
-    reg_a0 = (u8 *)((u16 *)g_player1);
-    reg_a1 = (u8 *)((u16 *)g_player2);
+    reg_a0 = (u8 *)((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *)((u16 *)g_player2.bytes);
     if (*(u8 *)(reg_a5 + 2) == 0) goto next_2;
     reg_atmp = reg_a0;
     reg_a0 = reg_a1;

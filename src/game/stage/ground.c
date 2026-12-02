@@ -1,3 +1,4 @@
+#include "player.h"
 #include "replay.h"
 #include "common.h"
 #include "black_label.h"
@@ -497,8 +498,6 @@ extern u16 g_p2_score_digits;
 extern u16 g_p1_score_digits;
 extern u16 g_loop;
 extern s8 g_stage_load_finished;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void ground_wait_stage_load(void) {
 #ifdef DDPDOJ_PC
@@ -549,23 +548,23 @@ void ground_wait_stage_load(void) {
         }
 #endif
         if ((g_simulation_active == 0) && (g_loop == 1) && (g_stage == 0)) {
-            if (g_player1[0] < 0) {
+            if (g_player1.record.ship.flags.sh < 0) {
                 if (g_p1_hyper_items != 0) {
                     g_p1_hyper_time = 0;
                     g_p1_stage_start_timer = 0x78;
                 }
-            } else if ((g_player2[0] < 0) && (g_p2_hyper_items != 0)) {
+            } else if ((g_player2.record.ship.flags.sh < 0) && (g_p2_hyper_items != 0)) {
                 g_p2_hyper_time = 0;
                 g_p2_stage_start_timer = 0x78;
             }
         }
         if ((g_simulation_active == 0) && (g_replay_mode != 2)) {
-            if ((g_p1_score_digits == 0) && (g_player1[0] < 0)) {
+            if ((g_p1_score_digits == 0) && (g_player1.record.ship.flags.sh < 0)) {
                 g_session_stage_reached = g_stage + (g_loop * 5);
                 if (g_setting_start_round != 0) {
                     g_session_stage_reached = g_stage + 5;
                 }
-            } else if ((g_p2_score_digits == 0) && (g_player2[0] < 0)) {
+            } else if ((g_p2_score_digits == 0) && (g_player2.record.ship.flags.sh < 0)) {
                 g_session_stage_reached = g_stage + (g_loop * 5);
                 if (g_setting_start_round != 0) {
                     g_session_stage_reached = g_stage + 5;
@@ -681,29 +680,29 @@ void side_scroll_step(void) {
     if (g_ground_state.side_by_push != 0) {
         goto next_1;
     }
-    reg_d0.h[0] = ((u16 *)g_player1)[0];
-    reg_d1.h[0] = ((u16 *)g_player2)[0];
+    reg_d0.h[0] = g_player1.record.ship.flags.h;
+    reg_d1.h[0] = g_player2.record.ship.flags.h;
     reg_d1.h[0] ^= reg_d0.h[0];
     if (0 > (s64) (s16) reg_d1.h[0]) {
         goto next_2;
     }
 next_1:
     GROUND_TASK(reg_a5)->side_edges &= 0x3F;
-    reg_a1 = (u8 *) ((u16 *)g_player1);
+    reg_a1 = (u8 *) ((u16 *)g_player1.bytes);
     side_scroll_edge_check();
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     side_scroll_edge_check();
-    reg_a1 = (u8 *) ((u16 *)g_player1);
+    reg_a1 = (u8 *) ((u16 *)g_player1.bytes);
     side_scroll_player_push();
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     side_scroll_player_push();
     goto next_4;
 next_2:
-    reg_a6 = (u8 *) ((u16 *)g_player1);
-    if (0 > (s64) (s16) ((u16 *)g_player1)[0]) {
+    reg_a6 = (u8 *) ((u16 *)g_player1.bytes);
+    if (0 > (s64) (s16) g_player1.record.ship.flags.h) {
         goto next_3;
     }
-    reg_a6 = (u8 *) ((u16 *)g_player2);
+    reg_a6 = (u8 *) ((u16 *)g_player2.bytes);
 next_3:
     reg_d0.w = 0;
     reg_d0.h[0] = *(u16 *) (reg_a6 + 4);

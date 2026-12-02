@@ -1,3 +1,4 @@
+#include "player.h"
 #include "replay_recording.h"
 #include "common.h"
 #include "black_label.h"
@@ -511,8 +512,6 @@ extern u8 g_pause_lock_timer;
 extern u8 g_replay_file_finalized;
 extern u8 g_paused;
 extern s8 g_menu_pad;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void pause_check_start_button(void) {
     s32 state;
@@ -556,7 +555,7 @@ void pause_check_start_button(void) {
         if (!(g_pad_trigger[g_menu_pad] & 0x800)) {
             return;
         }
-        if (g_replay_taken_over != 0 && g_player1[0] == 0 && g_player2[0] == 0) {
+        if (g_replay_taken_over != 0 && g_player1.record.ship.flags.sh == 0 && g_player2.record.ship.flags.sh == 0) {
             return;
         }
         sfx_confirm();
@@ -565,13 +564,13 @@ void pause_check_start_button(void) {
 block_rts:
         return;
     }
-    if ((g_pad_trigger[0] & 0x800) && g_player1[0] < 0) {
+    if ((g_pad_trigger[0] & 0x800) && g_player1.record.ship.flags.sh < 0) {
         sfx_confirm();
         g_pause_player = 0;
         g_paused = 1;
         return;
     }
-    if ((g_pad_trigger[1] & 0x800) && g_player2[0] < 0) {
+    if ((g_pad_trigger[1] & 0x800) && g_player2.record.ship.flags.sh < 0) {
         sfx_confirm();
         g_paused = 1;
         g_pause_player = 1;
@@ -833,7 +832,7 @@ void vibration_start_pad1(s16 arg0, s16 arg1) {
             if (g_replay_taken_over != 0) {
                 vibration_start_active_pad(arg0, arg1);
             }
-        } else if (g_player1[0] < 0) {
+        } else if (g_player1.record.ship.flags.sh < 0) {
             g_pad_vib_power_p1 = arg0;
             g_pad_vib_state_p1 = 1;
             g_pad_vib_timer_p1 = arg1;
@@ -852,7 +851,7 @@ void vibration_start_pad2(s16 arg0, s16 arg1) {
             if (g_replay_taken_over != 0) {
                 vibration_start_active_pad(arg0, arg1);
             }
-        } else if (g_player2[0] < 0) {
+        } else if (g_player2.record.ship.flags.sh < 0) {
             g_pad_vib_power_p2 = arg0;
             g_pad_vib_state_p2 = 1;
             g_pad_vib_timer_p2 = arg1;

@@ -352,8 +352,6 @@ void bomb_afterglow_end(void);
 void bombs_clear(void);
 
 extern u16 g_bomb_afterglow_timer;
-extern s16 g_player2[56];
-extern s16 g_player1[56];
 
 void bombs_update(void) {
     u8 *sa5;
@@ -370,10 +368,10 @@ void bombs_update(void) {
     } else {
         sa5 = (u8 *)(reg_a5);
         reg_a4 = g_p1_options.active.bytes;
-        reg_a5 = (u8 *)((u8 *)g_player1);
+        reg_a5 = g_player1.bytes;
         if (ENTITY(reg_a6)->flags.sb[0] < 0) {
             reg_a4 = g_p2_options.active.bytes;
-            reg_a5 = (u8 *)((u8 *)g_player2);
+            reg_a5 = g_player2.bytes;
         }
         reg_d0.h[0] &= 7;
         switch (reg_d0.h[0]) {
@@ -472,7 +470,7 @@ void spread_bomb_update(void) {
 next_1:
     reg_call_target = (Fn)(reg_a0);
     reg_call_target();
-    if (reg_a5 != ((u8 *)g_player1)) goto next_2;
+    if (reg_a5 != g_player1.bytes) goto next_2;
     vibration_start_pad1(0xC8, 0x64);
     goto block_a;
 next_2:
@@ -669,11 +667,11 @@ block_f:
     ((PlayerBombEntity *)reg_a6)->frame_address_lo = (u16) reg_tmp.h[0];
     return;
 block_g:
-    reg_a0 = (u8 *)((u8 *)g_player1);
+    reg_a0 = g_player1.bytes;
     reg_d1.w = 0;
     reg_a6 = g_bomb_entities.bytes;
     if (ENTITY(reg_a6)->flags.sb[0] >= 0) goto next_6;
-    reg_a0 = (u8 *)((u8 *)g_player2);
+    reg_a0 = g_player2.bytes;
     reg_d1.w = 2;
 next_6:
     reg_d0.b[0] = *(u8 *)(reg_a0 + 0x38);
@@ -988,7 +986,7 @@ void laser_bomb_update(arg3)
         }
         reg_call_target = (Fn)(reg_a0);
         reg_call_target();
-        if (reg_a5 == ((u8 *)g_player1)) {
+        if (reg_a5 == g_player1.bytes) {
             vibration_start_pad1(0xC8, 0x78);
         } else {
             vibration_start_pad2(0xC8, 0x78);
@@ -1457,15 +1455,15 @@ extern u16 g_p1_laser_bomb_active;
 void laser_bomb_end(void) {
     reg_a6 = g_bomb_entities.bytes;
     if (*(s8 *)reg_a6 >= 0) {
-        reg_a0 = ((u8 *)g_player1);
+        reg_a0 = g_player1.bytes;
         p1_laser_stop();
         g_p1_laser_bomb_active = 0;
-        ((u8 *)g_player1)[0] &= 0xBF;
+        g_player1.record.ship.flags.b[0] &= 0xBF;
     } else {
-        reg_a0 = ((u8 *)g_player2);
+        reg_a0 = g_player2.bytes;
         p2_laser_stop();
         g_p2_laser_bomb_active = 0;
-        ((u8 *)g_player2)[0] &= 0xBF;
+        g_player2.record.ship.flags.b[0] &= 0xBF;
     }
     *reg_a0 &= 0x7F;
     reg_d0.w = 0;
@@ -1476,16 +1474,16 @@ void bomb_afterglow_end(void) {
 #ifdef DDPDOJ_BONUS_FEATURES
     if (g_black_label_active) {
         int second = g_bomb_entities.slots[0].entity.flags.sb[0] < 0;
-        Player *owner = PLAYER(second ? g_player2 : g_player1);
-        Player *partner = PLAYER(second ? g_player1 : g_player2);
+        Player *owner = PLAYER(second ? g_player2.bytes : g_player1.bytes);
+        Player *partner = PLAYER(second ? g_player1.bytes : g_player2.bytes);
         if (owner->state.b.invincible == 0xFF) owner->state.b.invincible = 0;
         partner->state.b.invincible = 0;
         return;
     }
 #endif
     reg_d0.w = 0;
-    PLAYER(((u8 *)g_player1))->state.b.invincible = reg_d0.b[0];
-    PLAYER(((u8 *)g_player2))->state.b.invincible = reg_d0.b[0];
+    g_player1.record.ship.state.b.invincible = reg_d0.b[0];
+    g_player2.record.ship.state.b.invincible = reg_d0.b[0];
 }
 
 s32 p1_chain_reset();
@@ -1506,8 +1504,8 @@ void bombs_clear(void) {
     g_p2_laser_bomb_active = 0;
     reg_a0 = g_bomb_entities.bytes;
     reg_d0.w = 0;
-    ((u8 *)g_player1)[0] &= 0xBF;
-    ((u8 *)g_player2)[0] &= 0xBF;
+    g_player1.record.ship.flags.b[0] &= 0xBF;
+    g_player2.record.ship.flags.b[0] &= 0xBF;
     do {
         *(u16 *)reg_a0 = reg_d0.h[0];
         reg_a0 += 0x30;

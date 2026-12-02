@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "entity.h"
 #include "enemy_tables.h"
@@ -369,8 +370,6 @@ block_7:
 }
 
 extern u16 g_side_scroll_x[];
-extern s16 g_player2[56];
-extern s16 g_player1[56];
 
 void enemy_start(void) {
     s8 temp_s0;
@@ -411,10 +410,10 @@ void enemy_start(void) {
 #endif
         *(u16 *)(reg_a5 + 0x4C) = (u16) reg_tmp.h[1];
         *(u16 *)(reg_a5 + 0x4E) = (u16) reg_tmp.h[0];
-        reg_a0 = (u8 *)((u8 *)g_player1);
+        reg_a0 = g_player1.bytes;
         reg_d0.w = 0;
         if (*(u8 *)reg_a5 & 1) {
-            reg_a0 = (u8 *)((u8 *)g_player2);
+            reg_a0 = g_player2.bytes;
             reg_d0.w = 1;
         }
         *(u8 *)(reg_a5 + 2) = (u8) reg_d0.b[0];

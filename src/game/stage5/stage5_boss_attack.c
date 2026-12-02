@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "black_label.h"
 #include "ps2_text.h"
@@ -466,8 +467,6 @@ s32 bullet_fire256_2way();
 s32 enemy_switch_target_player();
 s32 rng_next();
 s32 direction256_between();
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void stage5_boss_fire_form1_mouth(s16 *arg1) {
     s16 *temp_a0;
@@ -486,8 +485,8 @@ void stage5_boss_fire_form1_mouth(s16 *arg1) {
     if (reg_tmp.b[0] == 0) {
         MOUTH(reg_a4)->shot.t.count = (u8) MOUTH(reg_a4)->shot_interval;
         if (MOUTH(reg_a4)->burst.t.count & 1) {
-            reg_a0 = (u8 *)(g_player1);
-            reg_a1 = (u8 *)(g_player2);
+            reg_a0 = (u8 *)(g_player1.bytes);
+            reg_a1 = (u8 *)(g_player2.bytes);
             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                 reg_atmp = (u8 *)(reg_a0);
                 reg_a0 = (u8 *)(reg_a1);
@@ -694,8 +693,8 @@ void stage5_boss_fire_form1_arm_guns_fixed(void) {
         ENTITY(reg_a6)[5].misc.sb.user = 1;
         ENTITY(reg_a6)[6].misc.sb.user = 1;
         if (ARM_GUNS_B(reg_a4)->burst.t.count & 1) {
-            reg_a0 = (u8 *)(g_player1);
-            reg_a1 = (u8 *)(g_player2);
+            reg_a0 = (u8 *)(g_player1.bytes);
+            reg_a1 = (u8 *)(g_player2.bytes);
             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                 reg_atmp = (u8 *)(reg_a0);
                 reg_a0 = (u8 *)(reg_a1);
@@ -906,8 +905,8 @@ void stage5_boss_fire_form1_horn(void) {
             rng_next_0_to_3();
             HORN(reg_a4)->direction_shift = (u8) reg_d0.b[0];
         }
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);
@@ -1192,8 +1191,8 @@ void stage5_boss_fire_form2_mouth(s16 *arg1) {
     if (reg_tmp.b[0] == 0) {
         FORM2_MOUTH(reg_a4)->shot.t.count = (u8) FORM2_MOUTH(reg_a4)->shot_interval;
         if (FORM2_MOUTH(reg_a4)->burst.t.count & 1) {
-            reg_a0 = (u8 *)(g_player1);
-            reg_a1 = (u8 *)(g_player2);
+            reg_a0 = (u8 *)(g_player1.bytes);
+            reg_a1 = (u8 *)(g_player2.bytes);
             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                 reg_atmp = (u8 *)(reg_a0);
                 reg_a0 = (u8 *)(reg_a1);
@@ -1375,8 +1374,8 @@ void stage5_boss_fire_form2_jet(void) {
     JET(reg_a4)->shot.t.count -= 1;
     if (reg_tmp.b[0] == 0) {
         JET(reg_a4)->shot.t.count = (u8) JET(reg_a4)->shot_interval;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);
@@ -1513,8 +1512,8 @@ void stage5_boss_fire_form2_horn(void) {
     if (reg_tmp.b[0] == 0) {
         var_a1 = (unsigned char *)(FORM2_HORN(reg_a4)->shot_interval);
         FORM2_HORN(reg_a4)->shot.t.count = (unsigned char)var_a1;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);
@@ -1637,8 +1636,8 @@ void stage5_boss_fire_form2_stinger(void) {
     STINGER(reg_a4)->shot.t.count -= 1;
     if (reg_tmp.b[0] == 0) {
         STINGER(reg_a4)->shot.t.count = (u8) STINGER(reg_a4)->shot_interval;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);
@@ -1800,8 +1799,8 @@ void stage5_boss_fire_form3_attack_a(void) {
     FORM3_A(reg_a4)->shot.t.count -= 1;
     if (reg_tmp.b[0] == 0) {
         FORM3_A(reg_a4)->shot.t.count = (u8) FORM3_A(reg_a4)->shot_interval;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);
@@ -2060,8 +2059,8 @@ void stage5_boss_fire_form3_attack_c(u8 *arg0, s16 *arg1) {
             FORM3_C(reg_a4)->shot.t.count = (u8) FORM3_C(reg_a4)->shot_interval;
             reg_d2.b[0] = FORM3_C(reg_a4)->burst.t.count;
             if (FORM3_C(reg_a4)->burst.t.reload == reg_d2.b[0]) {
-                reg_a0 = (u8 *)(((u16 *)g_player1));
-                reg_a1 = (u8 *)(((u16 *)g_player2));
+                reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                 if (ENEMY_STATE(reg_a5)->target_player != 0) {
                     reg_atmp = (u8 *)(reg_a0);
                     reg_a0 = (u8 *)(reg_a1);
@@ -2181,8 +2180,8 @@ void stage5_boss_fire_form3_spiral(void) {
         FORM3_D(reg_a4)->shot.t.count = (u8) FORM3_D(reg_a4)->shot_interval;
         reg_d0.b[0] = FORM3_D(reg_a4)->burst.t.count;
         if (FORM3_D(reg_a4)->burst.t.reload == reg_d0.b[0]) {
-            reg_a0 = (u8 *)(g_player1);
-            reg_a1 = (u8 *)(g_player2);
+            reg_a0 = (u8 *)(g_player1.bytes);
+            reg_a1 = (u8 *)(g_player2.bytes);
             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                 reg_atmp = (u8 *)(reg_a0);
                 reg_a0 = (u8 *)(reg_a1);

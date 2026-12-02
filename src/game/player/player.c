@@ -347,8 +347,6 @@ extern u16 g_p1_maximum_level;
 extern u16 g_laser_bomb_impact_frame;
 extern u8 g_p2_laser_segments[];
 extern u8 g_p1_laser_segments[];
-extern s16 g_player2[56];
-extern s16 g_player1[56];
 void players_clear(void) {
     s8 *temp_v1;
     u8 *temp_a1;
@@ -377,8 +375,8 @@ void players_clear(void) {
 
     var_a3 = 0;
     do {
-        temp_a2 = (u8 *)(((u8 *)g_player1) + var_a3);
-        temp_t0 = (u8 *)(((u8 *)g_player2) + var_a3);
+        temp_a2 = (u8 *)(g_player1.bytes + var_a3);
+        temp_t0 = (u8 *)(g_player2.bytes + var_a3);
         (*(s8 *)((u8 *)(temp_a2) + (0))) = 0;
         var_a3 += 8;
         (*(s8 *)((u8 *)(temp_t0) + (0))) = 0;
@@ -398,10 +396,10 @@ void players_clear(void) {
         (*(s8 *)((u8 *)(temp_t0) + (7))) = 0;
     } while (var_a3 < 0x5A);
     if (var_a3 < 0x62) {
-        var_a1 = (s8 *)(((u8 *)g_player1) + var_a3);
+        var_a1 = (s8 *)(g_player1.bytes + var_a3);
         do {
-            temp_v1 = (s8 *)(((u8 *)g_player2) + var_a3);
-            var_a1 = (s8 *)(((u8 *)g_player1) + var_a3);
+            temp_v1 = (s8 *)(g_player2.bytes + var_a3);
+            var_a1 = (s8 *)(g_player1.bytes + var_a3);
             *var_a1 = 0;
             *temp_v1 = 0;
             var_a3 += 1;
@@ -655,7 +653,7 @@ extern u8 g_replay_begin_pending;
 extern u8 g_replay_mode;
 
 void player1_task() {
-    reg_a6 = ((u8 *)g_player1);
+    reg_a6 = g_player1.bytes;
     reg_a2 = g_p1_options.active.bytes;
     g_two_player_seen |= 1;
     reg_tmp.b[0] = *(u8 *)(reg_a5 + 2);
@@ -706,7 +704,7 @@ extern u16 g_p2_power_style;
 extern u16 g_p2_ship_type;
 
 void player2_task() {
-    reg_a6 = ((u8 *)g_player2);
+    reg_a6 = g_player2.bytes;
     reg_a2 = g_p2_options.active.bytes;
     g_two_player_seen |= 2;
     reg_tmp.b[0] = *(u8 *)(reg_a5 + 2);
@@ -918,7 +916,7 @@ next_40:
     if (g_start_rule_death == 0) goto next_76;
 next_41:
 #ifndef DEATH_LABEL
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         g_p1_death_count = g_replay_header.dropped_powerups;
     } else {
         g_p2_death_count = g_replay_header.dropped_powerups;
@@ -934,14 +932,14 @@ next_41:
     g_p2_hyper_items = 0;
     if (g_start_with_hyper_active != 0) goto next_60;
     for (i = 0; i < g_replay_header.hyper_stock; i++) {
-        if (reg_a6 == ((u8 *)g_player1)) {
+        if (reg_a6 == g_player1.bytes) {
             p1_hyper_item_take();
         } else {
             p2_hyper_item_take();
         }
     }
 #ifdef DEATH_LABEL
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         if (g_start_hyper_gauge == 0) goto next_50;
         if (reg_d6.h[0] == 0) {
             val = g_start_hyper_gauge & 0xFFFF;
@@ -989,7 +987,7 @@ next_41:
 #else
     if (reg_d6.h[0] != 0) goto next_45;
     if (g_stage_select_choice != 5) goto next_45;
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         if (g_p1_hyper_items != 0) {
             g_p1_hyper_time = 0;
             g_p1_stage_start_timer = 0x78;
@@ -999,7 +997,7 @@ next_41:
         g_p2_stage_start_timer = 0x78;
     }
 next_45:
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         if (g_start_hyper_gauge == 0) goto next_50;
         val = g_start_hyper_gauge & 0xFFFF;
         rem = val % 100;
@@ -1028,14 +1026,14 @@ next_45:
     }
 #endif
 next_50:
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         g_p1_hyper_total = g_replay_header.hyper_uses;
     } else {
         g_p2_hyper_total = g_replay_header.hyper_uses;
     }
     goto next_76;
 next_60:
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         g_p1_hyper_total = g_replay_header.hyper_uses;
     } else {
         g_p2_hyper_total = g_replay_header.hyper_uses;
@@ -1044,7 +1042,7 @@ next_60:
     if (n == 0) {
         n = 1;
     }
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         g_p1_hyper_in_effect = 1;
         g_p1_hyper_active = 1;
         g_p1_died_in_hyper = 1;
@@ -1211,9 +1209,9 @@ void player_spawn_power_setup(void) {
             PLAYER(reg_a6)->bombs.b.count = PLAYER(reg_a6)->bombs.b.capacity;
         } else if (g_replay_header.stock_bomb == 7) {
             PLAYER(reg_a6)->bombs.b.count = PLAYER(reg_a6)->bombs.b.capacity;
-            if (reg_a6 == ((u8 *)g_player1)) {
-                PLAYER(((u8 *)g_player1))->flags.b[1] &= 0xBF;
-                ((u8 *)g_player1)[0] |= 2;
+            if (reg_a6 == g_player1.bytes) {
+                g_player1.record.ship.flags.b[1] &= 0xBF;
+                g_player1.record.ship.flags.b[0] |= 2;
                 g_player_afterimages.p1_maximum.count = g_replay_header.maximum_multiplier + 1;
                 g_player_afterimages.p1_maximum.value = (g_replay_header.maximum_multiplier + 1) * 0x16;
                 p1_maximum_digits_update();
@@ -1223,8 +1221,8 @@ void player_spawn_power_setup(void) {
                 g_p1_maximum_anim_delay_reset = 2 - v1;
                 g_p1_maximum_anim_delay = g_p1_maximum_anim_delay_reset;
             } else {
-                PLAYER(((u8 *)g_player2))->flags.b[1] &= 0xBF;
-                ((u8 *)g_player2)[0] |= 2;
+                g_player2.record.ship.flags.b[1] &= 0xBF;
+                g_player2.record.ship.flags.b[0] |= 2;
                 g_player_afterimages.p2_maximum.count = g_replay_header.maximum_multiplier + 1;
                 g_player_afterimages.p2_maximum.value = (g_replay_header.maximum_multiplier + 1) * 0x16;
                 p2_maximum_digits_update();
@@ -1420,7 +1418,7 @@ void player_displays_reset(void) {
     save_a4 = reg_a4;
     save_a5 = reg_a5;
     save_a6 = reg_a6;
-    if (save_a6 == ((u8 *)g_player1)) {
+    if (save_a6 == g_player1.bytes) {
         g_p1_maximum_anim_delay = 2;
         g_p1_maximum_anim_delay_reset = 2;
         reg_d0.w = 0xC30;
@@ -1448,14 +1446,14 @@ void player_displays_reset(void) {
     g_p1_hyper_items = 0;
     g_p2_hyper_items = 0;
     for (i = 0; i < (s32) g_replay_header.hyper_stock; i++) {
-        if (reg_a6 == ((u8 *)g_player1)) {
+        if (reg_a6 == g_player1.bytes) {
             p1_hyper_item_take();
         } else {
             p2_hyper_item_take();
         }
     }
 #ifdef DEATH_LABEL
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         PLAYER(reg_a6)->flags.b[0] &= 0xFE;
         if (g_death_label_round == 0) {
             g_p1_hyper_items_pending = 4;
@@ -1479,7 +1477,7 @@ void player_displays_reset(void) {
     g_hyper_bullet_speed = 0xA;
     g_bullet_speed_bonus = 2;
 #else
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         PLAYER(reg_a6)->flags.b[0] &= 0xFE;
         g_p1_hyper_items_pending = 4;
         g_p1_hyper_gauge = 0x95F;
@@ -1509,16 +1507,16 @@ void player_displays_reset(void) {
 #else
     PLAYER(reg_a6)->bombs.b.count = (u8) PLAYER(reg_a6)->bombs.b.capacity;
 #endif
-    if (reg_a6 == ((u8 *)g_player1)) {
+    if (reg_a6 == g_player1.bytes) {
         g_player_afterimages.p1_maximum.value = 0;
         g_player_afterimages.p1_maximum.count = 0;
-        PLAYER(((u8 *)g_player1))->flags.b[1] |= 0x40;
-        ((u8 *)g_player1)[0] &= 0xFD;
+        g_player1.record.ship.flags.b[1] |= 0x40;
+        g_player1.record.ship.flags.b[0] &= 0xFD;
     } else {
         g_player_afterimages.p2_maximum.value = 0;
         g_player_afterimages.p2_maximum.count = 0;
-        PLAYER(((u8 *)g_player2))->flags.b[1] |= 0x40;
-        ((u8 *)g_player2)[0] &= 0xFD;
+        g_player2.record.ship.flags.b[1] |= 0x40;
+        g_player2.record.ship.flags.b[0] &= 0xFD;
     }
     reg_d0.w = 0;
     reg_d0.b[0] = *(u8 *)(reg_a5 + 6);
@@ -1960,7 +1958,7 @@ block_13:
                         if ((s32) g_p1_bombs_used < 0x63) {
                             g_p1_bombs_used += 1;
                         }
-                        reg_a2 = (u8 *)((u8 *)g_player2);
+                        reg_a2 = g_player2.bytes;
                         reg_a3 = (u8 *)(&g_p1_combo_at_bomb);
                         reg_a4 = (u8 *)&g_player_afterimages.p1_maximum;
                         reg_d0.h[0] = g_p1_combo_timer;
@@ -1977,7 +1975,7 @@ block_13:
                         if ((s32) g_p2_bombs_used < 0x63) {
                             g_p2_bombs_used += 1;
                         }
-                        reg_a2 = (u8 *)((u8 *)g_player1);
+                        reg_a2 = g_player1.bytes;
                         reg_a3 = (u8 *)(&g_p2_combo_at_bomb);
                         reg_a4 = (u8 *)&g_player_afterimages.p2_maximum;
                         reg_d0.h[0] = g_p2_combo_timer;
@@ -2847,7 +2845,6 @@ void player_roll_recenter(void) {
 }
 
 extern s32 g_replay_position;
-extern s16 g_player1[56];
 
 void p1_draw(u8 arg0) {
     u8 var_a0;
@@ -2860,7 +2857,7 @@ void p1_draw(u8 arg0) {
             player_draw_plain();
         }
     } else {
-        reg_a6 = (u8 *)((u16 *)g_player1);
+        reg_a6 = (u8 *)((u16 *)g_player1.bytes);
         reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
         if ((s16) reg_d0.h[0] < 0) {
             player_draw();
@@ -2868,7 +2865,6 @@ void p1_draw(u8 arg0) {
     }
 }
 
-extern s16 g_player2[56];
 
 void p2_draw(u8 arg0) {
     u8 var_a0;
@@ -2881,7 +2877,7 @@ void p2_draw(u8 arg0) {
             player_draw_plain();
         }
     } else {
-        reg_a6 = (u8 *)((u16 *)g_player2);
+        reg_a6 = (u8 *)((u16 *)g_player2.bytes);
         reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
         if ((s16) reg_d0.h[0] < 0) {
             player_draw();
@@ -2894,7 +2890,7 @@ void p1_draw_while_entering(void) {
 #ifndef DDPDOJ_PC
     extern void player_draw_entering(u16);
 #endif
-    reg_a6 = (u8 *)((u16 *)g_player1);
+    reg_a6 = (u8 *)((u16 *)g_player1.bytes);
     reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
     if ((((s64) ((s64) reg_d0.h[0] << 0x30) >> 0x30) >= 0) && (reg_d0.h[0] & 0xFFFF & 0x100)) {
         ARCADE_REGISTER_CALL(player_draw_entering, reg_d0.h[0]);
@@ -2905,7 +2901,7 @@ void p2_draw_while_entering(void) {
 #ifndef DDPDOJ_PC
     extern void player_draw_entering(u16);
 #endif
-    reg_a6 = (u8 *)((u16 *)g_player2);
+    reg_a6 = (u8 *)((u16 *)g_player2.bytes);
     reg_d0.h[0] = PLAYER(reg_a6)->flags.h;
     if ((((s64) ((s64) reg_d0.h[0] << 0x30) >> 0x30) >= 0) && (reg_d0.h[0] & 0xFFFF & 0x100)) {
         ARCADE_REGISTER_CALL(player_draw_entering, reg_d0.h[0]);
@@ -3225,8 +3221,8 @@ u16 g_p1_died_in_hyper __attribute__((aligned(4)));
 u16 g_p2_died_in_hyper __attribute__((aligned(4)));
 
 /* .bss (the compiler lays these out in reverse) */
-s16 g_player1[56];
-s16 g_player2[56];
+PlayerShipStorage g_player1 __attribute__((aligned(16)));
+PlayerShipStorage g_player2 __attribute__((aligned(16)));
 PlayerOptionStorage g_p1_options __attribute__((aligned(16)));
 PlayerOptionStorage g_p2_options __attribute__((aligned(16)));
 PlayerShotPool g_player_shots __attribute__((aligned(16)));
@@ -3241,6 +3237,8 @@ PlayerAfterimageStorage g_player_afterimages __attribute__((aligned(16)));
 
 #ifdef DDPDOJ_PC
 #include <stddef.h>
+_Static_assert(sizeof(Player) == 98, "ship bytes in a retail replay");
+_Static_assert(sizeof(PlayerShipStorage) == 112, "ship storage stride");
 _Static_assert(sizeof(PlayerBombEntity) == 48, "bomb slot stride");
 _Static_assert(sizeof(PlayerBombPool) == 0x870, "full bomb pool");
 _Static_assert(sizeof(PlayerLaserEntity) == 48, "laser part stride");
@@ -3272,9 +3270,7 @@ _Static_assert(sizeof(PlayerAfterimageStorage) == 0x120, "maximum bonus and afte
 
 
 
-PC_DATA_ALIAS(D_0029F1F1, g_player2, 0x1);
 
-PC_DATA_ALIAS(D_0029F261, g_player1, 0x1);
 
 
 

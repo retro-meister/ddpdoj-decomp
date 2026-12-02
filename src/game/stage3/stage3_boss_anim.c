@@ -1,3 +1,4 @@
+#include "player.h"
 #include "black_label.h"
 #include "common.h"
 #include "entity.h"
@@ -120,8 +121,6 @@ void stage3_boss_side_turrets_track_start(void) {
 
 s32 direction_between();
 s32 direction_turn_toward();
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void stage3_boss_side_turrets_track(void) {
     s16 *temp_a0;
@@ -132,8 +131,8 @@ void stage3_boss_side_turrets_track(void) {
     STEP(reg_a4)->frame.t.count -= 1;
     if ((s32) reg_tmp.b[0] <= 0) {
         STEP(reg_a4)->frame.t.count = (u8) STEP(reg_a4)->frame.t.reload;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (*(u8 *)(reg_a5 + 2) != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);

@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "stage_tally.h"
 
@@ -19,8 +20,6 @@ s32 replay_save_wanted_check(void) {
 
 s32 sprite_draw_layer1();
 s32 sprite_draw_layer3();
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void tally_frame_animate(void) {
     STAGE_TALLY(reg_a6)->star_frame_timer[0].b[1] -= 1;
@@ -140,7 +139,7 @@ void tally_frame_animate(void) {
     reg_d3.h[0] = 0x8A0;
     reg_d4.h[0] = 0x14;
     sprite_draw_layer3();
-    if (g_player1[0] >= 0) goto draw_p2_panel;
+    if (g_player1.record.ship.flags.sh >= 0) goto draw_p2_panel;
     reg_d1.h[1] = STAGE_TALLY(reg_a6)->panel_position[0][0].h;
     reg_d1.h[0] = STAGE_TALLY(reg_a6)->panel_position[0][1].h;
     reg_d1.w += 0xF400F200;
@@ -172,7 +171,7 @@ void tally_frame_animate(void) {
     sprite_draw_layer1();
 draw_p2_panel:
     ;
-    if (g_player2[0] >= 0) goto finish_panel_draw;
+    if (g_player2.record.ship.flags.sh >= 0) goto finish_panel_draw;
     reg_d1.h[1] = STAGE_TALLY(reg_a6)->panel_position[1][0].h;
     reg_d1.h[0] = STAGE_TALLY(reg_a6)->panel_position[1][1].h;
     reg_d1.w += 0xF400F200;
@@ -213,7 +212,7 @@ extern u8 tally_players_draw_table[];
 void tally_players_draw(void) {
     u32 sh;
 
-    if (g_player1[0] >= 0) goto draw_p2_stars;
+    if (g_player1.record.ship.flags.sh >= 0) goto draw_p2_stars;
     reg_d7.h[0] = STAGE_TALLY(reg_a6)->players[0].small_digits.h;
     reg_d2.w = 0xF;
     reg_d2.h[0] &= reg_d7.h[0];
@@ -323,7 +322,7 @@ draw_p1_large_points:
     if (sh == 0) goto draw_p2_stars;
     tally_digit_draw();
 draw_p2_stars:
-    if (g_player2[0] >= 0) goto finish_star_draw;
+    if (g_player2.record.ship.flags.sh >= 0) goto finish_star_draw;
     reg_d7.h[0] = STAGE_TALLY(reg_a6)->players[1].small_digits.h;
     reg_d2.w = 0xF;
     reg_d2.h[0] &= reg_d7.h[0];

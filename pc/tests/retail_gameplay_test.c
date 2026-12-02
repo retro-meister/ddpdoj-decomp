@@ -40,7 +40,6 @@
 
 extern u16 g_attract_step;
 extern s8 g_menu_page, g_menu_main_step, g_menu_arcade_step, g_menu_cursor;
-extern s16 g_player1[], g_player2[];
 extern u32 g_p2_score;
 extern u16 g_game_frame, g_player_shot_count, g_player_laser_count, g_scroll_line;
 extern u8 g_game_frame_ran;
@@ -193,8 +192,8 @@ static void check_attract_demos(SDL_Renderer *renderer)
             require(g_attract_demo_stage == completed, "Cycle through the three attract stages in order");
             if (g_stage == completed && player_active()) {
                 if (g_p1_hyper_items == 5) {
-                    require(PLAYER(g_player1)->ship_type.h == (completed == 1 ? 0 : 2), "Select the recorded ship");
-                    require(PLAYER(g_player1)->power_style.h == (completed + 1) * 2, "Select the recorded doll");
+                    require(g_player1.record.ship.ship_type.h == (completed == 1 ? 0 : 2), "Select the recorded ship");
+                    require(g_player1.record.ship.power_style.h == (completed + 1) * 2, "Select the recorded doll");
                     saw_loadout = true;
                 }
                 if (g_input_p1_held & 0x10) ++fired;
@@ -257,7 +256,7 @@ static SDL_Joystick *attach_controller(void)
 
 static bool player_active(void)
 {
-    return g_player1[0] < 0 && g_game_frame_ran;
+    return g_player1.record.ship.flags.sh < 0 && g_game_frame_ran;
 }
 
 static SDL_GamepadButton next_button(bool *confirmed, unsigned *inputs)
@@ -522,7 +521,7 @@ int main(int argc, char **argv)
         }
         if (second && played > 60) {
             require(SDL_SetJoystickVirtualButton(second, SDL_GAMEPAD_BUTTON_START,
-                                                  g_player2[0] >= 0 && frame % 12 == 0) &&
+                                                  g_player2.record.ship.flags.sh >= 0 && frame % 12 == 0) &&
                     SDL_SetJoystickVirtualButton(second, SDL_GAMEPAD_BUTTON_EAST, frame % 5 == 0) &&
                     SDL_SetJoystickVirtualButton(second, SDL_GAMEPAD_BUTTON_WEST, frame % 300 < 175),
                     "Join and fire with the second controller");
@@ -590,7 +589,7 @@ int main(int argc, char **argv)
             bomb_finished = true;
         }
         played += player_active();
-        together += player_active() && g_player2[0] < 0;
+        together += player_active() && g_player2.record.ship.flags.sh < 0;
     }
 
 #ifndef DEATH_LABEL

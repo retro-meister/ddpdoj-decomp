@@ -1,3 +1,4 @@
+#include "player.h"
 #include "fade.h"
 #include "common.h"
 #include "stage_tally.h"
@@ -593,8 +594,6 @@ extern u16 g_p1_stage_stars_large;
 extern s8 g_menu_pad;
 extern u16 g_side_scroll_x[];
 extern u16 g_side_scroll_step[];
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 #ifdef DEATH_LABEL
 s32 hyper_ready_displays_reset();
@@ -604,8 +603,6 @@ s32 p1_hyper_state_clear();
 s32 p2_hyper_state_clear();
 s32 p1_bomb_stock_draw();
 s32 p2_bomb_stock_draw();
-extern s16 g_player2[];
-extern s16 g_player1[];
 extern u8 g_game_mode;
 extern u8 death_D_00290568;
 #endif
@@ -764,11 +761,11 @@ move_inner_edges:
                     STAGE_TALLY(reg_a6)->panel_motion_offset.h = 0xFFFF;
                 }
             }
-            if (g_player1[0] >= 0) {
+            if (g_player1.record.ship.flags.sh >= 0) {
                 STAGE_TALLY(reg_a6)->panel_edge_x[0][0].h = 0U;
                 STAGE_TALLY(reg_a6)->panel_edge_x[0][1].h = 0U;
             }
-            if (g_player2[0] >= 0) {
+            if (g_player2.record.ship.flags.sh >= 0) {
                 STAGE_TALLY(reg_a6)->panel_edge_x[1][0].h = 0x40U;
                 STAGE_TALLY(reg_a6)->panel_edge_x[1][1].h = 0x40U;
             }
@@ -784,7 +781,7 @@ move_inner_edges:
             STAGE_TALLY(reg_a6)->flags = (u8) (v1 | 2);
             STAGE_TALLY(reg_a6)->count_delay.h = 0x18U;
             reg_d7.w = 0;
-            if (g_player1[0] < 0) {
+            if (g_player1.record.ship.flags.sh < 0) {
                 reg_d0.h[0] = g_p1_stage_stars_large;
                 reg_d0.h[0] += g_p1_stage_stars_small;
                 if (reg_d0.h[0] != 0) {
@@ -805,7 +802,7 @@ move_inner_edges:
                     STAGE_TALLY(reg_a6)->players[0].large_remaining.h = (u16) reg_d5.h[0];
                 }
             }
-            if (g_player2[0] < 0) {
+            if (g_player2.record.ship.flags.sh < 0) {
                 reg_d0.h[1] = g_p2_stage_stars_large;
                 reg_d0.h[0] = g_p2_stage_stars_small;
                 if (reg_d0.w != 0) {
@@ -955,12 +952,12 @@ finish_count_frame:
                     *(u8 *)(reg_a5 + 7) = 0x15U;
                     g_stage_clear_screen_shown = 1;
                     hyper_ready_displays_reset();
-                    if (g_player1[0] < 0) {
+                    if (g_player1.record.ship.flags.sh < 0) {
                         p1_hyper_end();
                         p1_hyper_state_clear();
                         p1_bomb_stock_draw();
                     }
-                    if (g_player2[0] < 0) {
+                    if (g_player2.record.ship.flags.sh < 0) {
                         p2_hyper_end();
                         p2_hyper_state_clear();
                         p2_bomb_stock_draw();
@@ -972,12 +969,12 @@ finish_count_frame:
                     reg_a0 = (u8 *)&g_tally_black_fade;
                     *(u8 *)(reg_a5 + 7) = 0x16U;
                     hyper_ready_displays_reset();
-                    if (g_player1[0] < 0) {
+                    if (g_player1.record.ship.flags.sh < 0) {
                         p1_hyper_end();
                         p1_hyper_state_clear();
                         p1_bomb_stock_draw();
                     }
-                    if (g_player2[0] < 0) {
+                    if (g_player2.record.ship.flags.sh < 0) {
                         p2_hyper_end();
                         p2_hyper_state_clear();
                         p2_bomb_stock_draw();

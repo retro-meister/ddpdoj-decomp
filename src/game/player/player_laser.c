@@ -90,7 +90,6 @@ void shooter_drone_debug_print(void) {
 }
 
 extern u8 player_weapon_tables[];
-extern s16 g_player1[];
 
 void weapon_level_data_set(u8 *arg0) {
     u8 *sa0;
@@ -108,7 +107,7 @@ void weapon_level_data_set(u8 *arg0) {
     sd0 = reg_d0.w;
     sd1 = reg_d1.w;
     stmp = reg_tmp.w;
-    if (((u8 *)g_player1) == arg0) {
+    if (g_player1.bytes == arg0) {
         reg_a4 = (u8 *)g_p1_weapon_levels;
     } else {
         reg_a4 = (u8 *)g_p2_weapon_levels;
@@ -399,14 +398,12 @@ extern u16 g_player_laser_count;
 extern u16 g_hyper_hit_scratch;
 extern u16 g_p2_hyper_active;
 extern u16 g_p1_hyper_active;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void player_lasers_update(void) {
     u8 *temp_s0 = reg_a5;
     g_hyper_hit_scratch = 0;
     g_player_laser_count = 0;
-    if (g_player1[0] < 0) {
+    if (g_player1.record.ship.flags.sh < 0) {
         reg_a6 = g_p1_laser_entities.bytes;
         reg_d7.w = PLAYER_LASER_SLOTS - 1;
         g_hyper_hit_scratch = g_p1_hyper_active;
@@ -421,7 +418,7 @@ void player_lasers_update(void) {
             reg_a6 += sizeof(PlayerLaserEntity);
         } while ((s16)(--reg_d7.h[0]) >= 0);
     }
-    if (g_player2[0] < 0) {
+    if (g_player2.record.ship.flags.sh < 0) {
         reg_a6 = g_p2_laser_entities.bytes;
         reg_d7.w = PLAYER_LASER_SLOTS - 1;
         g_hyper_hit_scratch = g_p2_hyper_active;
@@ -446,8 +443,8 @@ void p1_laser_segment_a(void) {
 
 
 void p1_laser_segment_b(void) {
-    reg_d0.h[0] = PLAYER(((u8 *)g_player1))->moved_y.h;
-    reg_d1.h[0] = PLAYER(((u8 *)g_player1))->x.h;
+    reg_d0.h[0] = g_player1.record.ship.moved_y.h;
+    reg_d1.h[0] = g_player1.record.ship.x.h;
     laser_segment_move();
 }
 
@@ -457,8 +454,8 @@ void p2_laser_segment_a(void) {
 }
 
 void p2_laser_segment_b(void) {
-    reg_d0.h[0] = PLAYER(g_player2)->moved_y.h;
-    reg_d1.h[0] = PLAYER(g_player2)->x.h;
+    reg_d0.h[0] = g_player2.record.ship.moved_y.h;
+    reg_d1.h[0] = g_player2.record.ship.x.h;
     laser_segment_move();
 }
 
@@ -495,13 +492,13 @@ void p1_laser_front_strong(void) {
 extern u8 g_p1_laser_segments[];
 void p1_laser_front_hyper(void)
 {
-  u16 value = PLAYER(((u8 *)g_player1))->moved_y.h;
+  u16 value = g_player1.record.ship.moved_y.h;
   int new_var;
   reg_a0 = g_p1_laser_segments;
   if ((!new_var) && (!new_var))
   {
   }
-  reg_d2.h[0] = (new_var = PLAYER(((u8 *)g_player1))->x.h);
+  reg_d2.h[0] = (new_var = g_player1.record.ship.x.h);
   reg_a1 = (u8 *)&g_p1_laser_impact;
   reg_d1.h[0] = value;
   laser_front_update(value);
@@ -528,14 +525,14 @@ inline int inline_fn(u16 arg0, u16 arg1, u16 arg2)
 
 void p2_laser_front_hyper(void)
 {
-  u16 sourceValue = PLAYER(g_player2)->moved_y.h;
+  u16 sourceValue = g_player2.record.ship.moved_y.h;
   u16 new_var;
   u16 new_var3;
   int new_var2;
   reg_a0 = g_p2_laser_segments;
   new_var = sourceValue;
   new_var2 = 0;
-  new_var3 = PLAYER(g_player2)->x.h;
+  new_var3 = g_player2.record.ship.x.h;
   reg_a1 = (u8 *)&g_p2_laser_impact;
   if (!new_var)
   {
@@ -705,7 +702,7 @@ void p1_laser_muzzle_strong(void) {
     reg_a3 = (void *)sfx_p1_laser_a_start;
     reg_d0.h[1] = g_p1_options.active.pair.satellites[0].y.h;
     reg_d0.h[0] = g_p1_options.active.pair.satellites[0].x.h;
-    if (PLAYER(((u8 *)g_player1))->ship_type.h == 0) {
+    if (g_player1.record.ship.ship_type.h == 0) {
         ARCADE_REGISTER_CALL(laser_muzzle_update_strong, g_p1_options.active.pair.satellites[0].y.h);
         return;
     }
@@ -735,7 +732,7 @@ void p2_laser_muzzle_strong(void) {
     reg_a3 = (void *)sfx_p2_laser_a_start;
     reg_d0.h[1] = g_p2_options.active.pair.satellites[0].y.h;
     reg_d0.h[0] = g_p2_options.active.pair.satellites[0].x.h;
-    if (PLAYER(g_player2)->ship_type.h != 0) {
+    if (g_player2.record.ship.ship_type.h != 0) {
         reg_a3 = (void *)sfx_p2_laser_b_start;
     }
     ARCADE_REGISTER_CALL(laser_muzzle_update_strong, g_p2_options.active.pair.satellites[0].y.h);
@@ -814,8 +811,8 @@ void p1_laser_ship_glow_strong(void) {
 
 
 void p1_laser_ship_glow_hyper(void) {
-    reg_d0.h[1] = PLAYER(((u8 *)g_player1))->y.h;
-    *(u16 *)&reg_d0 = PLAYER(((u8 *)g_player1))->x.h;
+    reg_d0.h[1] = g_player1.record.ship.y.h;
+    *(u16 *)&reg_d0 = g_player1.record.ship.x.h;
     laser_ship_glow_update();
 }
 
@@ -835,8 +832,8 @@ void p2_laser_ship_glow_strong(void) {
 
 
 void p2_laser_ship_glow_hyper(void) {
-    reg_d0.h[1] = PLAYER(g_player2)->y.h;
-    *(u16 *)&reg_d0 = PLAYER(g_player2)->x.h;
+    reg_d0.h[1] = g_player2.record.ship.y.h;
+    *(u16 *)&reg_d0 = g_player2.record.ship.x.h;
     laser_ship_glow_update();
 }
 
@@ -888,7 +885,7 @@ void p1_laser_option_glow_strong(void) {
 void p1_laser_option_glow_hyper(void) {
     reg_d0.h[1] = g_p1_options.active.pair.satellites[0].y.h;
     reg_d0.h[0] = g_p1_options.active.pair.satellites[0].x.h;
-    reg_d1.h[0] = PLAYER(((u8 *)g_player1))->laser_power.h;
+    reg_d1.h[0] = g_player1.record.ship.laser_power.h;
     laser_option_glow_update();
 }
 
@@ -910,7 +907,7 @@ void p2_laser_option_glow_hyper(void) {
 
     reg_d0.h[1] = reg_value;
     reg_d0.h[0] = g_p2_options.active.pair.satellites[0].x.h;
-    reg_d1.h[0] = PLAYER(g_player2)->laser_power.h;
+    reg_d1.h[0] = g_player2.record.ship.laser_power.h;
     laser_option_glow_update(reg_value);
 }
 
@@ -965,14 +962,14 @@ next_4:
 
 
 void p1_laser_segment_strong(void) {
-    reg_d0.h[0] = PLAYER(((u8 *)g_player1))->moved_y.h;
-    reg_d1.h[0] = PLAYER(((u8 *)g_player1))->x.h;
+    reg_d0.h[0] = g_player1.record.ship.moved_y.h;
+    reg_d1.h[0] = g_player1.record.ship.x.h;
     laser_segment_move_strong();
 }
 
 void p2_laser_segment_strong(void) {
-    reg_d0.h[0] = PLAYER(g_player2)->moved_y.h;
-    reg_d1.h[0] = PLAYER(g_player2)->x.h;
+    reg_d0.h[0] = g_player2.record.ship.moved_y.h;
+    reg_d1.h[0] = g_player2.record.ship.x.h;
     laser_segment_move_strong();
 }
 
@@ -992,14 +989,14 @@ extern Reg32 reg_d0;
 extern Reg32 reg_d1;
 
 void p1_laser_segment_hyper(void) {
-    reg_d0.h[0] = PLAYER(((u8 *)g_player1))->moved_y.h;
-    reg_d1.h[0] = PLAYER(((u8 *)g_player1))->x.h;
+    reg_d0.h[0] = g_player1.record.ship.moved_y.h;
+    reg_d1.h[0] = g_player1.record.ship.x.h;
     laser_segment_move_hyper();
 }
 
 void p2_laser_segment_hyper(void) {
-    reg_d0.h[0] = PLAYER(g_player2)->moved_y.h;
-    reg_d1.h[0] = PLAYER(g_player2)->x.h;
+    reg_d0.h[0] = g_player2.record.ship.moved_y.h;
+    reg_d1.h[0] = g_player2.record.ship.x.h;
     laser_segment_move_hyper();
 }
 
@@ -1109,12 +1106,12 @@ void laser_segment_spawn(void) {
     reg_a2 = (u8 *)g_p1_laser_segments;
     reg_a3 = (u8 *)&g_p1_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
     reg_a4 = &(*(u8 *)&g_p1_laser_stop_y);
-    reg_a5 = (u8 *)((u8 *)g_player1);
+    reg_a5 = g_player1.bytes;
     if (ENTITY(reg_a6)->move.h == 0) {
         reg_a2 = (u8 *)g_p2_laser_segments;
         reg_a3 = (u8 *)&g_p2_laser_entities.slots[LASER_SPAWNED_PARTS_SLOT];
         reg_a4 = &(*(u8 *)&g_p2_laser_stop_y);
-        reg_a5 = (u8 *)((u8 *)g_player2);
+        reg_a5 = g_player2.bytes;
     }
     reg_tmp.h[1] = ((PlayerLaserEntity *)reg_a6)->source.spawn.segment[0];
     reg_tmp.h[0] = ((PlayerLaserEntity *)reg_a6)->source.spawn.segment[1];
@@ -1191,12 +1188,12 @@ void laser_segment_hit_check(void) {
     reg_d1.h[0] = g_p1_laser_stop_y;
     reg_a0 = (u8 *)&g_p1_laser_impact;
     reg_a2 = (u8 *)g_p1_laser_segments;
-    reg_a5 = (u8 *)((u8 *)g_player1);
+    reg_a5 = g_player1.bytes;
     if (ENTITY(reg_a6)->move.h != 0) goto check_contact;
     reg_d1.h[0] = g_p2_laser_stop_y;
     reg_a0 = (u8 *)&g_p2_laser_impact;
     reg_a2 = (u8 *)g_p2_laser_segments;
-    reg_a5 = (u8 *)((u8 *)g_player2);
+    reg_a5 = g_player2.bytes;
 check_contact:
     switch (*(u8 *)(reg_a2 + 1) & 0x10) {
     case 0:
@@ -1304,7 +1301,7 @@ void laser_impacts_update(void) {
         reg_a0 += temp_a2;
         *(u16 *)reg_a1 = reg_d0.h[0];
         reg_a1 += 2;
-        *(u16 *)reg_a1 = PLAYER(((u8 *)g_player1))->x.h;
+        *(u16 *)reg_a1 = g_player1.record.ship.x.h;
         reg_a1 += 2;
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         reg_a0 += 2;
@@ -1350,7 +1347,7 @@ void laser_impacts_update(void) {
         reg_a0 += temp_a2_2;
         *(u16 *)reg_a1 = reg_d0.h[0];
         reg_a1 += 2;
-        *(u16 *)reg_a1 = PLAYER(g_player2)->x.h;
+        *(u16 *)reg_a1 = g_player2.record.ship.x.h;
         reg_a1 += 2;
         *(u16 *)reg_a1 = *(u16 *)reg_a0;
         reg_a0 += 2;

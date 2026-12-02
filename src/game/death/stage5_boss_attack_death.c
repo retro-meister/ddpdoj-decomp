@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "entity.h"
 #include "stage5_boss.h"
@@ -274,8 +275,6 @@ void twin_boss_fire_attack_c_start(void) {
 s32 enemy_switch_target_player();
 s32 direction256_between();
 extern u16 g_bullets_blocked;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void twin_boss_fire_attack_c(arg0, arg1)
     u8 *arg0;
@@ -296,8 +295,8 @@ void twin_boss_fire_attack_c(arg0, arg1)
             FORM3_C(reg_a4)->shot.t.count = (u8) FORM3_C(reg_a4)->shot_interval;
             reg_d2.b[0] = FORM3_C(reg_a4)->burst.t.count;
             if (FORM3_C(reg_a4)->burst.t.reload == reg_d2.b[0]) {
-                reg_a0 = (u8 *)(((u16 *)g_player1));
-                reg_a1 = (u8 *)(((u16 *)g_player2));
+                reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                 if (ENEMY_STATE(reg_a5)->target_player != 0) {
                     reg_atmp = (u8 *)(reg_a0);
                     reg_a0 = (u8 *)(reg_a1);
@@ -405,8 +404,6 @@ s32 velocity_from_dir256();
 
 extern u16 g_enemy_signal_1;
 extern u16 g_enemy_signal_0;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void twin_boss_fire_spiral(void) {
     s16 *t1;
@@ -429,8 +426,8 @@ void twin_boss_fire_spiral(void) {
         FORM3_D(reg_a4)->shot.t.count = (u8) FORM3_D(reg_a4)->shot_interval;
         reg_d0.b[0] = FORM3_D(reg_a4)->burst.t.count;
         if (FORM3_D(reg_a4)->burst.t.reload == reg_d0.b[0]) {
-            reg_a0 = (u8 *)(g_player1);
-            reg_a1 = (u8 *)(g_player2);
+            reg_a0 = (u8 *)(g_player1.bytes);
+            reg_a1 = (u8 *)(g_player2.bytes);
             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                 reg_atmp = (u8 *)(reg_a0);
                 reg_a0 = (u8 *)(reg_a1);
@@ -691,8 +688,8 @@ void twin_boss_fire_stinger(void) {
     STINGER(reg_a4)->shot.t.count -= 1;
     if (reg_tmp.b[0] == 0) {
         STINGER(reg_a4)->shot.t.count = (u8) STINGER(reg_a4)->shot_interval;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);
@@ -965,8 +962,8 @@ void twin_boss_fire_jet(void) {
     JET(reg_a4)->shot.t.count -= 1;
     if (reg_tmp.b[0] == 0) {
         JET(reg_a4)->shot.t.count = (u8) JET(reg_a4)->shot_interval;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);

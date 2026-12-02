@@ -1,3 +1,4 @@
+#include "player.h"
 #include "player_bomb.h"
 #include "common.h"
 #include "black_label.h"
@@ -731,8 +732,6 @@ s32 direction256_between();
 extern u16 g_bullets_blocked;
 extern u16 g_enemies_stopped;
 extern u16 g_rank_4_16;
-extern s16 g_player2[56];
-extern s16 g_player1[56];
 
 void stage2_sliding_gun(void) {
     s16 *temp_v1;
@@ -805,8 +804,8 @@ block_12:
                         SLIDING_GUN(reg_a5)->wait = (u8) SLIDING_GUN(reg_a5)->shot_interval;
                         enemy_fire_distance_check();
                         if (cond_flag == 0) {
-                            reg_a0 = (u8 *)(((u16 *)g_player1));
-                            reg_a1 = (u8 *)(((u16 *)g_player2));
+                            reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                            reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                                 reg_atmp = (u8 *)(reg_a0);
                                 reg_a0 = (u8 *)(reg_a1);
@@ -1054,8 +1053,8 @@ block_18:
                         if ((s32) reg_tmp.b[0] <= 0) {
                             WRECKER_GUN(reg_a5)->wait = (u8) WRECKER_GUN(reg_a5)->shot_interval;
                             if ((s16) ENTITY(reg_a6)->y.h >= 0x1000) {
-                                reg_a0 = (u8 *)(((u16 *)g_player1));
-                                reg_a1 = (u8 *)(((u16 *)g_player2));
+                                reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                                reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                                 if (ENEMY_STATE(reg_a5)->target_player != 0) {
                                     reg_atmp = (u8 *)(reg_a0);
                                     reg_a0 = (u8 *)(reg_a1);

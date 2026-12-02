@@ -20,9 +20,7 @@ extern u32 hud_boss_hit_label_frames[];
 extern u32 hud_boss_hit_digits_d[];
 extern u32 hud_boss_hit_digits_steady[];
 extern u16 hud_boss_hit_flicker[];
-extern s16 g_player1[];
 #include "player.h"
-extern s16 g_player2[];
 
 void hud_update_playing(void);
 void hud_p1_panel(void);
@@ -127,7 +125,7 @@ void hud_p1_ship_and_hyper_count_draw(void) {
     reg_d5.w = reg_d1.w;
     reg_d1.h[0] += 0xFF00;
     reg_d1.h[1] += 0xFE00;
-    reg_d2.h[0] = PLAYER(((u8 *)g_player1))->ship_type.h;
+    reg_d2.h[0] = g_player1.record.ship.ship_type.h;
     reg_d2.h[0] += reg_d2.h[0];
     reg_a0 = (u8 *)lives_sprites_p1;
     reg_d2.w = *(u32 *)(reg_a0 + reg_d2.h[0]);
@@ -161,7 +159,7 @@ void hud_p2_ship_and_hyper_count_draw(void) {
     reg_d5.w = reg_d1.w;
     reg_d1.h[0] += 0xFF00;
     reg_d1.h[1] += 0xFE00;
-    reg_d2.h[0] = PLAYER(((u8 *)g_player2))->ship_type.h;
+    reg_d2.h[0] = g_player2.record.ship.ship_type.h;
     reg_d2.h[0] += reg_d2.h[0];
     reg_a0 = (u8 *)lives_sprites_p2;
     reg_d2.w = *(u32 *)(reg_a0 + reg_d2.h[0]);
@@ -196,7 +194,7 @@ void hud_p1_lives_row_draw(arg0)
     if ((s16) reg_d7.h[0] >= 0) {
         reg_d2.h[0] = 1;
         reg_a0 = (u8 *)(lives_text_p1);
-        reg_d4.h[0] = PLAYER(((u8 *)g_player1))->ship_type.h;
+        reg_d4.h[0] = g_player1.record.ship.ship_type.h;
         reg_d4.h[0] += reg_d4.h[0];
         reg_d3.h[0] = 0;
         reg_d4.h[1] = (reg_d4.h[0] != 0) ? *(u16 *)((u8 *)reg_a0 + ((s16)reg_d4.h[0] & ~1)) : *(u16 *)reg_a0;
@@ -216,7 +214,7 @@ void hud_p2_lives_row_draw(void) {
     if ((s16)reg_d7.h[0] >= 0) {
         reg_d2.h[0] = 1;
         reg_a0 = (u8 *)lives_text_p2;
-        reg_d4.h[0] = PLAYER(((u8 *)g_player2))->ship_type.h;
+        reg_d4.h[0] = g_player2.record.ship.ship_type.h;
         reg_d4.h[0] += reg_d4.h[0];
         reg_d3.h[0] = 0;
         reg_d4.h[1] = (reg_d4.h[0] != 0) ? *(u16 *)(reg_a0 + ((s16)reg_d4.h[0] & ~1)) : *(u16 *)reg_a0;
@@ -319,7 +317,6 @@ extern s32 g_p1_chain_first_score;
 extern s32 g_maximum_text_anim_sprite;
 extern s32 g_hyper_text_anim_sprite;
 extern u8 g_p1_score_panel_flags;
-extern u8 D_0029F261[];
 void hud_p1_panel(void) {
     if ((*(s16 *)&g_p1_lives) < 0) {
         hud_p2_panel();
@@ -339,7 +336,7 @@ void hud_p1_panel(void) {
         } else {
             g_p1_score_panel_flags &= 0xFE;
             if (g_game_frame & 0x40) {
-                if (!(D_0029F261[0] & 0x40) && (reg_d6.h[0] = g_player_afterimages.p1_maximum.count_digits, (g_player_afterimages.p1_maximum.count_digits != 0))) {
+                if (!(g_player1.record.ship.flags.b[1] & 0x40) && (reg_d6.h[0] = g_player_afterimages.p1_maximum.count_digits, (g_player_afterimages.p1_maximum.count_digits != 0))) {
                     reg_d0.w = 0x3F;
                     reg_d0.h[0] &= g_game_frame;
                     if ((s32) reg_d0.h[0] < 0x14) {
@@ -423,7 +420,6 @@ extern s16 g_p2_hit10_display_timer;
 extern u16 g_p2_combo_timer;
 extern s32 g_p2_chain_first_score;
 extern u8 g_p2_score_panel_flags;
-extern u8 D_0029F1F1[];
 void hud_p2_panel(void) {
     if ((*(s16 *)&g_p2_lives) < 0) {
         hud_boss_hits_update();
@@ -443,7 +439,7 @@ void hud_p2_panel(void) {
         } else {
             g_p2_score_panel_flags &= 0xFE;
             if (g_game_frame & 0x40) {
-                if (!(D_0029F1F1[0] & 0x40) && (reg_d6.h[0] = g_player_afterimages.p2_maximum.count_digits, (g_player_afterimages.p2_maximum.count_digits != 0))) {
+                if (!(g_player2.record.ship.flags.b[1] & 0x40) && (reg_d6.h[0] = g_player_afterimages.p2_maximum.count_digits, (g_player_afterimages.p2_maximum.count_digits != 0))) {
                     reg_d0.w = 0x3F;
                     reg_d0.h[0] &= g_game_frame;
                     if ((s32) reg_d0.h[0] < 0x2C) {
@@ -1130,8 +1126,6 @@ extern s32 g_boss_score;
 extern s32 g_boss_hit_bonus;
 extern u16 g_boss_hit_bonus_timer;
 extern u8 g_simulation_active;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void hud_boss_hit_bonus(void) {
     u8 flags;
@@ -1251,10 +1245,10 @@ next_14:
     sfx_bonus_count();
     reg_d0.w = reg_d1.w;
     reg_d0.w >>= 4;
-    if (g_player1[0] >= 0) goto next_16;
+    if (g_player1.record.ship.flags.sh >= 0) goto next_16;
     score_add_p1();
 next_16:
-    if (g_player2[0] >= 0) goto next_17;
+    if (g_player2.record.ship.flags.sh >= 0) goto next_17;
     score_add_p2();
 next_17:
     reg_d0.w = 0;
@@ -1278,13 +1272,13 @@ void boss_hits_take_on_button(void) {
         return;
     }
     reg_d0.w = 0;
-    if (g_player1[0] < 0) {
+    if (g_player1.record.ship.flags.sh < 0) {
         input_get_p1_held();
         if ((g_replay_mode == 2) && (g_menu_pad == 1)) {
             input_get_p2_held();
         }
     }
-    if (g_player2[0] < 0) {
+    if (g_player2.record.ship.flags.sh < 0) {
         temp_s0 = reg_d0.h[0];
         input_get_p2_held();
         if ((g_replay_mode == 2) && (g_menu_pad == 0)) {
@@ -1560,7 +1554,7 @@ void hud_p1_hyper_update(void) {
         }
         reg_d0.w = 0x11;
         temp_a0 = reg_d0.b[0];
-        temp_v1 = temp_a0 & D_0029F261[0];
+        temp_v1 = temp_a0 & g_player1.record.ship.flags.b[1];
         reg_d0.b[0] = temp_v1;
         if (!(temp_v1 & 0xFF)) {
             g_p1_hyper_active = 1;
@@ -1584,7 +1578,7 @@ void hud_p1_hyper_update(void) {
     } else {
 block_9:
         p1_hyper_effect_draw_first();
-        if (D_0029F261[0] & 1) {
+        if (g_player1.record.ship.flags.b[1] & 1) {
             p1_hyper_end();
             return;
         }
@@ -1646,7 +1640,7 @@ void hud_p2_hyper_update(void) {
         }
         reg_d0.w = 0x11;
         temp_a0 = reg_d0.b[0];
-        temp_v1 = temp_a0 & D_0029F1F1[0];
+        temp_v1 = temp_a0 & g_player2.record.ship.flags.b[1];
         reg_d0.b[0] = temp_v1;
         if (!(temp_v1 & 0xFF)) {
             g_p2_hyper_active = 1;
@@ -1670,7 +1664,7 @@ void hud_p2_hyper_update(void) {
     } else {
 block_9:
         p2_hyper_effect_draw_first();
-        if (D_0029F1F1[0] & 1) {
+        if (g_player2.record.ship.flags.b[1] & 1) {
             p2_hyper_end();
             return;
         }

@@ -222,16 +222,14 @@ void enemy_fire_zone_check(void) {
 
 extern u16 enemy_fire_distances[];
 extern u16 g_stage;
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 
 /* Sets cond_flag (hold fire) when a player is nearer than the stage's distance. */
 void enemy_fire_distance_check(void) {
     reg_d0.h[0] = 0x7FFF;
-    if (g_player1[0] < 0) {
-        reg_d2.h[0] = PLAYER(g_player1)->y.h;
-        reg_d3.h[0] = PLAYER(g_player1)->x.h;
+    if (g_player1.record.ship.flags.sh < 0) {
+        reg_d2.h[0] = g_player1.record.ship.y.h;
+        reg_d3.h[0] = g_player1.record.ship.x.h;
         reg_d0.h[0] = ENTITY(reg_a6)->y.h;
         reg_d1.h[0] = ENTITY(reg_a6)->x.h;
         reg_d0.h[0] -= reg_d2.h[0];
@@ -255,9 +253,9 @@ void enemy_fire_distance_check(void) {
     }
     reg_d4.h[0] = reg_d0.h[0];
     reg_d0.h[0] = 0x7FFF;
-    if (g_player2[0] < 0) {
-        reg_d2.h[0] = PLAYER(g_player2)->y.h;
-        reg_d3.h[0] = PLAYER(g_player2)->x.h;
+    if (g_player2.record.ship.flags.sh < 0) {
+        reg_d2.h[0] = g_player2.record.ship.y.h;
+        reg_d3.h[0] = g_player2.record.ship.x.h;
         reg_d0.h[0] = ENTITY(reg_a6)->y.h;
         reg_d1.h[0] = ENTITY(reg_a6)->x.h;
         reg_d0.h[0] -= reg_d2.h[0];
@@ -982,8 +980,8 @@ next_2:
                 reg_tmp.b[0] = LARGE_TANK(reg_a5)->turn_countdown;
                 LARGE_TANK(reg_a5)->turn_countdown -= 1;
                 if (((s32) reg_tmp.b[0] <= 0) && (LARGE_TANK(reg_a5)->turn_countdown = (u8) LARGE_TANK(reg_a5)->turn_interval, reg_d0.b[0] = LARGE_TANK(reg_a5)->turret_shots_left, (LARGE_TANK(reg_a5)->turret_shots == reg_d0.b[0]))) {
-                    reg_a0 = (u8 *)(((u16 *)g_player1));
-                    reg_a1 = (u8 *)(((u16 *)g_player2));
+                    reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                    reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                     if (ENEMY_STATE(reg_a5)->target_player != 0) {
                         reg_atmp = (u8 *)(reg_a0);
                         reg_a0 = (u8 *)(reg_a1);

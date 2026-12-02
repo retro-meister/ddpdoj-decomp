@@ -416,8 +416,6 @@ extern u16 g_enemies_stopped;
 extern u16 g_damage_blink_counter;
 extern u16 g_rank_3_16;
 extern u16 g_side_scroll_x[];
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void mid_flyer_a(void) {
     u32 cnt;
@@ -510,8 +508,8 @@ next_90:
     MID_FLYER_A(reg_a5)->first_countdown -= 1;
     if ((s32) reg_tmp.b[0] > 0) goto next_300;
     MID_FLYER_A(reg_a5)->first_countdown = MID_FLYER_A(reg_a5)->first_interval;
-    reg_a0 = (u8 *) ((u16 *)g_player1);
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a0 = (u8 *) ((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     if (ENEMY_STATE(reg_a5)->target_player == 0) goto next_240;
     reg_atmp = (u8 *) reg_a0;
     reg_a0 = reg_a1;
@@ -602,8 +600,8 @@ next_300:
     MID_FLYER_A(reg_a5)->turn_countdown = MID_FLYER_A(reg_a5)->turn_interval;
     reg_d0.b[0] = MID_FLYER_A(reg_a5)->second_shots_left;
     if (MID_FLYER_A(reg_a5)->second_shots != reg_d0.b[0]) goto next_500;
-    reg_a0 = (u8 *) ((u16 *)g_player1);
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a0 = (u8 *) ((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     if (ENEMY_STATE(reg_a5)->target_player == 0) goto next_320;
     reg_atmp = (u8 *) reg_a0;
     reg_a0 = reg_a1;
@@ -982,8 +980,8 @@ block_17:
                         MID_FLYER_B(reg_a5)->first_countdown -= 1;
                         if ((s32) reg_tmp.b[0] <= 0) {
                             MID_FLYER_B(reg_a5)->first_countdown = (u8) MID_FLYER_B(reg_a5)->first_interval;
-                            reg_a0 = (u8 *)(((u16 *)g_player1));
-                            reg_a1 = (u8 *)(((u16 *)g_player2));
+                            reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                            reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                                 reg_atmp = (u8 *)(reg_a0);
                                 reg_a0 = (u8 *)(reg_a1);
@@ -1057,8 +1055,8 @@ block_51:
                     MID_FLYER_B(reg_a5)->turn_countdown = (u8) MID_FLYER_B(reg_a5)->turn_interval;
                     reg_d0.b[0] = MID_FLYER_B(reg_a5)->second_shots_left;
                     if (MID_FLYER_B(reg_a5)->second_shots == reg_d0.b[0]) {
-                        reg_a0 = (u8 *)(((u16 *)g_player1));
-                        reg_a1 = (u8 *)(((u16 *)g_player2));
+                        reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                        reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                         switch (ENEMY_STATE(reg_a5)->target_player) { case 0: break; default:
                             reg_atmp = (u8 *)(reg_a0);
                             reg_a0 = (u8 *)(reg_a1);
@@ -1496,8 +1494,8 @@ block_14:
                             MID_FLYER_C(reg_a5)->first_countdown = (u8) MID_FLYER_C(reg_a5)->first_interval;
                             reg_d0.b[0] = MID_FLYER_C(reg_a5)->first_shots_left;
                             if (MID_FLYER_C(reg_a5)->first_shots == reg_d0.b[0]) {
-                                reg_a0 = (u8 *)(((u16 *)g_player1));
-                                reg_a1 = (u8 *)(((u16 *)g_player2));
+                                reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                                reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                                 if (ENEMY_STATE(reg_a5)->target_player != 0) {
                                     reg_atmp = (u8 *)(reg_a0);
                                     reg_a0 = (u8 *)(reg_a1);
@@ -1576,8 +1574,8 @@ block_25:
                         MID_FLYER_C(reg_a5)->turn_countdown = (u8) MID_FLYER_C(reg_a5)->turn_interval;
                         reg_d0.b[0] = MID_FLYER_C(reg_a5)->second_shots_left;
                         if (MID_FLYER_C(reg_a5)->second_shots == reg_d0.b[0]) {
-                            reg_a0 = (u8 *)(((u16 *)g_player1));
-                            reg_a1 = (u8 *)(((u16 *)g_player2));
+                            reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                            reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                             switch (ENEMY_STATE(reg_a5)->target_player) { case 0: break; default:
                                 reg_atmp = (u8 *)(reg_a0);
                                 reg_a0 = (u8 *)(reg_a1);
@@ -1838,8 +1836,8 @@ next_200:
     MID_FLYER_D(reg_a5)->first_countdown -= 1;
     if ((s32) reg_tmp.b[0] > 0) goto next_500;
     MID_FLYER_D(reg_a5)->first_countdown = MID_FLYER_D(reg_a5)->first_interval;
-    reg_a0 = (u8 *) ((u16 *)g_player1);
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a0 = (u8 *) ((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     if (ENEMY_STATE(reg_a5)->target_player == 0) goto next_240;
     reg_atmp = (u8 *) reg_a0;
     reg_a0 = reg_a1;
@@ -2287,8 +2285,8 @@ block_19:
                         reg_d1.h[0] >>= 3;
                         reg_d0.h[0] -= reg_d1.h[0];
                         MID_TANK_V(reg_a5)->shot_countdown = (u8) reg_d0.b[0];
-                        reg_a0 = (u8 *)(((u16 *)g_player1));
-                        reg_a1 = (u8 *)(((u16 *)g_player2));
+                        reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                        reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                         if (ENEMY_STATE(reg_a5)->target_player != 0) {
                             reg_atmp = (u8 *)(reg_a0);
                             reg_a0 = (u8 *)(reg_a1);
@@ -2623,8 +2621,8 @@ block_14:
                     CARRIER(reg_a5)->turn_countdown = (u8) CARRIER(reg_a5)->turn_interval;
                     reg_d0.b[0] = CARRIER(reg_a5)->shots_left;
                     if (CARRIER(reg_a5)->shots == reg_d0.b[0]) {
-                        reg_a0 = (u8 *)(((u16 *)g_player1));
-                        reg_a1 = (u8 *)(((u16 *)g_player2));
+                        reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                        reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                         switch (ENEMY_STATE(reg_a5)->target_player) { case 0: break; default:
                             reg_atmp = (u8 *)(reg_a0);
                             reg_a0 = (u8 *)(reg_a1);
@@ -3128,8 +3126,8 @@ next_280:
     MID_TANK_H(reg_a5)->turn_countdown = MID_TANK_H(reg_a5)->turn_interval;
     reg_d0.b[0] = MID_TANK_H(reg_a5)->shots_left;
     if (MID_TANK_H(reg_a5)->shots != reg_d0.b[0]) goto block_b;
-    reg_a0 = (u8 *) ((u16 *)g_player1);
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a0 = (u8 *) ((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     if (ENEMY_STATE(reg_a5)->target_player == 0) goto next_320;
     reg_atmp = (u8 *) reg_a0;
     reg_a0 = reg_a1;
@@ -3400,8 +3398,6 @@ s32 enemy_variant_word_get();
 s32 enemy_variant_get();
 s32 sfx_explosion_air_small();
 s32 wreck_spawn();
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void ground_turret_a(void) {
     s16 *temp_v1;
@@ -3450,8 +3446,8 @@ block_12:
                         var_a0 = (s16 *)(reg_a5);
                         reg_d0.b[0] = (*(u8 *)((u8 *)(var_a0) + (0x1D)));
                         if ((*(u8 *)((u8 *)(var_a0) + (0x1C))) == reg_d0.b[0]) {
-                            reg_a0 = (u8 *)(g_player1);
-                            reg_a1 = (u8 *)(g_player2);
+                            reg_a0 = (u8 *)(g_player1.bytes);
+                            reg_a1 = (u8 *)(g_player2.bytes);
                             if ((*(u8 *)((u8 *)(var_a0) + (2))) != 0) {
                                 reg_atmp = (u8 *)(reg_a0);
                                 reg_a0 = (u8 *)(reg_a1);
@@ -3625,7 +3621,7 @@ next_4:
     players_alive_mask();
     if (reg_d0.h[0] == 0) goto block_rts;
     if (!(reg_d0.h[0] & 1)) goto next_6;
-    reg_d2.h[0] = PLAYER(g_player1)->x.h;
+    reg_d2.h[0] = g_player1.record.ship.x.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d1.h[0] -= reg_d2.h[0];
     if ((s16) reg_d1.h[0] >= 0) goto next_5;
@@ -3634,7 +3630,7 @@ next_5:
     if ((s32) reg_d1.h[0] < 0x240) goto next_8;
     if (!(reg_d0.h[0] & 2)) goto block_rts;
 next_6:
-    reg_d2.h[0] = PLAYER(g_player2)->x.h;
+    reg_d2.h[0] = g_player2.record.ship.x.h;
     reg_d1.h[0] = ENTITY(reg_a6)->x.h;
     reg_d1.h[0] -= reg_d2.h[0];
     if ((s16) reg_d1.h[0] >= 0) goto next_7;
@@ -3928,8 +3924,8 @@ next_200:
     WATER_FLOWER(reg_a5)->turn_countdown = WATER_FLOWER(reg_a5)->turn_interval;
     reg_d0.b[0] = WATER_FLOWER(reg_a5)->shots_left;
     if (WATER_FLOWER(reg_a5)->shots != reg_d0.b[0]) goto block_objset;
-    reg_a0 = (u8 *) ((u16 *)g_player1);
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a0 = (u8 *) ((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     if (ENEMY_STATE(reg_a5)->target_player == 0) goto next_220;
     reg_atmp = (u8 *) reg_a0;
     reg_a0 = reg_a1;
@@ -4139,8 +4135,8 @@ block_12:
                     if (cond_flag == 0) {
                         reg_d0.b[0] = GROUND_TURRET(reg_a5)->shots_left;
                         if (GROUND_TURRET(reg_a5)->shots == reg_d0.b[0]) {
-                            reg_a0 = (u8 *)(((u16 *)g_player1));
-                            reg_a1 = (u8 *)(((u16 *)g_player2));
+                            reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                            reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                                 reg_atmp = (u8 *)(reg_a0);
                                 reg_a0 = (u8 *)(reg_a1);
@@ -4336,8 +4332,8 @@ next_6:
     GROUND_TURRET(reg_a5)->turn_countdown -= 1;
     if ((s32) reg_tmp.b[0] > 0) goto next_21;
     GROUND_TURRET(reg_a5)->turn_countdown = GROUND_TURRET(reg_a5)->turn_interval;
-    reg_a0 = (u8 *) ((u16 *)g_player1);
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a0 = (u8 *) ((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     if (ENEMY_STATE(reg_a5)->target_player == 0) goto next_7;
     reg_atmp = (u8 *) reg_a0;
     reg_a0 = reg_a1;
@@ -4700,8 +4696,8 @@ block_14:
                         MID_FLYER_E(reg_a5)->hatch_wait -= 1;
                         if ((s32) reg_tmp.b[0] <= 0) {
                             MID_FLYER_E(reg_a5)->hatch_wait = (u8) MID_FLYER_E(reg_a5)->hatch_shot_interval;
-                            reg_a0 = (u8 *)(((u16 *)g_player1));
-                            reg_a1 = (u8 *)(((u16 *)g_player2));
+                            reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                            reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                             if (ENEMY_STATE(reg_a5)->target_player != 0) {
                                 reg_atmp = (u8 *)(reg_a0);
                                 reg_a0 = (u8 *)(reg_a1);
@@ -5035,8 +5031,8 @@ next_2:
                 MID_TANK_HB(reg_a5)->turn_countdown -= 1;
                 if ((s32) reg_tmp.b[0] <= 0) {
                     MID_TANK_HB(reg_a5)->turn_countdown = (u8) MID_TANK_HB(reg_a5)->turn_interval;
-                    reg_a0 = (u8 *)(((u16 *)g_player1));
-                    reg_a1 = (u8 *)(((u16 *)g_player2));
+                    reg_a0 = (u8 *)(((u16 *)g_player1.bytes));
+                    reg_a1 = (u8 *)(((u16 *)g_player2.bytes));
                     if (ENEMY_STATE(reg_a5)->target_player != 0) {
                         reg_atmp = (u8 *)(reg_a0);
                         reg_a0 = (u8 *)(reg_a1);

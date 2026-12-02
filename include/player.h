@@ -59,6 +59,16 @@ typedef struct {
     /* 0x60 */ Field16 zoom;
 } Player;
 
+typedef union {
+    struct {
+        Player ship;
+        /* 0x62 */ u8 other_62[14];
+    } record;
+    u8 bytes[0x70];
+} PlayerShipStorage;
+
+extern PlayerShipStorage g_player1, g_player2;
+
 #define PLAYER(pointer) ((Player *)(pointer))
 
 typedef struct {

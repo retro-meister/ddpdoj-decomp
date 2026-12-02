@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "task.h"
 #include "entity.h"
@@ -40,8 +41,6 @@ extern u8 name_entry_task_begin_table_3[];
 extern u16 D_0028E4B0;
 extern u8 g_name_entry_player;
 extern u16 g_two_player_seen;
-extern s16 g_player2[];
-extern s16 g_player1[];
 typedef struct {
     u8 players[2][64];
     u16 started;
@@ -70,13 +69,13 @@ void name_entry_task_begin() {
     reg_a0 = (u8 *)name_entry_task_begin_table;
     reg_d0.h[0] = 5;
     sprite_palette_load();
-    if (0 > g_player1[0]) {
+    if (0 > g_player1.record.ship.flags.sh) {
         p1_rank_entry_insert();
         if (cond_flag == 0) {
             g_name_entry_player |= 1;
         }
     }
-    if (0 > g_player2[0]) {
+    if (0 > g_player2.record.ship.flags.sh) {
         p2_rank_entry_insert();
         if (cond_flag == 0) {
             g_name_entry_player |= 2;

@@ -1,3 +1,4 @@
+#include "player.h"
 #include "replay_recording.h"
 #include "common.h"
 #include "player_palette.h"
@@ -894,8 +895,6 @@ extern s32 g_play_time;
 extern u16 g_p2_lives;
 extern u16 g_p1_lives;
 extern s8 g_stage_load_finished;
-extern s16 g_player2[56];
-extern s16 g_player1[56];
 
 void replay_playback_start(void) {
     s32 base;
@@ -1007,10 +1006,10 @@ void replay_playback_start(void) {
                 enemies_resume();
                 g_replay_start_pending = 0;
                 if (g_loop == 0) {
-                    memcpy(g_player1, &g_recorded_replay.payload.snapshot.p1_ship, sizeof(Player));
-                    memcpy(g_player2, &g_recorded_replay.payload.snapshot.p2_ship, sizeof(Player));
-                    ((u16 *)g_player1)[0] = 0;
-                    ((u16 *)g_player2)[0] = 0;
+                    memcpy(g_player1.bytes, &g_recorded_replay.payload.snapshot.p1_ship, sizeof(Player));
+                    memcpy(g_player2.bytes, &g_recorded_replay.payload.snapshot.p2_ship, sizeof(Player));
+                    g_player1.record.ship.flags.h = 0;
+                    g_player2.record.ship.flags.h = 0;
                 } else {
                     g_players_hidden = 1;
                 }
@@ -1018,8 +1017,8 @@ void replay_playback_start(void) {
             break;
         case 0x65:
             if ((g_loop != 0) && (g_scroll_line == 0x69) && (g_scroll_line_offset == 0x140)) {
-                memcpy(g_player1, &g_recorded_replay.payload.snapshot.p1_ship, sizeof(Player));
-                memcpy(g_player2, &g_recorded_replay.payload.snapshot.p2_ship, sizeof(Player));
+                memcpy(g_player1.bytes, &g_recorded_replay.payload.snapshot.p1_ship, sizeof(Player));
+                memcpy(g_player2.bytes, &g_recorded_replay.payload.snapshot.p2_ship, sizeof(Player));
                 g_players_hidden = 0;
                 g_replay_start_pending = 0;
             }

@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "entity.h"
 #include "explosion.h"
@@ -184,8 +185,6 @@ extern u16 g_damage_blink_counter;
 extern u16 g_rank_1_16;
 extern u16 g_rank_5_16;
 extern u16 g_side_scroll_x[];
-extern s16 g_player2[56];
-extern s16 g_player1[56];
 
 void stage2_midboss(void) {
     u32 cnt;
@@ -343,8 +342,8 @@ next_220:
     reg_d1.h[0] >>= 2;
     reg_d0.b[0] -= reg_d1.b[0];
     STAGE2_MIDBOSS(reg_a5)->hatch_wait = reg_d0.b[0];
-    reg_a0 = (u8 *) ((u16 *)g_player1);
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a0 = (u8 *) ((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     if (ENEMY_STATE(reg_a5)->target_player == 0) goto next_240;
     reg_atmp = (u8 *) reg_a0;
     reg_a0 = reg_a1;
@@ -430,8 +429,8 @@ next_400:
     reg_a0 += 2;
     ENTITY(reg_a6)[1].hit_x_minus.h = *(u16 *)reg_a0;
     reg_a0 += 2;
-    reg_a0 = (u8 *) ((u16 *)g_player1);
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a0 = (u8 *) ((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     if (ENEMY_STATE(reg_a5)->target_player == 0) goto next_420;
     reg_atmp = (u8 *) reg_a0;
     reg_a0 = reg_a1;
@@ -631,8 +630,8 @@ next_820:
     reg_d1.h[0] = reg_d0.h[0];
     goto next_870;
 next_830:
-    reg_a0 = (u8 *) ((u16 *)g_player1);
-    reg_a1 = (u8 *) ((u16 *)g_player2);
+    reg_a0 = (u8 *) ((u16 *)g_player1.bytes);
+    reg_a1 = (u8 *) ((u16 *)g_player2.bytes);
     if (ENEMY_STATE(reg_a5)->target_player == 0) goto next_840;
     reg_atmp = (u8 *) reg_a0;
     reg_a0 = reg_a1;

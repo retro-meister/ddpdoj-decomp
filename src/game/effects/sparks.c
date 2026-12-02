@@ -5,7 +5,6 @@
 
 extern void (*spark_velocity_routines[8])();
 extern void *spark_setups_shot[256];
-extern s16 g_player2[56];
 #include "entity.h"
 #include "sdk/ps2sdk.h"
 
@@ -92,7 +91,6 @@ extern u8 *reg_save4_a1;
 extern u8 *reg_save4_a0;
 extern u16 g_loop;
 extern u8 g_sparks_second_half[];
-extern s16 g_player1[56];
 
 void sparks_spawn_for_shot(void) {
     if (g_loop != 0) {
@@ -119,7 +117,7 @@ void sparks_spawn_for_shot(void) {
     reg_d1.w = 0;
     reg_a2 = spark_setups_shot[reg_d5.h[0]];
     reg_a0 = (u8 *)g_sparks;
-    if (((u8 *)g_player1) == reg_a4) {
+    if (g_player1.bytes == reg_a4) {
         sparks_spawn_limited();
         return;
     }
@@ -581,9 +579,9 @@ void spark_velocity_spread(void) {
     reg_d0.h[0] = 0xC0;
     if (0 <= (s16)(reg_d7.h[0])) {
         if (reg_d7.h[0] & 0xFFFF) {
-            reg_d1.h[0] = PLAYER(((u8 *)g_player2))->laser_power.h;
+            reg_d1.h[0] = g_player2.record.ship.laser_power.h;
         } else {
-            reg_d1.h[0] = PLAYER(((u8 *)g_player1))->laser_power.h;
+            reg_d1.h[0] = g_player1.record.ship.laser_power.h;
         }
         reg_a2 = (u8 *)(spark_spans_by_laser_power);
         reg_a2 += reg_d1.h[0];

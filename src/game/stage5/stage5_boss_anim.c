@@ -1,3 +1,4 @@
+#include "player.h"
 #include "common.h"
 #include "entity.h"
 #include "stage5_boss.h"
@@ -105,8 +106,6 @@ void stage5_boss_arm_guns_track_start(void) {
 s32 enemy_switch_target_player();
 s32 direction_between();
 s32 direction_turn_toward();
-extern s16 g_player2[];
-extern s16 g_player1[];
 
 void stage5_boss_arm_guns_track(void) {
     s16 *temp_a0;
@@ -116,8 +115,8 @@ void stage5_boss_arm_guns_track(void) {
     STEP(reg_a4)->frame.t.count -= 1;
     if ((s32) reg_tmp.b[0] <= 0) {
         STEP(reg_a4)->frame.t.count = (u8) STEP(reg_a4)->frame.t.reload;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);
@@ -259,8 +258,8 @@ void stage5_boss_form3_tail_track(void) {
     STEP(reg_a4)->frame.t.count -= 1;
     if ((s32) reg_tmp.b[0] <= 0) {
         STEP(reg_a4)->frame.t.count = (u8) STEP(reg_a4)->frame.t.reload;
-        reg_a0 = (u8 *)(g_player1);
-        reg_a1 = (u8 *)(g_player2);
+        reg_a0 = (u8 *)(g_player1.bytes);
+        reg_a1 = (u8 *)(g_player2.bytes);
         if (ENEMY_STATE(reg_a5)->target_player != 0) {
             reg_atmp = (u8 *)(reg_a0);
             reg_a0 = (u8 *)(reg_a1);

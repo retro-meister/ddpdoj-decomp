@@ -1,3 +1,4 @@
+#include "player.h"
 #include "player_bomb.h"
 #include "bullet_preset.h"
 #include "common.h"
@@ -1283,11 +1284,10 @@ void pickup_init_spread_c(void) {
     cond_flag = 0;
 }
 
-extern s16 g_player2[56];
 
 void pickup_init_to_player2_offsets_3(void) {
     reg_a3 = ((u8 *)pickup_start_offsets_3);
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE((u8 *)g_player2);
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_player2.bytes);
     *(u16 *)(reg_a0 + 0x24) = (u16) reg_tmp.h[1];
     *(u16 *)(reg_a0 + 0x26) = (u16) reg_tmp.h[0];
     pickup_init_to_target();
@@ -1297,7 +1297,7 @@ extern u16 pickup_start_offsets_0[];
 
 void pickup_init_to_player2_offsets_0(void) {
     reg_a3 = ((u8 *)pickup_start_offsets_0);
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE((u8 *)g_player2);
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_player2.bytes);
     *(u16 *)(reg_a0 + 0x24) = (u16) reg_tmp.h[1];
     *(u16 *)(reg_a0 + 0x26) = (u16) reg_tmp.h[0];
     pickup_init_to_target();
@@ -1307,7 +1307,7 @@ extern u16 pickup_start_offsets_1[];
 
 void pickup_init_to_player2_offsets_1(void) {
     reg_a3 = ((u8 *)pickup_start_offsets_1);
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE((u8 *)g_player2);
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_player2.bytes);
     *(u16 *)(reg_a0 + 0x24) = (u16) reg_tmp.h[1];
     *(u16 *)(reg_a0 + 0x26) = (u16) reg_tmp.h[0];
     pickup_init_to_target();
@@ -1317,7 +1317,7 @@ extern u16 pickup_start_offsets_2[];
 
 void pickup_init_to_player2_offsets_2(void) {
     reg_a3 = ((u8 *)pickup_start_offsets_2);
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE((u8 *)g_player2);
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_player2.bytes);
     *(u16 *)(reg_a0 + 0x24) = (u16) reg_tmp.h[1];
     *(u16 *)(reg_a0 + 0x26) = (u16) reg_tmp.h[0];
     pickup_init_to_target();
@@ -1354,9 +1354,8 @@ void pickup_init_to_player1_offsets_2(void)
     pickup_init_to_player1();
 }
 
-extern s16 g_player1[56];
 void pickup_init_to_player1(void) {
-    reg_tmp.w = ARCADE_ADDRESS_ENCODE((u8 *)g_player1);
+    reg_tmp.w = ARCADE_ADDRESS_ENCODE(g_player1.bytes);
     *(u16 *)(reg_a0 + 0x24) = reg_tmp.h[1];
     *(u16 *)(reg_a0 + 0x26) = reg_tmp.h[0];
     pickup_init_to_target();
